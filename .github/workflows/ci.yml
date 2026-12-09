@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [master, develop, 'feature/**', 'release/**']
+  pull_request:
+    branches: [master, develop]
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configurar
+        run: cmake --preset windows
+      - name: Compilar
+        run: cmake --build build/windows --config Release --parallel
+      - name: Testes
+        run: ctest --test-dir build/windows -C Release --output-on-failure
+      - name: Empacotar
+        working-directory: build/windows
+        run: cpack -C Release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WarlockIron-windows-x64
+          path: build/windows/WarlockIron-*.zip
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependências
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libx11-dev libxrandr-dev libxinerama-dev \
+            libxcursor-dev libxi-dev libgl1-mesa-dev libasound2-dev
+      - name: Configurar
+        run: cmake --preset linux
+      - name: Compilar
+        run: cmake --build build/linux --parallel
+      - name: Testes
+        run: ctest --test-dir build/linux --output-on-failure
+      - name: Empacotar
+        working-directory: build/linux
+        run: cpack
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WarlockIron-linux-x64
+          path: build/linux/WarlockIron-*.zip
