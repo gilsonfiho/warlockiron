@@ -1,0 +1,12 @@
+build/
+out/
+dist/
+.vs/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.user
+CMakeUserPresets.json
+saves/
+*.zip
+.claude/settings.local.json
