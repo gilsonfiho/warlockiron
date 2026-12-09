@@ -1,5 +1,7 @@
 include(FetchContent)
 set(FETCHCONTENT_QUIET ON)
+# Dependências antigas declaram cmake_minimum_required < 3.5 (removido no CMake 4).
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 
 # raylib 5.5 -----------------------------------------------------------------
 set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
