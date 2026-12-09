@@ -34,3 +34,15 @@ No multiplayer, o passo 1 vira uma mensagem de rede e o passo 2 roda no servidor
 ## Dados
 
 Todo conteúdo fica em `assets/data/*.json` e é carregado pelo backend. Modelos `.glb` ficam em `assets/models`; se um modelo não existir, o frontend desenha uma versão procedural.
+
+## Módulos do backend
+
+| Pasta | Conteúdo |
+|-------|----------|
+| `core/` | `Vec3`, `AABB`, utilidades de ângulo, `Random` determinístico |
+| `data/` | leitura e escrita de JSON (UTF-8, escrita atômica) |
+| `race/` | `RaceDef` (atributos, proporções do corpo), `RaceRegistry`, `computeStats` |
+| `faction/` | `FactionSystem`: relações simétricas -100..100 e atitude (hostil, neutro, amigável) |
+| `entity/` | `Entity` e `MoveInput` (o mesmo comando serve para jogador e NPC) |
+| `world/` | `World` (entidades, física, colisão círculo x caixa, raycast), `GameData` |
+| `save/` | `SaveData`, gravação em JSON e reaplicação no mundo |
