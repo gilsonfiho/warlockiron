@@ -1,6 +1,7 @@
 #include "mob/MobSystem.hpp"
 
 #include <algorithm>
+#include <cmath>
 
 namespace warlock {
 
@@ -29,7 +30,7 @@ EntityId MobSystem::spawnMob(World& world, NpcSystem& npcs, const MobDef& def, c
     Entity* e = world.get(id);
     if (!e) return kInvalidEntity;
     e->mobId = def.id;
-    e->nivel = def.nivel;
+    e->progresso.nivel = def.nivel;
     e->stats.vidaMax = e->stats.vida = mobs_->vidaNoNivel(def);
     e->stats.energiaMax = e->stats.energia = def.energia;
     if (def.velocidade > 0.0f) e->velocidade = def.velocidade;
@@ -118,10 +119,14 @@ bool MobSystem::onDeath(World& world, const CombatEvent& ev) {
     r.matador = ev.atacante;
     r.xp = def->xp;
     r.pos = ev.pos;
-    if (drops_ && !def->drops.empty()) r.itens = drops_->roll(def->drops, rng_);
-    if (Entity* k = world.get(ev.atacante); k && k->kind == EntityKind::Player) {
-        k->xp += static_cast<uint32_t>(r.xp);
+    // Mob mais forte que o matador vale mais; bem mais fraco, quase nada (progressao.json).
+    const Entity* k = world.get(ev.atacante);
+    const GameData* d = world.data();
+    if (k && d && !d->progressao.empty()) {
+        const float mult = d->progressao.multiplicadorAbate(def->nivel, k->progresso.nivel);
+        r.xp = static_cast<int>(std::lround(static_cast<float>(def->xp) * mult));
     }
+    if (drops_ && !def->drops.empty()) r.itens = drops_->roll(def->drops, rng_);
     recompensas_.push_back(std::move(r));
     return true;
 }

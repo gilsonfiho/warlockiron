@@ -4,6 +4,7 @@
 #include <string>
 
 #include "core/Math.hpp"
+#include "progression/Progression.hpp"
 
 namespace warlock {
 
@@ -76,13 +77,11 @@ struct Entity {
     float tempoNoAr = 0.0f;
 
     Stats stats;
+    Progress progresso;  // nível e XP (jogador; mobs usam só o nível)
     CombatState combate;
 
-    // [mobs] mob do mundo aberto (id em mobs.json) e seu nível. O jogador guarda
-    // aqui o XP acumulado até a progressão (issue #18) assumir.
+    // [mobs] mob do mundo aberto (id em mobs.json); o nível dele fica em progresso.nivel.
     std::string mobId;
-    int nivel = 0;
-    uint32_t xp = 0;
 };
 
 } // namespace warlock

@@ -63,9 +63,9 @@ void NpcOverlay::drawNames(const Font& font, const Camera3D& cam, const World& w
         const Vector2 m = measureText(font, e->nome.c_str(), tam);
         float x = sp.x - m.x * 0.5f;
         const float y = sp.y - m.y;
-        if (s.def.mob && e->nivel > 0) {
+        if (s.def.mob) {
             char nv[16];
-            std::snprintf(nv, sizeof(nv), "Nv %d", e->nivel);
+            std::snprintf(nv, sizeof(nv), "Nv %d", e->progresso.nivel);
             const float tn = tam * 0.78f;
             const Vector2 mn = measureText(font, nv, tn);
             const float bw = mn.x + 12.0f;

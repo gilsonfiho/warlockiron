@@ -206,11 +206,6 @@ bool DropDatabase::loadFromJson(const Json& root, std::string* err) {
             if (d.find(t.id)) throw std::runtime_error("tabela duplicada: " + t.id);
             d.tabelas_.push_back(std::move(t));
         }
-        if (root.contains("nomes")) {
-            for (auto it = root["nomes"].begin(); it != root["nomes"].end(); ++it) {
-                d.nomes_.emplace_back(it.key(), it.value().get<std::string>());
-            }
-        }
     } catch (const std::exception& e) {
         if (err) *err = std::string("drops.json inválido: ") + e.what();
         return false;
@@ -226,8 +221,8 @@ const DropTable* DropDatabase::find(const std::string& id) const {
     return nullptr;
 }
 
-std::vector<ItemStack> DropDatabase::roll(const std::string& tabela, Random& rng) const {
-    std::vector<ItemStack> out;
+std::vector<DropRoll> DropDatabase::roll(const std::string& tabela, Random& rng) const {
+    std::vector<DropRoll> out;
     const DropTable* t = find(tabela);
     if (!t) return out;
     for (const DropEntry& e : t->itens) {
@@ -235,13 +230,6 @@ std::vector<ItemStack> DropDatabase::roll(const std::string& tabela, Random& rng
         out.push_back({e.item, rng.rangeInt(e.min, e.max)});
     }
     return out;
-}
-
-std::string DropDatabase::itemName(const std::string& item) const {
-    for (const auto& [id, nome] : nomes_) {
-        if (id == item) return nome;
-    }
-    return item;
 }
 
 } // namespace warlock

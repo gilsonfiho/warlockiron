@@ -16,6 +16,16 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
         if (errors) errors->push_back(err);
     }
     err.clear();
+    if (!progressao.loadFromFile(dataPath("progressao.json"), &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
+    err.clear();
+    if (!itens.loadFromFile(dataPath("itens.json"), &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
+    err.clear();
     if (!combate.loadFromFile(dataPath("combate.json"), &err)) {
         ok = false;
         if (errors) errors->push_back(err);

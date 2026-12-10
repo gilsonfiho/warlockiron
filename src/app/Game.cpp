@@ -81,6 +81,8 @@ void Game::update(float dt) {
         if (conversa_.active()) {
             conversa_.end(npcs_);
             dialogueUi_.reset();
+        } else if (ficha_.isOpen()) {  // [progressao] Esc fecha a ficha
+            ficha_.close();
         } else {
             handleEscape();
         }
@@ -101,12 +103,17 @@ void Game::update(float dt) {
             inspectCam_.reset(inspectView_.target, 95.0f);
         }
         if (inspecting_) inspectCam_.update(dt, inspectView_);
+        // [progressao] C abre/fecha a tela de personagem
+        if (IsKeyPressed(KEY_C) && !conversa_.active()) {
+            if (ficha_.isOpen()) ficha_.close();
+            else ficha_.open();
+        }
     }
 
     // [jogabilidade] input -> MoveInput (antes do passo fixo), câmera e animação.
     // [interface] menus, pausa e diálogo bloqueiam o movimento e soltam o cursor.
-    const bool controla = jogando && !conversa_.active() && !inspecting_;
-    camera_.setCursorLocked(jogando && !inspecting_ && !conversa_.active());
+    const bool controla = jogando && !conversa_.active() && !inspecting_ && !ficha_.isOpen();
+    camera_.setCursorLocked(jogando && !inspecting_ && !conversa_.active() && !ficha_.isOpen());
     camera_.setEnabled(controla);
     if (Entity* p = world_.player(); p && flow_.inGame()) {
         MoveInput in = controla ? playerInput_.poll(camera_.yaw()) : MoveInput{};
@@ -428,9 +435,16 @@ void Game::updateMobs(float dt) {
     for (EntityId id : mobs_.takeRemoved()) characters_.forget(id);
     for (const MobReward& r : mobs_.takeRewards()) {
         if (r.matador != world_.playerId()) continue;
+        grantXp(r.xp, r.nome);  // [progressao]
+        // [inventario] saque direto na mochila; o que não couber se perde (e avisa).
         std::vector<std::string> itens;
-        for (const ItemStack& s : r.itens) {
-            itens.push_back(std::to_string(s.quantidade) + "x " + data_.drops.itemName(s.item));
+        for (const DropRoll& s : r.itens) {
+            const ItemDef* def = data_.itens.find(s.item);
+            const std::string nome = def ? def->nome : s.item;
+            const int coube = inventario_.add(s.item, s.quantidade);
+            std::string linha = std::to_string(s.quantidade) + "x " + nome;
+            if (coube < s.quantidade) linha += coube > 0 ? " (só " + std::to_string(coube) + " couberam)" : " (sem espaço)";
+            itens.push_back(linha);
         }
         combatFx_.pushReward(r.pos, r.nome, r.xp, itens);
     }

@@ -52,6 +52,7 @@ Todo conteúdo fica em `assets/data/*.json` e é carregado pelo backend. Modelos
 | `core/Utf8` | codificar, decodificar e contar codepoints UTF-8 |
 | `city/` | `CityDefs` (distritos, catálogo de modelos e mundo lidos do JSON), `CityGenerator` (cidade determinística por seed) e `CityLayout` (instâncias, letreiros, luzes, ruas, colliders, `districtAt`, `spawnPoint`, `randomWalkablePoint`, `applyTo(World&)`) |
 | `npc/` | `NpcDatabase` (lê `npcs.json`), `NpcSystem` (IA: parado, vagando, patrulha, olhar para o jogador, desvio de colisão, falas curtas por atitude), `NpcSpawner` (posiciona com uma função `escolherPonto` injetada), `InteractionSystem` (NPC mais próximo à frente do jogador) e `Conversation` (liga a sessão de diálogo ao NPC) |
+| `progression/` | `ProgressionDef` (lê `progressao.json`: curva, fontes de XP, ganho por nível, ciclos raciais, desbloqueios, ritmo de viabilidade), `Progress` (nível, XP do nível, pontos), `addXp` (subida múltipla e trava no máximo), `spendAttributePoint`, `computeStats(raça, progresso, regras)` e `applyProgressionStats` |
 | `dialogue/` | `DialogueRegistry` (lê e valida `dialogos/*.json`), condições, ações e `DialogueSession` |
 
 ## Módulos do frontend
@@ -63,7 +64,7 @@ Todo conteúdo fica em `assets/data/*.json` e é carregado pelo backend. Modelos
 | `input/` | `PlayerInput` e `KeyBindings`: teclado/gamepad para `MoveInput` |
 | `render/` | `Environment`: shader iluminado (GLSL 330) com luz ambiente noturna, lua, até 16 luzes pontuais por frame (as mais próximas da câmera, com fade), névoa exponencial, emissivo e chão molhado; shader emissivo para neon; céu em gradiente e chuva |
 | `city/` | `CityRenderer`: cada `.glb` carregado uma vez, instâncias com culling por distância e frustum, chão em malhas com UV repetido, faixas de rua, letreiros com texto em `RenderTexture` (fonte `title.ttf`), halos e cones de luz. `InspectCamera`: câmera livre/orbital de depuração (F4) |
-| `ui/` | kit neon (`UiKit`: cores, fontes, painéis chanfrados, texto com brilho), `Widgets` (lista de menu, slider, sons sintetizados), `ScreenBlur`, `NameField`, `MainMenu`, `OptionsMenu`, `CharacterCreation`, `PauseMenu`, `Hud` e `Minimap` |
+| `ui/` | kit neon (`UiKit`: cores, fontes, painéis chanfrados, texto com brilho), `Widgets` (lista de menu, slider, sons sintetizados), `ScreenBlur`, `NameField`, `MainMenu`, `OptionsMenu`, `CharacterCreation`, `PauseMenu`, `Hud`, `Minimap` e `Progressao` (`XpHud`: barra de XP, avisos de XP e de subida de nível; `CharacterSheet`: tela de personagem) |
 
 ### Camada arcana
 

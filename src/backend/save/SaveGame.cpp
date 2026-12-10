@@ -10,8 +10,8 @@
 namespace warlock {
 
 Json saveToJson(const SaveData& s) {
-    return Json{
-        {"versao", s.versao},
+    Json j{
+        {"versao", kSaveVersao},
         {"jogador", {{"nome", s.nomeJogador}, {"raca", s.racaId}, {"faccao", s.faccaoId}}},
         {"mundo", {{"seed", s.seedMundo}, {"distrito", s.distritoAtual}, {"tempo", s.tempoJogo}}},
         {"posicao", writeVec3(s.posicao)},
@@ -19,9 +19,13 @@ Json saveToJson(const SaveData& s) {
         {"vida", s.vida},
         {"energia", s.energia},
         {"data_hora", s.dataHora},
+        {"progressao", progressToJson(s.progresso)},
+        {"descobertas", s.descobertas},
         {"relacoes", s.relacoesFaccoes},
         {"extra", s.extra},
     };
+    if (!s.inventario.is_null()) j["inventario"] = s.inventario;
+    return j;
 }
 
 SaveData saveFromJson(const Json& j) {
@@ -40,8 +44,15 @@ SaveData saveFromJson(const Json& j) {
     s.vida = j.value("vida", 0.0f);
     s.energia = j.value("energia", 0.0f);
     s.dataHora = j.value("data_hora", "");
+    // Saves antigos (versão 1) não têm progressão: começam no nível 1.
+    s.progresso = progressFromJson(j.value("progressao", Json::object()));
+    for (const Json& d : j.value("descobertas", Json::array())) {
+        if (d.is_string()) s.descobertas.push_back(d.get<std::string>());
+    }
     s.relacoesFaccoes = j.value("relacoes", Json::array());
     s.extra = j.value("extra", Json::object());
+    // Saves das versões 1 e 2 não têm inventário: fica nulo e o jogo entrega o kit inicial.
+    if (j.contains("inventario") && j["inventario"].is_object()) s.inventario = j["inventario"];
     return s;
 }
 
@@ -82,9 +93,19 @@ SaveData captureSave(const World& world, const FactionSystem* factions) {
         s.yaw = p->yaw;
         s.vida = p->stats.vida;
         s.energia = p->stats.energia;
+        s.progresso = p->progresso;
     }
     if (factions) s.relacoesFaccoes = factions->relationsToJson();
     return s;
+}
+
+void restoreProgress(Entity& e, const Progress& prog, const GameData* data) {
+    e.progresso = prog;
+    if (!data || data->progressao.empty()) return;
+    const int maximo = data->progressao.nivelMaximo();
+    e.progresso.nivel = std::clamp(e.progresso.nivel, 1, maximo);
+    if (e.progresso.nivel >= maximo) e.progresso.xp = 0;
+    if (const RaceDef* r = data->racas.find(e.racaId)) applyProgressionStats(e, *r, data->progressao, true);
 }
 
 uint32_t applySave(World& world, const SaveData& s, FactionSystem* factions) {
@@ -92,6 +113,7 @@ uint32_t applySave(World& world, const SaveData& s, FactionSystem* factions) {
     const EntityId id = world.spawnCharacter(s.nomeJogador, s.racaId, EntityKind::Player,
                                              s.posicao, s.yaw, s.faccaoId);
     if (Entity* p = world.get(id)) {
+        restoreProgress(*p, s.progresso, world.data());
         if (s.vida > 0.0f) p->stats.vida = std::min(s.vida, p->stats.vidaMax);
         p->stats.energia = std::min(s.energia, p->stats.energiaMax);
     }

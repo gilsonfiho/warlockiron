@@ -54,7 +54,7 @@ struct MobDef {
     float percepcao = 0.0f;  // m; 0 = raio_agressao de combate.json
 
     // Recompensa
-    int xp = 10;
+    int xp = 10;             // XP com o jogador no mesmo nível (progressao.json ajusta pela diferença)
     std::string drops;       // id da tabela em drops.json
 };
 
@@ -119,7 +119,8 @@ struct DropTable {
     std::vector<DropEntry> itens;
 };
 
-struct ItemStack {
+// Um item sorteado (id em itens.json).
+struct DropRoll {
     std::string item;
     int quantidade = 0;
 };
@@ -131,14 +132,10 @@ public:
 
     const DropTable* find(const std::string& id) const;
     const std::vector<DropTable>& all() const { return tabelas_; }
-    std::vector<ItemStack> roll(const std::string& tabela, Random& rng) const;
-
-    // Nome de exibição provisório (o catálogo de itens chega na issue #19).
-    std::string itemName(const std::string& item) const;
+    std::vector<DropRoll> roll(const std::string& tabela, Random& rng) const;
 
 private:
     std::vector<DropTable> tabelas_;
-    std::vector<std::pair<std::string, std::string>> nomes_;
 };
 
 } // namespace warlock

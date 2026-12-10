@@ -69,6 +69,7 @@ TEST_CASE("mobs.json: 9+ mobs, 3 por distrito, níveis diferentes e referências
         CHECK(m.xp > 0);
         CHECK(!m.descricao.empty());
         CHECK(d.drops.find(m.drops) != nullptr);
+        CHECK(m.nivel <= d.progressao.nivelMaximo());
         if (!m.arma.empty()) CHECK(d.combate.find(m.arma) != nullptr);
         CHECK(d.mobs.vidaNoNivel(m) >= m.vida);
     }
@@ -110,7 +111,7 @@ TEST_CASE("nível escala vida e dano do mob") {
     const Entity* e = c.world.get(id);
     REQUIRE(e);
     CHECK(e->mobId == "guardiao_musgo");
-    CHECK(e->nivel == forte->nivel);
+    CHECK(e->progresso.nivel == forte->nivel);
     CHECK(e->stats.vidaMax == doctest::Approx(d.mobs.vidaNoNivel(*forte)));
     CHECK(e->faccaoId == d.mobs.regras().faccao);
     CHECK(e->combate.multDano == doctest::Approx(d.mobs.danoNoNivel(*forte)));
@@ -154,7 +155,16 @@ TEST_CASE("mob agressivo persegue e ataca; o passivo só revida") {
     CHECK(c.npcs.find(b)->emCombate);
 }
 
-TEST_CASE("derrotar um mob dá XP ao jogador e sorteia o saque") {
+TEST_CASE("todo item de drops.json existe em itens.json") {
+    for (const DropTable& t : data().drops.all()) {
+        for (const DropEntry& e : t.itens) {
+            INFO("tabela " << t.id << " item " << e.item);
+            CHECK(data().itens.find(e.item) != nullptr);
+        }
+    }
+}
+
+TEST_CASE("derrotar um mob dá XP ajustado pelo nível e sorteia o saque") {
     Cena c;
     const EntityId p = c.world.spawnCharacter("J", "humano", EntityKind::Player, {0, 0, 0});
     const MobDef* m = data().mobs.find("guardiao_musgo");
@@ -168,16 +178,24 @@ TEST_CASE("derrotar um mob dá XP ao jogador e sorteia o saque") {
         const auto rs = c.mobs.takeRewards();
         REQUIRE(rs.size() == 1);
         CHECK(rs[0].mob == "guardiao_musgo");
-        CHECK(rs[0].xp == m->xp);
+        // Jogador nível 1 contra mob nível 8: ganha mais que o XP base.
+        CHECK(rs[0].xp > m->xp);
         CHECK(rs[0].matador == p);
-        for (const ItemStack& s : rs[0].itens) {
-            CHECK(s.quantidade >= 1);
-            CHECK(data().drops.itemName(s.item) != s.item);  // todo item tem nome
-        }
+        for (const DropRoll& s : rs[0].itens) CHECK(s.quantidade >= 1);
         if (!rs[0].itens.empty()) comSaque++;
     }
-    CHECK(c.world.get(p)->xp == static_cast<uint32_t>(m->xp * 20));
-    CHECK(comSaque >= 15);  // musgo_ancestral sai em 85%
+    CHECK(comSaque >= 15);  // cristal_arcano sai em 85%
+    // Mesmo nível: XP base. Jogador muito acima: bem menos.
+    c.world.get(p)->progresso.nivel = m->nivel;
+    EntityId mob = c.mobs.spawnMob(c.world, c.npcs, *m, {0, 0, 30});
+    c.combat.applyDamage(c.world, *c.world.get(mob), 1e6f, p);
+    for (const CombatEvent& ev : c.combat.takeEvents()) c.mobs.onDeath(c.world, ev);
+    CHECK(c.mobs.takeRewards().at(0).xp == m->xp);
+    c.world.get(p)->progresso.nivel = m->nivel + 6;
+    mob = c.mobs.spawnMob(c.world, c.npcs, *m, {0, 0, 30});
+    c.combat.applyDamage(c.world, *c.world.get(mob), 1e6f, p);
+    for (const CombatEvent& ev : c.combat.takeEvents()) c.mobs.onDeath(c.world, ev);
+    CHECK(c.mobs.takeRewards().at(0).xp < m->xp);
 }
 
 TEST_CASE("rolagem do saque respeita chance e quantidade") {

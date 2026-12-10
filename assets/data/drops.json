@@ -1,65 +1,52 @@
 {
-  "// nota": "Tabelas de saque dos mobs (campo drops em mobs.json). Cada item rola a própria chance (0..1) e, se sair, uma quantidade entre min e max. nomes: nome de exibição provisório de cada item; o catálogo completo de itens vem na issue #19.",
+  "// nota": "Tabelas de saque dos mobs (campo drops em mobs.json). item: id em itens.json. Cada item rola a própria chance (0..1) e, se sair, uma quantidade entre min e max. O saque vai direto para o inventário.",
   "tabelas": [
     { "id": "drone_vigia", "itens": [
-      { "item": "sucata_metal", "chance": 0.8, "min": 1, "max": 2 },
-      { "item": "lente_optica", "chance": 0.25 },
-      { "item": "celula_energia", "chance": 0.1 }
+      { "item": "sucata_cromo", "chance": 0.8, "min": 1, "max": 2 },
+      { "item": "celula_energia", "chance": 0.25 },
+      { "item": "visor_hud", "chance": 0.04 }
     ] },
     { "id": "androide", "itens": [
-      { "item": "sucata_metal", "chance": 0.7, "min": 1, "max": 3 },
-      { "item": "chip_corrompido", "chance": 0.35 },
-      { "item": "celula_energia", "chance": 0.15 }
+      { "item": "sucata_cromo", "chance": 0.7, "min": 1, "max": 3 },
+      { "item": "celula_energia", "chance": 0.2 },
+      { "item": "nanomedkit", "chance": 0.15 },
+      { "item": "pistola_neon", "chance": 0.03 }
     ] },
     { "id": "espectro", "itens": [
-      { "item": "essencia_neon", "chance": 0.75, "min": 1, "max": 2 },
-      { "item": "fragmento_runico", "chance": 0.2 }
+      { "item": "cristal_arcano", "chance": 0.6, "min": 1, "max": 2 },
+      { "item": "elixir_arcano", "chance": 0.2 },
+      { "item": "amuleto_runa_neon", "chance": 0.03 }
     ] },
     { "id": "robo_carga", "itens": [
-      { "item": "sucata_metal", "chance": 0.9, "min": 2, "max": 4 },
-      { "item": "engrenagem_pesada", "chance": 0.4 },
-      { "item": "celula_energia", "chance": 0.2 }
+      { "item": "sucata_cromo", "chance": 0.9, "min": 2, "max": 4 },
+      { "item": "celula_energia", "chance": 0.25 },
+      { "item": "chassi_reforcado", "chance": 0.05 }
     ] },
     { "id": "mutante", "itens": [
-      { "item": "casca_ferrugem", "chance": 0.7, "min": 1, "max": 2 },
-      { "item": "garra_mutante", "chance": 0.3 },
-      { "item": "estimulante_toxico", "chance": 0.12 }
+      { "item": "sucata_cromo", "chance": 0.5, "min": 1, "max": 2 },
+      { "item": "nanomedkit", "chance": 0.3 },
+      { "item": "machado_ferrugem", "chance": 0.05 }
     ] },
     { "id": "drone_industrial", "itens": [
-      { "item": "sucata_metal", "chance": 0.8, "min": 1, "max": 3 },
-      { "item": "bico_macarico", "chance": 0.3 },
-      { "item": "celula_energia", "chance": 0.25 }
+      { "item": "sucata_cromo", "chance": 0.8, "min": 1, "max": 3 },
+      { "item": "celula_energia", "chance": 0.35 },
+      { "item": "botas_magneticas", "chance": 0.04 }
     ] },
     { "id": "bioluminescente", "itens": [
-      { "item": "seiva_luminosa", "chance": 0.8, "min": 1, "max": 2 },
-      { "item": "fragmento_runico", "chance": 0.25 }
+      { "item": "cristal_arcano", "chance": 0.7, "min": 1, "max": 2 },
+      { "item": "elixir_arcano", "chance": 0.15 }
     ] },
     { "id": "druida", "itens": [
-      { "item": "fragmento_runico", "chance": 0.6, "min": 1, "max": 2 },
-      { "item": "implante_clandestino", "chance": 0.3 },
-      { "item": "seiva_luminosa", "chance": 0.4 }
+      { "item": "cristal_arcano", "chance": 0.6, "min": 1, "max": 2 },
+      { "item": "elixir_arcano", "chance": 0.3 },
+      { "item": "manto_bosque", "chance": 0.06 },
+      { "item": "implante_reflexo", "chance": 0.03 }
     ] },
     { "id": "guardiao", "itens": [
-      { "item": "musgo_ancestral", "chance": 0.85, "min": 1, "max": 3 },
-      { "item": "fragmento_runico", "chance": 0.5, "min": 1, "max": 2 },
-      { "item": "nucleo_guardiao", "chance": 0.1 }
+      { "item": "cristal_arcano", "chance": 0.85, "min": 2, "max": 3 },
+      { "item": "elixir_arcano", "chance": 0.4 },
+      { "item": "martelo_runico", "chance": 0.08 },
+      { "item": "amuleto_runa_neon", "chance": 0.05 }
     ] }
-  ],
-  "nomes": {
-    "sucata_metal": "Sucata de Metal",
-    "lente_optica": "Lente Óptica",
-    "celula_energia": "Célula de Energia",
-    "chip_corrompido": "Chip Corrompido",
-    "essencia_neon": "Essência de Neon",
-    "fragmento_runico": "Fragmento Rúnico",
-    "engrenagem_pesada": "Engrenagem Pesada",
-    "casca_ferrugem": "Casca de Ferrugem",
-    "garra_mutante": "Garra Mutante",
-    "estimulante_toxico": "Estimulante Tóxico",
-    "bico_macarico": "Bico de Maçarico",
-    "seiva_luminosa": "Seiva Luminosa",
-    "implante_clandestino": "Implante Clandestino",
-    "musgo_ancestral": "Musgo Ancestral",
-    "nucleo_guardiao": "Núcleo do Guardião"
-  }
+  ]
 }

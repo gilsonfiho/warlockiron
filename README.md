@@ -99,9 +99,9 @@ Dano final = dano da arma x (1 + (força - 5) x `bonus_forca`) x multiplicador d
 Criaturas e máquinas do mundo aberto (`src/backend/mob`, sem raylib), sempre hostis ao jogador de qualquer raça. Usam a mesma IA dos NPCs hostis: patrulham ou vagam, percebem o jogador, perseguem, atacam e voltam.
 
 - `assets/data/mobs.json`: `mobs` (nome, descrição, `tipo` `criatura_magica`/`drone`/`robo`/`mutante`, distrito, nível, raça base, modelo e animações opcionais, escala, tinta, vida, dano, arma, comportamento, `percepcao`, `agressivo`, `xp` e tabela de `drops`), `areas` (distrito, mobs sorteados por peso, `max` ao mesmo tempo e `respawn` em segundos) e `regras` (quanto cada nível soma em vida e dano, tempo que o corpo fica no chão e distância mínima do jogador e do ponto de partida para nascer).
-- `assets/data/drops.json`: tabelas de saque; cada item rola a própria chance e uma quantidade entre `min` e `max`.
+- `assets/data/drops.json`: tabelas de saque com ids de `itens.json`; cada item rola a própria chance e uma quantidade entre `min` e `max`.
 
-Derrotar um mob soma o XP ao jogador (`Entity::xp`, até a progressão da #18) e sorteia o saque, mostrados na tela. Há 9 mobs, 3 por distrito, do nível 2 ao 8.
+Derrotar um mob dá o `xp` dele ajustado pela diferença de nível (regras de abate em `progressao.json`) e põe o saque direto no inventário; os dois aparecem na tela. Há 9 mobs, 3 por distrito, do nível 2 ao 8.
 
 ## Como adicionar NPCs e diálogos
 

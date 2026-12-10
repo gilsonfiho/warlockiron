@@ -10,15 +10,16 @@
 
 namespace warlock {
 
-// Recompensa de um mob derrotado: XP (já somado ao jogador que matou) e o
-// saque sorteado. O Game mostra; o inventário (issue #8) guarda os itens.
+// Recompensa de um mob derrotado: XP (já ajustado pela diferença de nível com
+// quem matou) e o saque sorteado. O Game soma o XP na progressão e põe os
+// itens no inventário.
 struct MobReward {
     std::string mob;
     std::string nome;
     int nivel = 1;
     EntityId matador = kInvalidEntity;
     int xp = 0;
-    std::vector<ItemStack> itens;
+    std::vector<DropRoll> itens;
     Vec3 pos;
 };
 
@@ -62,8 +63,8 @@ public:
     // Chamar no passo fixo, depois do CombatSystem::update.
     void update(World& world, NpcSystem& npcs, float dt);
 
-    // Morte vinda do CombatSystem (onKill ou eventos). Se for mob, soma o XP ao
-    // matador e sorteia o saque. Retorna true se era um mob.
+    // Morte vinda do CombatSystem (onKill ou eventos). Se for mob, calcula o XP
+    // e sorteia o saque. Retorna true se era um mob.
     bool onDeath(World& world, const CombatEvent& ev);
 
     std::vector<MobReward> takeRewards();
