@@ -119,7 +119,7 @@ private:
     bool cityBuilt_ = false;
     fe::Environment env_;
     fe::CityRenderer cityRenderer_;
-    fe::InspectCamera inspectCam_;  // depuração: F3 (voo livre) ou WARLOCK_CAM
+    fe::InspectCamera inspectCam_;  // depuração: F4 (voo livre) ou WARLOCK_CAM
     Camera3D inspectView_{};
     bool inspecting_ = false;
     bool showColliders_ = false;
