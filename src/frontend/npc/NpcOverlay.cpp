@@ -111,26 +111,4 @@ void NpcOverlay::drawPrompt(const Font& font, const Camera3D& cam, const World& 
     DrawCircleV(sp, 4.0f, fade(Color{0, 230, 255, 255}, pulse));
 }
 
-void drawCharacterPlaceholder(const Entity& e, const RaceRegistry& racas, float tempo) {
-    const RaceDef* r = racas.find(e.racaId);
-    Color cor = r ? Color{r->cor[0], r->cor[1], r->cor[2], 255} : LIGHTGRAY;
-    const bool holograma = r && e.racaId == "ia_holografica";
-    if (holograma) cor.a = static_cast<unsigned char>(150 + 60 * std::sin(tempo * 6.0f + static_cast<float>(e.id)));
-    const float raio = e.raio;
-    const Vector3 base = toRl(e.pos);
-    const Vector3 pe{base.x, base.y + raio, base.z};
-    const Vector3 topo{base.x, base.y + e.altura - raio * 1.6f, base.z};
-    DrawCapsule(pe, topo, raio, 12, 6, cor);
-    // Cabeça e visor indicam para onde o personagem olha.
-    const Vector3 cabeca{base.x, base.y + e.altura - raio * 0.7f, base.z};
-    DrawSphereEx(cabeca, raio * 0.62f, 10, 10, cor);
-    const Vec3 f = directionFromYaw(e.yaw);
-    const Vector3 visor{cabeca.x + f.x * raio * 0.5f, cabeca.y, cabeca.z + f.z * raio * 0.5f};
-    DrawSphereEx(visor, raio * 0.28f, 8, 8, e.kind == EntityKind::Player ? Color{0, 230, 255, 255}
-                                                                           : Color{255, 46, 196, 255});
-    // Anel no chão
-    DrawCircle3D(Vector3{base.x, base.y + 0.02f, base.z}, raio * 1.6f, Vector3{1, 0, 0}, 90.0f,
-                 Color{cor.r, cor.g, cor.b, 110});
-}
-
 } // namespace warlock::fe
