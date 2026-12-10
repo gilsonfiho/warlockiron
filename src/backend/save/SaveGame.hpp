@@ -12,8 +12,11 @@ namespace warlock {
 class World;
 class FactionSystem;
 
+// Versão do formato do save. 1 = sem inventário; 2 = bloco "inventario".
+constexpr int kSaveVersao = 2;
+
 struct SaveData {
-    int versao = 1;
+    int versao = kSaveVersao;
     std::string nomeJogador;
     std::string racaId;
     std::string faccaoId;
@@ -26,7 +29,8 @@ struct SaveData {
     double tempoJogo = 0.0;
     std::string dataHora;     // ISO 8601, horário local
     Json relacoesFaccoes = Json::array();
-    Json extra = Json::object();  // espaço para sistemas futuros (missões, inventário)
+    Json inventario;              // Inventory::toJson(); nulo em saves da versão 1
+    Json extra = Json::object();  // espaço para sistemas futuros (missões)
 };
 
 Json saveToJson(const SaveData& s);
