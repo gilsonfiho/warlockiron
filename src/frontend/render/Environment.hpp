@@ -2,6 +2,7 @@
 
 #include <vector>
 
+#include "arcano/ArcanoDefs.hpp"
 #include "city/CityDefs.hpp"
 #include "city/CityLayout.hpp"
 #include "raylib.h"
@@ -50,6 +51,11 @@ public:
     void setEmissive(float e);
     void setWet(float w);
 
+    // [arcano] aurora mágica e faixa dourada no horizonte (desligada por padrão).
+    void setAurora(const AuroraDefs& aurora, bool ligada) {
+        aurora_ = aurora;
+        auroraOn_ = ligada && aurora.ativa;
+    }
     void drawSky(const Camera3D& cam) const;  // 2D, antes do BeginMode3D
     void drawRain(const Camera3D& cam) const; // dentro do modo 3D, depois do opaco
 
@@ -73,12 +79,15 @@ private:
     };
 
     void setLit(const char* nome, const void* valor, int tipo, int n = 1);
+    void drawAurora(const Camera3D& cam, int hy) const;  // [arcano]
 
     Shader lit_{};
     Shader opaque_{};
     Shader glow_{};
     bool loaded_ = false;
     AmbienceDefs amb_{};
+    AuroraDefs aurora_{};
+    bool auroraOn_ = false;
     Color fogColor_{26, 23, 51, 255};
     float fogDensity_ = 0.0115f;
     float time_ = 0.0f;

@@ -65,6 +65,14 @@ Todo conteúdo fica em `assets/data/*.json` e é carregado pelo backend. Modelos
 | `city/` | `CityRenderer`: cada `.glb` carregado uma vez, instâncias com culling por distância e frustum, chão em malhas com UV repetido, faixas de rua, letreiros com texto em `RenderTexture` (fonte `title.ttf`), halos e cones de luz. `InspectCamera`: câmera livre/orbital de depuração (F4) |
 | `ui/` | kit neon (`UiKit`: cores, fontes, painéis chanfrados, texto com brilho), `Widgets` (lista de menu, slider, sons sintetizados), `ScreenBlur`, `NameField`, `MainMenu`, `OptionsMenu`, `CharacterCreation`, `PauseMenu`, `Hud` e `Minimap` |
 
+### Camada arcana
+
+- Backend (`src/backend/arcano/`): `ArcanoDefs` lê `assets/data/arcano.json` (cores, parâmetros por distrito, aura, aurora, desempenho); `generateGlyphs(n, seed)` inventa os traços dos glifos rúnicos; `generateArcano(city, defs, seed)` devolve `ArcanoLayout` com `RuneCircle` (cruzamentos e praças livres de colisão), `FloatingGlyph` (ao lado de letreiros e em fachadas), `Crystal` e `Portal`. Determinístico pelo seed e testado em `tests/test_arcano.cpp`. `ArcanoDefs::auraFor(raca, campoAura, cor)` decide a aura de um NPC: `"aura": "arcana"` liga, `"nenhuma"` desliga, vazio usa `aura.racas` (padrão: elfo e ia_holografica).
+- Frontend (`src/frontend/arcano/`): `ArcanoTextures` rasteriza o atlas de glifos e os anéis de runas na CPU (sem fontes nem imagens); `ArcaneParticles` é um pool fixo de billboards aditivos (vagalumes, poeira, faíscas, aura, espirais); `ArcanoRenderer` desenha cristais (malha facetada procedural) e anéis de portal com o shader iluminado, e runas, glifos, vórtices (shader próprio) e partículas em passe aditivo. Tudo com culling e fade por distância. Cristais e portais viram luzes dinâmicas via `Environment::pushDynamicLight` (no máximo `desempenho.max_luzes` por frame).
+- `Environment::setAurora` liga a aurora e a faixa dourada do céu (`drawSky`).
+- Ordem no frame (em `Game::drawCityScene`): `pushLights` antes de `env.beginFrame`; `drawSolid` depois da cidade; `drawGlow` depois dos personagens e antes da chuva.
+- Depuração: `WARLOCK_ARCANO=0` desliga a camada; `WARLOCK_DEBUG_BENCH=1` tira o vsync e, junto com `WARLOCK_DEBUG_SHOT`, grava `<print>.txt` com o tempo médio de frame.
+
 ### Contrato da cidade
 
 ```cpp

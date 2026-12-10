@@ -10,7 +10,7 @@
       "falas": { "amigavel": "Ei, cliente premium! Chegou implante novo.", "neutro": "Implantes, chips, garantia de três dias.", "hostil": "Sem crédito, sem conversa." }
     },
     {
-      "id": "mira_santos", "nome": "Mira Santos", "raca": "humano", "faccao": "cidadaos",
+      "id": "mira_santos", "nome": "Mira Santos", "raca": "humano", "faccao": "cidadaos", "aura": "arcana",
       "distrito": "centro_neon", "comportamento": "vagando",
       "descricao": "Detetive particular sem licença. Anda pela chuva ouvindo o que ninguém devia dizer.",
       "parametros": { "raio": 7, "espera": [3, 6], "ritmo": 0.45 },
