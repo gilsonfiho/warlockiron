@@ -11,6 +11,12 @@
 - IA hostil que persegue, ataca e volta para casa; barra de vida do alvo, números de dano e animações de golpe, dano e morte.
 - Mobs do mundo aberto: 9 criaturas e máquinas (3 por distrito, níveis 2 a 8) em `assets/data/mobs.json`, spawn por área com limite, respawn longe do jogador, XP e saque sorteado de `assets/data/drops.json`, selo de nível e barra de vida (#17).
 
+### Corrigido
+- Elfo, anão e orc agora entram no jogo iguais à prévia da criação: cabelo, orelhas, barba, presas, tiara e avental sumiam porque a raylib lia uma cor de vértice transparente nessas peças.
+
+### Alterado
+- Orelhas de elfo e orc esculpidas a partir da orelha real (sem a ponta geométrica) e rosto próprio por raça: elfo de mandíbula fina e nariz estreito, orc de mandíbula larga, arco da sobrancelha e nariz largo, anão de nariz grande.
+
 ## [0.1.0] - 2026-12-10
 
 Primeira versão jogável (MVP offline).

@@ -127,6 +127,25 @@ int CharacterRenderer::loadAsset(const std::string& path) {
         UnloadModel(a.model);
         return -1;
     }
+    // A raylib grava COLOR_1 por cima de COLOR_0. Peças criadas por script (cabelo,
+    // orelhas, barba, acessórios) podem trazer cor (0,0,0,0) ali, e o shader da
+    // cidade recorta alfa < 0.5: essas peças sumiam no jogo. Vértice transparente
+    // vira branco opaco (não tinge a textura).
+    for (int mi = 0; mi < a.model.meshCount; ++mi) {
+        Mesh& mesh = a.model.meshes[mi];
+        if (!mesh.colors) continue;
+        bool mudou = false;
+        for (int v = 0; v < mesh.vertexCount; ++v) {
+            unsigned char* c = mesh.colors + v * 4;
+            if (c[3] < 128) {
+                c[0] = c[1] = c[2] = c[3] = 255;
+                mudou = true;
+            }
+        }
+        if (mudou && mesh.vboId && mesh.vboId[3] > 0) {
+            rlUpdateVertexBuffer(mesh.vboId[3], mesh.colors, mesh.vertexCount * 4, 0);
+        }
+    }
     a.anims = LoadModelAnimations(path.c_str(), &a.animCount);
     for (int i = 0; i < a.model.materialCount; ++i) {
         a.originalShaders.push_back(a.model.materials[i].shader);
