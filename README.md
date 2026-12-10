@@ -203,6 +203,7 @@ As teclas ficam centralizadas em `KeyBindings` (`src/frontend/input/PlayerInput.
    - Linux: `WarlockIron-<versão>-linux-x64.zip`
 2. Descompacte em qualquer pasta (o executável precisa da pasta `assets/` ao lado).
 3. Rode `warlockiron.exe` no Windows ou `./warlockiron` no Linux.
+   - No Linux o jogo usa X11, OpenGL e ALSA do sistema. Se faltar alguma, instale (Debian/Ubuntu): `sudo apt install libx11-6 libxrandr2 libxinerama1 libxcursor1 libxi6 libgl1 libasound2`.
 
 O jogo abre no menu principal: **Novo jogo** leva à criação de personagem (nome e raça, com prévia 3D girável). O progresso fica em `%APPDATA%\WarlockIron\save.json` no Windows e em `~/.local/share/warlockiron` no Linux.
 

@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
 
 project(WarlockIron
-    VERSION 0.2.0
+    VERSION 0.2.1
     DESCRIPTION "RPG cyberpunk multi raças"
     LANGUAGES C CXX)
 
@@ -90,9 +90,12 @@ endif()
 # ---------------------------------------------------------------------------
 # Pacote: zip com executável + assets (cmake --build build --target package)
 # ---------------------------------------------------------------------------
-install(TARGETS warlockiron RUNTIME DESTINATION .)
-install(DIRECTORY assets DESTINATION .)
-install(FILES README.md DESTINATION .)
+# Só o componente "jogo" entra no zip: as regras de install da raylib
+# (include/, lib/, cmake/, pkgconfig) ficam de fora.
+install(TARGETS warlockiron RUNTIME DESTINATION . COMPONENT jogo)
+install(DIRECTORY assets DESTINATION . COMPONENT jogo)
+install(FILES README.md DESTINATION . COMPONENT jogo)
+set(CPACK_COMPONENTS_ALL jogo)
 set(CPACK_GENERATOR ZIP)
 set(CPACK_PACKAGE_NAME "WarlockIron")
 set(CPACK_PACKAGE_VERSION ${PROJECT_VERSION})
