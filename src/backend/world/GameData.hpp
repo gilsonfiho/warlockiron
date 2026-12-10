@@ -5,6 +5,7 @@
 
 #include "city/CityDefs.hpp"
 #include "faction/Faction.hpp"
+#include "item/Item.hpp"
 #include "race/Race.hpp"
 
 namespace warlock {
@@ -16,6 +17,7 @@ struct GameData {
     RaceRegistry racas;
     FactionSystem faccoes;
     CityDefs cidade;  // distritos.json, modelos_cidade.json e mundo.json
+    ItemRegistry itens;  // itens.json (itens e configuração do inventário)
 
     // Carrega tudo de <assetsDir>/data. Erros não fatais vão para warnings.
     bool loadAll(const std::string& assetsDirPath, std::vector<std::string>* errors = nullptr);
