@@ -101,6 +101,22 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
             if (errors) errors->push_back("veiculos.json: distrito inexistente: " + d.distrito);
         }
     }
+    // [lore] cânone: ids citados precisam existir nos outros arquivos
+    err.clear();
+    if (!lore.loadFromFile(dataPath("lore.json"), &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
+    for (const LoreEntry& e : lore.entries()) {
+        const bool existe = e.ref == LoreRef::Raca ? racas.find(e.refId) != nullptr
+                            : e.ref == LoreRef::Faccao ? faccoes.find(e.refId) != nullptr
+                            : e.ref == LoreRef::Distrito ? cidade.findDistrict(e.refId) != nullptr
+                                                          : true;
+        if (!existe) {
+            ok = false;
+            if (errors) errors->push_back("lore.json: '" + e.id + "' aponta para id inexistente: " + e.refId);
+        }
+    }
     return ok;
 }
 

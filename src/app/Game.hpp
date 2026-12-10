@@ -88,7 +88,8 @@ private:
     // [jogabilidade]
     void loadContent();       // dados, modelos, iluminação, NPCs e diálogos
     void readDebugEnv();
-    void spawnPlayer(const std::string& nome, const std::string& raca, const Vec3& pos, float yaw);
+    void spawnPlayer(std::string nome, std::string raca, Vec3 pos, float yaw);
+    void setupPlayerCamera();  // câmera atrás do jogador já criado
 
     // [cidade]
     void buildWorld(uint64_t seed);  // gera a cidade (se o seed mudou) e repõe NPCs
@@ -229,6 +230,7 @@ private:
     AbilitySystem habilidades_;   // [habilidades] habilidades de raça (teclas 1 a 4)
     fe::AbilityFx habilidadeFx_;  // [habilidades] efeitos visuais
     int habilidadePedida_ = -1;   // tecla lida no frame, aplicada no passo fixo
+    std::vector<Placement> estacionados_;  // [pilotar] carros parados da cidade (viram veículos)
     TrafficSystem traffic_;            // [veiculos] tráfego ambiente
     // [pilotar] dirigir os veículos do tráfego (F entra/sai)
     RideSeat conduzindo_;              // o que o jogador está pilotando

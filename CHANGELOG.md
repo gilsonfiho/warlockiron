@@ -2,6 +2,22 @@
 
 ## [Não lançado]
 
+## [0.2.1] - 2026-12-10
+
+Correções e lore depois da 0.2.0.
+
+### Corrigido
+- Continuar restaura a raça, a roupa e a arma do personagem salvo (antes voltava com a aparência padrão).
+- Zip do Linux leva só o jogo (executável, `assets/` e README), sem os `include/` e `lib/` da raylib.
+- Carros estacionados no meio-fio agora são veículos de verdade: F entra e dá para dirigir (antes eram só cenário). Novos tipos Utilitário Blindado e Esportivo Cromado em `veiculos.json` para os modelos que só existiam estacionados.
+
+### Alterado
+- Montarias mais cyberpunk: `pecas` no `montarias.json` recolore peças do modelo e as faz brilhar (óptica nos olhos, implante na testa, filetes neon no arreio, cascos de liga, crista de reator no raptor, chifres incandescentes no dragão). Corcel Cibernético com corpo de liga e crina de fibra óptica; Cavalo Baio virou Cavalo Baio Biônico.
+
+### Documentação
+- Lore canônica dos dois mundos e da Convergência pelos portais (#45).
+- README reescrito com a história do Nexo, imagens do jogo e as bibliotecas de sistema necessárias no Linux.
+
 ## [0.2.0] - 2026-12-10
 
 Combate, progressão, inventário, mobs, habilidades, veículos e montarias.

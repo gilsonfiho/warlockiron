@@ -85,7 +85,37 @@ void drawMobIcon(const MobDef& m, Rectangle r, float alpha, float t) {
     }
 }
 
-const char* nomeCategoria(GlossaryCategory c) { return c == GlossaryCategory::Mobs ? "MOBS" : "ITENS"; }
+const char* nomeCategoria(GlossaryCategory c) {
+    if (c == GlossaryCategory::Cronicas) return "CRÔNICAS";
+    return c == GlossaryCategory::Mobs ? "MOBS" : "ITENS";
+}
+
+// [lore] Cor e ícone das crônicas pelo lado do cânone.
+Color loreColor(const std::string& lado) {
+    if (lado == "tecnologico") return cor::Ciano;
+    if (lado == "arcano") return cor::Violeta;
+    return cor::Ambar;
+}
+
+void drawLoreIcon(const std::string& lado, Rectangle r, float t) {
+    const Color c = loreColor(lado);
+    const float cx = r.x + r.width * 0.5f;
+    const float cy = r.y + r.height * 0.5f;
+    const float k = std::min(r.width, r.height) * 0.5f;
+    const float g = t * 30.0f;
+    DrawRing(Vector2{cx, cy}, 0.72f * k, 0.8f * k, g, g + 360.0f, 40, withAlpha(c, 0.9f));
+    if (lado == "tecnologico") {
+        DrawRectangleLinesEx(Rectangle{cx - 0.34f * k, cy - 0.34f * k, 0.68f * k, 0.68f * k}, 0.08f * k, c);
+        DrawCircleV(Vector2{cx, cy}, 0.12f * k, c);
+    } else if (lado == "arcano") {
+        DrawPoly(Vector2{cx, cy}, 3, 0.42f * k, -g, withAlpha(c, 0.85f));
+        DrawPolyLinesEx(Vector2{cx, cy}, 3, 0.42f * k, 180.0f - g, 0.07f * k, c);
+    } else {
+        DrawCircleV(Vector2{cx - 0.18f * k, cy}, 0.3f * k, withAlpha(cor::Ciano, 0.7f));
+        DrawCircleV(Vector2{cx + 0.18f * k, cy}, 0.3f * k, withAlpha(cor::Violeta, 0.7f));
+        DrawCircleV(Vector2{cx, cy}, 0.1f * k, c);
+    }
+}
 } // namespace
 
 void GlossaryScreen::enter() {
@@ -105,8 +135,9 @@ GlossaryScreen::Layout GlossaryScreen::layout() const {
     const float y = l.painel.y;
     l.abaInventario = Rectangle{x + 30 * s, y + 24 * s, 190 * s, 40 * s};
     l.abaGlossario = Rectangle{x + 230 * s, y + 24 * s, 190 * s, 40 * s};
-    l.abaMobs = Rectangle{x + 30 * s, y + 96 * s, 170 * s, 34 * s};
-    l.abaItens = Rectangle{x + 210 * s, y + 96 * s, 170 * s, 34 * s};
+    l.abaMobs = Rectangle{x + 30 * s, y + 96 * s, 110 * s, 34 * s};
+    l.abaItens = Rectangle{x + 150 * s, y + 96 * s, 110 * s, 34 * s};
+    l.abaCronicas = Rectangle{x + 270 * s, y + 96 * s, 110 * s, 34 * s};
     l.busca = Rectangle{x + 30 * s, y + 140 * s, 350 * s, 36 * s};
     l.lista = Rectangle{x + 30 * s, y + 188 * s, 350 * s, H - 188 * s - 64 * s};
     l.detalhe = Rectangle{x + 400 * s, y + 96 * s, W - 430 * s, H - 96 * s - 64 * s};
@@ -136,6 +167,7 @@ GlossaryScreen::Action GlossaryScreen::update(float dt, const Context& c, const 
         digitando_ = CheckCollisionPointRec(mouse, l.busca);
         if (CheckCollisionPointRec(mouse, l.abaMobs)) cat_ = GlossaryCategory::Mobs;
         if (CheckCollisionPointRec(mouse, l.abaItens)) cat_ = GlossaryCategory::Itens;
+        if (CheckCollisionPointRec(mouse, l.abaCronicas)) cat_ = GlossaryCategory::Cronicas;
     }
 
     if (digitando_) {
@@ -155,9 +187,10 @@ GlossaryScreen::Action GlossaryScreen::update(float dt, const Context& c, const 
         if (IsKeyPressed(KEY_I)) return Action{Action::Tipo::Fechar};
         if (IsKeyPressed(KEY_G)) return Action{Action::Tipo::Inventario};
         if (IsKeyPressed(KEY_F) || IsKeyPressed(KEY_SLASH)) digitando_ = true;
-        if (IsKeyPressed(KEY_TAB) || keyPressedAny({KEY_LEFT, KEY_RIGHT, KEY_A, KEY_D})) {
-            cat_ = cat_ == GlossaryCategory::Mobs ? GlossaryCategory::Itens : GlossaryCategory::Mobs;
-        }
+        // Mobs -> Itens -> Crônicas (Tab, direita, D); esquerda/A volta.
+        const int c = static_cast<int>(cat_);
+        if (IsKeyPressed(KEY_TAB) || keyPressedAny({KEY_RIGHT, KEY_D})) cat_ = static_cast<GlossaryCategory>((c + 1) % 3);
+        else if (keyPressedAny({KEY_LEFT, KEY_A})) cat_ = static_cast<GlossaryCategory>((c + 2) % 3);
         if (keyPressedAny({KEY_UP, KEY_W})) sel_ = std::max(0, sel_ - 1);
         if (keyPressedAny({KEY_DOWN, KEY_S})) sel_ = std::min(n - 1, sel_ + 1);
         if (keyPressedAny({KEY_PAGE_UP})) sel_ = std::max(0, sel_ - visibleRows(l));
@@ -230,10 +263,11 @@ void GlossaryScreen::draw(const Fonts& fonts, const Context& c) const {
                withAlpha(cor::Violeta, 0.3f));
 
     // Categorias com contador (por exemplo MOBS 3/5).
-    aba(l.abaMobs, std::string(nomeCategoria(GlossaryCategory::Mobs)) + "  " + std::to_string(kMobs) + "/" + std::to_string(tMobs),
-        cat_ == GlossaryCategory::Mobs, cor::Magenta, 16 * s);
-    aba(l.abaItens, std::string(nomeCategoria(GlossaryCategory::Itens)) + "  " + std::to_string(kItens) + "/" + std::to_string(tItens),
-        cat_ == GlossaryCategory::Itens, cor::Ciano, 16 * s);
+    aba(l.abaMobs, std::string(nomeCategoria(GlossaryCategory::Mobs)) + " " + std::to_string(kMobs) + "/" + std::to_string(tMobs),
+        cat_ == GlossaryCategory::Mobs, cor::Magenta, 14 * s);
+    aba(l.abaItens, std::string(nomeCategoria(GlossaryCategory::Itens)) + " " + std::to_string(kItens) + "/" + std::to_string(tItens),
+        cat_ == GlossaryCategory::Itens, cor::Ciano, 14 * s);
+    aba(l.abaCronicas, nomeCategoria(GlossaryCategory::Cronicas), cat_ == GlossaryCategory::Cronicas, cor::Ambar, 14 * s);
 
     // Caixa de busca.
     {
@@ -263,7 +297,10 @@ void GlossaryScreen::draw(const Fonts& fonts, const Context& c) const {
         fillChamfer(r, 6 * s, withAlpha(foco ? Color{30, 26, 64, 255} : Color{12, 14, 32, 255}, 0.9f));
         Color destaque = cor::Desabilitado;
         const Rectangle ic{r.x + 6 * s, r.y + 3 * s, r.height - 6 * s, r.height - 6 * s};
-        if (e.revelado && e.categoria == GlossaryCategory::Itens) {
+        if (e.categoria == GlossaryCategory::Cronicas) {
+            destaque = loreColor(e.lado);
+            drawLoreIcon(e.lado, ic, tempo_);
+        } else if (e.revelado && e.categoria == GlossaryCategory::Itens) {
             if (const ItemDef* d = data.itens.find(e.id)) {
                 destaque = rarityColor(d->raridade);
                 drawItemIcon(*d, ic, 1.0f);
@@ -298,7 +335,11 @@ void GlossaryScreen::draw(const Fonts& fonts, const Context& c) const {
         DrawRectangleRec(ic, withAlpha(Color{0, 0, 0, 255}, 0.35f));
         Color destaque = cor::Desabilitado;
         std::string sub;
-        if (!e.revelado) {
+        if (e.categoria == GlossaryCategory::Cronicas) {
+            destaque = loreColor(e.lado);
+            drawLoreIcon(e.lado, Rectangle{ic.x + 14 * s, ic.y + 14 * s, ic.width - 28 * s, ic.height - 28 * s}, tempo_);
+            sub = e.subtitulo;
+        } else if (!e.revelado) {
             textCentered(fonts.titulo, "?", ic.x + ic.width * 0.5f, ic.y + 30 * s, 90 * s, cor::Desabilitado);
         } else if (e.categoria == GlossaryCategory::Itens) {
             if (const ItemDef* it = data.itens.find(e.id)) {
@@ -342,7 +383,7 @@ void GlossaryScreen::draw(const Fonts& fonts, const Context& c) const {
     // Rodapé.
     float x = p.x + 30 * s;
     const float y = p.y + p.height - 44 * s;
-    const char* pares[][2] = {{"Tab", "mobs/itens"}, {"F", "buscar"}, {"G", "inventário"}, {"I/Esc", "fechar"}};
+    const char* pares[][2] = {{"Tab", "categorias"}, {"F", "buscar"}, {"G", "inventário"}, {"I/Esc", "fechar"}};
     for (const auto& par : pares) x += keyHint(fonts.texto, par[0], par[1], Vector2{x, y}, 16 * s, 1.0f) + 18 * s;
 }
 

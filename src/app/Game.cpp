@@ -253,12 +253,18 @@ void Game::loadContent() {
     for (const auto& e : erros) TraceLog(LOG_WARNING, "%s", e.c_str());
 }
 
-void Game::spawnPlayer(const std::string& nome, const std::string& raca, const Vec3& pos, float yaw) {
+// Recebe cópias de propósito: quem chama pode passar campos do jogador antigo,
+// que deixam de existir assim que ele sai do mundo (era o bug do Continuar).
+void Game::spawnPlayer(std::string nome, std::string raca, Vec3 pos, float yaw) {
     if (const Entity* old = world_.player()) {
         characters_.forget(old->id);
         world_.remove(old->id);
     }
     world_.spawnCharacter(nome, raca, EntityKind::Player, pos, yaw);
+    setupPlayerCamera();
+}
+
+void Game::setupPlayerCamera() {
     Entity* p = world_.player();
     if (!p) return;
     camera_.reset(*p);
@@ -297,6 +303,7 @@ void Game::buildWorld(uint64_t seed) {
     world_.reset(seed);
     if (!cityBuilt_ || city_.seed != seed) {
         city_ = generateCity(seed, data_.cidade);
+        estacionados_ = TrafficSystem::takeParked(city_, data_.veiculos);  // [pilotar] viram veículos
         env_.setStaticLights(&city_.luzes);
         cityRenderer_.unload();
         cityRenderer_.load(assetsDir_, city_, data_.cidade, env_);
@@ -305,7 +312,8 @@ void Game::buildWorld(uint64_t seed) {
         initArcano();      // [arcano] runas, cristais e portais do seed atual
     }
     city_.applyTo(world_);
-    traffic_.build(city_, data_.cidade, data_.veiculos, seed);  // [veiculos]
+    traffic_.build(city_, data_.cidade, data_.veiculos, seed, estacionados_);  // [veiculos]
+    if (debugLineup_) traffic_.clear();  // [montarias] prints da fila sem carros na frente
     trafficFx_.reset();
     inspecting_ = false;
     inspectView_ = camera_.camera();

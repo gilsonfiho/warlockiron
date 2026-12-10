@@ -187,9 +187,11 @@ bool Game::continueGame() {
     characters_.setShader(env_.litShader());
     montariasFx_.setShader(env_.litShader());  // [montarias]
     buildWorld(s->seedMundo);  // mesmo seed = mesma cidade
+    // applySave já cria o jogador com nome, raça e facção do save. Antes o jogador era
+    // recriado de novo com referências ao antigo (já removido): raça vazia = humano sem roupa.
     applySave(world_, *s, &data_.faccoes);
-    if (Entity* p = world_.player()) spawnPlayer(p->nome, p->racaId, p->pos, p->yaw);
-    if (Entity* p = world_.player()) {  // spawnPlayer recria: devolve nível, vida e energia do save
+    setupPlayerCamera();
+    if (Entity* p = world_.player()) {  // nível, inventário, vida e energia do save
         restoreProgress(*p, s->progresso, &data_);  // [progressao]
         glossario_.fromJson(s->extra.value("glossario", Json::object()));  // [glossario]
         loadInventory(s->inventario);  // [inventario] antes da vida: o equipamento muda a vida máxima
@@ -406,6 +408,8 @@ void Game::updateInterface(float dt) {
         openInventory();
         glossarioAberto_ = true;
         glossarioUi_.enter();
+        // [lore] WARLOCK_DEBUG_CRONICA=n abre a aba CRÔNICAS na entrada n.
+        if (const char* n = std::getenv("WARLOCK_DEBUG_CRONICA")) glossarioUi_.select(GlossaryCategory::Cronicas, std::atoi(n));
     }
     // Depuração: WARLOCK_DEBUG_SCREEN=pausa abre a pausa depois de um tempo.
     if (!debugScreenDone_ && debugScreen_ == "pausa" && elapsed_ > debugShotTime_ * 0.6f &&

@@ -1,14 +1,14 @@
 {
   "// nota": "Relações simétricas de -100 (guerra) a 100 (aliança). Pares ausentes valem 0 (neutro).",
   "faccoes": [
-    { "id": "conselho_neon", "nome": "Conselho Neon", "descricao": "Corporações que mandam no centro da metrópole." },
-    { "id": "circulo_elfico", "nome": "Círculo Élfico", "descricao": "Guardiões do Bosque Sintético." },
-    { "id": "cla_forja", "nome": "Clã da Forja", "descricao": "Engenheiros anões dos reatores e túneis." },
-    { "id": "horda_ferrugem", "nome": "Horda Ferrugem", "descricao": "Mercenários e mecânicos orcs." },
-    { "id": "uniao_sintetica", "nome": "União Sintética", "descricao": "Androides e robôs em busca de direitos." },
-    { "id": "rede_ia", "nome": "Rede", "descricao": "Coletivo de IAs holográficas." },
-    { "id": "cidadaos", "nome": "Cidadãos", "descricao": "Moradores comuns, sem bandeira." },
-    { "id": "criaturas", "nome": "Criaturas e Máquinas Selvagens", "descricao": "Mobs do mundo aberto: atacam qualquer um (regra fixa no combate, sem relações)." }
+    { "id": "conselho_neon", "nome": "Conselho Neon", "descricao": "Herdeiro das megacorporações de Vértice; governa o Nexo desde o Pacto." },
+    { "id": "circulo_elfico", "nome": "Círculo Élfico", "descricao": "Elfos de Valdúria que guardam o Bosque Sintético e os anais do Rito das Sete Luas." },
+    { "id": "cla_forja", "nome": "Clã da Forja", "descricao": "Engenheiros anões de Valdúria que mantêm os reatores de cristal e os túneis." },
+    { "id": "horda_ferrugem", "nome": "Horda Ferrugem", "descricao": "Mercenários orcs e mecânicos de todas as raças, sem bandeira de nenhum dos dois mundos." },
+    { "id": "uniao_sintetica", "nome": "União Sintética", "descricao": "Androides e robôs de Vértice, despertados pela mana, em busca de direitos." },
+    { "id": "rede_ia", "nome": "Rede", "descricao": "Coletivo de IAs holográficas: mentes de Vértice com corpo de magia de Valdúria." },
+    { "id": "cidadaos", "nome": "Cidadãos", "descricao": "Moradores comuns do Nexo, filhos e netos da Convergência." },
+    { "id": "criaturas", "nome": "Criaturas e Máquinas Selvagens", "descricao": "Criaturas mágicas e máquinas sem dono vindas dos portais: atacam qualquer um (regra fixa no combate, sem relações)." }
   ],
   "relacoes": [
     { "a": "conselho_neon", "b": "uniao_sintetica", "valor": -40 },

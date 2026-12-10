@@ -1,28 +1,226 @@
-# WarlockIron
+<h1 align="center">WARLOCKIRON</h1>
 
-RPG em terceira pessoa, no estilo MMORPG, numa metrópole cyberpunk onde convivem raças de fantasia (humanos, elfos, anões e orcs) e seres sintéticos (androides, robôs e IAs holográficas).
+<p align="center"><b>Neon e magia na mesma rua.</b><br>
+RPG de ação em terceira pessoa numa metrópole onde um mundo cyberpunk e um reino de magia medieval se fundiram.</p>
 
-Nesta fase o jogo roda 100% local e offline. A simulação (backend) é separada da renderização (frontend) para virar um servidor multiplayer no futuro sem reescrever a lógica.
+<p align="center">
+  <a href="https://github.com/gilsonfiho/warlockiron/releases"><img alt="Release" src="https://img.shields.io/github/v/release/gilsonfiho/warlockiron?label=vers%C3%A3o"></a>
+  <img alt="C++17" src="https://img.shields.io/badge/C%2B%2B-17-blue">
+  <img alt="raylib 5.5" src="https://img.shields.io/badge/raylib-5.5-black">
+  <img alt="Plataformas" src="https://img.shields.io/badge/Windows%20%7C%20Linux-x64-informational">
+</p>
 
-## Requisitos
+![A metrópole Nexo à noite, no Centro Neon](docs/images/cidade_neon.jpg)
 
-- Windows 10/11 x64 com Visual Studio 2022 Build Tools (workload "Desenvolvimento para desktop com C++"), ou Linux x64 com g++ 11+
-- CMake 3.20+ (Ninja no Linux)
-- Git
+Humanos, elfos, anões e orcs dividem as calçadas com androides, robôs e IAs feitas de luz. Os letreiros piscam em neon, os portais de vórtice ainda giram no meio das avenidas e chove sem parar. Você chega ao Nexo na noite em que os portais voltam a pulsar pela primeira vez em 42 anos.
 
-`tools/setup-windows.ps1` e `tools/setup-linux.sh` instalam tudo. As bibliotecas (raylib 5.5, nlohmann/json, doctest) são baixadas pelo CMake na primeira configuração.
+O jogo roda 100% offline e já pode ser jogado do começo ao fim do conteúdo atual. A simulação é separada da renderização para, no futuro, virar um servidor multiplayer sem reescrever a lógica.
 
-## Como compilar
+## Sumário
 
-Windows (PowerShell):
+- [A história](#a-história)
+- [Raças](#raças)
+- [Facções](#facções)
+- [Distritos do Nexo](#distritos-do-nexo)
+- [O que dá para fazer](#o-que-dá-para-fazer)
+- [Controles](#controles)
+- [Baixar e jogar](#baixar-e-jogar)
+- [Compilar](#compilar)
+- [Estrutura do repositório](#estrutura-do-repositório)
+- [Roadmap](#roadmap)
+- [Licenças e créditos](#licenças-e-créditos)
+
+## A história
+
+### Dois mundos
+
+**Vértice** era um planeta-cidade do ano 2219 do Calendário Corporativo, governado por megacorporações. IAs administravam o trânsito, a economia e a guerra. A ciência explicava tudo, e magia era coisa de jogo antigo.
+
+**Valdúria** vivia o ciclo 3412 da Era das Sete Luas: florestas ancestrais, fortalezas anãs nas montanhas, estepes de clãs orcs e dragões guardando as fronteiras do mundo. A magia corria nos rios.
+
+### A Convergência
+
+Numa única noite, há 42 anos, centenas de portais se abriram ao mesmo tempo e costuraram os dois mundos no mesmo lugar. Torres de vidro brotaram dentro de florestas, bosques caíram sobre avenidas, e povos que nunca tinham ouvido falar uns dos outros acordaram vizinhos. Seis das sete luas sumiram do céu e os grandes dragões desapareceram.
+
+Cada lado conta a noite à sua maneira. Os registros corporativos falam do **Projeto Limiar**, um acelerador de energia dimensional escondido sob o atual Centro Neon, que oficialmente tinha sido desligado uma semana antes. Os anais élficos falam do **Rito das Sete Luas**, conduzido por arquimagos para abrir um caminho para longe de uma ameaça que nunca nomearam. Qual dos dois causou o outro ainda é segredo.
+
+![Portal de vórtice no meio do cruzamento do Centro Neon](docs/images/portal_centro.jpg)
+
+### O Nexo
+
+A cidade que nasceu da fusão é o **Nexo**: uma metrópole vertical onde o sol não aparece desde a Convergência. Lá em cima só se vê uma aurora roxa e dourada que nunca se apaga. Vértice perdeu o céu limpo e a certeza de que o universo obedece só à física, mas ganhou a mana: cristais arcanos viraram baterias e as máquinas começaram a sonhar. Valdúria perdeu suas luas e florestas inteiras para o concreto, mas ganhou aço, eletricidade e uma cidade que nunca dorme.
+
+### Linha do tempo
+
+| Ano | Evento |
+|-----|--------|
+| -300 | Fim da Era dos Dragões em Valdúria; começam as Guerras Corporativas em Vértice |
+| -40 | A primeira IA livre recusa uma ordem e é apagada |
+| -12 | Projeto Limiar em Vértice; as sete luas começam a se alinhar em Valdúria |
+| **0** | **A Noite dos Portais**: os mundos se fundem onde hoje fica o Nexo |
+| 1 | Os Anos de Cinza: fome, apagões e guerra de rua |
+| 7 | O Pacto do Nexo funda a metrópole; as corporações viram o Conselho Neon |
+| 15 | Os anões aprendem a queimar cristais em reatores e fundam o Clã da Forja |
+| 23 | O Despertar Sintético: robôs expostos à mana ganham vontade própria |
+| 31 | IAs aprendem a se projetar em luz sólida; nasce a Rede |
+| 36 | Mercenários orcs e mecânicos formam a Horda Ferrugem |
+| **42** | **Os portais voltam a pulsar. É aqui que o jogador chega.** |
+
+O cânone completo fica em [`assets/data/lore.json`](assets/data/lore.json) e aparece no jogo na aba **Crônicas** do glossário.
+
+## Raças
+
+Sete raças jogáveis, cada uma com atributos, resistências e quatro habilidades próprias.
+
+| Raça | Origem | No Nexo |
+|------|--------|---------|
+| Humano | os dois mundos | Adaptáveis, dominam o comércio e as corporações |
+| Elfo | Valdúria | Salvaram a floresta enxertando fibra óptica nas árvores e carregam a suspeita da Convergência |
+| Anão | Valdúria | Juntaram runas e engenharia e mantêm os reatores que iluminam a cidade |
+| Orc | Valdúria | Sem estepe, viraram mercenários e mecânicos de rua |
+| Androide | Vértice | A mana lhes deu consciência; lutam por cidadania plena |
+| Robô | Vértice | Despertaram na Zona Industrial; falam pouco, mas votam na União Sintética |
+| IA Holográfica | os dois mundos | Luz sólida feita de cristal e magia élfica: só existem graças aos dois mundos |
+
+![Raças do Nexo lado a lado](docs/images/racas.jpg)
+
+| Criação de personagem | Magos e visuais das raças |
+|---|---|
+| ![Criação de personagem com prévia 3D](docs/images/criacao.jpg) | ![Visuais de magos](docs/images/magos.jpg) |
+
+## Facções
+
+- **Conselho Neon**: herdeiro das megacorporações de Vértice; governa o Nexo desde o Pacto e esconde os arquivos do Projeto Limiar.
+- **União Sintética**: androides e robôs que despertaram com a mana e exigem direitos.
+- **Círculo Élfico**: guardiões da última floresta de Valdúria e dos anais do Rito das Sete Luas.
+- **Clã da Forja**: anões que trocaram as montanhas pelos reatores de cristal.
+- **Horda Ferrugem**: mercenários orcs e mecânicos de todas as raças, sem bandeira.
+- **A Rede**: IAs de Vértice que só ganharam corpo com magia de Valdúria.
+- **Cidadãos**: a gente comum do Nexo, filhos e netos da Convergência.
+- **Criaturas**: seres mágicos e máquinas sem dono que vieram pelos portais.
+
+As relações entre facções decidem quem conversa com você e quem parte para a briga.
+
+![Diálogo com NPC no Centro Neon, com runas arcanas no chão](docs/images/dialogo_arcano.jpg)
+
+## Distritos do Nexo
+
+| Centro Neon | Zona Industrial | Bosque Sintético |
+|---|---|---|
+| ![Centro Neon](docs/images/cidade_neon.jpg) | ![Zona Industrial](docs/images/zona_industrial.jpg) | ![Bosque Sintético](docs/images/bosque_sintetico.jpg) |
+| O coração de Vértice que sobrou inteiro. Os portais mais antigos ficam aqui, e o Projeto Limiar funcionava debaixo dele. | Fábricas de Vértice reconstruídas pelas forjas anãs. Onde os robôs despertaram e a Horda Ferrugem nasceu. | O último pedaço da floresta de Valdúria, caído sobre a cidade. O distrito com mais portais e cristais. |
+
+## O que dá para fazer
+
+### Combate com combos
+
+Murro no clique esquerdo, chute no direito e voadora pulando. Emende golpes dentro da janela de tempo para soltar o direto, o gancho que atordoa, o chute giratório que pega todo mundo em volta ou o chute duplo. Dano, resistência e fraqueza dependem da arma, da raça e do tipo de dano (físico, energia ou arcano).
+
+![Chute giratório contra um drone vigia](docs/images/combate_combo.jpg)
+
+### Habilidades por raça
+
+Cada raça libera quatro habilidades conforme sobe de nível, nas teclas 1 a 4: Rajada Rúnica e Passo Feérico dos elfos, Martelo Sísmico do anão, Investida e Brado de Guerra do orc, Pulso EMP do robô, Lança de Fótons da IA holográfica e muitas outras.
+
+![HUD com a barra de habilidades](docs/images/habilidades.jpg)
+
+### XP, níveis e ficha
+
+Derrotar mobs e inimigos dá XP ajustado pela diferença de nível. A cada nível você ganha pontos para distribuir na ficha do personagem (tecla C).
+
+| Subida de nível | Ficha do personagem |
+|---|---|
+| ![Subida de nível](docs/images/nivel.jpg) | ![Ficha do personagem](docs/images/ficha.jpg) |
+
+### Mobs, saque e inventário
+
+Nove mobs (criaturas mágicas, drones, robôs e mutantes) espalhados pelos três distritos, do nível 2 ao 8. Cada um tem sua tabela de saque, e os itens vão direto para o inventário (tecla I), onde você equipa armas e usa consumíveis.
+
+![Inventário](docs/images/inventario.jpg)
+
+### Veículos e trânsito
+
+As ruas têm tráfego com semáforos. Chegue perto de um carro, parado ou estacionado, aperte F e saia dirigindo, com freio de mão, buzina e colisão.
+
+| Trânsito no Centro Neon | Dirigindo |
+|---|---|
+| ![Trânsito](docs/images/veiculos_trafego.jpg) | ![Dirigindo pela cidade](docs/images/dirigir.jpg) |
+
+![Frota de carros do Nexo](docs/images/carros.jpg)
+
+### Montarias
+
+Cavalo Baio Biônico, Raptor de Sela, Corcel Cibernético, Hipogrifo Dourado e Dragão Rubro, este de uma linhagem menor nascida de ovos achados nos escombros. As voadoras sobem com Espaço e descem com Ctrl. H monta e desmonta, N troca de montaria.
+
+| Montarias cyberpunk | A tropa completa |
+|---|---|
+| ![Montarias no Centro Neon](docs/images/montarias.jpg) | ![Grupo de montarias](docs/images/montarias_grupo.jpg) |
+
+### Glossário e Crônicas
+
+Tudo o que você encontra (raças, facções, mobs, itens) fica registrado no glossário. A aba **Crônicas** conta a história da Convergência e a linha do tempo do Nexo.
+
+![Aba Crônicas do glossário](docs/images/cronicas.jpg)
+
+### Cidade viva e áudio
+
+NPCs com rotinas (parados, vagando ou patrulhando), diálogos ramificados com escolhas que mudam a relação com as facções, chuva, chão molhado, letreiros neon, camada arcana com runas e cristais, trilha e efeitos sonoros com volume ajustável nas Opções.
+
+![NPCs de várias raças no Centro Neon](docs/images/npcs.jpg)
+
+## Controles
+
+| Ação | Teclado e mouse | Gamepad |
+|------|-----------------|---------|
+| Mover | W A S D ou setas | analógico esquerdo |
+| Correr (gasta energia) | Shift | clicar o analógico esquerdo ou LB |
+| Pular | Espaço | A |
+| Murro / chute | botão esquerdo / botão direito | X / Y |
+| Voadora | pular + botão direito | |
+| Habilidades | 1, 2, 3, 4 | |
+| Girar a câmera / zoom | mouse / roda do mouse | analógico direito |
+| Soltar o cursor | segurar Alt | |
+| Falar com NPC | E | |
+| Escolher opção do diálogo | 1-9, setas + Enter ou mouse | |
+| Inventário | I | |
+| Glossário (dentro do inventário) | G | |
+| Ficha do personagem | C | |
+| Entrar / sair de um veículo | F | |
+| Dirigir: acelerar, frear e ré / virar | W e S / A e D | RT e LT / analógico esquerdo |
+| Freio de mão / buzina | Espaço / H | B |
+| Montar / desmontar | H | |
+| Trocar de montaria | N | |
+| Voar: subir / descer | Espaço / Ctrl | |
+| Pausa e menus | Esc | |
+| Mostrar FPS | F3 | |
+
+As teclas ficam centralizadas em `KeyBindings` (`src/frontend/input/PlayerInput.hpp`).
+
+## Baixar e jogar
+
+1. Abra a página de [Releases](https://github.com/gilsonfiho/warlockiron/releases) e baixe o zip mais recente:
+   - Windows: `WarlockIron-<versão>-windows-x64.zip`
+   - Linux: `WarlockIron-<versão>-linux-x64.zip`
+2. Descompacte em qualquer pasta (o executável precisa da pasta `assets/` ao lado).
+3. Rode `warlockiron.exe` no Windows ou `./warlockiron` no Linux.
+   - No Linux o jogo usa X11, OpenGL e ALSA do sistema. Se faltar alguma, instale (Debian/Ubuntu): `sudo apt install libx11-6 libxrandr2 libxinerama1 libxcursor1 libxi6 libgl1 libasound2`.
+
+O jogo abre no menu principal: **Novo jogo** leva à criação de personagem (nome e raça, com prévia 3D girável). O progresso fica em `%APPDATA%\WarlockIron\save.json` no Windows e em `~/.local/share/warlockiron` no Linux.
+
+![Menu principal](docs/images/menu.jpg)
+
+## Compilar
+
+Requisitos: Windows 10/11 x64 com Visual Studio 2022 Build Tools (C++) ou Linux x64 com g++ 11+, CMake 3.20+ (Ninja no Linux) e Git. `tools/setup-windows.ps1` e `tools/setup-linux.sh` instalam tudo. As bibliotecas (raylib 5.5, nlohmann/json, doctest) são baixadas pelo CMake na primeira configuração.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools\build.ps1
+# Windows
+powershell -ExecutionPolicy Bypass -File tools\build.ps1          # compila e testa
+powershell -ExecutionPolicy Bypass -File tools\build.ps1 -Package # gera o zip
 ```
 
-Linux:
-
 ```bash
+# Linux
 tools/build.sh
 ```
 
@@ -34,202 +232,44 @@ cmake --build build/windows --config Release
 ctest --test-dir build/windows -C Release
 ```
 
-## Como rodar
+O executável fica em `build/windows/Release/warlockiron.exe` (Linux: `build/linux/warlockiron`), com `assets/` copiada ao lado.
 
-O executável fica em `build/windows/Release/warlockiron.exe` (Linux: `build/linux/warlockiron`), com a pasta `assets/` copiada ao lado. Para distribuir, gere o zip com `tools\build.ps1 -Package`.
+Para editar conteúdo (cidade, NPCs, diálogos, combate, mobs) e usar as variáveis de depuração que geram prints automáticos, veja o [guia técnico](docs/MODDING.md).
 
-## Controles
-
-| Ação | Teclado e mouse | Gamepad |
-|------|-----------------|---------|
-| Mover (relativo à câmera) | W A S D ou setas | analógico esquerdo |
-| Correr (gasta energia) | Shift | clicar o analógico esquerdo ou LB |
-| Pular | Espaço | A |
-| Atacar (corpo a corpo, na direção da câmera) | botão esquerdo do mouse | X |
-| Girar a câmera | mouse (cursor travado) | analógico direito |
-| Zoom | roda do mouse | |
-| Soltar o cursor | segurar Alt | |
-| Falar com NPC / pular a digitação | E | |
-| Entrar / sair de um veículo | F (perto do veículo) | |
-| Dirigir: acelerar, frear e ré / virar | W e S / A e D (ou setas) | RT e LT / analógico esquerdo |
-| Freio de mão / buzina | Espaço / H | B |
-| Escolher opção do diálogo | 1-9, setas + Enter ou mouse | |
-| Pausar / voltar (menus) / sair do diálogo | Esc | |
-| Navegar nos menus | setas + Enter ou mouse | |
-| Mostrar FPS | F3 | |
-| Mostrar caixas de colisão (depuração) | F2 | |
-| Câmera livre de inspeção (depuração): botão direito + mouse olha, WASD anda, Q/E sobe e desce, Tab alterna para órbita | F4 | |
-
-O jogo abre no menu principal (Novo jogo, Continuar, Opções, Sair). Novo jogo leva à criação de personagem (nome e raça, com prévia 3D girável). No jogo, Esc abre a pausa (Continuar, Salvar jogo, Opções, Menu principal, Sair). O cursor fica livre nos menus e travado durante o jogo.
-
-## Save e configurações
-
-- Save: `%APPDATA%\WarlockIron\save.json` no Windows (`$XDG_DATA_HOME/warlockiron` ou `~/.local/share/warlockiron` no Linux). Se a pasta não puder ser criada, usa `saves/` ao lado do executável.
-- Configurações (volume, sensibilidade do mouse, tela cheia, mostrar FPS): `config.json` na mesma pasta, gravado ao sair das Opções.
-- O save guarda seed da cidade, posição, raça, nome, vida, energia, distrito e flags de diálogo. O jogo salva ao escolher "Salvar jogo", ao voltar ao menu e ao fechar.
-
-As teclas ficam centralizadas em `KeyBindings` (`src/frontend/input/PlayerInput.hpp`).
-
-## Variáveis de depuração
-
-Úteis para gerar prints sem interação: `WARLOCK_DEBUG_SHOT=arquivo.png` salva um print e fecha (`WARLOCK_DEBUG_SHOT_TIME` em segundos, padrão 4), `WARLOCK_DEBUG_RACE=<id>` escolhe a raça inicial, `WARLOCK_DEBUG_WALK=1` anda e corre sozinho (`2` também pula), `WARLOCK_DEBUG_YAW` e `WARLOCK_DEBUG_DIST` posicionam a câmera, `WARLOCK_DEBUG_NPC=<id>` põe o jogador diante de um NPC e `WARLOCK_DEBUG_DIALOGO=1` já abre a conversa com ele, `WARLOCK_DEBUG_COMBATE=1` leva o jogador ao NPC hostil mais próximo e golpeia sozinho, `WARLOCK_DEBUG_MOB=<id>` faz o mesmo com um mob (`1` = qualquer mob) e `WARLOCK_DEBUG_HABILIDADE=N` usa a habilidade da tecla N a cada 2 s. `WARLOCK_CAM=px,py,pz,tx,ty,tz` fixa uma câmera de inspeção (posição e alvo) para prints da cidade. `WARLOCK_DEBUG_SCREEN=menu|criacao|jogo|pausa|opcoes` abre direto numa tela (o padrão é o menu; as variáveis de jogador acima levam ao jogo) e `WARLOCK_SAVE_DIR=<pasta>` troca a pasta de save e configurações.
-
-## Editar a cidade
-
-Tudo é JSON em `assets/data` (copiado para o lado do executável a cada build; para testar sem recompilar, edite a cópia em `build/windows/Release/assets/data`):
-
-- `mundo.json`: `seed` da cidade (mesmo seed = mesma cidade), tamanho da grade (`quarteiroes_x/z`, `tamanho_quarteirao`, `largura_rua`, `largura_calcada`), ordem e fração dos distritos de oeste para leste, e o `ambiente` (cores do céu e da névoa, densidade da névoa, luz ambiente e da lua, intensidade da chuva, quão molhado fica o chão).
-- `distritos.json`: um bloco por distrito com `nome`, `descricao`, `paleta.neon` (cores em hex dos letreiros), `paleta.luz_rua`, texturas do chão, estilo de lote (`pequenos`, `medios` ou `parque`), `densidade`, faixa de `altura`, listas de modelos com peso (`predios`, `props_calcada`, `props_lote`, `arvores`, `carros`), poste e espaçamento, e `letreiros` (`chance`, `max_por_predio`, faixa de altura e a lista `textos`). Para trocar os nomes das lojas e bares, edite `letreiros.textos`.
-- `modelos_cidade.json`: catálogo de modelos (arquivo `.glb`, categoria, escala, caixa do modelo e, opcionalmente, caixa de colisão própria e pontos de luz). Um modelo novo entra aqui e depois nas listas de um distrito.
-
-Os IDs `centro_neon`, `zona_industrial` e `bosque_sintetico` são usados por outras partes do jogo; mude os nomes exibidos, não os IDs.
-
-## Camada arcana
-
-Runas, glifos, cristais, portais, partículas e aura de NPC ficam em `assets/data/arcano.json` (densidades e cores por distrito). Para dar aura a um NPC, acrescente `"aura": "arcana"` no `npcs.json` (elfos e IAs holográficas já têm). `WARLOCK_ARCANO=0` desliga a camada; `WARLOCK_DEBUG_BENCH=1` mede o tempo de frame sem vsync.
-
-## Combate
-
-Combate corpo a corpo contra NPCs hostis (pela relação entre as facções). A lógica fica em `src/backend/combat` (sem raylib) e os números em JSON:
-
-- `assets/data/combate.json`: `armas` (dano, tipo `fisico`/`energia`/`arcano`, alcance, ângulo do cone, recarga, custo de energia), `regras` (tempo para renascer, regeneração de vida, se neutros podem apanhar) e `ia_hostil` (raio de agressão, distância em que o NPC desiste e volta para casa).
-- Golpes e combos (`combate.json`, `golpes`, `golpes_regras` e `combos`): clique esquerdo = murro, clique direito = chute (golpe forte), pular + clique direito = voadora. Emendando dentro da janela: murro, murro = direto; murro, murro, murro = gancho (atordoa); murro, murro, chute = chute giratório (atordoa, pega quem está em volta); chute, chute = chute duplo. Cada golpe multiplica dano, recarga e custo da arma equipada. No gamepad, X/quadrado = murro e Y/triângulo = chute.
-- `assets/data/racas.json`, bloco `combate` de cada raça: arma padrão, multiplicador de dano e resistências por tipo de dano (negativo = fraqueza). As animações de golpe, dano e morte ficam em `anim` (`atacar`, `dano`, `morrer`).
-
-Dano final = dano da arma x (1 + (força - 5) x `bonus_forca`) x multiplicador da raça x (1 - resistência do alvo). Ao morrer, o jogador renasce no ponto de partida da cidade; NPCs renascem onde nasceram. `CombatSystem::onKill` é o gancho para XP e saque.
-
-## Mobs
-
-Criaturas e máquinas do mundo aberto (`src/backend/mob`, sem raylib), sempre hostis ao jogador de qualquer raça. Usam a mesma IA dos NPCs hostis: patrulham ou vagam, percebem o jogador, perseguem, atacam e voltam.
-
-- `assets/data/mobs.json`: `mobs` (nome, descrição, `tipo` `criatura_magica`/`drone`/`robo`/`mutante`, distrito, nível, raça base, modelo e animações opcionais, escala, tinta, vida, dano, arma, comportamento, `percepcao`, `agressivo`, `xp` e tabela de `drops`), `areas` (distrito, mobs sorteados por peso, `max` ao mesmo tempo e `respawn` em segundos) e `regras` (quanto cada nível soma em vida e dano, tempo que o corpo fica no chão e distância mínima do jogador e do ponto de partida para nascer).
-- `assets/data/drops.json`: tabelas de saque com ids de `itens.json`; cada item rola a própria chance e uma quantidade entre `min` e `max`.
-
-Derrotar um mob dá o `xp` dele ajustado pela diferença de nível (regras de abate em `progressao.json`) e põe o saque direto no inventário; os dois aparecem na tela. Há 9 mobs, 3 por distrito, do nível 2 ao 8.
-
-## Como adicionar NPCs e diálogos
-
-Nada de NPC ou fala fica no código: basta editar os JSON em `assets/data` e rodar o jogo de novo. Os testes (`ctest`) conferem que todo NPC tem diálogo e que nenhum diálogo aponta para nó inexistente; erros de carga aparecem no log com o nome do arquivo.
-
-### 1. O NPC (`assets/data/npcs.json`)
-
-Campo opcional `"modelo": "models/characters/<arquivo>.glb"` troca o modelo da raça só para esse NPC (esqueleto Quaternius UAL).
-
-```json
-{
-  "id": "brokk_martelo",
-  "nome": "Brokk Martelo-de-Plasma",
-  "raca": "anao",
-  "faccao": "cla_forja",
-  "distrito": "zona_industrial",
-  "comportamento": "patrulha",
-  "descricao": "Ferreiro de plasma. Fala alto e ri alto.",
-  "parametros": {
-    "pontos": [[0, 0, 0], [6, 0, 0], [6, 0, 4]],
-    "modo": "vai_e_volta",
-    "espera": [2, 4],
-    "ritmo": 0.5,
-    "distancia_olhar": 4.5
-  },
-  "dialogo": "brokk_martelo",
-  "dialogo_hostil": "brokk_martelo_bravo",
-  "falas": { "amigavel": "Chegou na hora, {jogador}!", "neutro": "Cuidado com as faíscas.", "hostil": "Some daqui." }
-}
-```
-
-| Campo | Obrigatório | Significado |
-|-------|-------------|-------------|
-| `id` | sim | identificador único (sem espaço) |
-| `nome` | sim | nome mostrado no jogo |
-| `raca` | sim | id de `racas.json` |
-| `faccao` | não | id de `faccoes.json`; vazio = facção padrão da raça |
-| `distrito` | sim* | `centro_neon`, `zona_industrial` ou `bosque_sintetico`: o NPC nasce num ponto livre do distrito |
-| `posicao` | não | `[x, y, z]` fixo em metros; se existir, ignora o sorteio no distrito |
-| `direcao_graus` | não | para onde o NPC olha parado (0 = +Z) |
-| `comportamento` | não | `parado` (padrão), `vagando` ou `patrulha` |
-| `parametros.raio` | vagando | distância máxima da origem, em metros (padrão 6) |
-| `parametros.pontos` | patrulha | 2 ou mais pontos **relativos** ao ponto de nascimento |
-| `parametros.modo` | patrulha | `loop` (A B C A) ou `vai_e_volta` (A B C B A) |
-| `parametros.espera` | não | pausa em cada ponto: número ou `[min, max]` segundos |
-| `parametros.ritmo` | não | fração da velocidade de caminhada da raça (0,1 a 1; padrão 0,5) |
-| `parametros.olhar_jogador` | não | `true` (padrão): para e encara o jogador quando ele chega perto |
-| `parametros.distancia_olhar` | não | metros (padrão 4) |
-| `dialogo` | sim | id do diálogo |
-| `dialogo_hostil` | não | diálogo usado quando a facção do NPC é hostil à do jogador |
-| `falas` | não | balão curto quando o jogador se aproxima, por atitude (`amigavel`, `neutro`, `hostil`); `{jogador}` vira o nome do jogador |
-
-### 2. O diálogo (`assets/data/dialogos/<qualquer_nome>.json`)
-
-Um arquivo por NPC ou por tema. O arquivo pode ter um diálogo só (como abaixo) ou vários em `{"dialogos": [ ... ]}`.
-
-```json
-{
-  "id": "brokk_martelo",
-  "inicio": "abertura",
-  "entradas": [
-    { "no": "bravo", "condicoes": [{ "atitude": "hostil" }] },
-    { "no": "primo", "condicoes": [{ "raca_jogador": "anao" }] }
-  ],
-  "nos": {
-    "abertura": {
-      "texto": "HAH! Mais um curioso na forja. Quer alguma coisa, {jogador}?",
-      "opcoes": [
-        { "texto": "O que você forja?", "proximo": "forja" },
-        { "texto": "Precisa de ajuda?", "condicoes": [{ "sem_flag": "ajudou_brokk" }], "proximo": "ajuda" },
-        { "texto": "Só passando." }
-      ]
-    },
-    "forja": { "texto": "Lâminas, eixos e um anel de casamento de vez em quando." },
-    "ajuda": {
-      "texto": "Os orcs levaram meu compressor. Traga de volta e te devo uma.",
-      "opcoes": [
-        { "texto": "Deixa comigo.", "acoes": [{ "definir_flag": "ajudou_brokk" }, { "ajustar_relacao": 5 }], "proximo": "fim" }
-      ]
-    },
-    "primo": { "texto": "Barba de respeito, primo!", "opcoes": [{ "texto": "Oi, primo.", "proximo": "abertura" }] },
-    "bravo": { "falante": "Brokk", "texto": "Some da minha forja." }
-  }
-}
-```
-
-- **Nós** (`nos`): `texto` (obrigatório), `falante` (vazio = o NPC; `"jogador"` = o jogador; ou qualquer nome), `opcoes` e `acoes` (executadas ao entrar no nó). Nó sem opções mostra só "(Encerrar conversa)".
-- **Opções**: `texto`, `proximo` (id de nó; sem `proximo` ou `"fim"` encerra), `condicoes` e `acoes`. Opções cujas condições falham não aparecem.
-- **Entradas** (`entradas`): pontos de partida alternativos; vale o primeiro cujas condições passarem, senão `inicio` (padrão `"inicio"`).
-- `{jogador}` e `{npc}` no texto viram os nomes.
-
-| Condição | Exemplo | Passa quando |
-|----------|---------|--------------|
-| `raca_jogador` | `{"raca_jogador": ["orc", "anao"]}` | a raça do jogador está na lista |
-| `raca_jogador_nao` | `{"raca_jogador_nao": "elfo"}` | a raça do jogador não está na lista |
-| `faccao_jogador` | `{"faccao_jogador": "cla_forja"}` | a facção do jogador está na lista |
-| `atitude` | `{"atitude": "hostil"}` | atitude da facção do NPC para a do jogador (`hostil`, `neutro`, `amigavel`) |
-| `flag` | `{"flag": "ajudou_brokk"}` | a flag foi definida |
-| `sem_flag` | `{"sem_flag": "ajudou_brokk"}` | a flag não foi definida |
-
-| Ação | Exemplo | Efeito |
-|------|---------|--------|
-| `ajustar_relacao` | `{"ajustar_relacao": 5}` ou `{"ajustar_relacao": {"faccao": "rede_ia", "valor": -10}}` | soma ao valor da relação entre a facção do jogador e a do NPC (ou a indicada) |
-| `definir_flag` | `{"definir_flag": "ajudou_brokk"}` | define a flag |
-| `remover_flag` | `{"remover_flag": "ajudou_brokk"}` | remove a flag |
-
-## Estrutura de pastas
+## Estrutura do repositório
 
 ```
 src/
-  backend/   simulação pura, sem raylib
+  backend/   simulação pura, sem raylib (combate, mobs, XP, inventário, veículos, montarias)
   frontend/  raylib: janela, câmera, render, HUD, menus, input
   app/       main e loop do jogo
 assets/
-  data/      raças, facções, distritos, NPCs e diálogos (JSON)
-  models/    modelos .glb exportados do Blender
+  data/      todo o conteúdo em JSON: lore, raças, facções, distritos, NPCs, diálogos, itens...
+  models/    modelos .glb
+  audio/     música e efeitos
   fonts/     fontes TTF
-docs/        GDD, arquitetura e gitflow
+  textures/  texturas PBR
+docs/        GDD, arquitetura, gitflow, guia técnico e imagens
 tests/       testes do backend (doctest + CTest)
 tools/       scripts de setup e build
 ```
 
-## Documentação
+Documentação: [GDD](docs/GDD.md), [Arquitetura](docs/ARQUITETURA.md), [Gitflow](docs/GITFLOW.md), [Assets](docs/ASSETS.md), [Guia técnico](docs/MODDING.md) e [Changelog](CHANGELOG.md).
 
-- [docs/GDD.md](docs/GDD.md): documento de game design
-- [docs/ARQUITETURA.md](docs/ARQUITETURA.md): arquitetura e fluxo de dados
-- [docs/GITFLOW.md](docs/GITFLOW.md): fluxo de branches, commits e releases
+## Roadmap
+
+Próximos passos, todos ligados ao mistério dos portais:
+
+- [#46](https://github.com/gilsonfiho/warlockiron/issues/46) Portais como mecânica do mundo: descoberta e viagem
+- [#47](https://github.com/gilsonfiho/warlockiron/issues/47) Fendas: eventos de abertura de portais e mobs que atravessam
+- [#48](https://github.com/gilsonfiho/warlockiron/issues/48) Distritos e ambientação da fusão dos mundos
+- [#49](https://github.com/gilsonfiho/warlockiron/issues/49) Facções e NPCs ligados aos portais
+- [#50](https://github.com/gilsonfiho/warlockiron/issues/50) Missões principais: arco da Convergência
+- [#51](https://github.com/gilsonfiho/warlockiron/issues/51) Tecnomagia: itens híbridos e fragmentos de portal
+- [#52](https://github.com/gilsonfiho/warlockiron/issues/52) Bestiário e códice da lore
+- [#9](https://github.com/gilsonfiho/warlockiron/issues/9) Sistema de missões e [#12](https://github.com/gilsonfiho/warlockiron/issues/12) campanha principal com final
+- [#10](https://github.com/gilsonfiho/warlockiron/issues/10) Servidor headless e multiplayer (futuro)
+
+## Licenças e créditos
+
+Todos os modelos 3D, texturas e sons vêm de pacotes livres, quase todos CC0 (Quaternius, Kenney, KayKit, Poly Haven, OpenGameArt e outros), com poucos itens em CC-BY e fontes em SIL OFL 1.1. A lista completa, com autores e links, está em [`assets/CREDITS.md`](assets/CREDITS.md).

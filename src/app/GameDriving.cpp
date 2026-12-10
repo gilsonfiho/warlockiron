@@ -143,7 +143,8 @@ void Game::updateDrivingAudio() {
 }
 
 // WARLOCK_DEBUG_DIRIGIR=1: põe o jogador ao lado do veículo mais perto, entra
-// e acelera sozinho (para prints junto com WARLOCK_DEBUG_SHOT).
+// e acelera sozinho (para prints junto com WARLOCK_DEBUG_SHOT). Prefere um
+// carro estacionado no meio-fio, que também tem que dar para dirigir.
 void Game::debugDriving() {
     static const bool ligado = std::getenv("WARLOCK_DEBUG_DIRIGIR") != nullptr;
     static bool feito = false;
@@ -154,7 +155,7 @@ void Game::debugDriving() {
     const Vehicle* melhor = nullptr;
     float melhorDist = 1e9f;
     for (const Vehicle& v : traffic_.vehicles()) {
-        const float d = distanceXZ(v.pos, p->pos);
+        const float d = distanceXZ(v.pos, p->pos) + (v.controle == VehicleControl::Estacionado ? 0.0f : 1000.0f);
         if (d < melhorDist) {
             melhorDist = d;
             melhor = &v;

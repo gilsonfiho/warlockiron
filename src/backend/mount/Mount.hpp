@@ -23,6 +23,15 @@ struct MountAnims {
     std::string voarRapido;  // voo em velocidade
 };
 
+// [montarias] Peça do .glb recolorida e/ou com brilho próprio (implantes,
+// óptica e filetes neon). malha: trecho do nome do nó, da malha ou do material.
+struct MountPart {
+    std::string malha;
+    bool temCor = false;
+    std::array<uint8_t, 3> cor{255, 255, 255};
+    float emissivo = 0.0f;  // 0..1: brilha no escuro
+};
+
 struct MountDef {
     std::string id;
     std::string nome;
@@ -48,6 +57,7 @@ struct MountDef {
     bool asas = false;           // asas de penas procedurais (hipogrifo)
     std::array<uint8_t, 3> tinta{255, 255, 255};
     std::array<uint8_t, 3> brilho{0, 0, 0};  // neon/runas (0 = sem)
+    std::vector<MountPart> pecas;            // implantes e neon por peça do modelo
 };
 
 class MountDatabase {
