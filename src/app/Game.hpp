@@ -4,6 +4,14 @@
 
 #include "raylib.h"
 
+// [jogabilidade]
+#include "camera/ThirdPersonCamera.hpp"
+#include "character/CharacterRenderer.hpp"
+#include "input/PlayerInput.hpp"
+#include "scene/TestScene.hpp"
+#include "world/GameData.hpp"
+#include "world/World.hpp"
+
 namespace warlock {
 
 // Liga backend (simulação) e frontend (raylib). Cada frame:
@@ -24,12 +32,30 @@ private:
     void fixedUpdate(float dt);
     void draw();
 
+    // [jogabilidade]
+    void startGameplay();
+    void buildTestScene();  // TEMPORÁRIO: remover quando a cidade chegar
+    void cyclePlayerRace();  // TEMPORÁRIO: tecla F1
+    void drawGameplayHud() const;
+
     std::string assetsDir_;
     Font uiFont_{};
     bool ownsFont_ = false;
     double accumulator_ = 0.0;
     float elapsed_ = 0.0f;
     bool quit_ = false;
+
+    // [jogabilidade]
+    GameData data_;
+    World world_;
+    fe::CharacterRenderer characters_;
+    fe::ThirdPersonCamera camera_;
+    fe::PlayerInput playerInput_;
+    fe::TestScene testScene_;  // TEMPORÁRIO
+    std::string debugShot_;    // WARLOCK_DEBUG_SHOT: salva um print e fecha
+    float debugShotTime_ = 4.0f;  // WARLOCK_DEBUG_SHOT_TIME (s)
+    bool debugWalk_ = false;   // WARLOCK_DEBUG_WALK: anda sozinho (para prints)
+    bool debugJump_ = false;
 };
 
 } // namespace warlock
