@@ -1,0 +1,45 @@
+{
+  "id": "kael_voss",
+  "inicio": "abertura",
+  "entradas": [
+    { "no": "hostil", "condicoes": [{ "atitude": "hostil" }] },
+    { "no": "sintetico", "condicoes": [{ "raca_jogador": ["androide", "robo", "ia_holografica"] }] }
+  ],
+  "nos": {
+    "abertura": {
+      "texto": "Bem-vindo à Voss Implantes, onde o futuro cabe no seu bolso. E na sua coluna, se tiver espaço. O que vai ser hoje?",
+      "opcoes": [
+        { "texto": "Esses implantes são seguros?", "proximo": "seguranca" },
+        { "texto": "Ouvi dizer que você compra peças sem perguntar a origem.", "proximo": "origem" },
+        { "texto": "Só olhando.", "proximo": "fim" }
+      ]
+    },
+    "seguranca": {
+      "texto": "Seguros? Querido, nada nesta cidade é seguro. Mas os meus vêm com três dias de garantia e um sorriso.",
+      "opcoes": [
+        { "texto": "Vou pensar.", "proximo": "fim" },
+        { "texto": "Gostei da honestidade.", "acoes": [{ "ajustar_relacao": 5 }], "proximo": "fim" }
+      ]
+    },
+    "origem": {
+      "texto": "Fala baixo. Origem é um conceito, {jogador}. Eu prefiro a palavra \"disponibilidade\".",
+      "opcoes": [
+        { "texto": "Entendi. Fica entre nós.", "acoes": [{ "definir_flag": "segredo_kael" }], "proximo": "fim" },
+        { "texto": "O Conselho vai gostar de saber disso.", "acoes": [{ "ajustar_relacao": -10 }], "proximo": "fim" }
+      ]
+    },
+    "sintetico": {
+      "texto": "Ah, um modelo sintético! Tenho peças de reposição em promoção. Sem ofensa, é claro. Quer dizer, depende do seu firmware.",
+      "opcoes": [
+        { "texto": "Ofensa registrada.", "acoes": [{ "ajustar_relacao": -5 }], "proximo": "fim" },
+        { "texto": "Mostre o catálogo.", "proximo": "abertura" }
+      ]
+    },
+    "hostil": {
+      "texto": "Você de novo? Minha loja, minhas regras. Compre ou saia da frente da vitrine.",
+      "opcoes": [
+        { "texto": "Já estou indo.", "proximo": "fim" }
+      ]
+    }
+  }
+}

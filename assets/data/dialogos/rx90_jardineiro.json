@@ -1,0 +1,25 @@
+{
+  "id": "rx90_jardineiro",
+  "inicio": "abertura",
+  "entradas": [{ "no": "elfo", "condicoes": [{ "raca_jogador": "elfo" }] }],
+  "nos": {
+    "abertura": {
+      "texto": "Bzzt... visitante. Cuidado... com os brotos. Este aqui... nasceu ontem. Chamei de... Esperança.",
+      "opcoes": [
+        { "texto": "Você dá nome às plantas?", "proximo": "nomes" },
+        { "texto": "Vou tomar cuidado.", "proximo": "fim" }
+      ]
+    },
+    "nomes": {
+      "texto": "Trezentos e doze nomes. Os elfos... me ensinaram. Diziam que robô velho... não serve. Eles estavam... errados. Eu sirvo... para isto.",
+      "opcoes": [{ "texto": "Serve muito bem.", "acoes": [{ "ajustar_relacao": 5 }], "proximo": "fim" }]
+    },
+    "elfo": {
+      "texto": "Bzzt... um elfo. Lethariel me salvou... do ferro-velho. Diga a ela que... a Esperança brotou.",
+      "opcoes": [
+        { "texto": "Eu digo.", "acoes": [{ "definir_flag": "recado_rx90" }], "proximo": "fim" },
+        { "texto": "Que Esperança?", "proximo": "abertura" }
+      ]
+    }
+  }
+}
