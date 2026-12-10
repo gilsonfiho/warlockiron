@@ -62,16 +62,6 @@ EquipSlot equipSlotFromId(const std::string& id) {
     return fromId(kSlots, id, EquipSlot::Nenhum);
 }
 
-int attributeValue(const Attributes& a, const std::string& nome) {
-    if (nome == "forca") return a.forca;
-    if (nome == "agilidade") return a.agilidade;
-    if (nome == "intelecto") return a.intelecto;
-    if (nome == "vigor") return a.vigor;
-    if (nome == "tecnologia") return a.tecnologia;
-    if (nome == "magia") return a.magia;
-    return 0;
-}
-
 std::vector<ItemQuantity> InventoryConfig::kitInicial(const std::string& racaId) const {
     std::vector<ItemQuantity> kit = kitPadrao;
     for (const auto& [raca, itens] : kitPorRaca) {

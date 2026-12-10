@@ -100,6 +100,5 @@ const char* equipSlotId(EquipSlot s);
 const char* equipSlotName(EquipSlot s);
 const char* rarityName(Rarity r);
 EquipSlot equipSlotFromId(const std::string& id);
-int attributeValue(const Attributes& a, const std::string& nome);
 
 } // namespace warlock

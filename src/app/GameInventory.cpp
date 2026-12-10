@@ -10,9 +10,9 @@ EquipContext Game::equipContext() const {
     EquipContext ctx;
     if (const Entity* p = world_.player()) {
         ctx.racaId = p->racaId;
-        if (const RaceDef* r = data_.racas.find(p->racaId)) ctx.atributos = r->atributos;
+        if (const RaceDef* r = data_.racas.find(p->racaId)) ctx.atributos = effectiveAttributes(*r, p->progresso);
+        ctx.nivel = p->progresso.nivel;
     }
-    ctx.nivel = 1;  // sem sistema de nível ainda (issue #18)
     return ctx;
 }
 
@@ -26,7 +26,7 @@ void Game::newInventory(const std::string& raca) {
         const ItemDef* d = st.empty() ? nullptr : data_.itens.find(st.id);
         if (d && d->equipavel() && inventario_.equipped(d->slot).empty()) inventario_.equip(i, ctx);
     }
-    applyEquipment();
+    applyEquipment(true);
 }
 
 void Game::loadInventory(const Json& salvo) {
@@ -45,16 +45,16 @@ void Game::loadInventory(const Json& salvo) {
     applyEquipment();
 }
 
-void Game::applyEquipment() {
+void Game::applyEquipment(bool encher) {
     Entity* p = world_.player();
     const RaceDef* r = p ? data_.racas.find(p->racaId) : nullptr;
     if (!r) return;
-    const DerivedStats base = computeStats(*r);
+    const DerivedStats base = computeStats(*r, p->progresso, data_.progressao);  // raça + nível
     const ItemBonus b = inventario_.bonus();
     p->stats.vidaMax = std::max(1.0f, base.vidaMax + b.vida);
     p->stats.energiaMax = std::max(0.0f, base.energiaMax + b.energia);
-    p->stats.vida = std::min(p->stats.vida, p->stats.vidaMax);
-    p->stats.energia = std::min(p->stats.energia, p->stats.energiaMax);
+    p->stats.vida = encher ? p->stats.vidaMax : std::min(p->stats.vida, p->stats.vidaMax);
+    p->stats.energia = encher ? p->stats.energiaMax : std::min(p->stats.energia, p->stats.energiaMax);
     p->velocidade = base.velocidade * std::max(0.5f, 1.0f + b.velocidade);
 }
 

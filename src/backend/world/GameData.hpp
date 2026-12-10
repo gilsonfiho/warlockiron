@@ -6,6 +6,7 @@
 #include "city/CityDefs.hpp"
 #include "faction/Faction.hpp"
 #include "item/Item.hpp"
+#include "progression/Progression.hpp"
 #include "race/Race.hpp"
 
 namespace warlock {
@@ -16,6 +17,7 @@ struct GameData {
     std::string assetsDir;
     RaceRegistry racas;
     FactionSystem faccoes;
+    ProgressionDef progressao;  // progressao.json: nível e XP
     CityDefs cidade;  // distritos.json, modelos_cidade.json e mundo.json
     ItemRegistry itens;  // itens.json (itens e configuração do inventário)
 

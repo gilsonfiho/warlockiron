@@ -4,6 +4,8 @@
 #include <cmath>
 #include <cstdio>
 
+#include "progression/Progression.hpp"
+
 namespace warlock::fe::ui {
 
 namespace {

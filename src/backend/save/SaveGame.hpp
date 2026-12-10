@@ -3,17 +3,20 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "core/Math.hpp"
 #include "data/Json.hpp"
+#include "progression/Progression.hpp"
 
 namespace warlock {
 
 class World;
 class FactionSystem;
 
-// Versão do formato do save. 1 = sem inventário; 2 = bloco "inventario".
-constexpr int kSaveVersao = 2;
+// Versão do formato do save. 1 = base; 2 = nível e XP; 3 = bloco "inventario".
+// Saves antigos continuam abrindo: o que faltar volta ao padrão.
+constexpr int kSaveVersao = 3;
 
 struct SaveData {
     int versao = kSaveVersao;
@@ -28,8 +31,10 @@ struct SaveData {
     std::string distritoAtual;
     double tempoJogo = 0.0;
     std::string dataHora;     // ISO 8601, horário local
+    Progress progresso;
+    std::vector<std::string> descobertas;  // distritos/locais que já deram XP de descoberta
     Json relacoesFaccoes = Json::array();
-    Json inventario;              // Inventory::toJson(); nulo em saves da versão 1
+    Json inventario;              // Inventory::toJson(); nulo em saves das versões 1 e 2
     Json extra = Json::object();  // espaço para sistemas futuros (missões)
 };
 
@@ -45,6 +50,12 @@ SaveData captureSave(const World& world, const FactionSystem* factions);
 // Recria o jogador no mundo a partir do save. O mundo já deve estar gerado
 // com o mesmo seed. Retorna o id do jogador.
 uint32_t applySave(World& world, const SaveData& s, FactionSystem* factions);
+
+// Aplica nível/XP do save na entidade e recalcula a ficha (vida/energia cheias;
+// o chamador repõe os valores salvos depois).
+struct GameData;
+struct Entity;
+void restoreProgress(Entity& e, const Progress& prog, const GameData* data);
 
 std::string nowIso8601();
 
