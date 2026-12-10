@@ -28,9 +28,20 @@ Valores exatos em `assets/data/racas.json`.
 
 ## Distritos (MVP)
 
-1. Centro Neon: arranha-céus, letreiros, comércio.
-2. Zona Industrial: fábricas e oficinas dos robôs.
-3. Bosque Sintético: árvores bioluminescentes dos elfos.
+A cidade é gerada por seed (`assets/data/mundo.json`): uma grade de 7x7 quarteirões de 48 m separados por ruas de asfalto de 12 m (pista central, faixa de estacionamento e calçada de 4 m). Os distritos ocupam faixas de oeste para leste com bordas irregulares; nos quarteirões da divisa a calçada mistura os props do vizinho (árvores do bosque invadem o centro, por exemplo). Além dos limites, um anel de arranha-céus forma o horizonte que some na neblina. Noite eterna, chuva constante, asfalto molhado refletindo o neon.
+
+| Distrito | Identidade visual | Prédios | Rua e props | Neon |
+|----------|-------------------|---------|-------------|------|
+| Centro Neon (meio) | arranha-céus e prédios de tijolo, letreiros horizontais e verticais em quase toda fachada | Kenney skyscrapers e comerciais, Quaternius downtown | postes duplos, semáforos, faixas de pedestre, bancos, hidrantes, terminais, táxis e carros futuristas | rosa, ciano, amarelo, roxo, vermelho, verde |
+| Zona Industrial (oeste) | galpões com pátios de contêineres empilhados, tanques, chaminés e caixas d'água; luz de sódio laranja | Kenney industriais, módulos sci-fi KayKit | postes curvos, barris, cones, barreiras, caminhões e vans | laranja, amarelo, vermelho, verde |
+| Bosque Sintético (leste) | parques de grama com árvores de tom bioluminescente, trilhas de pedra musgosa, postes de luz ciano | estruturas sci-fi pequenas (casas de chá, santuários) | postes bioluminescentes, samambaias, cogumelos, pedras, arbustos floridos | verde-água, ciano, lima, lilás |
+
+Nomes, descrições, cores, modelos, densidades, alturas e os textos dos letreiros ficam em `assets/data/distritos.json`; escala e caixa de cada modelo em `assets/data/modelos_cidade.json`.
+
+![Centro Neon](prints/cidade_centro.png)
+![Rua do centro](prints/cidade_rua.png)
+![Zona Industrial](prints/cidade_industrial.png)
+![Bosque Sintético](prints/cidade_bosque.png)
 
 ## Controles
 

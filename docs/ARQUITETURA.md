@@ -46,6 +46,7 @@ Todo conteúdo fica em `assets/data/*.json` e é carregado pelo backend. Modelos
 | `entity/` | `Entity` e `MoveInput` (o mesmo comando serve para jogador e NPC) |
 | `world/` | `World` (entidades, física, colisão círculo x caixa, raycast), `GameData` |
 | `save/` | `SaveData`, gravação em JSON e reaplicação no mundo |
+| `city/` | `CityDefs` (distritos, catálogo de modelos e mundo lidos do JSON), `CityGenerator` (cidade determinística por seed) e `CityLayout` (instâncias, letreiros, luzes, ruas, colliders, `districtAt`, `spawnPoint`, `randomWalkablePoint`, `applyTo(World&)`) |
 
 ## Módulos do frontend
 
@@ -54,7 +55,24 @@ Todo conteúdo fica em `assets/data/*.json` e é carregado pelo backend. Modelos
 | `character/` | `CharacterRenderer`: um `.glb` por raça, altura normalizada, tinta, shader holográfico, animação com crossfade e skinning na CPU (funciona com qualquer shader de iluminação via `setShader`); fallback procedural com cápsulas |
 | `camera/` | `ThirdPersonCamera`: órbita com mouse, zoom suave, amortecimento e anti-clipping com `World::raycast` |
 | `input/` | `PlayerInput` e `KeyBindings`: teclado/gamepad para `MoveInput` |
-| `scene/` | `TestScene` (TEMPORÁRIA): chão, prédios com colliders e iluminação simples até a cidade chegar |
+| `render/` | `Environment`: shader iluminado (GLSL 330) com luz ambiente noturna, lua, até 16 luzes pontuais por frame (as mais próximas da câmera, com fade), névoa exponencial, emissivo e chão molhado; shader emissivo para neon; céu em gradiente e chuva |
+| `city/` | `CityRenderer`: cada `.glb` carregado uma vez, instâncias com culling por distância e frustum, chão em malhas com UV repetido, faixas de rua, letreiros com texto em `RenderTexture` (fonte `title.ttf`), halos e cones de luz. `InspectCamera`: câmera livre/orbital de depuração (F3) |
+
+### Contrato da cidade
+
+```cpp
+// backend (sem raylib)
+CityLayout city = generateCity(seed, data.cidade);
+const District* d = city.districtAt(pos);                    // d->id, d->nome
+Vec3 spawn = city.spawnPoint();                              // calçada do centro, livre
+Vec3 p = city.randomWalkablePoint("bosque_sintetico", rng);  // andável e livre de colisão
+city.applyTo(world);                                         // colliders + limites
+
+// frontend
+env.apply(model);              // ou model.materials[i].shader = env.litShader()
+characters.setShader(env.litShader());
+env.pushDynamicLight(pos, cor, raio, intensidade);  // luz extra só no frame
+```
 
 ### Contrato do `CharacterRenderer`
 
