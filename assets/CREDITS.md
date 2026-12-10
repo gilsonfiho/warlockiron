@@ -52,3 +52,20 @@ Attribution (CC-BY 3.0): "Van" by jeremy (https://poly.pizza/m/9hUUD2DWk1v) and 
 Not used on purpose: Quaternius "Characters - Fantasy Races Kit" (its Elf/Orc models are under the Quaternius Asset License, which forbids redistributing the asset files in a public repo); branded cars (Dodge, Nissan, Ferrari...) and the Star-Wars-style speeder bike on Poly Pizza (trademarks).
 
 Characters (elf_realistic, dwarf_realistic, orc_realistic, mage_elf_sorceress, druid_elf, technomage, arcane_warden) are built on the Quaternius UAL skeleton; pointed ears are the base ear reshaped by tools/blender/refinar_racas.py (which also shapes jaw, nose, brow and cheekbones per race); tusks, braids, circlet, goggles, apron, bandolier, glow rings, visor and arm lines are new meshes made by script (CC0, this project). `car_sports_future` is Quaternius "Sports Car" repainted dark with emissive strips (modified).
+
+## Audio
+
+All sound files are **CC0 1.0 (public domain)**. Music was re-encoded to Ogg Vorbis (quality 2) with ffmpeg; nothing else was changed.
+The sound map (which file plays when) lives in `data/audio.json`.
+
+| Pack / track | Author | Source | License | Files |
+|---|---|---|---|---|
+| Vintage Menu | iamoneabe | https://opengameart.org/content/vintage-menu | CC0 1.0 | audio/musica/menu.ogg |
+| Synth Wave | Pro Sensory (Alex McCulloch) | https://opengameart.org/content/synth-wave | CC0 1.0 | audio/musica/centro_neon.ogg |
+| Claimed by the Void (mix) | vitalezzz, TricksnTraps (uploaded by glitchart) | https://opengameart.org/content/claimed-by-the-void-new-factory-ai-fight-and-simulation-unknown-vitalezzz-vs-tricksntraps | CC0 1.0 | audio/musica/zona_industrial.ogg |
+| Cathedral in the forest (ambient loop) | congusbongus | https://opengameart.org/content/cathedral-in-the-forest-ambient-loop | CC0 1.0 | audio/musica/bosque_sintetico.ogg |
+| Rain (loopable) | Ylmir | https://opengameart.org/content/rain-loopable | CC0 1.0 | audio/ambiente/chuva.ogg |
+| Sci-Fi Sounds | Kenney (kenney.nl) | https://kenney.nl/assets/sci-fi-sounds | CC0 1.0 | audio/ambiente/zumbido_cidade.ogg, campo_arcano.ogg; audio/efeitos/choque_0.ogg, combo_0.ogg, morte_robo_0.ogg |
+| Impact Sounds | Kenney (kenney.nl) | https://kenney.nl/assets/impact-sounds | CC0 1.0 | audio/efeitos/passo_*.ogg, soco_*.ogg, chute_*.ogg, lamina_acerto_*.ogg, martelo_acerto_*.ogg, queda_*.ogg, aterrissar_0.ogg |
+| RPG Audio | Kenney (kenney.nl) | https://kenney.nl/assets/rpg-audio | CC0 1.0 | audio/efeitos/lamina_corte_*.ogg, golpe_ar_*.ogg, saque_*.ogg, equipar_0.ogg, equipar_lamina.ogg |
+| Interface Sounds | Kenney (kenney.nl) | https://kenney.nl/assets/interface-sounds | CC0 1.0 | audio/efeitos/dialogo_*.ogg, nivel.ogg, renascer.ogg |

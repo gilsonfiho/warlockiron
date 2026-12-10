@@ -48,6 +48,11 @@ void UiSounds::unload() {
     loaded_ = false;
 }
 
+void UiSounds::setVolume(float v) {
+    if (!loaded_) return;
+    for (Sound* s : {&hover_, &confirm_, &back_, &type_}) SetSoundVolume(*s, v);
+}
+
 void UiSounds::hover() const { if (loaded_) PlaySound(hover_); }
 void UiSounds::confirm() const { if (loaded_) PlaySound(confirm_); }
 void UiSounds::back() const { if (loaded_) PlaySound(back_); }

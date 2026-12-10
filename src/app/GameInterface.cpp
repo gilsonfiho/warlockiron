@@ -99,6 +99,7 @@ void Game::shutdownInterface() {
 void Game::applySettings() {
     settings_.clamp();
     if (IsAudioDeviceReady()) SetMasterVolume(settings_.volume);
+    applyAudioVolumes();  // [audio] música, ambiente e efeitos
     camera_.settings().sensibilidadeMouse = 0.0025f * settings_.sensibilidade;
     const bool cheia = IsWindowState(FLAG_BORDERLESS_WINDOWED_MODE);
     if (cheia != settings_.telaCheia) {
