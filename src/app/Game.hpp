@@ -58,6 +58,8 @@
 #include "item/GroundLoot.hpp"
 #include "item/Inventory.hpp"
 #include "ui/InventoryScreen.hpp"
+#include "glossary/Glossary.hpp"  // [glossario]
+#include "ui/GlossaryScreen.hpp"
 // [inventario] fim
 // [audio]
 #include "audio/AudioSystem.hpp"
@@ -132,6 +134,13 @@ private:
     void debugCombat();  // WARLOCK_DEBUG_COMBATE: leva o jogador a um hostil e golpeia (prints)
     // [combate] fim
     // [mobs]
+    void updateDriving(float dt, bool controla);  // [pilotar] F, comando e câmera (por frame)
+    void fixedDriving(float dt);                  // [pilotar] guia o veículo e leva o jogador
+    void enterVehicle(uint32_t id);
+    void exitVehicle();
+    void resetDriving();
+    void updateDrivingAudio();
+    void debugDriving();  // WARLOCK_DEBUG_DIRIGIR: entra no veículo mais perto e acelera (prints)
     void initMobs();
     void updateMobs(float dt);
     void pickUpLoot();         // [chao] E perto de um item caído
@@ -155,6 +164,10 @@ private:
     void applyEquipment(bool encher = false);      // bônus do equipamento na ficha (encher = vida/energia cheias)
     EquipContext equipContext() const;
     fe::ui::InventoryScreen::Context inventoryContext() const;
+    // [glossario] descobertas: itens da mochila/equipados e mobs vistos ou derrotados
+    void syncGlossaryInventory();
+    void discoverMob(const std::string& id, const Vec3& pos);
+    void updateGlossaryDiscovery(float dt);
     // [inventario] fim
     // [progressao] nível e XP (GameProgressao.cpp)
 public:
@@ -217,6 +230,13 @@ private:
     fe::AbilityFx habilidadeFx_;  // [habilidades] efeitos visuais
     int habilidadePedida_ = -1;   // tecla lida no frame, aplicada no passo fixo
     TrafficSystem traffic_;            // [veiculos] tráfego ambiente
+    // [pilotar] dirigir os veículos do tráfego (F entra/sai)
+    RideSeat conduzindo_;              // o que o jogador está pilotando
+    uint32_t alvoVeiculo_ = 0;         // veículo ao alcance do F (0 = nenhum)
+    RideControl comandoVeiculo_{};     // lido no frame, aplicado no passo fixo
+    bool trocaVeiculo_ = false;        // F pedido no frame
+    float batidaVeiculo_ = 0.0f;       // m/s perdidos em batidas desde o último som
+    float camDistSalva_ = 4.8f, camDistMaxSalva_ = 10.0f;
     fe::TrafficRenderer trafficFx_;    // [veiculos]
     bool golpePedido_ = false;  // clique lido no frame, golpe aplicado no passo fixo
     AttackInput golpeEntrada_ = AttackInput::Leve;  // [golpes] leve (esquerdo) ou forte (direito)
@@ -248,6 +268,12 @@ private:
     Inventory inventario_;
     fe::ui::InventoryScreen inventarioUi_;
     // [inventario] fim
+    // [glossario]
+    Glossary glossario_;
+    fe::ui::GlossaryScreen glossarioUi_;
+    bool glossarioAberto_ = false;
+    float glossarioVarredura_ = 0.0f;
+    // [glossario] fim
     // [progressao]
     fe::ui::XpHud xpHud_;
     fe::ui::CharacterSheet ficha_;

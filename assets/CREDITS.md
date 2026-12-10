@@ -72,4 +72,5 @@ The sound map (which file plays when) lives in `data/audio.json`.
 | Sci-Fi Sounds | Kenney (kenney.nl) | https://kenney.nl/assets/sci-fi-sounds | CC0 1.0 | audio/ambiente/zumbido_cidade.ogg, campo_arcano.ogg; audio/efeitos/choque_0.ogg, combo_0.ogg, morte_robo_0.ogg |
 | Impact Sounds | Kenney (kenney.nl) | https://kenney.nl/assets/impact-sounds | CC0 1.0 | audio/efeitos/passo_*.ogg, soco_*.ogg, chute_*.ogg, lamina_acerto_*.ogg, martelo_acerto_*.ogg, queda_*.ogg, aterrissar_0.ogg |
 | RPG Audio | Kenney (kenney.nl) | https://kenney.nl/assets/rpg-audio | CC0 1.0 | audio/efeitos/lamina_corte_*.ogg, golpe_ar_*.ogg, saque_*.ogg, equipar_0.ogg, equipar_lamina.ogg |
+| Sons de veículo (motores, porta, buzina, batida) | WarlockIron (sintetizados com ffmpeg `aevalsrc`) | este repositório | CC0 1.0 | audio/efeitos/veiculo_*.ogg, porta_veiculo.ogg, buzina.ogg, batida_veiculo.ogg |
 | Interface Sounds | Kenney (kenney.nl) | https://kenney.nl/assets/interface-sounds | CC0 1.0 | audio/efeitos/dialogo_*.ogg, nivel.ogg, renascer.ogg |

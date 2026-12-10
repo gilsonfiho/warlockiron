@@ -33,7 +33,7 @@ void Game::updateMontarias(float dt, bool controla, MoveInput* in) {
         }
     }
 
-    if (controla && p->combate.vivo) {
+    if (controla && p->combate.vivo && !p->pilotando) {  // [pilotar] no veículo, H é a buzina
         if (!dicaMontaria_ && !liberadas.empty()) {
             dicaMontaria_ = true;
             combatFx_.pushNotice(p->pos, "Montarias", {"H monta e desmonta", "N troca a montaria"});
@@ -80,14 +80,15 @@ void Game::updateMontarias(float dt, bool controla, MoveInput* in) {
     (void)in;
 
     // Câmera: foco na altura do cavaleiro e mais distância (mais ainda voando)
-    if (p->montaria.ativa()) {
+    if (p->pilotando) {
+        // a câmera de perseguição do veículo manda
+    } else if (p->montaria.ativa()) {
         const MountDef* m = data_.montarias.find(p->montaria.id);
-        const float alto = m ? m->sela.y : 1.2f;
+        const float alto = montariasFx_.seatPosition(*p).y - p->pos.y;
         const float longe = m ? m->comprimento * 0.9f + (p->montaria.voando ? 3.0f : 0.0f) : 2.0f;
         camera_.setMountOffset(alto * 0.8f, longe);
-    } else {
-        camera_.setMountOffset(0.0f, 0.0f);
     }
+    if (!p->montaria.ativa() || p->pilotando) camera_.setMountOffset(0.0f, 0.0f);
 }
 
 void Game::drawMounted(const Entity& e) {

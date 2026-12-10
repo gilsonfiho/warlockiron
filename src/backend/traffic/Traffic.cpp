@@ -33,6 +33,12 @@ bool TrafficDefs::loadFromJson(const Json& root, std::string* err) {
             g.frenagem = r.value("frenagem", g.frenagem);
             g.chanceReto = r.value("chance_seguir_reto", g.chanceReto);
         }
+        // [pilotar] "conducao": padrão para todos; cada tipo pode sobrescrever.
+        RideParams conducaoPadrao;
+        if (root.contains("conducao")) {
+            conducaoPadrao = parseRideParams(root["conducao"]);
+            d.alcanceEntrar_ = std::max(0.3f, root["conducao"].value("alcance_entrar", d.alcanceEntrar_));
+        }
         for (const Json& j : root.at("tipos")) {
             VehicleType t;
             t.id = j.at("id").get<std::string>();
@@ -47,6 +53,7 @@ bool TrafficDefs::loadFromJson(const Json& root, std::string* err) {
             t.runico = j.value("runico", t.runico);
             t.rastro = j.value("rastro", t.rastro);
             t.som = j.value("som", std::string());
+            t.conducao = parseRideParams(j.value("conducao", Json::object()), conducaoPadrao);
             if (t.velocidade <= 0.0f || d.find(t.id)) {
                 if (err) *err = "veiculos.json: tipo inválido ou repetido: " + t.id;
                 return false;
@@ -305,9 +312,10 @@ float TrafficSystem::desiredSpeed(const Vehicle& v, const World* world) const {
         if (o.id == v.id) continue;
         float frente = 0.0f, deles = 0.0f;
         if (!aFrente(v, o.pos, o.meiaLargura, &frente)) continue;
-        if (dot(fv, directionFromYaw(o.yaw)) < -0.7f) continue;  // contramão (outra faixa)
+        if (o.controle != VehicleControl::Jogador && dot(fv, directionFromYaw(o.yaw)) < -0.7f) continue;  // contramão (outra faixa)
         // Um vê o outro (curva cruzando a faixa): o de id menor passa primeiro.
-        if (v.id < o.id && aFrente(o, v.pos, v.meiaLargura, &deles)) continue;
+        // [pilotar] o veículo do jogador ou estacionado nunca cede: a IA sempre espera.
+        if (o.controle == VehicleControl::Ia && v.id < o.id && aFrente(o, v.pos, v.meiaLargura, &deles)) continue;
         limita(frente, o.meioComprimento);
     }
     if (world) {
@@ -325,6 +333,7 @@ void TrafficSystem::update(float dt, World* world) {
     tempo_ += dt;
     const TrafficRules& r = defs_->regras();
     for (Vehicle& v : veiculos_) {
+        if (v.controle != VehicleControl::Ia) continue;  // [pilotar] jogador ou estacionado
         const float alvo = desiredSpeed(v, world);
         if (alvo < v.vel) {
             v.vel = std::max(alvo, v.vel - r.frenagem * dt);
@@ -345,6 +354,7 @@ void TrafficSystem::update(float dt, World* world) {
     // Quem encosta num veículo é empurrado para fora da caixa dele.
     if (!world) return;
     for (Entity& e : world->entities()) {
+        if (e.pilotando) continue;  // [pilotar] quem está dentro anda junto
         for (const Vehicle& v : veiculos_) {
             const Vec3 d{e.pos.x - v.pos.x, 0.0f, e.pos.z - v.pos.z};
             const float alcance = v.meioComprimento + e.raio;
@@ -359,6 +369,99 @@ void TrafficSystem::update(float dt, World* world) {
             else e.pos = e.pos + f * (lf >= 0.0f ? pf : -pf);
         }
     }
+}
+
+// ---------------------------------------------------------------------------
+// [pilotar] Veículo do jogador
+// ---------------------------------------------------------------------------
+Vehicle* TrafficSystem::find(uint32_t id) {
+    for (Vehicle& v : veiculos_) {
+        if (v.id == id) return &v;
+    }
+    return nullptr;
+}
+
+const Vehicle* TrafficSystem::find(uint32_t id) const {
+    for (const Vehicle& v : veiculos_) {
+        if (v.id == id) return &v;
+    }
+    return nullptr;
+}
+
+const Vehicle* TrafficSystem::nearest(const Vec3& p, float alcance) const {
+    const Vehicle* melhor = nullptr;
+    float melhorFolga = alcance;
+    for (const Vehicle& v : veiculos_) {
+        // Distância até a lataria (caixa orientada), não até o centro.
+        const Vec3 f = directionFromYaw(v.yaw);
+        const Vec3 d{p.x - v.pos.x, 0.0f, p.z - v.pos.z};
+        const float lf = std::max(0.0f, std::fabs(dot(d, f)) - v.meioComprimento);
+        const float lr = std::max(0.0f, std::fabs(dot(d, rightOf(f))) - v.meiaLargura);
+        const float folga = std::sqrt(lf * lf + lr * lr);
+        if (folga <= melhorFolga) {
+            melhorFolga = folga;
+            melhor = &v;
+        }
+    }
+    return melhor;
+}
+
+bool TrafficSystem::takeControl(uint32_t id) {
+    Vehicle* v = find(id);
+    if (!v || v->controle == VehicleControl::Jogador) return false;
+    v->controle = VehicleControl::Jogador;
+    v->naCurva = false;
+    return true;
+}
+
+void TrafficSystem::park(uint32_t id) {
+    if (Vehicle* v = find(id)) {
+        v->controle = VehicleControl::Estacionado;
+        v->vel = 0.0f;
+        v->freando = false;
+    }
+}
+
+RideBody TrafficSystem::body(const Vehicle& v) const {
+    RideBody b;
+    b.pos = v.pos;
+    b.yaw = v.yaw;
+    b.vel = v.vel;
+    b.meiaLargura = v.meiaLargura;
+    b.meioComprimento = v.meioComprimento;
+    return b;
+}
+
+float TrafficSystem::drive(uint32_t id, const RideControl& c, float dt, const World& world) {
+    Vehicle* v = find(id);
+    if (!v || !defs_) return 0.0f;
+    RideBody b = body(*v);
+    float perda = stepRide(b, type(*v).conducao, c, dt, world);
+    // Outros veículos: a lataria do jogador sai da caixa deles (três círculos).
+    const Vec3 f = directionFromYaw(b.yaw);
+    const float raio = b.meiaLargura;
+    const float meio = std::max(0.0f, b.meioComprimento - raio);
+    for (const Vehicle& o : veiculos_) {
+        if (o.id == v->id || lengthXZ(o.pos - b.pos) > o.meioComprimento + b.meioComprimento + 1.0f) continue;
+        for (int k = -1; k <= 1; ++k) {
+            Vec3 q = b.pos + f * (meio * static_cast<float>(k));
+            const Vec3 antes = q;
+            Vec3 n;
+            if (!pushOutOfBox(q, raio, o.pos, o.yaw, o.meiaLargura, o.meioComprimento, &n)) continue;
+            b.pos = b.pos + (q - antes);
+            const float contra = dot(f * (b.vel >= 0.0f ? 1.0f : -1.0f), n);
+            if (contra < -0.3f) {
+                const float v0 = b.vel;
+                b.vel *= type(*v).conducao.perdaBatida;
+                perda += std::fabs(v0 - b.vel);
+            }
+        }
+    }
+    v->freando = (c.acelerar < -0.05f && b.vel > 0.2f) || (c.acelerar > 0.05f && b.vel < -0.2f) || c.freioMao;
+    v->pos = b.pos;
+    v->yaw = b.yaw;
+    v->vel = b.vel;
+    return perda;
 }
 
 } // namespace warlock

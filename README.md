@@ -50,6 +50,9 @@ O executável fica em `build/windows/Release/warlockiron.exe` (Linux: `build/lin
 | Zoom | roda do mouse | |
 | Soltar o cursor | segurar Alt | |
 | Falar com NPC / pular a digitação | E | |
+| Entrar / sair de um veículo | F (perto do veículo) | |
+| Dirigir: acelerar, frear e ré / virar | W e S / A e D (ou setas) | RT e LT / analógico esquerdo |
+| Freio de mão / buzina | Espaço / H | B |
 | Escolher opção do diálogo | 1-9, setas + Enter ou mouse | |
 | Pausar / voltar (menus) / sair do diálogo | Esc | |
 | Navegar nos menus | setas + Enter ou mouse | |

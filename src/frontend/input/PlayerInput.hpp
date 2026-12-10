@@ -46,9 +46,9 @@ public:
 
     MoveInput poll(float cameraYaw) const;
     bool attackPressed() const;  // [combate] clique esquerdo ou botão do gamepad
-    bool heavyPressed() const;
+    bool heavyPressed() const;   // [golpes] clique direito ou Y/triângulo
     bool mountPressed() const;      // [montarias] H
-    bool nextMountPressed() const;  // [montarias] N   // [golpes] clique direito ou Y/triângulo
+    bool nextMountPressed() const;  // [montarias] N
 
 private:
     KeyBindings keys_;

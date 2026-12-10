@@ -118,7 +118,8 @@ void Game::update(float dt) {
     const bool controla = jogando && !conversa_.active() && !inspecting_ && !ficha_.isOpen();
     camera_.setCursorLocked(jogando && !inspecting_ && !conversa_.active() && !ficha_.isOpen());
     camera_.setEnabled(controla);
-    if (Entity* p = world_.player(); p && flow_.inGame()) {
+    if (jogando) updateDriving(dt, controla);  // [pilotar] F entra/sai; dirigindo, guia e segue o veículo
+    if (Entity* p = world_.player(); p && flow_.inGame() && !conduzindo_.active()) {
         MoveInput in = controla ? playerInput_.poll(camera_.yaw()) : MoveInput{};
         // [combate] clique esquerdo golpeia na direção da câmera; caído não faz nada.
         // [golpes] direito = golpe forte (chute; no ar, voadora). O clique fica
@@ -193,6 +194,7 @@ void Game::fixedUpdate(float dt) {
     }
     habilidades_.update(world_, dt);
     combat_.update(world_, dt);
+    fixedDriving(dt);   // [pilotar] antes da física: o jogador vai junto com o veículo
     world_.update(dt);  // [jogabilidade]
     traffic_.update(dt, &world_);  // [veiculos] depois da física: empurra quem encostou
     handleCombatEvents();  // [combate]
@@ -205,6 +207,14 @@ void Game::fixedUpdate(float dt) {
     const GroundItem* g = jogador && jogador->combate.vivo && !conversa_.active()
                               ? chao_.nearest(jogador->pos, inv.raioColeta) : nullptr;
     alvoChao_ = g ? g->id : 0;
+    // [pilotar] dirigindo não fala nem pega itens; a pé, o veículo mais perto vira alvo do F
+    alvoVeiculo_ = 0;
+    if (conduzindo_.active()) {
+        alvoInteracao_ = kInvalidEntity;
+        alvoChao_ = 0;
+    } else if (jogador && jogador->combate.vivo && !jogador->montaria.ativa() && !conversa_.active() && traffic_.defs()) {  // [montarias] montado não entra em veículo
+        if (const Vehicle* v = traffic_.nearest(jogador->pos, traffic_.defs()->alcanceEntrar())) alvoVeiculo_ = v->id;
+    }
 }
 
 // [jogabilidade] ------------------------------------------------------------
@@ -280,6 +290,7 @@ void Game::draw() {
 
 // [cidade] ------------------------------------------------------------------
 void Game::buildWorld(uint64_t seed) {
+    resetDriving();  // [pilotar]
     conversa_.end(npcs_);
     dialogueUi_.reset();
     for (const Entity& e : world_.entities()) characters_.forget(e.id);
@@ -331,7 +342,7 @@ void Game::drawCityScene() {
     arcano_.drawSolid(cam, env_, elapsed_);   // [arcano]
     env_.setEmissive(0.0f);
     for (const Entity& e : world_.entities()) {
-        if (!dentroDoRaio(e)) continue;  // [npcs] culling por distância
+        if (!dentroDoRaio(e) || e.pilotando) continue;  // [npcs] culling por distância; [pilotar] no veículo
         if (e.montaria.ativa()) drawMounted(e);  // [montarias] montaria + cavaleiro na sela
         else characters_.draw(e);
     }
@@ -516,9 +527,11 @@ void Game::initMobs() {
 
 void Game::updateMobs(float dt) {
     mobs_.update(world_, npcs_, dt);
+    updateGlossaryDiscovery(dt);  // [glossario]
     for (EntityId id : mobs_.takeRemoved()) characters_.forget(id);
     for (const MobReward& r : mobs_.takeRewards()) {
         if (r.matador != world_.playerId()) continue;
+        discoverMob(r.mob, r.pos);  // [glossario]
         grantXp(r.xp, r.nome);  // [progressao]
         // [chao] o saque cai no chão em volta do corpo; pega com E.
         std::vector<std::string> itens;

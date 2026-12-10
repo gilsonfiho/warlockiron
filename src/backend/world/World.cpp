@@ -101,6 +101,12 @@ void World::update(float dt) {
 
 void World::stepEntity(Entity& e, float dt) {
     const PhysicsConfig& p = physics_;
+    if (e.pilotando) {  // [pilotar] a posição vem do veículo/montaria
+        e.vel = Vec3{};
+        e.velocidadeAtual = 0.0f;
+        e.noChao = true;
+        return;
+    }
     // [montarias] montado: movimento da montaria; morto cai da sela
     if (e.montaria.ativa()) {
         const MountDef* m = data_ ? data_->montarias.find(e.montaria.id) : nullptr;
