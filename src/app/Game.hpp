@@ -52,7 +52,7 @@ private:
     void updateNpcs(float dt);
     bool dentroDoRaio(const Entity& e) const;  // culling por distância da câmera
     void drawNpcUi() const;
-    void debugCapture();  // capturas automáticas (variáveis WARLOCK_SHOT*)
+    void debugNpcs();  // WARLOCK_DEBUG_NPC / WARLOCK_DEBUG_DIALOGO (prints)
     // [npcs] fim
 
     std::string assetsDir_;

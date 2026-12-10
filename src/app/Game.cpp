@@ -103,6 +103,7 @@ void Game::update(float dt) {
     } else if (IsKeyPressed(KEY_ESCAPE)) {
         quit_ = true;
     }
+    debugNpcs();
     updateNpcs(dt);  // diálogo e tecla E (antes do input: pode travar o jogador)
 
     // [jogabilidade] input -> MoveInput (antes do passo fixo), câmera e animação
@@ -229,7 +230,6 @@ void Game::draw() {
     drawNpcUi();  // [npcs]
 
     DrawFPS(12, 12);
-    debugCapture();  // [npcs]
     EndDrawing();
 }
 
@@ -288,48 +288,28 @@ void Game::drawNpcUi() const {
     }
 }
 
-// Depuração: WARLOCK_SHOT=<arquivo.png> tira um print aos WARLOCK_SHOT_TEMPO
-// segundos (padrão 5) e fecha. WARLOCK_SHOT_NPC=<id> põe o jogador diante do
-// NPC; WARLOCK_SHOT_DIALOGO=1 abre a conversa com ele.
-void Game::debugCapture() {
-    static const char* arquivo = std::getenv("WARLOCK_SHOT");
-    if (!arquivo) return;
-    static bool posicionado = false;
-    if (!posicionado && elapsed_ > 0.3f) {
-        posicionado = true;
-        camera_.setEnabled(false);  // mouse parado não mexe no enquadramento do print
-        if (const char* id = std::getenv("WARLOCK_SHOT_NPC")) {
-            for (NpcState& s : npcs_.npcs()) {
-                if (s.def.id != id) continue;
-                Entity* n = world_.get(s.entity);
-                Entity* p = world_.player();
-                if (!n || !p) break;
-                p->pos = n->pos + Vec3{1.3f, 0.0f, -1.6f};
-                p->yaw = yawFromDirection(n->pos - p->pos);
-                camera_.reset(*p);
-                camera_.setYawPitch(p->yaw + 0.45f, 0.3f);  // de lado: os dois aparecem
-                if (std::getenv("WARLOCK_SHOT_DIALOGO") &&
-                    conversa_.begin(world_, npcs_, dialogos_, s.entity, &data_.faccoes, &flags_)) {
-                    dialogueUi_.reset();
-                    camera_.setEnabled(false);
-                }
-                break;
-            }
+// Depuração (para prints junto com WARLOCK_DEBUG_SHOT): WARLOCK_DEBUG_NPC=<id>
+// põe o jogador diante do NPC e WARLOCK_DEBUG_DIALOGO=1 abre a conversa.
+void Game::debugNpcs() {
+    static const char* id = std::getenv("WARLOCK_DEBUG_NPC");
+    static bool feito = false;
+    if (!id || feito || elapsed_ < 0.3f) return;
+    feito = true;
+    camera_.setEnabled(false);  // mouse parado não mexe no enquadramento do print
+    for (NpcState& s : npcs_.npcs()) {
+        if (s.def.id != id) continue;
+        Entity* n = world_.get(s.entity);
+        Entity* p = world_.player();
+        if (!n || !p) return;
+        p->pos = n->pos + Vec3{1.3f, 0.0f, -1.6f};
+        p->yaw = yawFromDirection(n->pos - p->pos);
+        camera_.reset(*p);
+        camera_.setYawPitch(p->yaw + 0.45f, 0.3f);  // de lado: os dois aparecem
+        if (std::getenv("WARLOCK_DEBUG_DIALOGO") &&
+            conversa_.begin(world_, npcs_, dialogos_, s.entity, &data_.faccoes, &flags_)) {
+            dialogueUi_.reset();
         }
-    }
-    const char* tempo = std::getenv("WARLOCK_SHOT_TEMPO");
-    if (elapsed_ >= (tempo ? static_cast<float>(std::atof(tempo)) : 5.0f)) {
-        rlDrawRenderBatchActive();
-        Image img = LoadImageFromScreen();
-        // Com escala de tela do Windows (HiDPI) o buffer vem maior que a área
-        // desenhada, que fica no canto inferior esquerdo: recorta só ela.
-        if (img.width > GetScreenWidth() || img.height > GetScreenHeight()) {
-            ImageCrop(&img, Rectangle{0.0f, static_cast<float>(img.height - GetScreenHeight()),
-                                      static_cast<float>(GetScreenWidth()), static_cast<float>(GetScreenHeight())});
-        }
-        ExportImage(img, arquivo);
-        UnloadImage(img);
-        quit_ = true;
+        return;
     }
 }
 // [npcs] fim
