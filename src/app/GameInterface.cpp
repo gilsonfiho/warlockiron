@@ -486,6 +486,7 @@ void Game::debugScreenshot() {
     Image img{px, w, h, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
     ExportImage(img, debugShot_.c_str());
     UnloadImage(img);
+    if (bench_) writeBench();  // [arcano]
     quit_ = true;
 }
 

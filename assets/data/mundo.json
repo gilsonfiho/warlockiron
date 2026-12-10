@@ -14,13 +14,13 @@
     "anel_horizonte": true
   },
   "ambiente": {
-    "ceu_topo": "#04030d",
-    "ceu_horizonte": "#1b1638",
-    "nevoa": "#1a1733",
+    "ceu_topo": "#0b0422",
+    "ceu_horizonte": "#2a1452",
+    "nevoa": "#1e1540",
     "densidade_nevoa": 0.0095,
-    "luz_ambiente": "#3a4a7a",
+    "luz_ambiente": "#42478a",
     "intensidade_ambiente": 0.55,
-    "luz_lua": "#8fa8ff",
+    "luz_lua": "#9a9cff",
     "intensidade_lua": 0.25,
     "chuva": 1.0,
     "molhado": 0.8

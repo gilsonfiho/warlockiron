@@ -6,7 +6,7 @@
       "nome": "Centro Neon",
       "descricao": "Arranha-céus, comércio vinte e quatro horas e letreiros que nunca apagam. Todas as raças se cruzam nas calçadas molhadas.",
       "paleta": {
-        "neon": ["#ff2bd6", "#00e5ff", "#ffd23f", "#a14bff", "#ff4d6d", "#3dff8b"],
+        "neon": ["#ff2bd6", "#00e5ff", "#ffd23f", "#a14bff", "#ff4d6d", "#3dff8b", "#7a2cff", "#ffb400"],
         "luz_rua": "#ffc49a",
         "vegetacao": "#ffffff"
       },
@@ -70,7 +70,7 @@
       "nome": "Zona Industrial",
       "descricao": "Fábricas, docas e oficinas onde robôs e anões consertam o que a cidade quebra. Cheiro de óleo e faíscas de solda.",
       "paleta": {
-        "neon": ["#ff8c1a", "#ffd23f", "#ff3b30", "#3dff8b"],
+        "neon": ["#ff8c1a", "#ffd23f", "#ff3b30", "#3dff8b", "#8a3dff", "#ffc94a"],
         "luz_rua": "#ff9a3c",
         "vegetacao": "#c8c0a0"
       },
@@ -134,7 +134,7 @@
       "nome": "Bosque Sintético",
       "descricao": "Parques de árvores enxertadas com fibra luminosa, cuidados pelos elfos. Postes bioluminescentes guiam as trilhas de pedra musgosa.",
       "paleta": {
-        "neon": ["#3dffb0", "#00e5ff", "#b8ff3d", "#c77dff"],
+        "neon": ["#3dffb0", "#00e5ff", "#b8ff3d", "#c77dff", "#9a4dff", "#ffc94a"],
         "luz_rua": "#5affd8",
         "vegetacao": "#7fe8d8"
       },
