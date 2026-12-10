@@ -150,6 +150,10 @@ Multiplicador do abate pela diferença (mob − jogador): +10% por nível acima 
 
 Cada raça joga diferente: uma passiva sempre ligada e três ativas nas teclas 1 a 4, liberadas nos níveis 1, 3 e 6. Custo de energia, recarga, dano (que cresce 5% por nível), atordoamento, impulso, cura, bônus temporários (dano, redução de dano, velocidade, invulnerabilidade) e marca no alvo ficam em `assets/data/habilidades.json`. Destaques: elfo com Rajada Rúnica, anão com Armadura Reforçada, orc com Investida, androide com Análise de Alvo (alvo leva +30%), robô com Blindagem, IA holográfica com Fase de Luz (invulnerável por 2 s) e humano com Adaptação (+15% de XP).
 
+## Veículos
+
+O tráfego mistura magia e tecnologia: levitadores com núcleo rúnico, motos sintéticas, táxis autônomos guiados por IA holográfica, cargueiros industriais e viaturas de facção. Tipos, lore, velocidade, cor do neon, levitação, runas, rastro e quantidade por distrito ficam em `assets/data/veiculos.json`. Os veículos circulam só dentro do próprio distrito, na mão direita, com semáforo em todos os cruzamentos. Dirigir fica fora do escopo por enquanto.
+
 ## Escopo v0.1.0
 
 Cidade por seed com 3 distritos, personagem em terceira pessoa, NPCs de todas as raças com diálogo, criação de personagem, HUD, pausa, salvar e continuar.

@@ -214,6 +214,7 @@ void CityRenderer::load(const std::string& assetsDir, const CityLayout& city, co
     unload();
     assetsDir_ = assetsDir;
     loaded_ = true;
+    defs_ = &defs;  // [veiculos]
     molhado_ = defs.mundo.ambiente.molhado;
     lights_ = &city.luzes;
 
@@ -487,6 +488,20 @@ bool CityRenderer::visible(const Camera3D&, const Vector3& c, float raio, float 
     if (x > z * tanH_ + raio * std::sqrt(1.0f + tanH_ * tanH_)) return false;
     if (y > z * tanV_ + raio * std::sqrt(1.0f + tanV_ * tanV_)) return false;
     return true;
+}
+
+void CityRenderer::drawModel(const std::string& id, Vector3 pos, float yaw, Environment& env, float emissivo) {
+    if (!loaded_ || !defs_) return;
+    const ModelDef* def = defs_->findModel(id);
+    Model* m = def ? getModel(id, *defs_, env) : nullptr;
+    if (!m) return;
+    const Matrix t = MatrixMultiply(MatrixMultiply(MatrixScale(def->escala, def->escala, def->escala),
+                                                   MatrixRotateY(yaw + def->frenteYaw)),
+                                    MatrixTranslate(pos.x, pos.y, pos.z));
+    env.setEmissive(emissivo);
+    const Matrix final = MatrixMultiply(m->transform, t);
+    for (int i = 0; i < m->meshCount; ++i) DrawMesh(m->meshes[i], m->materials[m->meshMaterial[i]], final);
+    env.setEmissive(0.0f);
 }
 
 void CityRenderer::draw(const Camera3D& cam, Environment& env, float tempo) {

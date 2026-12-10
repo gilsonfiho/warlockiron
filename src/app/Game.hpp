@@ -43,6 +43,8 @@
 // [combate]
 #include "combat/CombatOverlay.hpp"
 #include "ability/AbilityFx.hpp"
+#include "traffic/Traffic.hpp"
+#include "traffic/TrafficRenderer.hpp"
 #include "ability/AbilitySystem.hpp"
 #include "combat/CombatSystem.hpp"
 #include "mob/MobSystem.hpp"
@@ -208,6 +210,8 @@ private:
     AbilitySystem habilidades_;   // [habilidades] habilidades de raça (teclas 1 a 4)
     fe::AbilityFx habilidadeFx_;  // [habilidades] efeitos visuais
     int habilidadePedida_ = -1;   // tecla lida no frame, aplicada no passo fixo
+    TrafficSystem traffic_;            // [veiculos] tráfego ambiente
+    fe::TrafficRenderer trafficFx_;    // [veiculos]
     bool golpePedido_ = false;  // clique lido no frame, golpe aplicado no passo fixo
     AttackInput golpeEntrada_ = AttackInput::Leve;  // [golpes] leve (esquerdo) ou forte (direito)
     float golpeBuffer_ = 0.0f;                      // [golpes] s que o clique antecipado ainda vale

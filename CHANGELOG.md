@@ -23,6 +23,8 @@
 - Habilidades por raça (#21): 28 habilidades em `assets/data/habilidades.json` (uma passiva e três ativas por raça, liberadas nos níveis 1, 3 e 6), como Rajada Rúnica do elfo, Armadura Reforçada do anão, Investida do orc, Análise de Alvo do androide, Blindagem do robô, Fase de Luz da IA holográfica e Adaptação humana (+15% de XP). Barra no rodapé com as teclas 1 a 4, recarga e bônus ativo visíveis, e efeitos simples (anel de área, leque de cone, aura, bolha de invulnerabilidade e marca no alvo).
 - A subida de nível avisa as habilidades liberadas e a tela de personagem lista as da raça. Os desbloqueios de `progressao.json` viraram títulos.
 
+- Veículos e tráfego (#16): 8 tipos com lore em `assets/data/veiculos.json` (levitador rúnico, moto sintética, táxi autônomo, sedã corporativo, cargueiro industrial, picape de sucata, viatura do Conselho e planador silencioso do bosque). Cada distrito tem seu tráfego e seus tipos (centro movimentado, zona industrial de cargueiros, bosque quase vazio). Os veículos andam na mão direita, viram nos cruzamentos, param no semáforo, atrás de outro veículo e diante do jogador ou de NPCs, e empurram quem encosta. Neon sob o chassi, faróis, luz de freio, anel de runas nos que levitam e rastro de luz.
+
 ### Corrigido
 - O jogo podia fechar ao carregar os personagens (leitura fora da lista de animações em `CharacterRenderer::resolveClips`).
 - Equipar uma arma ou armadura não mudava nada no jogo: o dano e a defesa do item eram ignorados no combate e a arma não aparecia. Agora a arma equipada define dano, alcance e golpes, a defesa reduz o dano recebido e a arma aparece na mão.
