@@ -29,7 +29,10 @@ public:
     void unload();
     bool loaded() const { return loaded_; }
 
+    // Shader iluminado com recorte de alfa (serve para qualquer modelo).
     Shader litShader() const { return lit_; }
+    // Variante sem recorte de alfa, mais barata para prédios e chão.
+    Shader opaqueShader() const { return opaque_; }
     Shader glowShader() const { return glow_; }
     // Aplica o shader iluminado em todos os materiais do modelo.
     void apply(Model& model) const;
@@ -69,7 +72,10 @@ private:
         float dist;
     };
 
+    void setLit(const char* nome, const void* valor, int tipo, int n = 1);
+
     Shader lit_{};
+    Shader opaque_{};
     Shader glow_{};
     bool loaded_ = false;
     AmbienceDefs amb_{};
@@ -79,8 +85,6 @@ private:
     float emissive_ = -1.0f;
     float wet_ = -1.0f;
 
-    int locViewPos_ = -1, locLightCount_ = -1, locLightPos_ = -1, locLightCol_ = -1;
-    int locEmissive_ = -1, locWet_ = -1, locTime_ = -1;
     int glowViewPos_ = -1;
 
     const std::vector<CityLight>* staticLights_ = nullptr;

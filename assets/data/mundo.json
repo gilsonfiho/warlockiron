@@ -17,7 +17,7 @@
     "ceu_topo": "#04030d",
     "ceu_horizonte": "#1b1638",
     "nevoa": "#1a1733",
-    "densidade_nevoa": 0.0115,
+    "densidade_nevoa": 0.0095,
     "luz_ambiente": "#3a4a7a",
     "intensidade_ambiente": 0.55,
     "luz_lua": "#8fa8ff",

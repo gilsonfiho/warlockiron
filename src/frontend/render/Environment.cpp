@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <string>
 
 #include "raymath.h"
 #include "rlgl.h"
@@ -33,7 +34,7 @@ void main() {
 }
 )";
 
-const char* kLitFs = R"(#version 330
+const char* kLitFsBody = R"(
 #define MAX_LIGHTS 16
 in vec3 fragPosition;
 in vec2 fragTexCoord;
@@ -61,7 +62,9 @@ float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 
 void main() {
     vec4 tex = texture(texture0, fragTexCoord) * colDiffuse * fragColor;
-    if (tex.a < 0.1) discard;
+#ifdef ALPHA_CUT
+    if (tex.a < 0.5) discard;
+#endif
     vec3 albedo = tex.rgb;
     vec3 N = normalize(fragNormal);
     if (!gl_FrontFacing) N = -N;
@@ -202,17 +205,15 @@ void Environment::load(const AmbienceDefs& ambiente) {
     fogColor_ = toColor(ambiente.nevoa);
     fogDensity_ = ambiente.densidadeNevoa;
 
-    lit_ = LoadShaderFromMemory(kLitVs, kLitFs);
+    // Duas variantes: com recorte de alfa (folhas, cabelo) e opaca (mais
+    // barata: mantém o early-z da GPU).
+    const std::string cut = std::string("#version 330\n#define ALPHA_CUT\n") + kLitFsBody;
+    const std::string opaco = std::string("#version 330\n") + kLitFsBody;
+    lit_ = LoadShaderFromMemory(kLitVs, cut.c_str());
+    opaque_ = LoadShaderFromMemory(kLitVs, opaco.c_str());
     glow_ = LoadShaderFromMemory(kGlowVs, kGlowFs);
     loaded_ = true;
 
-    locViewPos_ = GetShaderLocation(lit_, "viewPos");
-    locLightCount_ = GetShaderLocation(lit_, "lightCount");
-    locLightPos_ = GetShaderLocation(lit_, "lightPosR");
-    locLightCol_ = GetShaderLocation(lit_, "lightColI");
-    locEmissive_ = GetShaderLocation(lit_, "emissive");
-    locWet_ = GetShaderLocation(lit_, "wet");
-    locTime_ = GetShaderLocation(lit_, "time");
     glowViewPos_ = GetShaderLocation(glow_, "viewPos");
 
     const Vector3 amb = rgbToVec(ambiente.luzAmbiente, ambiente.intensidadeAmbiente);
@@ -221,13 +222,13 @@ void Environment::load(const AmbienceDefs& ambiente) {
     const Vector3 fog = rgbToVec(ambiente.nevoa);
     const Vector3 top = rgbToVec(ambiente.ceuTopo);
     const Vector3 hor = rgbToVec(ambiente.ceuHorizonte);
-    SetShaderValue(lit_, GetShaderLocation(lit_, "ambientColor"), &amb, SHADER_UNIFORM_VEC3);
-    SetShaderValue(lit_, GetShaderLocation(lit_, "moonColor"), &lua, SHADER_UNIFORM_VEC3);
-    SetShaderValue(lit_, GetShaderLocation(lit_, "moonDir"), &moonDir, SHADER_UNIFORM_VEC3);
-    SetShaderValue(lit_, GetShaderLocation(lit_, "fogColor"), &fog, SHADER_UNIFORM_VEC3);
-    SetShaderValue(lit_, GetShaderLocation(lit_, "fogDensity"), &fogDensity_, SHADER_UNIFORM_FLOAT);
-    SetShaderValue(lit_, GetShaderLocation(lit_, "skyTop"), &top, SHADER_UNIFORM_VEC3);
-    SetShaderValue(lit_, GetShaderLocation(lit_, "skyHorizon"), &hor, SHADER_UNIFORM_VEC3);
+    setLit("ambientColor", &amb, SHADER_UNIFORM_VEC3);
+    setLit("moonColor", &lua, SHADER_UNIFORM_VEC3);
+    setLit("moonDir", &moonDir, SHADER_UNIFORM_VEC3);
+    setLit("fogColor", &fog, SHADER_UNIFORM_VEC3);
+    setLit("fogDensity", &fogDensity_, SHADER_UNIFORM_FLOAT);
+    setLit("skyTop", &top, SHADER_UNIFORM_VEC3);
+    setLit("skyHorizon", &hor, SHADER_UNIFORM_VEC3);
     setEmissive(0.0f);
     setWet(0.0f);
 
@@ -254,10 +255,16 @@ void Environment::load(const AmbienceDefs& ambiente) {
 void Environment::unload() {
     if (!loaded_) return;
     UnloadShader(lit_);
+    UnloadShader(opaque_);
     UnloadShader(glow_);
     lit_ = Shader{};
+    opaque_ = Shader{};
     glow_ = Shader{};
     loaded_ = false;
+}
+
+void Environment::setLit(const char* nome, const void* valor, int tipo, int n) {
+    for (Shader s : {lit_, opaque_}) SetShaderValueV(s, GetShaderLocation(s, nome), valor, tipo, n);
 }
 
 void Environment::apply(Model& model) const {
@@ -302,13 +309,13 @@ void Environment::update(float dt, const Camera3D& cam) {
 void Environment::setEmissive(float e) {
     if (!loaded_ || e == emissive_) return;
     emissive_ = e;
-    SetShaderValue(lit_, locEmissive_, &e, SHADER_UNIFORM_FLOAT);
+    setLit("emissive", &e, SHADER_UNIFORM_FLOAT);
 }
 
 void Environment::setWet(float w) {
     if (!loaded_ || w == wet_) return;
     wet_ = w;
-    SetShaderValue(lit_, locWet_, &w, SHADER_UNIFORM_FLOAT);
+    setLit("wet", &w, SHADER_UNIFORM_FLOAT);
 }
 
 void Environment::beginFrame(const Camera3D& cam, float tempo) {
@@ -355,11 +362,11 @@ void Environment::beginFrame(const Camera3D& cam, float tempo) {
         col[i * 4 + 2] = a.cor.z;
         col[i * 4 + 3] = a.intensidade * fade;
     }
-    SetShaderValue(lit_, locViewPos_, &cam.position, SHADER_UNIFORM_VEC3);
-    SetShaderValue(lit_, locLightCount_, &count, SHADER_UNIFORM_INT);
-    SetShaderValueV(lit_, locLightPos_, pos, SHADER_UNIFORM_VEC4, kMaxLights);
-    SetShaderValueV(lit_, locLightCol_, col, SHADER_UNIFORM_VEC4, kMaxLights);
-    SetShaderValue(lit_, locTime_, &tempo, SHADER_UNIFORM_FLOAT);
+    setLit("viewPos", &cam.position, SHADER_UNIFORM_VEC3);
+    setLit("lightCount", &count, SHADER_UNIFORM_INT);
+    setLit("lightPosR", pos, SHADER_UNIFORM_VEC4, kMaxLights);
+    setLit("lightColI", col, SHADER_UNIFORM_VEC4, kMaxLights);
+    setLit("time", &tempo, SHADER_UNIFORM_FLOAT);
     SetShaderValue(glow_, glowViewPos_, &cam.position, SHADER_UNIFORM_VEC3);
 }
 

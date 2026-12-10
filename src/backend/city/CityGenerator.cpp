@@ -257,8 +257,8 @@ int CityGenerator::place(const std::string& modelo, PlacementKind tipo, const Ve
             luz.cor = poste ? d.luzRua
                             : d.neon[static_cast<size_t>(
                                   rng_.rangeInt(0, static_cast<int>(d.neon.size()) - 1))];
-            luz.raio = poste ? 15.0f : 7.0f;
-            luz.intensidade = poste ? 1.0f : 0.8f;
+            luz.raio = poste ? 18.0f : 8.0f;
+            luz.intensidade = poste ? 1.3f : 1.0f;
             luz.fase = rng_.range(0.0f, 2.0f * kPi);
             luz.tremor = rng_.chance(0.06f) ? rng_.range(0.3f, 0.8f) : 0.0f;
             luz.poste = poste;
@@ -380,7 +380,7 @@ void CityGenerator::fillPark(const Block& b) {
     }
     // Árvores espaçadas.
     const RectXZ area = shrink(b.interior, 2.0f);
-    for (int t = 0; t < 40 && !d.arvores.empty(); ++t) {
+    for (int t = 0; t < 28 && !d.arvores.empty(); ++t) {
         const std::string* id = pick(d.arvores);
         if (!id) break;
         const ModelDef* m = defs_.findModel(*id);
@@ -394,7 +394,7 @@ void CityGenerator::fillPark(const Block& b) {
             m->temCaixaColisao ? rotatedBox(m->colisaoMin, m->colisaoMax, escMetros, yaw)
                                : rotatedBox(m->min, m->max, escMetros, yaw),
             pos);
-        if (overlapsAny(tronco, 4.0f)) continue;
+        if (overlapsAny(tronco, 5.5f)) continue;
         place(*id, PlacementKind::Vegetacao, pos, yaw, esc, b.distrito);
     }
     scatterLotProps(b, d, static_cast<int>(50.0f * d.densidadePropsLote));
@@ -531,8 +531,8 @@ void CityGenerator::addSigns(const Placement& predio, const Vec3& frente, const 
         }
         if (vertical) {
             s.vertical = true;
-            s.largura = 1.4f;
-            s.altura = clampf(0.75f * static_cast<float>(letras), 4.0f, std::min(12.0f, altura - 4.0f));
+            s.largura = 1.8f;
+            s.altura = clampf(0.95f * static_cast<float>(letras), 5.0f, std::min(14.0f, altura - 4.0f));
             const float yMax = std::min(def.alturaMax + 6.0f, altura - s.altura - 1.0f);
             const float y0 = rng_.range(def.alturaMin + 1.0f, std::max(def.alturaMin + 1.0f, yMax));
             const float lado = rng_.chance(0.5f) ? 1.0f : -1.0f;
@@ -542,8 +542,8 @@ void CityGenerator::addSigns(const Placement& predio, const Vec3& frente, const 
             s.normal = lateral;
             usouVertical = true;
         } else {
-            s.largura = clampf(0.5f * static_cast<float>(letras) + 1.4f, 2.6f, largFachada * 0.85f);
-            s.altura = clampf(s.largura * 0.2f, 0.9f, 1.7f);
+            s.largura = clampf(0.6f * static_cast<float>(letras) + 2.0f, 3.2f, largFachada * 0.9f);
+            s.altura = clampf(s.largura * 0.22f, 1.2f, 2.4f);
             const float yMax = std::min(def.alturaMax, altura - s.altura - 0.6f);
             if (yMax < def.alturaMin) continue;
             const float y0 = rng_.range(def.alturaMin, yMax);
@@ -556,8 +556,8 @@ void CityGenerator::addSigns(const Placement& predio, const Vec3& frente, const 
         CityLight luz;
         luz.pos = s.pos + frente * 1.6f;
         luz.cor = s.cor;
-        luz.raio = s.vertical ? 13.0f : 10.0f;
-        luz.intensidade = 1.5f;
+        luz.raio = s.vertical ? 16.0f : 14.0f;
+        luz.intensidade = 2.0f;
         luz.tremor = s.tremor;
         luz.fase = s.fase;
         layout_.luzes.push_back(luz);

@@ -136,7 +136,7 @@
       "paleta": {
         "neon": ["#3dffb0", "#00e5ff", "#b8ff3d", "#c77dff"],
         "luz_rua": "#5affd8",
-        "vegetacao": "#9fe8d0"
+        "vegetacao": "#7fe8d8"
       },
       "chao": { "quarteirao": "leafy_grass", "calcada": "mossy_cobblestone" },
       "lotes": "parque",
@@ -170,7 +170,7 @@
         { "modelo": "mushroom_shelf", "peso": 0.7 },
         { "modelo": "rock_medium_1", "peso": 0.5 },
         { "modelo": "rock_medium_2", "peso": 0.5 },
-        { "modelo": "prop_scifi_lights", "peso": 0.6 }
+        { "modelo": "prop_scifi_lights", "peso": 1.2 }
       ],
       "densidade_props_lote": 0.8,
       "carros": [

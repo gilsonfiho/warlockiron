@@ -199,7 +199,11 @@ Model* CityRenderer::getModel(const std::string& id, const CityDefs& defs, Envir
             SetTextureFilter(t, TEXTURE_FILTER_TRILINEAR);
         }
     }
-    env.apply(e.model);
+    // Folhagem precisa do recorte de alfa; o resto usa a variante opaca.
+    const bool folhagem = def->categoria == "arvore" || def->categoria == "planta";
+    for (int i = 0; i < e.model.materialCount; ++i) {
+        e.model.materials[i].shader = folhagem ? env.litShader() : env.opaqueShader();
+    }
     auto [pos, ok] = models_.emplace(id, e);
     (void)ok;
     return &pos->second.model;
@@ -252,7 +256,7 @@ void CityRenderer::load(const std::string& assetsDir, const CityLayout& city, co
         case PlacementKind::Horizonte: inst.distMax = 5000.0f; inst.emissivo += 0.03f; break;
         case PlacementKind::Carro: inst.distMax = 130.0f; break;
         case PlacementKind::Poste: inst.distMax = 160.0f; break;
-        case PlacementKind::Vegetacao: inst.distMax = inst.raio > 2.5f ? 220.0f : 80.0f; break;
+        case PlacementKind::Vegetacao: inst.distMax = inst.raio > 2.5f ? 140.0f : 60.0f; break;
         case PlacementKind::Prop: inst.distMax = inst.raio > 3.0f ? 180.0f : 90.0f; break;
         }
         instances_.push_back(inst);
@@ -352,7 +356,7 @@ void CityRenderer::buildGround(const CityLayout& city, Environment& env) {
         GroundLayer g;
         g.mesh = mb.build();
         g.material = LoadMaterialDefault();
-        g.material.shader = env.litShader();
+        g.material.shader = env.opaqueShader();
         g.material.maps[MATERIAL_MAP_ALBEDO].texture = tex;
         g.wet = wet;
         g.ok = true;
@@ -576,11 +580,11 @@ void CityRenderer::drawGlows(const Camera3D& cam, Environment& env, float tempo)
         const Vector3 n = s.normal;
         const Vector3 r{n.z, 0.0f, -n.x};
         const Vector3 c = Vector3Add(s.centro, Vector3Scale(n, 0.08f));
-        const Vector3 hr = Vector3Scale(r, s.largura * 0.5f + 2.2f);
-        const Vector3 hu = {0.0f, s.altura * 0.5f + 1.8f, 0.0f};
+        const Vector3 hr = Vector3Scale(r, s.largura * 0.5f + 3.0f);
+        const Vector3 hu = {0.0f, s.altura * 0.5f + 2.6f, 0.0f};
         const Vector3 q[4] = {Vector3Add(Vector3Subtract(c, hr), hu), Vector3Subtract(Vector3Subtract(c, hr), hu),
                               Vector3Subtract(Vector3Add(c, hr), hu), Vector3Add(Vector3Add(c, hr), hu)};
-        quadTex(q, scaleColor(s.cor, k, 120), 0.0f, 1.0f);
+        quadTex(q, scaleColor(s.cor, k, 200), 0.0f, 1.0f);
     }
     rlEnd();
 
