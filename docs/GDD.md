@@ -6,6 +6,22 @@ Documento vivo. Conteúdo narrativo (falas, NPCs, missões, nomes de distritos) 
 
 Uma metrópole vertical sob chuva constante, onde magia antiga e tecnologia sintética disputam o mesmo espaço. Humanos, elfos, anões e orcs dividem as ruas com androides, robôs e IAs holográficas.
 
+## Lore
+
+Cânone completo em `assets/data/lore.json` (fonte única; o jogo mostra as entradas na aba **CRÔNICAS** do glossário, tecla G no inventário).
+
+- **Os dois mundos**: **Vértice**, planeta-cidade tecnológico de megacorporações, IAs e sintéticos (ano 2219), e **Valdúria**, reino arcano de florestas, forjas anãs, clãs orcs e dragões (Era das Sete Luas).
+- **A Convergência**: há 42 anos, numa única noite, centenas de portais se abriram e fundiram os dois mundos no **Nexo**, a metrópole do jogo. Desde então chove sem parar e o sol não aparece; os portais de vórtice das ruas são as cicatrizes daquela noite. Vértice culpa o Projeto Limiar (acelerador dimensional sob o Centro Neon); Valdúria lembra o Rito das Sete Luas dos arquimagos élficos. Qual causou qual fica para a campanha (#12).
+- **Linha do tempo**: Era dos Dragões termina (-300), primeira IA livre (-40), Projeto Limiar e alinhamento das luas (-12), Convergência (0), Anos de Cinza (1), Pacto do Nexo e Conselho Neon (7), reatores de cristal do Clã da Forja (15), Despertar Sintético (23), IAs em luz sólida (31), Horda Ferrugem (36) e o presente (42): os portais voltam a pulsar.
+- **Raças**: humanos vêm dos dois mundos; elfos, anões e orcs de Valdúria; androides e robôs de Vértice (a mana lhes deu consciência); IAs holográficas são híbridas (mente de Vértice, corpo de magia).
+- **Facções**: Conselho Neon e União Sintética do lado tecnológico; Círculo Élfico e Clã da Forja do lado arcano; Horda Ferrugem, Rede, Cidadãos e Criaturas são híbridos.
+- **Distritos**: Centro Neon é o que sobrou de Vértice, o Bosque Sintético é a última floresta de Valdúria, a Zona Industrial é a mistura dos dois.
+- **Dragões**: os grandes dragões sumiram na Convergência; os dragões rubros de montaria são uma linhagem menor. Rumor: ficaram presos entre os mundos.
+
+Campos `misterio` do `lore.json` são notas para quem escreve a campanha e nunca aparecem no jogo.
+
+![Crônicas no glossário](prints/glossario_cronicas.png)
+
 ## Pilares
 
 1. Cidade viva: distritos com identidade visual forte, NPCs com rotina e opinião.

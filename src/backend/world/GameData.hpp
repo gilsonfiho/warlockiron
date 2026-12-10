@@ -8,6 +8,7 @@
 #include "combat/CombatDefs.hpp"
 #include "faction/Faction.hpp"
 #include "item/Item.hpp"
+#include "lore/Lore.hpp"
 #include "mob/Mob.hpp"
 #include "mount/Mount.hpp"
 #include "progression/Progression.hpp"
@@ -30,6 +31,7 @@ struct GameData {
     DropDatabase drops;  // drops.json: tabelas de saque
     AbilityDatabase habilidades;  // [habilidades] habilidades.json
     TrafficDefs veiculos;
+    LoreDatabase lore;  // [lore] lore.json: cânone dos dois mundos
     MountDatabase montarias;  // [montarias] montarias.json  // [veiculos] veiculos.json: tráfego ambiente
 
     // Carrega tudo de <assetsDir>/data. Erros não fatais vão para warnings.

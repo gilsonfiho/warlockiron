@@ -137,6 +137,27 @@ std::vector<GlossaryEntry> Glossary::entries(const GameData& data, GlossaryCateg
             e.detalhes.emplace_back("Drops", joinList(drops, "nenhum"));
             if (passa(e)) out.push_back(std::move(e));
         }
+    } else if (cat == GlossaryCategory::Cronicas) {
+        for (const LoreEntry& l : data.lore.entries()) {
+            GlossaryEntry e;
+            e.id = l.id;
+            e.categoria = cat;
+            e.revelado = true;
+            e.nome = l.nome;
+            if (l.ref == LoreRef::Raca) {
+                if (const RaceDef* r = data.racas.find(l.refId)) e.nome = r->nome;
+            } else if (l.ref == LoreRef::Faccao) {
+                if (const FactionDef* f = data.faccoes.find(l.refId)) e.nome = f->nome;
+            } else if (l.ref == LoreRef::Distrito) {
+                if (const District* d = data.cidade.findDistrict(l.refId)) e.nome = d->nome;
+            }
+            if (e.nome.empty()) e.nome = l.refId;
+            e.subtitulo = l.subtitulo;
+            e.lado = l.lado;
+            e.descricao = l.texto;
+            e.detalhes = l.detalhes;
+            if (passa(e)) out.push_back(std::move(e));
+        }
     } else {
         for (const ItemDef& it : data.itens.all()) {
             GlossaryEntry e;
@@ -169,6 +190,7 @@ std::vector<GlossaryEntry> Glossary::entries(const GameData& data, GlossaryCateg
 
 int Glossary::known(const GameData& data, GlossaryCategory cat) const {
     int n = 0;
+    if (cat == GlossaryCategory::Cronicas) return total(data, cat);
     if (cat == GlossaryCategory::Mobs) {
         for (const MobDef& m : data.mobs.all()) n += knowsMob(m.id) ? 1 : 0;
     } else {
@@ -178,6 +200,7 @@ int Glossary::known(const GameData& data, GlossaryCategory cat) const {
 }
 
 int Glossary::total(const GameData& data, GlossaryCategory cat) const {
+    if (cat == GlossaryCategory::Cronicas) return static_cast<int>(data.lore.entries().size());
     return static_cast<int>(cat == GlossaryCategory::Mobs ? data.mobs.all().size() : data.itens.all().size());
 }
 

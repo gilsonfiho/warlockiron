@@ -406,6 +406,8 @@ void Game::updateInterface(float dt) {
         openInventory();
         glossarioAberto_ = true;
         glossarioUi_.enter();
+        // [lore] WARLOCK_DEBUG_CRONICA=n abre a aba CRÔNICAS na entrada n.
+        if (const char* n = std::getenv("WARLOCK_DEBUG_CRONICA")) glossarioUi_.select(GlossaryCategory::Cronicas, std::atoi(n));
     }
     // Depuração: WARLOCK_DEBUG_SCREEN=pausa abre a pausa depois de um tempo.
     if (!debugScreenDone_ && debugScreen_ == "pausa" && elapsed_ > debugShotTime_ * 0.6f &&

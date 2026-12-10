@@ -26,6 +26,8 @@ public:
     };
 
     void enter();
+    // Abre numa categoria com uma entrada em foco (depuração e atalhos).
+    void select(GlossaryCategory cat, int sel) { cat_ = cat; sel_ = sel; topo_ = 0; }
     Action update(float dt, const Context& c, const UiSounds* sons);
     void draw(const Fonts& fonts, const Context& c) const;
     // Digitando na busca: o Esc só sai da busca.
@@ -36,7 +38,7 @@ private:
     struct Layout {
         Rectangle painel{};
         Rectangle abaInventario{}, abaGlossario{};
-        Rectangle abaMobs{}, abaItens{};
+        Rectangle abaMobs{}, abaItens{}, abaCronicas{};
         Rectangle busca{};
         Rectangle lista{};
         Rectangle detalhe{};

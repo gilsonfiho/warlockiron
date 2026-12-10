@@ -14,7 +14,8 @@ struct GameData;
 // [glossario] Bestiário e catálogo de itens. Guarda só o que o jogador já
 // descobriu (mob visto ou derrotado, item obtido); nomes, descrições e
 // detalhes vêm de mobs.json, itens.json, drops.json e racas.json.
-enum class GlossaryCategory { Mobs, Itens };
+// [lore] Crônicas: entradas do cânone (lore.json), sempre reveladas.
+enum class GlossaryCategory { Mobs, Itens, Cronicas };
 
 struct GlossaryEntry {
     std::string id;
@@ -22,6 +23,8 @@ struct GlossaryEntry {
     bool revelado = false;
     std::string nome;       // "???" quando não revelado
     std::string descricao;  // vazio quando não revelado
+    std::string subtitulo;  // [lore] crônicas: "Raça · Arcano", ano...
+    std::string lado;       // [lore] crônicas: tecnologico/arcano/hibrido
     std::vector<std::pair<std::string, std::string>> detalhes;  // rótulo -> valor
 };
 
