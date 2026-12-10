@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+## [0.2.0] - 2026-12-10
+
+Combate, progressão, inventário, mobs, habilidades, veículos e montarias.
+
 ### Adicionado
 - Dirigir os veículos do tráfego (#38): F entra e sai, W/S acelera, freia e dá ré, A/D vira, Espaço freio de mão, H buzina. Câmera de perseguição, colisão com prédios, veículos e pedestres, motor com tom pela velocidade, porta, buzina e batida. Resposta de cada tipo em `conducao` no `veiculos.json`; a física (`ride/Ride`) é genérica para as montarias.
 - Montarias (#39): Cavalo Baio, Raptor de Sela, Corcel Cibernético, Hipogrifo Dourado (asas de penas procedurais) e Dragão Rubro em `assets/data/montarias.json`, liberadas por nível. H monta e desmonta, N troca a montaria; Shift galopa; nas voadoras Espaço sobe, Ctrl desce e solto paira. Cavaleiro sentado com as pernas na sela, câmera mais alta e afastada; sem golpes montado. Modelos CC0 com créditos em `assets/CREDITS.md`.
@@ -27,10 +31,13 @@
 
 - Veículos e tráfego (#16): 8 tipos com lore em `assets/data/veiculos.json` (levitador rúnico, moto sintética, táxi autônomo, sedã corporativo, cargueiro industrial, picape de sucata, viatura do Conselho e planador silencioso do bosque). Cada distrito tem seu tráfego e seus tipos (centro movimentado, zona industrial de cargueiros, bosque quase vazio). Os veículos andam na mão direita, viram nos cruzamentos, param no semáforo, atrás de outro veículo e diante do jogador ou de NPCs, e empurram quem encosta. Neon sob o chassi, faróis, luz de freio, anel de runas nos que levitam e rastro de luz.
 
+- Glossário (#20): aba Glossário (tecla G) com bestiário e catálogo de itens descobertos, contador, filtro por categoria, busca por nome e progresso salvo no save.
+
 ### Corrigido
 - O jogo podia fechar ao carregar os personagens (leitura fora da lista de animações em `CharacterRenderer::resolveClips`).
 - Equipar uma arma ou armadura não mudava nada no jogo: o dano e a defesa do item eram ignorados no combate e a arma não aparecia. Agora a arma equipada define dano, alcance e golpes, a defesa reduz o dano recebido e a arma aparece na mão.
 - Inventário: o clique direito descartava o item (que sumia em vez de ser equipado); agora clique esquerdo ou direito equipa/usa o item sob o mouse, mesmo sem mover o mouse antes, e descartar fica só no X/Delete.
+- Roupas e armaduras equipadas agora aparecem no personagem (#36).
 - Elfo, anão e orc agora entram no jogo iguais à prévia da criação: cabelo, orelhas, barba, presas, tiara e avental sumiam porque a raylib lia uma cor de vértice transparente nessas peças.
 
 ### Alterado
