@@ -1,3 +1,4 @@
+#include <initializer_list>
 #include <doctest/doctest.h>
 
 #include <set>
@@ -83,7 +84,7 @@ TEST_CASE("Mesmo seed gera a mesma cidade") {
 
 TEST_CASE("Os três distritos aparecem com prédios, letreiros e luzes") {
     const CityDefs& defs = cityData().cidade;
-    for (uint64_t seed : {1ull, 7ull, 2026ull, defs.mundo.seed}) {
+    for (uint64_t seed : std::initializer_list<uint64_t>{1, 7, 2026, defs.mundo.seed}) {
         const CityLayout city = generateCity(seed, defs);
         std::set<std::string> distritos;
         for (const Block& b : city.quarteiroes) distritos.insert(city.distritos[static_cast<size_t>(b.distrito)].id);
@@ -148,7 +149,7 @@ TEST_CASE("Spawn e pontos andáveis ficam livres de colisão e dentro do mapa") 
 
 TEST_CASE("Colliders não invadem as pistas nem os cruzamentos") {
     const CityDefs& defs = cityData().cidade;
-    for (uint64_t seed : {3ull, 11ull, defs.mundo.seed}) {
+    for (uint64_t seed : std::initializer_list<uint64_t>{3, 11, defs.mundo.seed}) {
         const CityLayout city = generateCity(seed, defs);
         const std::vector<AABB> cols = city.colliders();
         REQUIRE_FALSE(cols.empty());
