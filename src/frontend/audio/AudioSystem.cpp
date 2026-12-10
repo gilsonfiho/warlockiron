@@ -86,6 +86,7 @@ void AudioSystem::unload() {
     musicas_.clear();
     ambiente_.clear();
     efeitos_.clear();
+    loopId_.clear();
     musicaAlvo_.clear();
     ready_ = false;
 }
@@ -163,6 +164,22 @@ void AudioSystem::play(const std::string& id, float ganho) {
     auto it = efeitos_.find(id);
     if (it == efeitos_.end()) return;
     playSfx(it->second, it->second.volume * ganho * vol_.efeitos, 0.5f);
+}
+
+void AudioSystem::setLoop(const std::string& id, float ganho, float tom) {
+    if (!ready_) return;
+    if (id != loopId_) {
+        auto antigo = efeitos_.find(loopId_);
+        if (antigo != efeitos_.end() && !antigo->second.variantes.empty()) StopSound(antigo->second.variantes[0]);
+        loopId_ = id;
+    }
+    auto it = efeitos_.find(id);
+    if (id.empty() || it == efeitos_.end() || it->second.variantes.empty()) return;
+    Sound snd = it->second.variantes[0];
+    SetSoundVolume(snd, it->second.volume * ganho * vol_.efeitos);
+    SetSoundPitch(snd, std::clamp(tom, 0.3f, 3.0f));
+    SetSoundPan(snd, 0.5f);
+    if (!IsSoundPlaying(snd)) PlaySound(snd);
 }
 
 void AudioSystem::playAt(const std::string& id, Vector3 pos, float ganho) {

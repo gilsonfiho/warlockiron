@@ -41,7 +41,14 @@
     "saque": { "arquivos": ["efeitos/saque_0.ogg", "efeitos/saque_1.ogg"], "volume": 0.55 },
     "nivel": { "arquivos": ["efeitos/nivel.ogg"], "volume": 0.6 },
     "equipar": { "arquivos": ["efeitos/equipar_0.ogg"], "volume": 0.55 },
-    "equipar_lamina": { "arquivos": ["efeitos/equipar_lamina.ogg"], "volume": 0.55 }
+    "equipar_lamina": { "arquivos": ["efeitos/equipar_lamina.ogg"], "volume": 0.55 },
+    "veiculo_eletrico": { "arquivos": ["efeitos/veiculo_eletrico.ogg"], "volume": 0.35 },
+    "veiculo_moto": { "arquivos": ["efeitos/veiculo_moto.ogg"], "volume": 0.35 },
+    "veiculo_carga": { "arquivos": ["efeitos/veiculo_carga.ogg"], "volume": 0.4 },
+    "veiculo_levitador": { "arquivos": ["efeitos/veiculo_levitador.ogg"], "volume": 0.35 },
+    "porta_veiculo": { "arquivos": ["efeitos/porta_veiculo.ogg"], "volume": 0.6, "variacao_tom": 0.08 },
+    "buzina": { "arquivos": ["efeitos/buzina.ogg"], "volume": 0.45 },
+    "batida_veiculo": { "arquivos": ["efeitos/batida_veiculo.ogg"], "volume": 0.6, "variacao_tom": 0.1 }
   },
   "passos": {
     "_comentario": "Efeito de passo por distrito (o piso de cada um). Sem entrada, usa 'padrao'.",

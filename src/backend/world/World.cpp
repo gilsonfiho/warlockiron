@@ -101,6 +101,12 @@ void World::update(float dt) {
 
 void World::stepEntity(Entity& e, float dt) {
     const PhysicsConfig& p = physics_;
+    if (e.pilotando) {  // [pilotar] a posição vem do veículo/montaria
+        e.vel = Vec3{};
+        e.velocidadeAtual = 0.0f;
+        e.noChao = true;
+        return;
+    }
 
     // Direção desejada (limitada a módulo 1)
     Vec3 dir{e.input.direcao.x, 0.0f, e.input.direcao.z};

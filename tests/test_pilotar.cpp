@@ -1,0 +1,105 @@
+#include <doctest/doctest.h>
+
+#include <cmath>
+
+#include "city/CityGenerator.hpp"
+#include "ride/Ride.hpp"
+#include "traffic/Traffic.hpp"
+#include "world/World.hpp"
+
+using namespace warlock;
+
+namespace {
+GameData& dadosPilotar() {
+    static GameData d;
+    static bool ok = d.loadAll(WARLOCK_TEST_ASSETS);
+    (void)ok;
+    return d;
+}
+} // namespace
+
+TEST_CASE("[pilotar] acelera, freia, dá ré e para sozinho") {
+    World w;
+    RideParams p;
+    RideBody b;
+    RideControl c;
+    c.acelerar = 1.0f;
+    for (int i = 0; i < 600; ++i) stepRide(b, p, c, 1.0f / 60.0f, w);
+    CHECK(b.vel == doctest::Approx(p.velocidadeMax));
+    CHECK(b.pos.z > 50.0f);  // yaw 0 anda para +Z
+    c.acelerar = -1.0f;
+    for (int i = 0; i < 120; ++i) stepRide(b, p, c, 1.0f / 60.0f, w);
+    CHECK(b.vel <= 0.0f);  // freou (e começou a ré)
+    for (int i = 0; i < 300; ++i) stepRide(b, p, c, 1.0f / 60.0f, w);
+    CHECK(b.vel == doctest::Approx(-p.re));
+    c = RideControl{};
+    for (int i = 0; i < 600; ++i) stepRide(b, p, c, 1.0f / 60.0f, w);
+    CHECK(b.vel == doctest::Approx(0.0f));
+}
+
+TEST_CASE("[pilotar] parado não gira; andando, D vira para a direita da tela") {
+    World w;
+    RideParams p;
+    RideBody b;
+    RideControl c;
+    c.virar = 1.0f;
+    stepRide(b, p, c, 0.5f, w);
+    CHECK(b.yaw == doctest::Approx(0.0f));
+    b.vel = 10.0f;
+    c.acelerar = 1.0f;
+    for (int i = 0; i < 30; ++i) stepRide(b, p, c, 1.0f / 60.0f, w);
+    // Olhando para +Z, a direita da tela é -X.
+    CHECK(b.pos.x < -0.1f);
+}
+
+TEST_CASE("[pilotar] prédio barra o veículo e a batida tira velocidade") {
+    World w;
+    w.addCollider(AABB{{-10.0f, 0.0f, 10.0f}, {10.0f, 20.0f, 20.0f}});
+    RideParams p;
+    RideBody b;
+    b.vel = 15.0f;
+    RideControl c;
+    c.acelerar = 1.0f;
+    float perda = 0.0f;
+    for (int i = 0; i < 120; ++i) perda += stepRide(b, p, c, 1.0f / 60.0f, w);
+    CHECK(b.pos.z + b.meioComprimento <= 10.05f);
+    CHECK(perda > 5.0f);
+    // Desce do lado livre, fora do prédio.
+    const Vec3 s = rideExitPoint(b, 0.35f, w);
+    CHECK(s.z < 10.0f);
+}
+
+TEST_CASE("[pilotar] conducao de veiculos.json e controle do jogador no tráfego") {
+    const TrafficDefs& d = dadosPilotar().veiculos;
+    const VehicleType* moto = d.find("moto_sintetica");
+    const VehicleType* carga = d.find("cargueiro_industrial");
+    REQUIRE(moto);
+    REQUIRE(carga);
+    CHECK(moto->conducao.velocidadeMax > carga->conducao.velocidadeMax);
+    CHECK(carga->conducao.frenagem == doctest::Approx(16.0f));  // herdado do padrão
+    CHECK(d.alcanceEntrar() > 0.5f);
+
+    const CityLayout c = generateCity(dadosPilotar().cidade.mundo.seed, dadosPilotar().cidade);
+    World w;
+    c.applyTo(w);
+    TrafficSystem t;
+    t.build(c, dadosPilotar().cidade, d, 5);
+    REQUIRE_FALSE(t.vehicles().empty());
+    const uint32_t id = t.vehicles().front().id;
+    const Vec3 lado = t.vehicles().front().pos + Vec3{0.0f, 0.0f, 0.0f};
+    CHECK(t.nearest(lado, 1.0f) != nullptr);
+    REQUIRE(t.takeControl(id));
+    CHECK_FALSE(t.takeControl(id));
+    // A IA não mexe no veículo do jogador.
+    const Vec3 antes = t.find(id)->pos;
+    for (int i = 0; i < 60; ++i) t.update(1.0f / 60.0f, &w);
+    CHECK(lengthXZ(t.find(id)->pos - antes) < 1e-4f);
+    // O jogador guia.
+    RideControl rc;
+    rc.acelerar = 1.0f;
+    for (int i = 0; i < 60; ++i) t.drive(id, rc, 1.0f / 60.0f, w);
+    CHECK(t.find(id)->vel > 1.0f);
+    t.park(id);
+    CHECK(t.find(id)->controle == VehicleControl::Estacionado);
+    CHECK(t.find(id)->vel == doctest::Approx(0.0f));
+}

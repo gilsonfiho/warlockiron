@@ -1,0 +1,166 @@
+// [pilotar] Dirigir os veículos do tráfego: F entra/sai, W/S acelera, freia e
+// dá ré, A/D vira, Espaço freio de mão, H buzina. A física é a de ride/Ride
+// (a mesma que as montarias vão usar); aqui ficam o input, a câmera e o som.
+#include "Game.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <cstdlib>
+
+#include "Convert.hpp"
+#include "core/Controls.hpp"
+
+namespace warlock {
+
+void Game::resetDriving() {
+    if (!conduzindo_.active()) return;
+    if (conduzindo_.tipo == RideKind::Veiculo) traffic_.park(conduzindo_.id);
+    if (Entity* p = world_.player()) p->pilotando = false;
+    conduzindo_.clear();
+    camera_.settings().distanciaInicial = camDistSalva_;
+    camera_.settings().distanciaMax = camDistMaxSalva_;
+    comandoVeiculo_ = RideControl{};
+    audio_.setLoop("");
+}
+
+void Game::enterVehicle(uint32_t id) {
+    Entity* p = world_.player();
+    if (!p || !traffic_.takeControl(id)) return;
+    Vehicle* v = traffic_.find(id);
+    v->vel = 0.0f;
+    conduzindo_.tipo = RideKind::Veiculo;
+    conduzindo_.id = id;
+    p->pilotando = true;
+    p->pos = v->pos;
+    p->yaw = v->yaw;
+    // Câmera de perseguição: mais longe e atrás do veículo.
+    camDistSalva_ = camera_.settings().distanciaInicial;
+    camDistMaxSalva_ = camera_.settings().distanciaMax;
+    camera_.settings().distanciaInicial = 6.0f + v->meioComprimento * 1.4f;
+    camera_.settings().distanciaMax = 16.0f;
+    camera_.resetZoom();
+    camera_.setYawPitch(v->yaw, 0.22f);
+    audio_.playAt("porta_veiculo", fe::toRl(v->pos));
+}
+
+void Game::exitVehicle() {
+    Entity* p = world_.player();
+    const Vehicle* v = traffic_.find(conduzindo_.id);
+    if (p && v) {
+        p->pos = rideExitPoint(traffic_.body(*v), p->raio, world_);
+        p->yaw = v->yaw;
+        audio_.playAt("porta_veiculo", fe::toRl(v->pos));
+    }
+    resetDriving();
+    camera_.resetZoom();
+    if (p) camera_.reset(*p);
+}
+
+void Game::updateDriving(float dt, bool controla) {
+    debugDriving();
+    Entity* p = world_.player();
+    if (!p) return;
+    if (controla && IsKeyPressed(KEY_F)) {
+        if (conduzindo_.active()) exitVehicle();
+        else if (alvoVeiculo_ != 0 && p->combate.vivo) enterVehicle(alvoVeiculo_);
+    }
+    if (!conduzindo_.active()) return;
+    const Vehicle* v = traffic_.find(conduzindo_.id);
+    if (!v) {
+        resetDriving();
+        return;
+    }
+    // Comando: teclado (W/S, A/D, setas) ou gamepad (gatilhos e analógico esquerdo).
+    RideControl c;
+    if (controla) {
+        if (IsKeyDown(KEY_W) || IsKeyDown(KEY_UP)) c.acelerar += 1.0f;
+        if (IsKeyDown(KEY_S) || IsKeyDown(KEY_DOWN)) c.acelerar -= 1.0f;
+        if (IsKeyDown(KEY_D) || IsKeyDown(KEY_RIGHT)) c.virar += 1.0f;
+        if (IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT)) c.virar -= 1.0f;
+        c.freioMao = IsKeyDown(KEY_SPACE);
+        if (IsGamepadAvailable(0)) {
+            const float rt = (GetGamepadAxisMovement(0, GAMEPAD_AXIS_RIGHT_TRIGGER) + 1.0f) * 0.5f;
+            const float lt = (GetGamepadAxisMovement(0, GAMEPAD_AXIS_LEFT_TRIGGER) + 1.0f) * 0.5f;
+            const float gx = GetGamepadAxisMovement(0, GAMEPAD_AXIS_LEFT_X);
+            if (rt > 0.05f) c.acelerar = std::max(c.acelerar, rt);
+            if (lt > 0.05f) c.acelerar = std::min(c.acelerar, -lt);
+            if (std::fabs(gx) > 0.15f) c.virar = gx;
+            c.freioMao = c.freioMao || IsGamepadButtonDown(0, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT);
+        }
+        if (IsKeyPressed(KEY_H)) audio_.playAt("buzina", fe::toRl(v->pos));
+    }
+    static const bool debug = std::getenv("WARLOCK_DEBUG_DIRIGIR") != nullptr;
+    if (debug) {
+        c.acelerar = 1.0f;
+        c.virar = std::fmod(elapsed_, 6.0f) > 4.5f ? 0.6f : 0.0f;
+    }
+    if (!p->combate.vivo) c = RideControl{};
+    comandoVeiculo_ = c;
+    world_.setInput(p->id, MoveInput{});
+
+    // Câmera: segue o veículo e, andando, volta sozinha para trás dele.
+    if (!flow_.simulationPaused()) {
+        Entity alvo = *p;
+        alvo.pos = v->pos;
+        alvo.altura = 1.6f + v->meiaLargura * 0.6f;
+        if (std::fabs(v->vel) > 2.0f) {
+            const float k = smoothFactor(1.8f, dt);
+            camera_.setYawPitch(lerpAngle(camera_.yaw(), v->yaw, k), camera_.pitch() + (0.2f - camera_.pitch()) * k * 0.5f);
+        }
+        camera_.update(dt, alvo, world_);
+    }
+}
+
+void Game::fixedDriving(float dt) {
+    if (!conduzindo_.active()) return;
+    Entity* p = world_.player();
+    const Vehicle* v = traffic_.find(conduzindo_.id);
+    if (!p || !v) {
+        resetDriving();
+        return;
+    }
+    if (!p->combate.vivo) {  // caído: desce do veículo
+        exitVehicle();
+        return;
+    }
+    batidaVeiculo_ += traffic_.drive(conduzindo_.id, comandoVeiculo_, dt, world_);
+    p->pos = v->pos;
+    p->yaw = v->yaw;
+}
+
+void Game::updateDrivingAudio() {
+    const Vehicle* v = conduzindo_.active() ? traffic_.find(conduzindo_.id) : nullptr;
+    if (!v || flow_.simulationPaused()) {
+        audio_.setLoop("");
+        batidaVeiculo_ = 0.0f;
+        return;
+    }
+    const VehicleType& t = traffic_.type(*v);
+    const float r = clampf(std::fabs(v->vel) / std::max(1.0f, t.conducao.velocidadeMax), 0.0f, 1.0f);
+    audio_.setLoop(t.som, 0.55f + 0.45f * r, 0.75f + 0.85f * r);
+    if (batidaVeiculo_ > 3.0f) audio_.playAt("batida_veiculo", fe::toRl(v->pos), clampf(batidaVeiculo_ / 10.0f, 0.4f, 1.0f));
+    batidaVeiculo_ = 0.0f;
+}
+
+// WARLOCK_DEBUG_DIRIGIR=1: põe o jogador ao lado do veículo mais perto, entra
+// e acelera sozinho (para prints junto com WARLOCK_DEBUG_SHOT).
+void Game::debugDriving() {
+    static const bool ligado = std::getenv("WARLOCK_DEBUG_DIRIGIR") != nullptr;
+    static bool feito = false;
+    if (!ligado || feito || elapsed_ < 0.5f) return;
+    Entity* p = world_.player();
+    if (!p) return;
+    feito = true;
+    const Vehicle* melhor = nullptr;
+    float melhorDist = 1e9f;
+    for (const Vehicle& v : traffic_.vehicles()) {
+        const float d = distanceXZ(v.pos, p->pos);
+        if (d < melhorDist) {
+            melhorDist = d;
+            melhor = &v;
+        }
+    }
+    if (melhor) enterVehicle(melhor->id);
+}
+
+} // namespace warlock

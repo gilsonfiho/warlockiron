@@ -125,6 +125,7 @@ struct Entity {
     float raio = 0.35f;
     float altura = 1.8f;
     float escala = 1.0f;     // multiplicador visual (proporção da raça)
+    bool pilotando = false;  // [pilotar] dentro de um veículo/montaria: sem física nem desenho próprios
 
     // Movimento
     float velocidade = 4.0f;  // caminhada, m/s

@@ -64,6 +64,7 @@ void Game::updateAudio(float dt) {
     } else if (!emJogo) {
         armaSomValida_ = false;  // novo jogo / carregar não toca "equipar"
     }
+    updateDrivingAudio();  // [pilotar] motor, batidas
     audio_.update(dt);
 }
 
