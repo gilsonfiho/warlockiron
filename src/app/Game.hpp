@@ -36,6 +36,10 @@
 #include "npc/NpcOverlay.hpp"
 #include "npc/NpcSystem.hpp"
 // [npcs] fim
+// [progressao]
+#include "progression/Progression.hpp"
+#include "ui/Progressao.hpp"
+// [progressao] fim
 // [combate]
 #include "combat/CombatOverlay.hpp"
 #include "combat/CombatSystem.hpp"
@@ -44,6 +48,10 @@
 #include "arcano/ArcanoDefs.hpp"
 #include "arcano/ArcanoRenderer.hpp"
 // [arcano] fim
+// [inventario]
+#include "item/Inventory.hpp"
+#include "ui/InventoryScreen.hpp"
+// [inventario] fim
 
 namespace warlock {
 
@@ -112,6 +120,26 @@ private:
     void updateArcano(float dt);
     void writeBench() const;
     // [arcano] fim
+    // [inventario] (GameInventory.cpp)
+    void newInventory(const std::string& raca);   // kit inicial, já equipado
+    void loadInventory(const Json& salvo);         // nulo (save v1) = kit inicial
+    void openInventory();
+    void updateInventory(float dt);
+    void applyEquipment(bool encher = false);      // bônus do equipamento na ficha (encher = vida/energia cheias)
+    EquipContext equipContext() const;
+    fe::ui::InventoryScreen::Context inventoryContext() const;
+    // [inventario] fim
+    // [progressao] nível e XP (GameProgressao.cpp)
+public:
+    // Soma XP ao jogador (abate, missão, descoberta...) e avisa na tela.
+    // Combate/mobs: grantXp(data_.progressao.xpAbate(nivelMob, nivelJogador), "Nome do mob").
+    void grantXp(int64_t xp, const std::string& motivo);
+private:
+    void resetProgressao(const std::vector<std::string>& descobertas);
+    void updateProgressao(float dt);
+    fe::ui::XpHud::Info xpHudInfo() const;
+    fe::ui::CharacterSheet::Info fichaInfo() const;
+    // [progressao] fim
 
     std::string assetsDir_;
     Font uiFont_{};
@@ -168,6 +196,16 @@ private:
     double benchMax_ = 0.0;
     int benchFrames_ = 0;
     // [arcano] fim
+    // [inventario]
+    Inventory inventario_;
+    fe::ui::InventoryScreen inventarioUi_;
+    // [inventario] fim
+    // [progressao]
+    fe::ui::XpHud xpHud_;
+    fe::ui::CharacterSheet ficha_;
+    std::set<std::string> descobertas_;  // distritos que já deram XP (vão para o save)
+    bool debugXpFeito_ = false;
+    // [progressao] fim
 
     // [interface]
     ScreenFlow flow_;

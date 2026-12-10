@@ -43,6 +43,10 @@ bool ScreenFlow::handle(FlowEvent e) {
         else return false;
     } else if (atual == Screen::Jogo) {
         if (e == FlowEvent::Voltar) push(Screen::Pausa);
+        else if (e == FlowEvent::Inventario) push(Screen::Inventario);
+        else return false;
+    } else if (atual == Screen::Inventario) {
+        if (e == FlowEvent::Voltar || e == FlowEvent::Inventario) pop();
         else return false;
     } else if (atual == Screen::Pausa) {
         if (e == FlowEvent::Voltar) pop();

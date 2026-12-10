@@ -1,0 +1,126 @@
+{
+  "// nota": "Itens do jogo. tipo: arma, armadura, implante, acessorio, consumivel, material. slot (só equipáveis): arma, cabeca, torso, pernas, implante, acessorio. raridade: comum, incomum, raro, epico. peso em kg, valor em créditos, pilha = máximo por espaço (equipamento é sempre 1). requisitos: racas (vazio = todas), nivel e atributos mínimos. bonus vale enquanto equipado (velocidade é fração: 0.05 = +5%). efeito é aplicado ao usar um consumível. cor: tom do ícone na interface.",
+  "inventario": {
+    "capacidade": 24,
+    "peso_max": 45,
+    "moeda_inicial": 150,
+    "kit_inicial": {
+      "padrao": [ { "item": "nanomedkit", "qtd": 3 }, { "item": "celula_energia", "qtd": 2 }, { "item": "visor_hud", "qtd": 1 } ],
+      "humano": [ { "item": "pistola_neon", "qtd": 1 }, { "item": "jaqueta_kevlar", "qtd": 1 } ],
+      "elfo": [ { "item": "arco_fibra_optica", "qtd": 1 }, { "item": "manto_bosque", "qtd": 1 } ],
+      "anao": [ { "item": "martelo_runico", "qtd": 1 }, { "item": "couraca_reator", "qtd": 1 } ],
+      "orc": [ { "item": "machado_ferrugem", "qtd": 1 }, { "item": "jaqueta_kevlar", "qtd": 1 } ],
+      "androide": [ { "item": "lamina_plasma", "qtd": 1 }, { "item": "chassi_reforcado", "qtd": 1 } ],
+      "robo": [ { "item": "lamina_plasma", "qtd": 1 }, { "item": "chassi_reforcado", "qtd": 1 } ],
+      "ia_holografica": [ { "item": "pistola_neon", "qtd": 1 }, { "item": "firewall_holo", "qtd": 1 } ]
+    }
+  },
+  "itens": [
+    {
+      "id": "lamina_plasma", "nome": "Lâmina de Plasma", "tipo": "arma", "slot": "arma", "raridade": "comum",
+      "descricao": "Faca de corte térmico vendida em qualquer esquina do Centro Neon. Barata e confiável.",
+      "peso": 1.2, "valor": 80, "bonus": { "dano": 6 }, "cor": [255, 90, 60]
+    },
+    {
+      "id": "pistola_neon", "nome": "Pistola Neon K-9", "tipo": "arma", "slot": "arma", "raridade": "incomum",
+      "descricao": "Pistola de pulsos com mira assistida. Exige reflexos razoáveis para não errar o alvo.",
+      "peso": 1.6, "valor": 220, "requisitos": { "atributos": { "agilidade": 4 } },
+      "bonus": { "dano": 10 }, "cor": [0, 236, 255]
+    },
+    {
+      "id": "martelo_runico", "nome": "Martelo Rúnico de Forja", "tipo": "arma", "slot": "arma", "raridade": "raro",
+      "descricao": "Forjado nos reatores do Clã da Forja, com runas que brilham a cada golpe. Só mãos anãs aguentam o recuo.",
+      "peso": 6.5, "valor": 540, "requisitos": { "racas": ["anao"], "atributos": { "forca": 6 } },
+      "bonus": { "dano": 18, "defesa": 2 }, "cor": [255, 160, 40]
+    },
+    {
+      "id": "arco_fibra_optica", "nome": "Arco de Fibra Óptica", "tipo": "arma", "slot": "arma", "raridade": "raro",
+      "descricao": "Arco élfico tecido com fibras de luz; as flechas carregam energia arcana.",
+      "peso": 2.0, "valor": 510, "requisitos": { "racas": ["elfo"], "atributos": { "agilidade": 7 } },
+      "bonus": { "dano": 15, "energia": 10 }, "cor": [120, 255, 170]
+    },
+    {
+      "id": "machado_ferrugem", "nome": "Machado da Horda Ferrugem", "tipo": "arma", "slot": "arma", "raridade": "incomum",
+      "descricao": "Lâmina de sucata soldada a um motor de serra. Barulhento, pesado e muito eficiente.",
+      "peso": 5.5, "valor": 330, "requisitos": { "racas": ["orc"], "atributos": { "forca": 7 } },
+      "bonus": { "dano": 16 }, "cor": [200, 120, 70]
+    },
+    {
+      "id": "jaqueta_kevlar", "nome": "Jaqueta de Kevlar Neon", "tipo": "armadura", "slot": "torso", "raridade": "comum",
+      "descricao": "Couro sintético com placas de kevlar e faixas luminosas. Feita para corpos orgânicos.",
+      "peso": 3.0, "valor": 140, "requisitos": { "racas": ["humano", "orc", "elfo", "anao"] },
+      "bonus": { "defesa": 5, "vida": 10 }, "cor": [255, 46, 196]
+    },
+    {
+      "id": "manto_bosque", "nome": "Manto do Bosque Sintético", "tipo": "armadura", "slot": "torso", "raridade": "raro",
+      "descricao": "Folhas de polímero que mudam de cor com o ambiente. Tecido pelo Círculo Élfico.",
+      "peso": 1.5, "valor": 480, "requisitos": { "racas": ["elfo"] },
+      "bonus": { "defesa": 4, "energia": 20, "velocidade": 0.05 }, "cor": [80, 220, 140]
+    },
+    {
+      "id": "couraca_reator", "nome": "Couraça de Reator", "tipo": "armadura", "slot": "torso", "raridade": "raro",
+      "descricao": "Placas de liga anã com um mini-reator no peito. Pesada demais para qualquer outro povo.",
+      "peso": 9.0, "valor": 600, "requisitos": { "racas": ["anao"], "atributos": { "vigor": 8 } },
+      "bonus": { "defesa": 12, "vida": 30, "velocidade": -0.05 }, "cor": [255, 196, 70]
+    },
+    {
+      "id": "chassi_reforcado", "nome": "Chassi Reforçado T-3", "tipo": "armadura", "slot": "torso", "raridade": "incomum",
+      "descricao": "Placas de titânio que encaixam direto na estrutura de androides e robôs.",
+      "peso": 6.0, "valor": 360, "requisitos": { "racas": ["androide", "robo"] },
+      "bonus": { "defesa": 9, "vida": 20 }, "cor": [170, 190, 220]
+    },
+    {
+      "id": "firewall_holo", "nome": "Módulo Firewall Holográfico", "tipo": "implante", "slot": "implante", "raridade": "epico",
+      "descricao": "Camada de código que estabiliza a projeção de uma IA e desvia ataques de intrusão.",
+      "peso": 0.1, "valor": 900, "requisitos": { "racas": ["ia_holografica"] },
+      "bonus": { "defesa": 8, "energia": 35 }, "cor": [140, 80, 255]
+    },
+    {
+      "id": "implante_reflexo", "nome": "Implante de Reflexo Sináptico", "tipo": "implante", "slot": "implante", "raridade": "raro",
+      "descricao": "Acelera os impulsos nervosos. Só funciona em sistemas nervosos orgânicos.",
+      "peso": 0.2, "valor": 700, "requisitos": { "racas": ["humano", "elfo", "anao", "orc"], "nivel": 1, "atributos": { "tecnologia": 4 } },
+      "bonus": { "velocidade": 0.08, "dano": 3 }, "cor": [0, 200, 255]
+    },
+    {
+      "id": "visor_hud", "nome": "Visor HUD Tático", "tipo": "armadura", "slot": "cabeca", "raridade": "comum",
+      "descricao": "Óculos com realidade aumentada: marca alvos e mostra o mapa da rede local.",
+      "peso": 0.4, "valor": 90, "bonus": { "defesa": 1, "energia": 5 }, "cor": [0, 236, 255]
+    },
+    {
+      "id": "botas_magneticas", "nome": "Botas Magnéticas", "tipo": "armadura", "slot": "pernas", "raridade": "incomum",
+      "descricao": "Solas eletromagnéticas que grudam em superfícies metálicas e amortecem quedas.",
+      "peso": 2.2, "valor": 260, "bonus": { "defesa": 3, "velocidade": 0.06 }, "cor": [120, 140, 255]
+    },
+    {
+      "id": "amuleto_runa_neon", "nome": "Amuleto de Runa Neon", "tipo": "acessorio", "slot": "acessorio", "raridade": "raro",
+      "descricao": "Uma runa antiga gravada num chip. Amplifica a magia de quem tem afinidade com ela.",
+      "peso": 0.1, "valor": 650, "requisitos": { "atributos": { "magia": 6 } },
+      "bonus": { "energia": 25, "dano": 4 }, "cor": [255, 46, 196]
+    },
+    {
+      "id": "nanomedkit", "nome": "Nanomedkit", "tipo": "consumivel", "raridade": "comum",
+      "descricao": "Enxame de nanorrobôs que fecha ferimentos em segundos. Restaura 40 de vida.",
+      "peso": 0.3, "valor": 45, "pilha": 10, "efeito": { "vida": 40 }, "cor": [255, 50, 98]
+    },
+    {
+      "id": "celula_energia", "nome": "Célula de Energia", "tipo": "consumivel", "raridade": "comum",
+      "descricao": "Bateria de íons para implantes e chassis. Restaura 35 de energia.",
+      "peso": 0.4, "valor": 40, "pilha": 10, "efeito": { "energia": 35 }, "cor": [0, 214, 255]
+    },
+    {
+      "id": "elixir_arcano", "nome": "Elixir Arcano Neon", "tipo": "consumivel", "raridade": "incomum",
+      "descricao": "Destilado de cristal arcano em gel luminoso. Restaura 25 de vida e 25 de energia.",
+      "peso": 0.3, "valor": 120, "pilha": 5, "efeito": { "vida": 25, "energia": 25 }, "cor": [140, 80, 255]
+    },
+    {
+      "id": "sucata_cromo", "nome": "Sucata de Cromo", "tipo": "material", "raridade": "comum",
+      "descricao": "Peças recuperadas de carros e drones. Os ferreiros do distrito industrial pagam bem.",
+      "peso": 0.5, "valor": 8, "pilha": 50, "cor": [190, 190, 200]
+    },
+    {
+      "id": "cristal_arcano", "nome": "Cristal Arcano", "tipo": "material", "raridade": "incomum",
+      "descricao": "Fragmento de energia mágica cristalizada, usado em runas e elixires.",
+      "peso": 0.2, "valor": 35, "pilha": 20, "cor": [160, 110, 255]
+    }
+  ]
+}
