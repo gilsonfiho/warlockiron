@@ -36,6 +36,11 @@ void ThirdPersonCamera::reset(const Entity& alvo) {
 
 void ThirdPersonCamera::setCursorLocked(bool locked) {
     wantLocked_ = locked;
+    // Menus liberam na hora (update pode nem ser chamado sem jogador).
+    if (!locked && locked_) {
+        EnableCursor();
+        locked_ = false;
+    }
 }
 
 void ThirdPersonCamera::update(float dt, const Entity& alvo, const World& world) {

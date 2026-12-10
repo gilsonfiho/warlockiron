@@ -4,7 +4,7 @@
 
 namespace warlock::fe {
 
-// Câmera de inspeção para depuração e prints (F3 no jogo). Duas formas:
+// Câmera de inspeção para depuração e prints (F4 no jogo). Duas formas:
 // - livre (padrão): botão direito + mouse olha, WASD anda, Q/E sobe e desce,
 //   Shift acelera;
 // - orbital automática lenta (Tab alterna).
