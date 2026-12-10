@@ -47,6 +47,7 @@ private:
     int revelado_ = 0;
     int totalLetras_ = 0;
     int selecionada_ = 0;
+    float espera_ = 0.0f;  // trava curta antes de aceitar a escolha
     bool mouseAtivo_ = false;
     Vector2 ultimoMouse_{};
 };

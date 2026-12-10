@@ -111,6 +111,7 @@ void DialogueUI::reset() {
     revelado_ = 0;
     totalLetras_ = 0;
     selecionada_ = 0;
+    espera_ = 0.0f;
 }
 
 void DialogueUI::syncNode(const DialogueSession& s) {
@@ -152,7 +153,12 @@ int DialogueUI::update(const DialogueSession& s, const Font& font, float dt) {
     if (digitando()) {
         revelado_ = std::min(totalLetras_, static_cast<int>(tempo_ * letrasPorSegundo));
         if (pular) revelado_ = totalLetras_;
+        espera_ = 0.2f;  // a mesma tecla que pulou não escolhe uma opção
         return -1;  // opções só depois do texto completo
+    }
+    if (espera_ > 0.0f) {
+        espera_ -= dt;
+        return -1;
     }
 
     const int n = static_cast<int>(s.opcoes().size());
