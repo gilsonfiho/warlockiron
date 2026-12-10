@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <utility>
 #include <vector>
 
@@ -58,10 +59,22 @@ void NpcOverlay::drawNames(const Font& font, const Camera3D& cam, const World& w
         const float tam = clampf(30.0f - dist * 0.6f, 17.0f, 26.0f);
         const bool foco = s.entity == emFoco;
 
-        // Nome (com sombra para ler sobre néon)
+        // Nome (com sombra para ler sobre néon). [mobs] Mob ganha o selo de nível à esquerda.
         const Vector2 m = measureText(font, e->nome.c_str(), tam);
-        const float x = sp.x - m.x * 0.5f;
+        float x = sp.x - m.x * 0.5f;
         const float y = sp.y - m.y;
+        if (s.def.mob && e->nivel > 0) {
+            char nv[16];
+            std::snprintf(nv, sizeof(nv), "Nv %d", e->nivel);
+            const float tn = tam * 0.78f;
+            const Vector2 mn = measureText(font, nv, tn);
+            const float bw = mn.x + 12.0f;
+            x = sp.x - (bw + 6.0f + m.x) * 0.5f + bw + 6.0f;
+            const Rectangle selo{x - bw - 6.0f, y + (m.y - mn.y) * 0.5f - 2.0f, bw, mn.y + 4.0f};
+            DrawRectangleRounded(selo, 0.4f, 6, fade(Color{40, 10, 20, 220}, a));
+            DrawRectangleRoundedLinesEx(selo, 0.4f, 6, 1.2f, fade(Color{255, 200, 60, 255}, a));
+            drawText(font, nv, selo.x + 6.0f, selo.y + 2.0f, tn, fade(Color{255, 210, 90, 255}, a));
+        }
         drawText(font, e->nome.c_str(), x + 1.5f, y + 1.5f, tam, fade(Color{0, 0, 0, 200}, a));
         drawText(font, e->nome.c_str(), x, y, tam, fade(foco ? Color{0, 230, 255, 255} : corNome(s.atitude), a));
 

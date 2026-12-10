@@ -29,6 +29,11 @@ EntityId NpcSystem::spawn(World& world, const NpcDef& def, const Vec3& origem) {
     return id;
 }
 
+void NpcSystem::remove(EntityId id) {
+    npcs_.erase(std::remove_if(npcs_.begin(), npcs_.end(), [id](const NpcState& s) { return s.entity == id; }),
+                npcs_.end());
+}
+
 NpcState* NpcSystem::find(EntityId id) {
     for (auto& s : npcs_) {
         if (s.entity == id) return &s;
@@ -77,6 +82,7 @@ void NpcSystem::think(World& world, NpcState& s, Entity& e, const Entity* player
     const GameData* data = world.data();
     s.atitude = (player && data) ? data->faccoes.attitude(e.faccaoId, player->faccaoId)
                                  : Attitude::Neutro;
+    if (s.def.mob) s.atitude = Attitude::Hostil;  // [mobs] criaturas e máquinas atacam qualquer um
 
     // Balão de fala ao jogador se aproximar.
     s.falaTempo = std::max(0.0f, s.falaTempo - dt);
@@ -186,7 +192,9 @@ bool NpcSystem::thinkCombat(World& world, NpcState& s, Entity& e, const Entity* 
         // Atingido pelo jogador: revida de qualquer distância. Senão, precisa vê-lo perto.
         const bool provocado = e.combate.desdeDano < 0.5f && e.combate.ultimoAgressor == player->id;
         const Vec3 olho{0.0f, 1.4f, 0.0f};
-        const bool ve = distJogador < ia.raioAgressao && world.raycast(e.pos + olho, player->pos + olho) > 1.0f;
+        const float raio = s.def.raioAgressao > 0.0f ? s.def.raioAgressao : ia.raioAgressao;  // [mobs] percepção
+        const bool ve = s.def.agressivo && distJogador < raio &&
+                        world.raycast(e.pos + olho, player->pos + olho) > 1.0f;
         if (provocado || ve) {
             s.emCombate = true;
             s.temAlvo = false;

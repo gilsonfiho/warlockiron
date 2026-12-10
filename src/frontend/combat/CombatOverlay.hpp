@@ -1,5 +1,6 @@
 #pragma once
 
+#include <string>
 #include <vector>
 
 #include "combat/CombatSystem.hpp"
@@ -15,16 +16,21 @@ class CombatOverlay {
 public:
     void reset();
     void push(const CombatEvent& ev, const World& world);  // eventos do CombatSystem
+    // [mobs] mob derrotado pelo jogador: "+XP" subindo do corpo e o saque no canto.
+    void pushReward(const Vec3& pos, const std::string& nome, int xp, const std::vector<std::string>& itens);
     void update(float dt);
     void draw(const Font& font, const Camera3D& cam, const World& world, const NpcSystem& npcs,
               const CombatRules& regras) const;
 
     float distanciaBarras = 32.0f;  // m: barras de vida além disso não aparecem
     float duracaoNumero = 1.1f;     // s que um número de dano fica na tela
+    float duracaoRecompensa = 4.5f; // s que o aviso de XP e saque fica na tela
+    float distanciaBarraMob = 14.0f; // m: mobs mais perto que isso sempre mostram a barra
 
 private:
     void drawBars(const Font& font, const Camera3D& cam, const World& world, const NpcSystem& npcs) const;
     void drawNumbers(const Font& font, const Camera3D& cam, const World& world) const;
+    void drawRewards(const Font& font, const Camera3D& cam) const;
     void drawPlayerState(const Font& font, const World& world, const CombatRules& regras) const;
 
     struct Numero {
@@ -36,6 +42,14 @@ private:
         bool noJogador = false;
     };
     std::vector<Numero> numeros_;
+    struct Recompensa {
+        Vec3 pos;
+        std::string titulo;
+        int xp = 0;
+        std::vector<std::string> itens;
+        float t = 0.0f;
+    };
+    std::vector<Recompensa> recompensas_;
     float dor_ = 0.0f;      // 1 = acabou de apanhar (borda vermelha)
     float acerto_ = 0.0f;   // 1 = acabou de acertar (marcador na mira)
     float tempo_ = 0.0f;

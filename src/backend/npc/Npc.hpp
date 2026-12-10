@@ -57,6 +57,11 @@ struct NpcDef {
     std::string dialogo;        // id do diálogo
     std::string dialogoHostil;  // opcional: usado quando a atitude é hostil
     NpcBarks falas;
+
+    // [mobs] Mob do mundo aberto: sempre hostil ao jogador, sem conversa.
+    bool mob = false;
+    bool agressivo = true;       // false: só revida quando apanha
+    float raioAgressao = 0.0f;   // m; 0 = raio_agressao de combate.json
 };
 
 class NpcDatabase {

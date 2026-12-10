@@ -43,6 +43,8 @@ struct CombatState {
     uint32_t renascimentos = 0;
     bool temCasa = false;        // NPC: renasce em `casa`
     Vec3 casa;
+    bool renasce = true;         // [mobs] false: fica caído até o spawner removê-lo
+    float multDano = 1.0f;       // [mobs] multiplicador extra do dano causado (nível do mob)
 };
 
 struct Entity {
@@ -75,6 +77,12 @@ struct Entity {
 
     Stats stats;
     CombatState combate;
+
+    // [mobs] mob do mundo aberto (id em mobs.json) e seu nível. O jogador guarda
+    // aqui o XP acumulado até a progressão (issue #18) assumir.
+    std::string mobId;
+    int nivel = 0;
+    uint32_t xp = 0;
 };
 
 } // namespace warlock

@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <utility>
 
 #include "Assets.hpp"
 #include "Convert.hpp"
@@ -28,11 +29,14 @@ constexpr Color kRastro{255, 220, 230, 255};
 constexpr Color kFundo{8, 8, 20, 255};
 constexpr Color kDanoCausado{255, 214, 90, 255};
 constexpr Color kDanoRecebido{255, 70, 90, 255};
+constexpr Color kXp{255, 200, 60, 255};
+constexpr Color kSaque{150, 235, 255, 255};
 
 } // namespace
 
 void CombatOverlay::reset() {
     numeros_.clear();
+    recompensas_.clear();
     dor_ = 0.0f;
     acerto_ = 0.0f;
 }
@@ -54,8 +58,18 @@ void CombatOverlay::push(const CombatEvent& ev, const World& world) {
     if (ev.atacante == world.playerId()) acerto_ = 1.0f;
 }
 
+void CombatOverlay::pushReward(const Vec3& pos, const std::string& nome, int xp,
+                               const std::vector<std::string>& itens) {
+    recompensas_.push_back({pos, nome + " derrotado", xp, itens, 0.0f});
+    if (recompensas_.size() > 4) recompensas_.erase(recompensas_.begin());
+}
+
 void CombatOverlay::update(float dt) {
     tempo_ += dt;
+    for (Recompensa& r : recompensas_) r.t += dt;
+    recompensas_.erase(std::remove_if(recompensas_.begin(), recompensas_.end(),
+                                      [&](const Recompensa& r) { return r.t >= duracaoRecompensa; }),
+                       recompensas_.end());
     for (Numero& n : numeros_) n.t += dt;
     numeros_.erase(std::remove_if(numeros_.begin(), numeros_.end(),
                                   [&](const Numero& n) { return n.t >= duracaoNumero; }),
@@ -68,6 +82,7 @@ void CombatOverlay::draw(const Font& font, const Camera3D& cam, const World& wor
                          const CombatRules& regras) const {
     drawBars(font, cam, world, npcs);
     drawNumbers(font, cam, world);
+    drawRewards(font, cam);
     drawPlayerState(font, world, regras);
 }
 
@@ -79,9 +94,11 @@ void CombatOverlay::drawBars(const Font& font, const Camera3D& cam, const World&
         if (!e || !e->combate.vivo) continue;
         // Só quem está brigando ou apanhou há pouco mostra a barra.
         const float recente = 1.0f - clampf((e->combate.desdeDano - 5.0f) / 1.0f, 0.0f, 1.0f);
-        const float a = s.emCombate ? 1.0f : recente;
-        if (a <= 0.0f) continue;
         const float dist = Vector3Distance(cam.position, toRl(e->pos));
+        float a = s.emCombate ? 1.0f : recente;
+        // [mobs] mob perto sempre mostra a vida (para escolher a briga).
+        if (s.def.mob) a = std::max(a, 1.0f - clampf((dist - distanciaBarraMob) / 4.0f, 0.0f, 1.0f));
+        if (a <= 0.0f) continue;
         if (dist > distanciaBarras) continue;
         Vector2 sp;
         if (!project(cam, toRl(e->pos + Vec3{0.0f, e->altura + 0.15f, 0.0f}), sp)) continue;
@@ -119,6 +136,49 @@ void CombatOverlay::drawNumbers(const Font& font, const Camera3D& cam, const Wor
         const float y = sp.y - m.y * 0.5f;
         drawText(font, txt, x + 2, y + 2, tam, fade(Color{0, 0, 0, 220}, a));
         drawText(font, txt, x, y, tam, fade(n.noJogador ? kDanoRecebido : kDanoCausado, a));
+    }
+}
+
+void CombatOverlay::drawRewards(const Font& font, const Camera3D& cam) const {
+    const float sw = static_cast<float>(GetScreenWidth());
+    const float sh = static_cast<float>(GetScreenHeight());
+    float y = sh * 0.36f;
+    for (const Recompensa& r : recompensas_) {
+        // "+XP" sobe do corpo no primeiro segundo e meio.
+        const float u = r.t / 1.6f;
+        Vector2 sp;
+        if (u < 1.0f && r.xp > 0 && project(cam, toRl(r.pos + Vec3{0.0f, 2.2f + u * 1.2f, 0.0f}), sp)) {
+            char txt[24];
+            std::snprintf(txt, sizeof(txt), "+%d XP", r.xp);
+            const float tam = 38.0f * (1.0f + 0.4f * std::max(0.0f, 1.0f - r.t / 0.2f));
+            const float a = 1.0f - clampf((u - 0.7f) / 0.3f, 0.0f, 1.0f);
+            const Vector2 m = measureText(font, txt, tam);
+            drawText(font, txt, sp.x - m.x * 0.5f + 2, sp.y + 2, tam, fade(Color{0, 0, 0, 220}, a));
+            drawText(font, txt, sp.x - m.x * 0.5f, sp.y, tam, fade(kXp, a));
+        }
+        // Aviso no canto direito: quem caiu, o XP e o saque.
+        const float a = clampf(r.t / 0.2f, 0.0f, 1.0f) *
+                        (1.0f - clampf((r.t - (duracaoRecompensa - 0.6f)) / 0.6f, 0.0f, 1.0f));
+        std::vector<std::pair<std::string, Color>> linhas;
+        char xp[48];
+        std::snprintf(xp, sizeof(xp), "+%d XP", r.xp);
+        linhas.emplace_back(r.titulo, Color{240, 240, 250, 255});
+        linhas.emplace_back(xp, kXp);
+        for (const auto& i : r.itens) linhas.emplace_back(i, kSaque);
+        if (r.itens.empty()) linhas.emplace_back("Nenhum saque", Color{170, 170, 190, 255});
+        const float ts = 22.0f;
+        float w = 0.0f;
+        for (const auto& l : linhas) w = std::max(w, measureText(font, l.first.c_str(), ts).x);
+        const float h = static_cast<float>(linhas.size()) * 26.0f + 16.0f;
+        const Rectangle box{sw - w - 56.0f, y, w + 32.0f, h};
+        DrawRectangleRounded(box, 0.18f, 8, fade(Color{10, 10, 28, 210}, a));
+        DrawRectangleRoundedLinesEx(box, 0.18f, 8, 1.5f, fade(kXp, 0.7f * a));
+        float ly = box.y + 8.0f;
+        for (const auto& l : linhas) {
+            drawText(font, l.first.c_str(), box.x + 16.0f, ly, ts, fade(l.second, a));
+            ly += 26.0f;
+        }
+        y += h + 10.0f;
     }
 }
 

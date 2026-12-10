@@ -31,6 +31,7 @@ float CombatSystem::computeDamage(const World& world, const Entity& atacante, co
         dano *= 1.0f + static_cast<float>(ra->atributos.forca - 5) * g.bonusForca;
         dano *= ra->combate.dano;
     }
+    dano *= atacante.combate.multDano;  // [mobs] nível do mob
     if (rb) {
         const float res = clampf(rb->combate.resistencia(w.tipo), g.fraquezaMax, g.resistenciaMax);
         dano *= 1.0f - res;
@@ -40,7 +41,7 @@ float CombatSystem::computeDamage(const World& world, const Entity& atacante, co
 
 bool CombatSystem::canHarm(const World& world, const Entity& atacante, const Entity& alvo) const {
     if (atacante.id == alvo.id || !atacante.combate.vivo || !alvo.combate.vivo) return false;
-    // Por enquanto só há luta entre jogador e NPC (mobs entre si: issue #17).
+    // Luta entre jogador e NPC; mobs não brigam entre si nem com os NPCs.
     const Entity* npc = nullptr;
     const Entity* jogador = nullptr;
     if (atacante.kind == EntityKind::Player && alvo.kind == EntityKind::Npc) {
@@ -52,6 +53,7 @@ bool CombatSystem::canHarm(const World& world, const Entity& atacante, const Ent
     } else {
         return false;
     }
+    if (!npc->mobId.empty()) return true;  // [mobs] sempre hostil ao jogador
     const GameData* d = world.data();
     const Attitude a = d ? d->faccoes.attitude(npc->faccaoId, jogador->faccaoId) : Attitude::Hostil;
     if (a == Attitude::Hostil) return true;
@@ -156,7 +158,7 @@ void CombatSystem::update(World& world, float dt) {
         if (!c.vivo) {
             c.tempoMorto += dt;
             const float espera = e.kind == EntityKind::Player ? g.tempoRenascer : g.tempoRenascerNpc;
-            if (c.tempoMorto >= espera) respawn(world, e);
+            if (c.renasce && c.tempoMorto >= espera) respawn(world, e);  // [mobs] mob: o spawner repõe
             continue;
         }
         if (c.desdeDano >= g.esperaRegen && e.stats.vida < e.stats.vidaMax) {
