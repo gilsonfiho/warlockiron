@@ -33,6 +33,7 @@ struct NpcDef {
     std::string faccao;      // vazio = facção padrão da raça
     std::string distrito;    // centro_neon | zona_industrial | bosque_sintetico
     std::string descricao;   // personalidade (para quem escreve o roteiro)
+    std::string aura;        // [arcano] "arcana" liga a aura mágica, "nenhuma" desliga, vazio = pela raça
     NpcBehavior comportamento = NpcBehavior::Parado;
 
     bool temPosicao = false; // posição absoluta; senão o Game escolhe no distrito

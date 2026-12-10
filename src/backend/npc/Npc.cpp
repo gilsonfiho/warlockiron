@@ -46,6 +46,7 @@ NpcDef parseNpc(const Json& j) {
     d.faccao = j.value("faccao", "");
     d.distrito = j.value("distrito", "");
     d.descricao = j.value("descricao", "");
+    d.aura = j.value("aura", "");  // [arcano]
     const std::string comp = j.value("comportamento", "parado");
     if (!parseBehavior(comp, d.comportamento)) {
         throw std::runtime_error("comportamento desconhecido: " + comp);

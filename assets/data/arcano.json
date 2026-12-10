@@ -1,0 +1,79 @@
+{
+  "_comentario": "Camada arcana (cyberpunk + magia): runas no chão, glifos holográficos, cristais, portais, partículas, auras de NPC e aurora no céu. Tudo é gerado do seed da cidade. Cores: nome de 'cores' ou #rrggbb. 'ativo': false desliga tudo. Variável de ambiente WARLOCK_ARCANO=0 também desliga (comparar FPS).",
+  "ativo": true,
+  "seed_extra": 1095517249,
+  "glifos_no_atlas": 32,
+
+  "cores": {
+    "roxo": "#9a4dff",
+    "roxo_profundo": "#5a1fc4",
+    "dourado": "#ffc94a",
+    "ciano": "#35f0ff",
+    "magenta": "#ff3df0",
+    "verde_fada": "#7dffb8"
+  },
+
+  "distritos": {
+    "centro_neon": {
+      "runas_chao": { "cruzamento_chance": 0.55, "pracas": 2, "raio": [2.8, 4.2] },
+      "glifos": { "por_letreiro": 0.6, "por_predio": 0.12 },
+      "cristais": { "por_quarteirao": 0.5, "altura": [2.0, 4.2] },
+      "portais": { "total": 2 },
+      "particulas": { "vagalumes": 0.0, "poeira": 0.55 },
+      "paleta": ["roxo", "dourado", "ciano", "magenta"]
+    },
+    "zona_industrial": {
+      "runas_chao": { "cruzamento_chance": 0.3, "pracas": 1, "raio": [2.8, 4.0] },
+      "glifos": { "por_letreiro": 0.3, "por_predio": 0.05 },
+      "cristais": { "por_quarteirao": 0.25, "altura": [1.8, 3.6] },
+      "portais": { "total": 1 },
+      "particulas": { "vagalumes": 0.0, "poeira": 0.3 },
+      "paleta": ["roxo", "dourado", "roxo_profundo"]
+    },
+    "bosque_sintetico": {
+      "runas_chao": { "cruzamento_chance": 0.5, "pracas": 3, "raio": [2.8, 4.2] },
+      "glifos": { "por_letreiro": 0.4, "por_predio": 0.08 },
+      "cristais": { "por_quarteirao": 1.1, "altura": [1.6, 3.8] },
+      "portais": { "total": 4 },
+      "particulas": { "vagalumes": 1.0, "poeira": 0.9 },
+      "paleta": ["roxo", "ciano", "verde_fada", "dourado"]
+    }
+  },
+
+  "aura": {
+    "_comentario": "NPC com aura: campo \"aura\": \"arcana\" no npcs.json (cor padrão), \"nenhuma\" para desligar, ou a raça listada aqui.",
+    "cor_padrao": "roxo",
+    "raio": 0.9,
+    "intensidade": 1.0,
+    "distancia_max": 38.0,
+    "racas": { "elfo": "#b98cff", "ia_holografica": "ciano" }
+  },
+
+  "interacao": {
+    "raio": 2.4,
+    "duracao_surto": 1.6,
+    "particulas": 70,
+    "fade_saida": 0.9,
+    "cor": "roxo",
+    "cor2": "dourado"
+  },
+
+  "ceu": {
+    "aurora": {
+      "ativa": true,
+      "intensidade": 0.55,
+      "velocidade": 0.18,
+      "dourado_horizonte": 0.35,
+      "cores": ["roxo", "ciano", "dourado"]
+    }
+  },
+
+  "desempenho": {
+    "distancia_runas": 75,
+    "distancia_glifos": 70,
+    "distancia_cristais": 85,
+    "distancia_portais": 130,
+    "max_luzes": 5,
+    "max_particulas": 1400
+  }
+}
