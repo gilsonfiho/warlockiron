@@ -15,7 +15,7 @@ namespace warlock::fe::ui {
 // direita, peso e créditos, e um tooltip com os detalhes do item em foco.
 // Mouse: passar por cima seleciona, clique equipa/usa/desequipa.
 // Teclado: setas/WASD navegam, Tab troca mochila/equipamento, Enter/E age,
-// X descarta. A tela só pede ações; quem altera o inventário é o Game.
+// X descarta, G abre o glossário. A tela só pede ações; quem altera o inventário é o Game.
 class InventoryScreen {
 public:
     struct Context {
@@ -26,7 +26,7 @@ public:
     };
 
     struct Action {
-        enum class Tipo { Nenhuma, Fechar, Usar, Equipar, Desequipar, Descartar };
+        enum class Tipo { Nenhuma, Fechar, Usar, Equipar, Desequipar, Descartar, Glossario };
         Tipo tipo = Tipo::Nenhuma;
         int espaco = -1;                     // mochila
         EquipSlot slot = EquipSlot::Nenhum;  // equipamento
@@ -44,6 +44,7 @@ private:
         std::vector<Rectangle> grade;
         Rectangle equip[kEquipSlots]{};
         Rectangle peso{};
+        Rectangle abaGlossario{};  // [glossario]
         float s = 1.0f;
     };
     Layout layout(int capacidade) const;

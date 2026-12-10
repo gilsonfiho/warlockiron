@@ -57,6 +57,8 @@
 #include "item/GroundLoot.hpp"
 #include "item/Inventory.hpp"
 #include "ui/InventoryScreen.hpp"
+#include "glossary/Glossary.hpp"  // [glossario]
+#include "ui/GlossaryScreen.hpp"
 // [inventario] fim
 // [audio]
 #include "audio/AudioSystem.hpp"
@@ -149,6 +151,10 @@ private:
     void applyEquipment(bool encher = false);      // bônus do equipamento na ficha (encher = vida/energia cheias)
     EquipContext equipContext() const;
     fe::ui::InventoryScreen::Context inventoryContext() const;
+    // [glossario] descobertas: itens da mochila/equipados e mobs vistos ou derrotados
+    void syncGlossaryInventory();
+    void discoverMob(const std::string& id, const Vec3& pos);
+    void updateGlossaryDiscovery(float dt);
     // [inventario] fim
     // [progressao] nível e XP (GameProgressao.cpp)
 public:
@@ -233,6 +239,12 @@ private:
     Inventory inventario_;
     fe::ui::InventoryScreen inventarioUi_;
     // [inventario] fim
+    // [glossario]
+    Glossary glossario_;
+    fe::ui::GlossaryScreen glossarioUi_;
+    bool glossarioAberto_ = false;
+    float glossarioVarredura_ = 0.0f;
+    // [glossario] fim
     // [progressao]
     fe::ui::XpHud xpHud_;
     fe::ui::CharacterSheet ficha_;

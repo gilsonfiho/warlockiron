@@ -172,6 +172,7 @@ InventoryScreen::Layout InventoryScreen::layout(int capacidade) const {
     const float W = 1000.0f * s;
     const float H = 700.0f * s;
     l.painel = Rectangle{(screenW() - W) * 0.5f, (screenH() - H) * 0.5f, W, H};
+    l.abaGlossario = Rectangle{l.painel.x + 520.0f * s, l.painel.y + 26.0f * s, 190.0f * s, 38.0f * s};  // [glossario]
     const float topo = l.painel.y + 96.0f * s;
     const float xEq = l.painel.x + 30.0f * s;
     for (int i = 0; i < kEquipSlots; ++i) {
@@ -218,6 +219,11 @@ InventoryScreen::Action InventoryScreen::update(float dt, const Context& c, cons
 
     const int cap = c.inv->capacidade();
     const Layout l = layout(cap);
+    // [glossario] G ou clique na aba abre o glossário.
+    if (IsKeyPressed(KEY_G) ||
+        (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && CheckCollisionPointRec(GetMousePosition(), l.abaGlossario))) {
+        return Action{Action::Tipo::Glossario};
+    }
     const int antesSel = sel_;
     const int antesEq = selEquip_;
     const bool antesFoco = focoEquip_;
@@ -326,6 +332,17 @@ void InventoryScreen::draw(const Fonts& fonts, const Context& c) const {
     text(fonts.negrito, creditos, Vector2{xc, p.y + 30 * s}, 24 * s, withAlpha(cor::Ambar, a));
     DrawLineEx(Vector2{p.x + 30 * s, p.y + 78 * s}, Vector2{p.x + p.width - 30 * s, p.y + 78 * s}, 1.5f * s,
                withAlpha(cor::Ciano, 0.25f * a));
+    {  // [glossario] aba para o glossário
+        Rectangle r = l.abaGlossario;
+        r.y += dy;
+        const bool sobre = CheckCollisionPointRec(GetMousePosition(), r);
+        fillChamfer(r, 8 * s, withAlpha(sobre ? Color{30, 22, 64, 255} : cor::Painel, 0.9f * a));
+        strokeChamfer(r, 8 * s, 1.2f * s, withAlpha(cor::Violeta, (sobre ? 1.0f : 0.6f) * a));
+        const std::string t = "GLOSSÁRIO [G]";
+        const Vector2 m = measure(fonts.negrito, t, 17 * s);
+        text(fonts.negrito, t, Vector2{r.x + (r.width - m.x) * 0.5f, r.y + (r.height - m.y) * 0.5f}, 17 * s,
+             withAlpha(cor::Violeta, a));
+    }
 
     // Equipamento.
     for (int i = 0; i < kEquipSlots; ++i) {
@@ -424,7 +441,7 @@ void InventoryScreen::draw(const Fonts& fonts, const Context& c) const {
         float x = p.x + 30 * s;
         const float y = p.y + p.height - 44 * s;
         const char* pares[][2] = {{"Clique/Enter", "equipar ou usar"}, {"X", "descartar"}, {"Tab", "equipamento"},
-                                  {"I/Esc", "fechar"}};
+                                  {"G", "glossário"}, {"I/Esc", "fechar"}};
         for (const auto& par : pares) x += keyHint(fonts.texto, par[0], par[1], Vector2{x, y}, 16 * s, a) + 18 * s;
         if (aviso_ > 0.0f && !avisoTexto_.empty()) {
             const float aa = a * clamp01(aviso_ / 0.4f);

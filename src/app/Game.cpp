@@ -503,9 +503,11 @@ void Game::initMobs() {
 
 void Game::updateMobs(float dt) {
     mobs_.update(world_, npcs_, dt);
+    updateGlossaryDiscovery(dt);  // [glossario]
     for (EntityId id : mobs_.takeRemoved()) characters_.forget(id);
     for (const MobReward& r : mobs_.takeRewards()) {
         if (r.matador != world_.playerId()) continue;
+        discoverMob(r.mob, r.pos);  // [glossario]
         grantXp(r.xp, r.nome);  // [progressao]
         // [chao] o saque cai no chão em volta do corpo; pega com E.
         std::vector<std::string> itens;

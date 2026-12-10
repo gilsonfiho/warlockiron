@@ -31,6 +31,7 @@ void Game::newInventory(const std::string& raca) {
         if (d && d->equipavel() && inventario_.equipped(d->slot).empty()) inventario_.equip(i, ctx);
     }
     applyEquipment(true);
+    syncGlossaryInventory();  // [glossario]
 }
 
 void Game::loadInventory(const Json& salvo) {
@@ -47,6 +48,7 @@ void Game::loadInventory(const Json& salvo) {
         return;
     }
     applyEquipment();
+    syncGlossaryInventory();  // [glossario]
 }
 
 void Game::applyEquipment(bool encher) {
@@ -74,6 +76,8 @@ void Game::applyEquipment(bool encher) {
 
 void Game::openInventory() {
     if (flow_.handle(FlowEvent::Inventario)) {
+        glossarioAberto_ = false;  // [glossario]
+        syncGlossaryInventory();
         inventarioUi_.enter();
         sons_.confirm();
     }
@@ -90,6 +94,20 @@ fe::ui::InventoryScreen::Context Game::inventoryContext() const {
 
 void Game::updateInventory(float dt) {
     using Tipo = fe::ui::InventoryScreen::Action::Tipo;
+    if (glossarioAberto_) {  // [glossario]
+        using TipoG = fe::ui::GlossaryScreen::Action::Tipo;
+        const auto g = glossarioUi_.update(dt, {&glossario_, &data_}, &sons_);
+        if (g.tipo == TipoG::Inventario) {
+            glossarioAberto_ = false;
+            inventarioUi_.enter();
+            sons_.confirm();
+        } else if (g.tipo == TipoG::Fechar) {
+            glossarioAberto_ = false;
+            flow_.handle(FlowEvent::Inventario);
+            sons_.back();
+        }
+        return;
+    }
     const auto acao = inventarioUi_.update(dt, inventoryContext(), &sons_);
     auto nome = [&](const std::string& id) {
         const ItemDef* d = data_.itens.find(id);
@@ -101,6 +119,11 @@ void Game::updateInventory(float dt) {
     case Tipo::Fechar:
         flow_.handle(FlowEvent::Inventario);
         sons_.back();
+        break;
+    case Tipo::Glossario:  // [glossario]
+        glossarioAberto_ = true;
+        glossarioUi_.enter();
+        sons_.confirm();
         break;
     case Tipo::Equipar: {
         const std::string id = inventario_.slot(acao.espaco).id;
@@ -146,6 +169,38 @@ void Game::updateInventory(float dt) {
     }
 }
 
+// [glossario] -----------------------------------------------------------------
+void Game::syncGlossaryInventory() {
+    for (int i = 0; i < inventario_.capacidade(); ++i) {
+        if (!inventario_.slot(i).empty()) glossario_.discoverItem(inventario_.slot(i).id);
+    }
+    for (int i = 0; i < kEquipSlots; ++i) {
+        const ItemStack& st = inventario_.equipped(static_cast<EquipSlot>(i));
+        if (!st.empty()) glossario_.discoverItem(st.id);
+    }
+}
+
+void Game::discoverMob(const std::string& id, const Vec3& pos) {
+    if (!glossario_.discoverMob(id)) return;
+    const MobDef* m = data_.mobs.find(id);
+    combatFx_.pushNotice(pos, "Novo no glossário", {m ? m->nome : id});
+}
+
+// Mob visto: vivo, a poucos metros do jogador. Varre 4 vezes por segundo.
+void Game::updateGlossaryDiscovery(float dt) {
+    glossarioVarredura_ -= dt;
+    if (glossarioVarredura_ > 0.0f) return;
+    glossarioVarredura_ = 0.25f;
+    const Entity* p = world_.player();
+    if (!p) return;
+    constexpr float kRaioVisto = 14.0f;
+    for (const MobInstance& mi : mobs_.instances()) {
+        if (glossario_.knowsMob(mi.mob)) continue;
+        const Entity* e = world_.get(mi.entity);
+        if (e && e->combate.vivo && distanceXZ(e->pos, p->pos) <= kRaioVisto) discoverMob(mi.mob, e->pos);
+    }
+}
+
 // [chao] ---------------------------------------------------------------------
 void Game::pickUpLoot() {
     const GroundItem* g = chao_.find(alvoChao_);
@@ -155,6 +210,7 @@ void Game::pickUpLoot() {
     const Vec3 pos = g->pos;
     const uint32_t id = g->id;
     const int qtd = g->qtd;
+    const std::string itemId = g->item;
     const int coube = inventario_.add(g->item, qtd);
     if (coube <= 0) {
         combatFx_.pushNotice(pos, "Mochila cheia", {nome + " ficou no chão"});
@@ -164,6 +220,7 @@ void Game::pickUpLoot() {
     chao_.take(id, coube);
     std::string linha = std::to_string(coube) + "x " + nome;
     if (coube < qtd) linha += " (o resto não coube)";
+    if (glossario_.discoverItem(itemId)) linha += " · novo no glossário";  // [glossario]
     combatFx_.pushNotice(pos, "Item coletado", {linha});
     audio_.play("saque");  // [audio]
     alvoChao_ = 0;
