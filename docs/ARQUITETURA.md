@@ -45,7 +45,11 @@ Todo conteúdo fica em `assets/data/*.json` e é carregado pelo backend. Modelos
 | `faction/` | `FactionSystem`: relações simétricas -100..100 e atitude (hostil, neutro, amigável) |
 | `entity/` | `Entity` e `MoveInput` (o mesmo comando serve para jogador e NPC) |
 | `world/` | `World` (entidades, física, colisão círculo x caixa, raycast), `GameData` |
-| `save/` | `SaveData`, gravação em JSON e reaplicação no mundo |
+| `save/` | `SaveData`, gravação em JSON e reaplicação no mundo; `SavePaths` (pasta de dados do usuário com fallback, `save.json`, `config.json`) |
+| `settings/` | `GameSettings` (volume, sensibilidade, tela cheia, FPS) com limites e JSON tolerante |
+| `player/` | `PlayerName`: regras do nome (2 a 16 letras, caracteres aceitos, normalização) |
+| `flow/` | `ScreenFlow`: pilha de telas (menu, criação, jogo, pausa, opções) dirigida por eventos |
+| `core/Utf8` | codificar, decodificar e contar codepoints UTF-8 |
 | `city/` | `CityDefs` (distritos, catálogo de modelos e mundo lidos do JSON), `CityGenerator` (cidade determinística por seed) e `CityLayout` (instâncias, letreiros, luzes, ruas, colliders, `districtAt`, `spawnPoint`, `randomWalkablePoint`, `applyTo(World&)`) |
 | `npc/` | `NpcDatabase` (lê `npcs.json`), `NpcSystem` (IA: parado, vagando, patrulha, olhar para o jogador, desvio de colisão, falas curtas por atitude), `NpcSpawner` (posiciona com uma função `escolherPonto` injetada), `InteractionSystem` (NPC mais próximo à frente do jogador) e `Conversation` (liga a sessão de diálogo ao NPC) |
 | `dialogue/` | `DialogueRegistry` (lê e valida `dialogos/*.json`), condições, ações e `DialogueSession` |
@@ -58,7 +62,8 @@ Todo conteúdo fica em `assets/data/*.json` e é carregado pelo backend. Modelos
 | `camera/` | `ThirdPersonCamera`: órbita com mouse, zoom suave, amortecimento e anti-clipping com `World::raycast` |
 | `input/` | `PlayerInput` e `KeyBindings`: teclado/gamepad para `MoveInput` |
 | `render/` | `Environment`: shader iluminado (GLSL 330) com luz ambiente noturna, lua, até 16 luzes pontuais por frame (as mais próximas da câmera, com fade), névoa exponencial, emissivo e chão molhado; shader emissivo para neon; céu em gradiente e chuva |
-| `city/` | `CityRenderer`: cada `.glb` carregado uma vez, instâncias com culling por distância e frustum, chão em malhas com UV repetido, faixas de rua, letreiros com texto em `RenderTexture` (fonte `title.ttf`), halos e cones de luz. `InspectCamera`: câmera livre/orbital de depuração (F3) |
+| `city/` | `CityRenderer`: cada `.glb` carregado uma vez, instâncias com culling por distância e frustum, chão em malhas com UV repetido, faixas de rua, letreiros com texto em `RenderTexture` (fonte `title.ttf`), halos e cones de luz. `InspectCamera`: câmera livre/orbital de depuração (F4) |
+| `ui/` | kit neon (`UiKit`: cores, fontes, painéis chanfrados, texto com brilho), `Widgets` (lista de menu, slider, sons sintetizados), `ScreenBlur`, `NameField`, `MainMenu`, `OptionsMenu`, `CharacterCreation`, `PauseMenu`, `Hud` e `Minimap` |
 
 ### Camada arcana
 

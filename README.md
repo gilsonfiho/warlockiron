@@ -48,18 +48,27 @@ O executável fica em `build/windows/Release/warlockiron.exe` (Linux: `build/lin
 | Girar a câmera | mouse (cursor travado) | analógico direito |
 | Zoom | roda do mouse | |
 | Soltar o cursor | segurar Alt | |
-| Trocar a raça do jogador (teste, temporário) | F1 | |
+| Falar com NPC / pular a digitação | E | |
+| Escolher opção do diálogo | 1-9, setas + Enter ou mouse | |
+| Pausar / voltar (menus) / sair do diálogo | Esc | |
+| Navegar nos menus | setas + Enter ou mouse | |
+| Mostrar FPS | F3 | |
 | Mostrar caixas de colisão (depuração) | F2 | |
-| Câmera livre de inspeção (depuração): botão direito + mouse olha, WASD anda, Q/E sobe e desce, Tab alterna para órbita | F3 | |
-| Falar com NPC / pular a digitação | E |
-| Escolher opção do diálogo | 1-9, setas + Enter ou mouse |
-| Sair do diálogo / sair | Esc | |
+| Câmera livre de inspeção (depuração): botão direito + mouse olha, WASD anda, Q/E sobe e desce, Tab alterna para órbita | F4 | |
+
+O jogo abre no menu principal (Novo jogo, Continuar, Opções, Sair). Novo jogo leva à criação de personagem (nome e raça, com prévia 3D girável). No jogo, Esc abre a pausa (Continuar, Salvar jogo, Opções, Menu principal, Sair). O cursor fica livre nos menus e travado durante o jogo.
+
+## Save e configurações
+
+- Save: `%APPDATA%\WarlockIron\save.json` no Windows (`$XDG_DATA_HOME/warlockiron` ou `~/.local/share/warlockiron` no Linux). Se a pasta não puder ser criada, usa `saves/` ao lado do executável.
+- Configurações (volume, sensibilidade do mouse, tela cheia, mostrar FPS): `config.json` na mesma pasta, gravado ao sair das Opções.
+- O save guarda seed da cidade, posição, raça, nome, vida, energia, distrito e flags de diálogo. O jogo salva ao escolher "Salvar jogo", ao voltar ao menu e ao fechar.
 
 As teclas ficam centralizadas em `KeyBindings` (`src/frontend/input/PlayerInput.hpp`).
 
 ## Variáveis de depuração
 
-Úteis para gerar prints sem interação: `WARLOCK_DEBUG_SHOT=arquivo.png` salva um print e fecha (`WARLOCK_DEBUG_SHOT_TIME` em segundos, padrão 4), `WARLOCK_DEBUG_RACE=<id>` escolhe a raça inicial, `WARLOCK_DEBUG_WALK=1` anda e corre sozinho (`2` também pula), `WARLOCK_DEBUG_YAW` e `WARLOCK_DEBUG_DIST` posicionam a câmera, `WARLOCK_DEBUG_NPC=<id>` põe o jogador diante de um NPC e `WARLOCK_DEBUG_DIALOGO=1` já abre a conversa com ele. `WARLOCK_CAM=px,py,pz,tx,ty,tz` fixa uma câmera de inspeção (posição e alvo) para prints da cidade.
+Úteis para gerar prints sem interação: `WARLOCK_DEBUG_SHOT=arquivo.png` salva um print e fecha (`WARLOCK_DEBUG_SHOT_TIME` em segundos, padrão 4), `WARLOCK_DEBUG_RACE=<id>` escolhe a raça inicial, `WARLOCK_DEBUG_WALK=1` anda e corre sozinho (`2` também pula), `WARLOCK_DEBUG_YAW` e `WARLOCK_DEBUG_DIST` posicionam a câmera, `WARLOCK_DEBUG_NPC=<id>` põe o jogador diante de um NPC e `WARLOCK_DEBUG_DIALOGO=1` já abre a conversa com ele. `WARLOCK_CAM=px,py,pz,tx,ty,tz` fixa uma câmera de inspeção (posição e alvo) para prints da cidade. `WARLOCK_DEBUG_SCREEN=menu|criacao|jogo|pausa|opcoes` abre direto numa tela (o padrão é o menu; as variáveis de jogador acima levam ao jogo) e `WARLOCK_SAVE_DIR=<pasta>` troca a pasta de save e configurações.
 
 ## Editar a cidade
 

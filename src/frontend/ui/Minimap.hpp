@@ -1,0 +1,40 @@
+#pragma once
+
+#include <vector>
+
+#include "raylib.h"
+#include "ui/UiKit.hpp"
+
+namespace warlock::fe::ui {
+
+// Minimapa no canto: vista de cima que gira com a câmera (para cima = para
+// onde a câmera olha), quarteirões/ruas coloridos por distrito, prédios,
+// seta do jogador e pontos dos NPCs. Os dados vêm de quem conhece o mundo
+// (o Game monta as formas a partir do CityLayout).
+class Minimap {
+public:
+    struct Shape {
+        float x0, z0, x1, z1;  // retângulo no plano XZ (m)
+        Color cor;
+    };
+    struct Dot {
+        float x, z;
+        Color cor;
+        float raio = 1.0f;  // multiplicador
+    };
+
+    float alcance = 90.0f;  // metros do centro à borda
+
+    void clear() { formas_.clear(); }
+    void addShape(const Shape& s) { formas_.push_back(s); }
+    bool empty() const { return formas_.empty(); }
+
+    // cameraYaw: para onde a câmera olha; playerYaw: para onde o jogador olha.
+    void draw(const Fonts& fonts, Rectangle area, float px, float pz, float playerYaw, float cameraYaw,
+              const std::vector<Dot>& pontos, const char* rotulo, Color corRotulo, float tempo) const;
+
+private:
+    std::vector<Shape> formas_;
+};
+
+} // namespace warlock::fe::ui
