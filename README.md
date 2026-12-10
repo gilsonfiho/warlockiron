@@ -49,6 +49,8 @@ O executável fica em `build/windows/Release/warlockiron.exe` (Linux: `build/lin
 | Zoom | roda do mouse | |
 | Soltar o cursor | segurar Alt | |
 | Trocar a raça do jogador (teste, temporário) | F1 | |
+| Mostrar caixas de colisão (depuração) | F2 | |
+| Câmera livre de inspeção (depuração): botão direito + mouse olha, WASD anda, Q/E sobe e desce, Tab alterna para órbita | F3 | |
 | Falar com NPC / pular a digitação | E |
 | Escolher opção do diálogo | 1-9, setas + Enter ou mouse |
 | Sair do diálogo / sair | Esc | |
@@ -57,7 +59,17 @@ As teclas ficam centralizadas em `KeyBindings` (`src/frontend/input/PlayerInput.
 
 ## Variáveis de depuração
 
-Úteis para gerar prints sem interação: `WARLOCK_DEBUG_SHOT=arquivo.png` salva um print e fecha (`WARLOCK_DEBUG_SHOT_TIME` em segundos, padrão 4), `WARLOCK_DEBUG_RACE=<id>` escolhe a raça inicial, `WARLOCK_DEBUG_WALK=1` anda e corre sozinho (`2` também pula), `WARLOCK_DEBUG_YAW` e `WARLOCK_DEBUG_DIST` posicionam a câmera, `WARLOCK_DEBUG_NPC=<id>` põe o jogador diante de um NPC e `WARLOCK_DEBUG_DIALOGO=1` já abre a conversa com ele.
+Úteis para gerar prints sem interação: `WARLOCK_DEBUG_SHOT=arquivo.png` salva um print e fecha (`WARLOCK_DEBUG_SHOT_TIME` em segundos, padrão 4), `WARLOCK_DEBUG_RACE=<id>` escolhe a raça inicial, `WARLOCK_DEBUG_WALK=1` anda e corre sozinho (`2` também pula), `WARLOCK_DEBUG_YAW` e `WARLOCK_DEBUG_DIST` posicionam a câmera, `WARLOCK_DEBUG_NPC=<id>` põe o jogador diante de um NPC e `WARLOCK_DEBUG_DIALOGO=1` já abre a conversa com ele. `WARLOCK_CAM=px,py,pz,tx,ty,tz` fixa uma câmera de inspeção (posição e alvo) para prints da cidade.
+
+## Editar a cidade
+
+Tudo é JSON em `assets/data` (copiado para o lado do executável a cada build; para testar sem recompilar, edite a cópia em `build/windows/Release/assets/data`):
+
+- `mundo.json`: `seed` da cidade (mesmo seed = mesma cidade), tamanho da grade (`quarteiroes_x/z`, `tamanho_quarteirao`, `largura_rua`, `largura_calcada`), ordem e fração dos distritos de oeste para leste, e o `ambiente` (cores do céu e da névoa, densidade da névoa, luz ambiente e da lua, intensidade da chuva, quão molhado fica o chão).
+- `distritos.json`: um bloco por distrito com `nome`, `descricao`, `paleta.neon` (cores em hex dos letreiros), `paleta.luz_rua`, texturas do chão, estilo de lote (`pequenos`, `medios` ou `parque`), `densidade`, faixa de `altura`, listas de modelos com peso (`predios`, `props_calcada`, `props_lote`, `arvores`, `carros`), poste e espaçamento, e `letreiros` (`chance`, `max_por_predio`, faixa de altura e a lista `textos`). Para trocar os nomes das lojas e bares, edite `letreiros.textos`.
+- `modelos_cidade.json`: catálogo de modelos (arquivo `.glb`, categoria, escala, caixa do modelo e, opcionalmente, caixa de colisão própria e pontos de luz). Um modelo novo entra aqui e depois nas listas de um distrito.
+
+Os IDs `centro_neon`, `zona_industrial` e `bosque_sintetico` são usados por outras partes do jogo; mude os nomes exibidos, não os IDs.
 
 ## Como adicionar NPCs e diálogos
 
