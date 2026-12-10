@@ -58,7 +58,15 @@
       "garras_ferrugem": "lamina_acerto",
       "choque_servo": "choque",
       "punho_hidraulico": "martelo_acerto",
-      "pulso_holografico": "choque"
+      "pulso_holografico": "choque",
+      "espada_neon": "lamina_acerto",
+      "katana_mono": "lamina_acerto",
+      "sabre_runico": "lamina_acerto",
+      "faca_plasma": "lamina_acerto",
+      "martelo_runico": "martelo_acerto",
+      "machado_serra": "martelo_acerto",
+      "pistola_pulso": "choque",
+      "arco_optico": "choque"
     },
     "golpes": {
       "chute": "chute",
@@ -72,10 +80,18 @@
     "padrao": "golpe_ar",
     "armas": {
       "lamina_runica": "lamina_corte",
-      "garras_ferrugem": "lamina_corte"
+      "garras_ferrugem": "lamina_corte",
+      "espada_neon": "lamina_corte",
+      "katana_mono": "lamina_corte",
+      "sabre_runico": "lamina_corte",
+      "faca_plasma": "lamina_corte",
+      "martelo_runico": "golpe_ar",
+      "machado_serra": "lamina_corte",
+      "pistola_pulso": "choque",
+      "arco_optico": "choque"
     }
   },
   "morte": { "padrao": "queda", "racas": { "androide": "morte_robo", "robo": "morte_robo" } },
-  "equipar": { "padrao": "equipar", "armas": { "lamina_runica": "equipar_lamina" } },
+  "equipar": { "padrao": "equipar", "armas": { "lamina_runica": "equipar_lamina", "espada_neon": "equipar_lamina", "katana_mono": "equipar_lamina", "sabre_runico": "equipar_lamina", "faca_plasma": "equipar_lamina" } },
   "distancia_maxima": 28.0
 }
