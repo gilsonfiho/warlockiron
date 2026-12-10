@@ -27,7 +27,7 @@ void Game::grantXp(int64_t xp, const std::string& motivo) {
     l.pontos = g.pontosGanhos;
     for (const LevelUnlock& u : g.desbloqueios) l.desbloqueios.push_back(u.nome);
     xpHud_.notifyLevelUp(l);
-    sons_.confirm();
+    audio_.play("nivel");  // [audio]
     TraceLog(LOG_INFO, "progressao: nível %d -> %d", g.nivelAnterior, g.nivelNovo);
 }
 

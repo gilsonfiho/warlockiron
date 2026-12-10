@@ -10,6 +10,8 @@
 - Combate corpo a corpo: vida, energia, dano, morte e renascimento no ponto seguro, com armas e resistências por raça em `assets/data` (#7).
 - IA hostil que persegue, ataca e volta para casa; barra de vida do alvo, números de dano e animações de golpe, dano e morte.
 - Mobs do mundo aberto: 9 criaturas e máquinas (3 por distrito, níveis 2 a 8) em `assets/data/mobs.json`, spawn por área com limite, respawn longe do jogador, XP e saque sorteado de `assets/data/drops.json`, selo de nível e barra de vida (#17).
+- Áudio (#11): trilha por distrito com transição suave e trilha própria no menu, chuva e zumbido da cidade em loop, passos pelo piso de cada distrito, sons de golpe, acerto por arma (lâmina, martelo, choque), chute, combo, morte, renascimento, diálogo, saque, nível e equipar. Mapa de sons em `assets/data/audio.json`, todos os arquivos CC0 com créditos em `assets/CREDITS.md`.
+- Opções com volume separado de música, ambiente e efeitos, além do volume geral. Sem dispositivo de áudio o jogo segue em silêncio.
 
 - Armas na mão: espada, katana, sabre, faca, martelo, machado, pistola e arco modelados em `tools/blender/criar_armas.py`, presos aos ossos da mão (o cabo passa por dentro do punho fechado) e com o braço na postura da arma ao andar e correr.
 - Mecânica da espada: corte (clique), corte pesado (direito), corte aéreo, combos corte duplo, dança da lâmina (corte giratório), investida e corte e estocada, com rastro luminoso da lâmina. Armas pesadas esmagam e rodopiam; pistola e arco atiram de longe com clarão e traço.

@@ -17,6 +17,7 @@ public:
     void confirm() const;
     void back() const;
     void type() const;
+    void setVolume(float v);  // [audio] volume dos efeitos (0..1)
 
 private:
     Sound hover_{};
