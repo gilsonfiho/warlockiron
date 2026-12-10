@@ -1,5 +1,7 @@
 #include <doctest/doctest.h>
 
+#include <algorithm>
+
 #include "world/Collision.hpp"
 #include "world/World.hpp"
 
@@ -91,4 +93,33 @@ TEST_CASE("Limites do mundo seguram o jogador") {
     w.setInput(id, MoveInput{{1, 0, 0}, false, false});
     simulate(w, 10.0f);
     CHECK(w.get(id)->pos.x <= 10.0f);
+}
+
+TEST_CASE("Sensação: arranque, frenagem e altura do pulo") {
+    World w(1);
+    w.setData(&data());
+    const EntityId id = w.spawnCharacter("Ana", "humano", EntityKind::Player, {});
+    const float vMax = w.get(id)->velocidade;
+    w.setInput(id, MoveInput{{0, 0, 1}, false, false});
+    simulate(w, 0.1f);
+    const float v01 = w.get(id)->velocidadeAtual;
+    CHECK(v01 > 0.3f * vMax);   // responde rápido
+    CHECK(v01 < vMax);          // mas não é instantâneo
+    simulate(w, 0.5f);
+    CHECK(w.get(id)->velocidadeAtual == doctest::Approx(vMax));
+
+    w.setInput(id, MoveInput{});
+    simulate(w, 0.25f);
+    CHECK(w.get(id)->velocidadeAtual == doctest::Approx(0.0f));
+
+    // Altura máxima do pulo entre 0.6 m e 1.1 m.
+    w.setInput(id, MoveInput{{}, false, true});
+    float maxY = 0.0f;
+    for (int i = 0; i < 90; ++i) {
+        w.update(1.0f / 60.0f);
+        maxY = std::max(maxY, w.get(id)->pos.y);
+    }
+    CHECK(maxY > 0.6f);
+    CHECK(maxY < 1.1f);
+    CHECK(w.get(id)->noChao);
 }

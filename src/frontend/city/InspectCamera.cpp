@@ -10,6 +10,7 @@ namespace warlock::fe {
 void InspectCamera::reset(Vector3 centro, float raio) {
     centro_ = centro;
     raio_ = raio;
+    iniciada_ = false;
 }
 
 void InspectCamera::fix(Camera3D& cam, Vector3 pos, Vector3 alvo) {
@@ -21,15 +22,17 @@ void InspectCamera::fix(Camera3D& cam, Vector3 pos, Vector3 alvo) {
 
 void InspectCamera::update(float dt, Camera3D& cam) {
     if (fixa_) return;
-    if (IsKeyPressed(KEY_TAB)) {
-        livre_ = !livre_;
-        if (livre_) {
-            pos_ = cam.position;
+    const bool alterna = IsKeyPressed(KEY_TAB);
+    if (alterna) livre_ = !livre_;
+    if ((alterna || !iniciada_) && livre_) {
+        pos_ = cam.position;
+        {
             const Vector3 f = Vector3Normalize(Vector3Subtract(cam.target, cam.position));
             yaw_ = std::atan2(f.x, f.z);
             pitch_ = std::asin(Clamp(f.y, -1.0f, 1.0f));
         }
     }
+    iniciada_ = true;
     cam.up = {0, 1, 0};
     if (!livre_) {
         // Órbita lenta, oscilando a altura para mostrar ruas e telhados.

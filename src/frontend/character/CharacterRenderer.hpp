@@ -1,0 +1,109 @@
+#pragma once
+
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+#include "entity/Entity.hpp"
+#include "race/Race.hpp"
+#include "raylib.h"
+
+namespace warlock::fe {
+
+// Desenha os personagens: um modelo .glb por raça (mapeado em racas.json),
+// altura normalizada por corpo.altura, tinta por raça, animação
+// parado/andar/correr/pular com transição suave e velocidade proporcional ao
+// deslocamento. O estado de animação fica guardado por EntityId.
+// Sem o .glb, desenha um corpo procedural com as proporções da raça.
+class CharacterRenderer {
+public:
+    CharacterRenderer() = default;
+    ~CharacterRenderer();
+    CharacterRenderer(const CharacterRenderer&) = delete;
+    CharacterRenderer& operator=(const CharacterRenderer&) = delete;
+
+    void load(const std::string& assetsDir, const RaceRegistry& races);  // carrega um modelo por raça
+    void unload();
+    void setShader(Shader shader);           // aplica a todos os materiais (iluminação da cidade)
+    void update(const Entity& e, float dt);  // avança a animação da entidade (estado guardado por EntityId)
+    void draw(const Entity& e) const;        // desenha na pose atual
+    void drawPreview(const std::string& racaId, Vector3 pos, float yaw, float time) const;  // tela de criação
+
+    // Extras opcionais.
+    void forget(EntityId id) { states_.erase(id); }  // entidade removida do mundo
+    bool loaded() const { return loaded_; }
+
+private:
+    enum class Clip { Parado, Andar, Correr, PularInicio, Pular, Count };
+
+    struct ModelAsset {
+        std::string path;
+        Model model{};
+        ModelAnimation* anims = nullptr;
+        int animCount = 0;
+        std::vector<Shader> originalShaders;
+    };
+
+    struct RaceVisualState {
+        std::string id;
+        int asset = -1;  // índice em assets_, -1 = procedural
+        int clips[static_cast<int>(Clip::Count)] = {-1, -1, -1, -1, -1};
+        float escalaY = 1.0f;
+        float escalaXZ = 1.0f;
+        float offsetY = 0.0f;  // eleva o modelo para os pés ficarem em y = 0
+        Color tinta = WHITE;
+        Color cor = GRAY;
+        bool holografico = false;
+        BodyProportions corpo;
+    };
+
+    struct AnimState {
+        std::string racaId;
+        Clip clip = Clip::Parado;
+        float time = 0.0f;
+        Clip prevClip = Clip::Parado;
+        float prevTime = 0.0f;
+        float blend = 1.0f;  // 0 = só o clipe anterior, 1 = só o atual
+        float fade = 0.18f;  // duração da transição atual, s
+        bool noAr = false;
+    };
+
+    // Pose de amostragem: clipe + tempo, misturada com a anterior.
+    struct PoseRequest {
+        int animA = -1;
+        float timeA = 0.0f;
+        bool loopA = true;
+        int animB = -1;
+        float timeB = 0.0f;
+        bool loopB = true;
+        float blend = 1.0f;  // peso de A
+    };
+
+    const RaceVisualState* findRace(const std::string& id) const;
+    int resolveClip(const RaceVisualState& r, Clip c) const;
+    bool clipLoops(Clip c) const { return c != Clip::PularInicio && c != Clip::Pular; }
+    float clipDuration(const RaceVisualState& r, Clip c) const;
+    PoseRequest makePose(const RaceVisualState& r, const AnimState& s) const;
+    void applyPose(const ModelAsset& a, const PoseRequest& p) const;
+    void samplePose(const ModelAnimation& anim, float time, bool loop, std::vector<Transform>& out) const;
+    void skin(const ModelAsset& a) const;
+    void drawModel(const RaceVisualState& r, const PoseRequest& pose, Vector3 pos, float yaw) const;
+    void drawProcedural(const RaceVisualState& r, Vector3 pos, float yaw, float walkPhase,
+                        float swing) const;
+    void computeNormalization(RaceVisualState& r, const RaceDef& def) const;
+
+    std::vector<ModelAsset> assets_;
+    std::vector<RaceVisualState> races_;
+    std::unordered_map<EntityId, AnimState> states_;
+    Shader sceneShader_{};
+    bool hasSceneShader_ = false;
+    Shader holoShader_{};
+    int holoTimeLoc_ = -1;
+    bool loaded_ = false;
+
+    mutable std::vector<Transform> poseA_;
+    mutable std::vector<Transform> poseB_;
+    mutable std::vector<Matrix> boneMatrices_;
+};
+
+} // namespace warlock::fe

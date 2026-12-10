@@ -39,10 +39,33 @@ Todo conteúdo fica em `assets/data/*.json` e é carregado pelo backend. Modelos
 
 | Pasta | Conteúdo |
 |-------|----------|
-| `core/` | `Vec3`, `AABB`, utilidades de ângulo, `Random` determinístico |
+| `core/` | `Vec3`, `AABB`, utilidades de ângulo, `Random` determinístico, `Controls.hpp` (direção relativa à câmera, suavização exponencial) |
 | `data/` | leitura e escrita de JSON (UTF-8, escrita atômica) |
-| `race/` | `RaceDef` (atributos, proporções do corpo), `RaceRegistry`, `computeStats` |
+| `race/` | `RaceDef` (atributos, proporções do corpo, `RaceVisual` com modelo, tinta e nomes de animação), `RaceRegistry`, `computeStats` |
 | `faction/` | `FactionSystem`: relações simétricas -100..100 e atitude (hostil, neutro, amigável) |
 | `entity/` | `Entity` e `MoveInput` (o mesmo comando serve para jogador e NPC) |
 | `world/` | `World` (entidades, física, colisão círculo x caixa, raycast), `GameData` |
 | `save/` | `SaveData`, gravação em JSON e reaplicação no mundo |
+
+## Módulos do frontend
+
+| Pasta | Conteúdo |
+|-------|----------|
+| `character/` | `CharacterRenderer`: um `.glb` por raça, altura normalizada, tinta, shader holográfico, animação com crossfade e skinning na CPU (funciona com qualquer shader de iluminação via `setShader`); fallback procedural com cápsulas |
+| `camera/` | `ThirdPersonCamera`: órbita com mouse, zoom suave, amortecimento e anti-clipping com `World::raycast` |
+| `input/` | `PlayerInput` e `KeyBindings`: teclado/gamepad para `MoveInput` |
+| `scene/` | `TestScene` (TEMPORÁRIA): chão, prédios com colliders e iluminação simples até a cidade chegar |
+
+### Contrato do `CharacterRenderer`
+
+```cpp
+void load(const std::string& assetsDir, const RaceRegistry& races);
+void unload();
+void setShader(Shader shader);           // todos os materiais, exceto o holográfico
+void update(const Entity& e, float dt);  // estado de animação por EntityId
+void draw(const Entity& e) const;
+void drawPreview(const std::string& racaId, Vector3 pos, float yaw, float time) const;
+void forget(EntityId id);                // opcional: entidade removida
+```
+
+Chame `update` uma vez por frame para cada entidade e `draw` dentro de `BeginMode3D`. O skinning é feito na CPU no `draw`, então o shader passado em `setShader` não precisa suportar ossos (precisa só de `vertexPosition`, `vertexNormal`, `vertexTexCoord`, `texture0` e `colDiffuse`).

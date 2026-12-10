@@ -4,13 +4,18 @@
 
 #include "raylib.h"
 
+// [jogabilidade]
+#include "camera/ThirdPersonCamera.hpp"
+#include "character/CharacterRenderer.hpp"
+#include "input/PlayerInput.hpp"
+#include "world/GameData.hpp"
+#include "world/World.hpp"
+
 // [cidade]
 #include "city/CityLayout.hpp"
 #include "city/CityRenderer.hpp"
 #include "city/InspectCamera.hpp"
 #include "render/Environment.hpp"
-#include "world/GameData.hpp"
-#include "world/World.hpp"
 
 namespace warlock {
 
@@ -32,12 +37,17 @@ private:
     void fixedUpdate(float dt);
     void draw();
 
+    // [jogabilidade]
+    void startGameplay();
+    void spawnRaceLineup();  // TEMPORÁRIO: fila com todas as raças perto do spawn
+    void cyclePlayerRace();  // TEMPORÁRIO: tecla F1
+    void drawGameplayHud() const;
+
     // [cidade]
     void loadCity();
     void drawCityScene();
-    void drawDistrictHud();
-    void updateInspectCamera(float dt);  // temporária: remover com a câmera em 3ª pessoa
-    void debugCapture();                 // WARLOCK_SHOT/WARLOCK_CAM: print automático
+    void drawDistrictHud() const;
+    const Camera3D& activeCamera() const;
 
     std::string assetsDir_;
     Font uiFont_{};
@@ -46,16 +56,25 @@ private:
     float elapsed_ = 0.0f;
     bool quit_ = false;
 
-    // [cidade]
+    // [jogabilidade]
     GameData data_;
     World world_;
+    fe::CharacterRenderer characters_;
+    fe::ThirdPersonCamera camera_;
+    fe::PlayerInput playerInput_;
+    std::string debugShot_;    // WARLOCK_DEBUG_SHOT: salva um print e fecha
+    float debugShotTime_ = 4.0f;  // WARLOCK_DEBUG_SHOT_TIME (s)
+    bool debugWalk_ = false;   // WARLOCK_DEBUG_WALK: anda sozinho (para prints)
+    bool debugJump_ = false;
+
+    // [cidade]
     CityLayout city_;
     fe::Environment env_;
     fe::CityRenderer cityRenderer_;
-    fe::InspectCamera inspectCam_;
-    Camera3D camera_{};
+    fe::InspectCamera inspectCam_;  // depuração: F3 (voo livre) ou WARLOCK_CAM
+    Camera3D inspectView_{};
+    bool inspecting_ = false;
     bool showColliders_ = false;
-    int frame_ = 0;
 };
 
 } // namespace warlock
