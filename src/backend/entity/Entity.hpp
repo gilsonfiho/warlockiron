@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -29,6 +30,19 @@ struct Stats {
     float energiaMax = 100.0f;
 };
 
+// [armas] Arma na mão, para o frontend desenhar (itens.json, bloco "visual").
+// modelo: .glb relativo a assets/; mao: "direita" ou "esquerda"; postura e
+// golpe: clipes do .glb do personagem (braço segurando e golpe com a arma).
+struct WeaponVisual {
+    std::string item;     // id do item equipado
+    std::string modelo;
+    std::string mao = "direita";
+    std::string postura;  // ex.: Sword_Idle (só o braço da arma)
+    std::string golpe;    // ex.: Sword_Attack
+    std::array<uint8_t, 3> cor{255, 255, 255};  // brilho do rastro e do disparo
+    bool empty() const { return modelo.empty(); }
+};
+
 // Estado de combate (vida e energia ficam em Stats). Os contadores só sobem:
 // o frontend compara com o último valor visto para tocar golpe e reação.
 struct CombatState {
@@ -47,6 +61,8 @@ struct CombatState {
     Vec3 casa;
     bool renasce = true;         // [mobs] false: fica caído até o spawner removê-lo
     float multDano = 1.0f;       // [mobs] multiplicador extra do dano causado (nível do mob)
+    float bonusDano = 0.0f;      // [armas] somado ao dano da arma (equipamento)
+    float defesa = 0.0f;         // [armas] reduz o dano recebido (equipamento)
     // [golpes] último golpe e combo em andamento
     std::string golpe;                // id do último golpe (combate.json, "golpes")
     uint8_t golpeAnim = 0;            // StrikeAnim do último golpe (o frontend escolhe a pose)
@@ -88,6 +104,7 @@ struct Entity {
     Stats stats;
     Progress progresso;  // nível e XP (jogador; mobs usam só o nível)
     CombatState combate;
+    WeaponVisual empunhada;  // [armas] arma desenhada na mão (vazio = mãos livres)
 
     // [mobs] mob do mundo aberto (id em mobs.json); o nível dele fica em progresso.nivel.
     std::string mobId;

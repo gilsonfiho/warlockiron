@@ -11,7 +11,14 @@
 - IA hostil que persegue, ataca e volta para casa; barra de vida do alvo, números de dano e animações de golpe, dano e morte.
 - Mobs do mundo aberto: 9 criaturas e máquinas (3 por distrito, níveis 2 a 8) em `assets/data/mobs.json`, spawn por área com limite, respawn longe do jogador, XP e saque sorteado de `assets/data/drops.json`, selo de nível e barra de vida (#17).
 
+- Armas na mão: espada, katana, sabre, faca, martelo, machado, pistola e arco modelados em `tools/blender/criar_armas.py`, presos aos ossos da mão (o cabo passa por dentro do punho fechado) e com o braço na postura da arma ao andar e correr.
+- Mecânica da espada: corte (clique), corte pesado (direito), corte aéreo, combos corte duplo, dança da lâmina (corte giratório), investida e corte e estocada, com rastro luminoso da lâmina. Armas pesadas esmagam e rodopiam; pistola e arco atiram de longe com clarão e traço.
+- Estilos de golpe por arma em `assets/data/combate.json` (`estilos` e `armas[].estilo`); dicas do HUD mostram os golpes da arma na mão.
+- 43 itens (raridade lendária nova) e drops novos para todos os mobs, incluindo espadas (#19). Toda raça começa com a Espada Neon equipada e a arma da raça na mochila.
+
 ### Corrigido
+- Equipar uma arma ou armadura não mudava nada no jogo: o dano e a defesa do item eram ignorados no combate e a arma não aparecia. Agora a arma equipada define dano, alcance e golpes, a defesa reduz o dano recebido e a arma aparece na mão.
+- Inventário: o clique direito descartava o item (que sumia em vez de ser equipado); agora clique esquerdo ou direito equipa/usa o item sob o mouse, mesmo sem mover o mouse antes, e descartar fica só no X/Delete.
 - Elfo, anão e orc agora entram no jogo iguais à prévia da criação: cabelo, orelhas, barba, presas, tiara e avental sumiam porque a raylib lia uma cor de vértice transparente nessas peças.
 
 ### Alterado

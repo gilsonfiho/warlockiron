@@ -4,6 +4,60 @@
 
 namespace warlock {
 
+bool strikeAnimFromId(const std::string& id, StrikeAnim* out) {
+    static const std::pair<const char*, StrikeAnim> kAnims[] = {
+        {"jab", StrikeAnim::Jab},
+        {"cross", StrikeAnim::Cross},
+        {"chute", StrikeAnim::Chute},
+        {"chute_giratorio", StrikeAnim::ChuteGiratorio},
+        {"voadora", StrikeAnim::Voadora},
+        {"corte", StrikeAnim::Corte},
+        {"corte_pesado", StrikeAnim::CortePesado},
+        {"corte_giratorio", StrikeAnim::CorteGiratorio},
+        {"estocada", StrikeAnim::Estocada},
+        {"tiro", StrikeAnim::Tiro},
+    };
+    for (const auto& [nome, a] : kAnims) {
+        if (id == nome) {
+            if (out) *out = a;
+            return true;
+        }
+    }
+    return false;
+}
+
+bool isWeaponStrike(StrikeAnim a) {
+    return a == StrikeAnim::Corte || a == StrikeAnim::CortePesado || a == StrikeAnim::CorteGiratorio ||
+           a == StrikeAnim::Estocada || a == StrikeAnim::Tiro;
+}
+
+namespace {
+// Combos de uma lista JSON; false (com err) se algum for inválido.
+bool readCombos(const Json& arr, const CombatDefs& d, std::vector<ComboDef>& out, std::string* err) {
+    for (const Json& j : arr) {
+        ComboDef c;
+        c.id = j.at("id").get<std::string>();
+        c.nome = j.value("nome", c.id);
+        c.golpe = j.at("golpe").get<std::string>();
+        for (const Json& e : j.at("sequencia")) {
+            const std::string t = e.get<std::string>();
+            if (t == "leve") c.sequencia.push_back(AttackInput::Leve);
+            else if (t == "forte") c.sequencia.push_back(AttackInput::Forte);
+            else {
+                if (err) *err = "combate.json: combo '" + c.id + "' com entrada inválida: " + t;
+                return false;
+            }
+        }
+        if (c.sequencia.size() < 2 || !d.findStrike(c.golpe)) {
+            if (err) *err = "combate.json: combo '" + c.id + "' precisa de 2+ entradas e de um golpe existente";
+            return false;
+        }
+        out.push_back(std::move(c));
+    }
+    return true;
+}
+} // namespace
+
 bool CombatDefs::loadFromFile(const std::string& path, std::string* err) {
     Json root;
     if (!loadJsonFile(path, root, err)) return false;
@@ -27,6 +81,8 @@ bool CombatDefs::loadFromJson(const Json& root, std::string* err) {
             g.regenVida = r.value("regen_vida", g.regenVida);
             g.movimentoNoGolpe = r.value("movimento_no_golpe", g.movimentoNoGolpe);
             g.atacarNeutros = r.value("atacar_neutros", g.atacarNeutros);
+            g.defesaPorPonto = r.value("defesa_por_ponto", g.defesaPorPonto);  // [armas]
+            g.defesaMax = r.value("defesa_max", g.defesaMax);
         }
         if (root.contains("ia_hostil")) {
             const Json& i = root["ia_hostil"];
@@ -48,6 +104,7 @@ bool CombatDefs::loadFromJson(const Json& root, std::string* err) {
             w.recarga = j.value("recarga", w.recarga);
             w.custoEnergia = j.value("custo_energia", w.custoEnergia);
             w.travaGolpe = j.value("trava_golpe", w.travaGolpe);
+            w.estilo = j.value("estilo", std::string());  // [armas]
             if (w.dano < 0.0f || w.alcance <= 0.0f || w.recarga < 0.0f) {
                 if (err) *err = "combate.json: arma '" + w.id + "' com dano, alcance ou recarga inválidos";
                 return false;
@@ -74,12 +131,7 @@ bool CombatDefs::loadFromJson(const Json& root, std::string* err) {
                 s.id = j.at("id").get<std::string>();
                 s.nome = j.value("nome", s.id);
                 const std::string anim = j.value("anim", std::string("jab"));
-                if (anim == "jab") s.anim = StrikeAnim::Jab;
-                else if (anim == "cross") s.anim = StrikeAnim::Cross;
-                else if (anim == "chute") s.anim = StrikeAnim::Chute;
-                else if (anim == "chute_giratorio") s.anim = StrikeAnim::ChuteGiratorio;
-                else if (anim == "voadora") s.anim = StrikeAnim::Voadora;
-                else {
+                if (!strikeAnimFromId(anim, &s.anim)) {
                     if (err) *err = "combate.json: golpe '" + s.id + "' com anim desconhecida: " + anim;
                     return false;
                 }
@@ -102,26 +154,34 @@ bool CombatDefs::loadFromJson(const Json& root, std::string* err) {
                 d.golpes.push_back(std::move(s));
             }
         }
-        if (root.contains("combos")) {
-            for (const Json& j : root.at("combos")) {
-                ComboDef c;
-                c.id = j.at("id").get<std::string>();
-                c.nome = j.value("nome", c.id);
-                c.golpe = j.at("golpe").get<std::string>();
-                for (const Json& e : j.at("sequencia")) {
-                    const std::string t = e.get<std::string>();
-                    if (t == "leve") c.sequencia.push_back(AttackInput::Leve);
-                    else if (t == "forte") c.sequencia.push_back(AttackInput::Forte);
-                    else {
-                        if (err) *err = "combate.json: combo '" + c.id + "' com entrada inválida: " + t;
+        if (root.contains("combos") && !readCombos(root.at("combos"), d, d.combos, err)) return false;
+        // [armas] estilos de luta por tipo de arma
+        if (root.contains("estilos")) {
+            for (const Json& j : root.at("estilos")) {
+                StrikeStyle st;
+                st.id = j.at("id").get<std::string>();
+                st.regras = d.golpesRegras;
+                st.regras.leve = j.value("leve", st.regras.leve);
+                st.regras.forte = j.value("forte", st.regras.forte);
+                st.regras.aereo = j.value("aereo", st.regras.aereo);
+                if (j.contains("combos") && !readCombos(j.at("combos"), d, st.combos, err)) return false;
+                for (const std::string* id : {&st.regras.leve, &st.regras.forte, &st.regras.aereo}) {
+                    if (!d.findStrike(*id)) {
+                        if (err) *err = "combate.json: estilo '" + st.id + "' aponta para golpe inexistente: " + *id;
                         return false;
                     }
                 }
-                if (c.sequencia.size() < 2 || !d.findStrike(c.golpe)) {
-                    if (err) *err = "combate.json: combo '" + c.id + "' precisa de 2+ entradas e de um golpe existente";
+                if (d.findStyle(st.id)) {
+                    if (err) *err = "combate.json: estilo duplicado: " + st.id;
                     return false;
                 }
-                d.combos.push_back(std::move(c));
+                d.estilos.push_back(std::move(st));
+            }
+        }
+        for (const WeaponDef& w : d.armas) {
+            if (!w.estilo.empty() && !d.findStyle(w.estilo)) {
+                if (err) *err = "combate.json: arma '" + w.id + "' com estilo inexistente: " + w.estilo;
+                return false;
             }
         }
         for (const std::string* id : {&d.golpesRegras.leve, &d.golpesRegras.forte, &d.golpesRegras.aereo}) {
@@ -147,6 +207,14 @@ const WeaponDef* CombatDefs::find(const std::string& id) const {
 
 const StrikeDef* CombatDefs::findStrike(const std::string& id) const {
     for (const auto& s : golpes) {
+        if (s.id == id) return &s;
+    }
+    return nullptr;
+}
+
+const StrikeStyle* CombatDefs::findStyle(const std::string& id) const {
+    if (id.empty()) return nullptr;
+    for (const auto& s : estilos) {
         if (s.id == id) return &s;
     }
     return nullptr;

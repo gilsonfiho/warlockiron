@@ -52,3 +52,5 @@ Attribution (CC-BY 3.0): "Van" by jeremy (https://poly.pizza/m/9hUUD2DWk1v) and 
 Not used on purpose: Quaternius "Characters - Fantasy Races Kit" (its Elf/Orc models are under the Quaternius Asset License, which forbids redistributing the asset files in a public repo); branded cars (Dodge, Nissan, Ferrari...) and the Star-Wars-style speeder bike on Poly Pizza (trademarks).
 
 Characters (elf_realistic, dwarf_realistic, orc_realistic, mage_elf_sorceress, druid_elf, technomage, arcane_warden) are built on the Quaternius UAL skeleton; pointed ears are the base ear reshaped by tools/blender/refinar_racas.py (which also shapes jaw, nose, brow and cheekbones per race); tusks, braids, circlet, goggles, apron, bandolier, glow rings, visor and arm lines are new meshes made by script (CC0, this project). `car_sports_future` is Quaternius "Sports Car" repainted dark with emissive strips (modified).
+
+Weapons in `models/weapons/` (espada_neon, espada_sucata, katana_mono, sabre_runico, lamina_eclipse, faca_plasma, martelo_runico, machado_ferrugem, pistola_neon, arco_optico) are modeled by script in tools/blender/criar_armas.py (CC0, this project).

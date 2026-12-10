@@ -57,6 +57,7 @@ Color rarityColor(Rarity r) {
     case Rarity::Incomum: return cor::Ok;
     case Rarity::Raro: return cor::Ciano;
     case Rarity::Epico: return cor::Magenta;
+    case Rarity::Lendario: return cor::Ambar;
     }
     return cor::Texto;
 }
@@ -275,11 +276,19 @@ InventoryScreen::Action InventoryScreen::update(float dt, const Context& c, cons
     if (teclou) mostrarTooltip_ = true;
     if (sons && (sel_ != antesSel || selEquip_ != antesEq || focoEquip_ != antesFoco)) sons->hover();
 
-    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && (sobreGrade >= 0 || sobreEquip >= 0)) return actionFor(c);
+    // Clique (esquerdo ou direito) age no espaço sob o mouse, mesmo sem ter
+    // movido o mouse até ele (o foco segue o clique). Descartar só pelo teclado:
+    // o clique direito descartava e o item sumia em vez de ser equipado.
+    const bool clique = IsMouseButtonPressed(MOUSE_BUTTON_LEFT) || IsMouseButtonPressed(MOUSE_BUTTON_RIGHT);
+    if (clique && (sobreGrade >= 0 || sobreEquip >= 0)) {
+        focoEquip_ = sobreGrade < 0;
+        if (sobreGrade >= 0) sel_ = sobreGrade;
+        else selEquip_ = sobreEquip;
+        mostrarTooltip_ = true;
+        return actionFor(c);
+    }
     if (keyPressedAny({KEY_ENTER, KEY_KP_ENTER, KEY_E, KEY_SPACE})) return actionFor(c);
-    if ((IsKeyPressed(KEY_X) || IsKeyPressed(KEY_DELETE) || IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) && !focoEquip_ &&
-        !c.inv->slot(sel_).empty()) {
-        if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) && sobreGrade < 0) return {};
+    if ((IsKeyPressed(KEY_X) || IsKeyPressed(KEY_DELETE)) && !focoEquip_ && !c.inv->slot(sel_).empty()) {
         Action a;
         a.tipo = Action::Tipo::Descartar;
         a.espaco = sel_;

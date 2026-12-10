@@ -1,11 +1,11 @@
 {
-  "// nota": "Itens do jogo. tipo: arma, armadura, implante, acessorio, consumivel, material. slot (só equipáveis): arma, cabeca, torso, pernas, implante, acessorio. raridade: comum, incomum, raro, epico. peso em kg, valor em créditos, pilha = máximo por espaço (equipamento é sempre 1). requisitos: racas (vazio = todas), nivel e atributos mínimos. bonus vale enquanto equipado (velocidade é fração: 0.05 = +5%). efeito é aplicado ao usar um consumível. cor: tom do ícone na interface.",
+  "// nota": "Itens do jogo. tipo: arma, armadura, implante, acessorio, consumivel, material. slot (só equipáveis): arma, cabeca, torso, pernas, implante, acessorio. raridade: comum, incomum, raro, epico, lendario. peso em kg, valor em créditos, pilha = máximo por espaço (equipamento é sempre 1). requisitos: racas (vazio = todas), nivel e atributos mínimos. bonus vale enquanto equipado (velocidade é fração: 0.05 = +5%). efeito é aplicado ao usar um consumível. cor: tom do ícone na interface. combate (só armas): id da arma em combate.json (dano base, alcance e estilo de golpes). visual (só armas): modelo .glb da arma (relativo a assets/), mao (direita | esquerda), postura (clipe do personagem segurando a arma, só o braço) e golpe (clipe tocado nos golpes da arma).",
   "inventario": {
     "capacidade": 24,
     "peso_max": 45,
     "moeda_inicial": 150,
     "kit_inicial": {
-      "padrao": [ { "item": "nanomedkit", "qtd": 3 }, { "item": "celula_energia", "qtd": 2 }, { "item": "visor_hud", "qtd": 1 } ],
+      "padrao": [ { "item": "espada_neon", "qtd": 1 }, { "item": "nanomedkit", "qtd": 3 }, { "item": "celula_energia", "qtd": 2 }, { "item": "visor_hud", "qtd": 1 } ],
       "humano": [ { "item": "pistola_neon", "qtd": 1 }, { "item": "jaqueta_kevlar", "qtd": 1 } ],
       "elfo": [ { "item": "arco_fibra_optica", "qtd": 1 }, { "item": "manto_bosque", "qtd": 1 } ],
       "anao": [ { "item": "martelo_runico", "qtd": 1 }, { "item": "couraca_reator", "qtd": 1 } ],
@@ -19,67 +19,82 @@
     {
       "id": "lamina_plasma", "nome": "Lâmina de Plasma", "tipo": "arma", "slot": "arma", "raridade": "comum",
       "descricao": "Faca de corte térmico vendida em qualquer esquina do Centro Neon. Barata e confiável.",
-      "peso": 1.2, "valor": 80, "bonus": { "dano": 6 }, "cor": [255, 90, 60]
+      "peso": 1.2, "valor": 80, "combate": "faca_plasma", "bonus": { "dano": 2 }, "cor": [255, 90, 60],
+      "visual": { "modelo": "models/weapons/faca_plasma.glb", "postura": "Sword_Idle", "golpe": "Sword_Attack" }
     },
     {
       "id": "pistola_neon", "nome": "Pistola Neon K-9", "tipo": "arma", "slot": "arma", "raridade": "incomum",
       "descricao": "Pistola de pulsos com mira assistida. Exige reflexos razoáveis para não errar o alvo.",
-      "peso": 1.6, "valor": 220, "requisitos": { "atributos": { "agilidade": 4 } },
-      "bonus": { "dano": 10 }, "cor": [0, 236, 255]
+      "peso": 1.6, "valor": 220, "requisitos": { "atributos": {"agilidade": 4} }, "combate": "pistola_pulso", "bonus": { "dano": 3 }, "cor": [0, 236, 255],
+      "visual": { "modelo": "models/weapons/pistola_neon.glb", "postura": "Pistol_Idle_Loop", "golpe": "Pistol_Shoot" }
     },
     {
       "id": "martelo_runico", "nome": "Martelo Rúnico de Forja", "tipo": "arma", "slot": "arma", "raridade": "raro",
       "descricao": "Forjado nos reatores do Clã da Forja, com runas que brilham a cada golpe. Só mãos anãs aguentam o recuo.",
-      "peso": 6.5, "valor": 540, "requisitos": { "racas": ["anao"], "atributos": { "forca": 6 } },
-      "bonus": { "dano": 18, "defesa": 2 }, "cor": [255, 160, 40]
+      "peso": 6.5, "valor": 540, "requisitos": { "racas": ["anao"], "atributos": {"forca": 6} }, "combate": "martelo_runico", "bonus": { "dano": 5, "defesa": 2 }, "cor": [255, 160, 40],
+      "visual": { "modelo": "models/weapons/martelo_runico.glb", "postura": "Sword_Idle", "golpe": "Sword_Attack" }
     },
     {
       "id": "arco_fibra_optica", "nome": "Arco de Fibra Óptica", "tipo": "arma", "slot": "arma", "raridade": "raro",
       "descricao": "Arco élfico tecido com fibras de luz; as flechas carregam energia arcana.",
-      "peso": 2.0, "valor": 510, "requisitos": { "racas": ["elfo"], "atributos": { "agilidade": 7 } },
-      "bonus": { "dano": 15, "energia": 10 }, "cor": [120, 255, 170]
+      "peso": 2.0, "valor": 510, "requisitos": { "racas": ["elfo"], "atributos": {"agilidade": 7} }, "combate": "arco_optico", "bonus": { "dano": 4, "energia": 10 }, "cor": [120, 255, 170],
+      "visual": { "modelo": "models/weapons/arco_optico.glb", "golpe": "Spell_Simple_Shoot", "mao": "esquerda" }
     },
     {
       "id": "machado_ferrugem", "nome": "Machado da Horda Ferrugem", "tipo": "arma", "slot": "arma", "raridade": "incomum",
       "descricao": "Lâmina de sucata soldada a um motor de serra. Barulhento, pesado e muito eficiente.",
-      "peso": 5.5, "valor": 330, "requisitos": { "racas": ["orc"], "atributos": { "forca": 7 } },
-      "bonus": { "dano": 16 }, "cor": [200, 120, 70]
+      "peso": 5.5, "valor": 330, "requisitos": { "racas": ["orc"], "atributos": {"forca": 7} }, "combate": "machado_serra", "bonus": { "dano": 4 }, "cor": [200, 120, 70],
+      "visual": { "modelo": "models/weapons/machado_ferrugem.glb", "postura": "Sword_Idle", "golpe": "Sword_Attack" }
+    },
+    {
+      "id": "espada_neon", "nome": "Espada Neon", "tipo": "arma", "slot": "arma", "raridade": "comum",
+      "descricao": "Lâmina de aço-carbono com filete de neon no fio. A arma de quem aprendeu a lutar nas vielas do Centro.",
+      "peso": 2.4, "valor": 160, "combate": "espada_neon", "bonus": { "dano": 4 }, "cor": [0, 236, 255],
+      "visual": { "modelo": "models/weapons/espada_neon.glb", "postura": "Sword_Idle", "golpe": "Sword_Attack" }
+    },
+    {
+      "id": "espada_sucata", "nome": "Espada de Sucata", "tipo": "arma", "slot": "arma", "raridade": "comum",
+      "descricao": "Chapa de carro afiada no esmeril e cabo de cano. Feia, pesada, mas corta.",
+      "peso": 3.0, "valor": 60, "combate": "espada_neon", "bonus": { "dano": 1 }, "cor": [190, 150, 110],
+      "visual": { "modelo": "models/weapons/espada_sucata.glb", "postura": "Sword_Idle", "golpe": "Sword_Attack" }
+    },
+    {
+      "id": "katana_monofilamento", "nome": "Katana Monofilamento", "tipo": "arma", "slot": "arma", "raridade": "raro",
+      "descricao": "Fio de uma molécula de espessura preso a uma lâmina curva. Corta chapa de robô como papel.",
+      "peso": 1.8, "valor": 620, "requisitos": { "atributos": {"agilidade": 6} }, "combate": "katana_mono", "bonus": { "dano": 6 }, "cor": [255, 46, 196],
+      "visual": { "modelo": "models/weapons/katana_mono.glb", "postura": "Sword_Idle", "golpe": "Sword_Attack" }
+    },
+    {
+      "id": "sabre_runico", "nome": "Sabre Rúnico", "tipo": "arma", "slot": "arma", "raridade": "raro",
+      "descricao": "Lâmina gravada com runas que acendem em violeta. Cada golpe libera um eco arcano.",
+      "peso": 2.2, "valor": 580, "requisitos": { "atributos": {"magia": 5} }, "combate": "sabre_runico", "bonus": { "dano": 5, "energia": 10 }, "cor": [160, 90, 255],
+      "visual": { "modelo": "models/weapons/sabre_runico.glb", "postura": "Sword_Idle", "golpe": "Sword_Attack" }
+    },
+    {
+      "id": "lamina_eclipse", "nome": "Lâmina do Eclipse", "tipo": "arma", "slot": "arma", "raridade": "lendario",
+      "descricao": "Forjada no dia em que a aurora apagou sobre a cidade. A lâmina bebe a luz em volta.",
+      "peso": 2.0, "valor": 2400, "requisitos": { "nivel": 5, "atributos": {"agilidade": 5} }, "combate": "katana_mono", "bonus": { "dano": 12, "energia": 20, "velocidade": 0.04 }, "cor": [255, 190, 60],
+      "visual": { "modelo": "models/weapons/lamina_eclipse.glb", "postura": "Sword_Idle", "golpe": "Sword_Attack" }
     },
     {
       "id": "jaqueta_kevlar", "nome": "Jaqueta de Kevlar Neon", "tipo": "armadura", "slot": "torso", "raridade": "comum",
       "descricao": "Couro sintético com placas de kevlar e faixas luminosas. Feita para corpos orgânicos.",
-      "peso": 3.0, "valor": 140, "requisitos": { "racas": ["humano", "orc", "elfo", "anao"] },
-      "bonus": { "defesa": 5, "vida": 10 }, "cor": [255, 46, 196]
+      "peso": 3.0, "valor": 140, "requisitos": { "racas": ["humano", "orc", "elfo", "anao"] }, "bonus": { "defesa": 5, "vida": 10 }, "cor": [255, 46, 196]
     },
     {
       "id": "manto_bosque", "nome": "Manto do Bosque Sintético", "tipo": "armadura", "slot": "torso", "raridade": "raro",
       "descricao": "Folhas de polímero que mudam de cor com o ambiente. Tecido pelo Círculo Élfico.",
-      "peso": 1.5, "valor": 480, "requisitos": { "racas": ["elfo"] },
-      "bonus": { "defesa": 4, "energia": 20, "velocidade": 0.05 }, "cor": [80, 220, 140]
+      "peso": 1.5, "valor": 480, "requisitos": { "racas": ["elfo"] }, "bonus": { "defesa": 4, "energia": 20, "velocidade": 0.05 }, "cor": [80, 220, 140]
     },
     {
       "id": "couraca_reator", "nome": "Couraça de Reator", "tipo": "armadura", "slot": "torso", "raridade": "raro",
       "descricao": "Placas de liga anã com um mini-reator no peito. Pesada demais para qualquer outro povo.",
-      "peso": 9.0, "valor": 600, "requisitos": { "racas": ["anao"], "atributos": { "vigor": 8 } },
-      "bonus": { "defesa": 12, "vida": 30, "velocidade": -0.05 }, "cor": [255, 196, 70]
+      "peso": 9.0, "valor": 600, "requisitos": { "racas": ["anao"], "atributos": {"vigor": 8} }, "bonus": { "defesa": 12, "vida": 30, "velocidade": -0.05 }, "cor": [255, 196, 70]
     },
     {
       "id": "chassi_reforcado", "nome": "Chassi Reforçado T-3", "tipo": "armadura", "slot": "torso", "raridade": "incomum",
       "descricao": "Placas de titânio que encaixam direto na estrutura de androides e robôs.",
-      "peso": 6.0, "valor": 360, "requisitos": { "racas": ["androide", "robo"] },
-      "bonus": { "defesa": 9, "vida": 20 }, "cor": [170, 190, 220]
-    },
-    {
-      "id": "firewall_holo", "nome": "Módulo Firewall Holográfico", "tipo": "implante", "slot": "implante", "raridade": "epico",
-      "descricao": "Camada de código que estabiliza a projeção de uma IA e desvia ataques de intrusão.",
-      "peso": 0.1, "valor": 900, "requisitos": { "racas": ["ia_holografica"] },
-      "bonus": { "defesa": 8, "energia": 35 }, "cor": [140, 80, 255]
-    },
-    {
-      "id": "implante_reflexo", "nome": "Implante de Reflexo Sináptico", "tipo": "implante", "slot": "implante", "raridade": "raro",
-      "descricao": "Acelera os impulsos nervosos. Só funciona em sistemas nervosos orgânicos.",
-      "peso": 0.2, "valor": 700, "requisitos": { "racas": ["humano", "elfo", "anao", "orc"], "nivel": 1, "atributos": { "tecnologia": 4 } },
-      "bonus": { "velocidade": 0.08, "dano": 3 }, "cor": [0, 200, 255]
+      "peso": 6.0, "valor": 360, "requisitos": { "racas": ["androide", "robo"] }, "bonus": { "defesa": 9, "vida": 20 }, "cor": [170, 190, 220]
     },
     {
       "id": "visor_hud", "nome": "Visor HUD Tático", "tipo": "armadura", "slot": "cabeca", "raridade": "comum",
@@ -92,10 +107,79 @@
       "peso": 2.2, "valor": 260, "bonus": { "defesa": 3, "velocidade": 0.06 }, "cor": [120, 140, 255]
     },
     {
+      "id": "capacete_neural", "nome": "Capacete Neural", "tipo": "armadura", "slot": "cabeca", "raridade": "incomum",
+      "descricao": "Casco de compósito com interface neural. Antecipa golpes pela leitura do ambiente.",
+      "peso": 1.2, "valor": 240, "bonus": { "defesa": 3, "energia": 10 }, "cor": [120, 180, 255]
+    },
+    {
+      "id": "mascara_gas", "nome": "Máscara de Gás Urbana", "tipo": "armadura", "slot": "cabeca", "raridade": "comum",
+      "descricao": "Filtro duplo para o ar ácido da Zona Industrial. Item obrigatório de quem trabalha nos galpões.",
+      "peso": 0.6, "valor": 70, "bonus": { "defesa": 2, "vida": 5 }, "cor": [150, 160, 140]
+    },
+    {
+      "id": "tiara_runica", "nome": "Tiara Rúnica", "tipo": "armadura", "slot": "cabeca", "raridade": "raro",
+      "descricao": "Arco de prata com um cristal que concentra a magia de quem a usa.",
+      "peso": 0.3, "valor": 520, "requisitos": { "atributos": {"magia": 5} }, "bonus": { "energia": 20, "dano": 2 }, "cor": [200, 140, 255]
+    },
+    {
+      "id": "calca_tatica", "nome": "Calça Tática de Kevlar", "tipo": "armadura", "slot": "pernas", "raridade": "comum",
+      "descricao": "Tecido balístico com joelheiras. Não para bala, mas segura faca.",
+      "peso": 1.8, "valor": 110, "bonus": { "defesa": 3 }, "cor": [90, 100, 130]
+    },
+    {
+      "id": "grevas_titanio", "nome": "Grevas de Titânio", "tipo": "armadura", "slot": "pernas", "raridade": "raro",
+      "descricao": "Placas que aparafusam direto nas pernas de chassis sintéticos.",
+      "peso": 4.0, "valor": 480, "requisitos": { "racas": ["androide", "robo"] }, "bonus": { "defesa": 6, "vida": 10 }, "cor": [180, 200, 230]
+    },
+    {
+      "id": "sobretudo_runico", "nome": "Sobretudo Rúnico", "tipo": "armadura", "slot": "torso", "raridade": "epico",
+      "descricao": "Couro escuro costurado com fios de runa. Desvia lâminas e alimenta feitiços.",
+      "peso": 2.5, "valor": 1100, "requisitos": { "atributos": {"magia": 7} }, "bonus": { "defesa": 7, "energia": 30 }, "cor": [140, 60, 220]
+    },
+    {
+      "id": "firewall_holo", "nome": "Módulo Firewall Holográfico", "tipo": "implante", "slot": "implante", "raridade": "epico",
+      "descricao": "Camada de código que estabiliza a projeção de uma IA e desvia ataques de intrusão.",
+      "peso": 0.1, "valor": 900, "requisitos": { "racas": ["ia_holografica"] }, "bonus": { "defesa": 8, "energia": 35 }, "cor": [140, 80, 255]
+    },
+    {
+      "id": "implante_reflexo", "nome": "Implante de Reflexo Sináptico", "tipo": "implante", "slot": "implante", "raridade": "raro",
+      "descricao": "Acelera os impulsos nervosos. Só funciona em sistemas nervosos orgânicos.",
+      "peso": 0.2, "valor": 700, "requisitos": { "racas": ["humano", "elfo", "anao", "orc"], "nivel": 1, "atributos": {"tecnologia": 4} }, "bonus": { "velocidade": 0.08, "dano": 3 }, "cor": [0, 200, 255]
+    },
+    {
+      "id": "implante_optico", "nome": "Implante Óptico Kiroshi", "tipo": "implante", "slot": "implante", "raridade": "incomum",
+      "descricao": "Olho sintético com zoom e marcação de pontos fracos.",
+      "peso": 0.1, "valor": 380, "requisitos": { "racas": ["humano", "elfo", "anao", "orc"] }, "bonus": { "dano": 2, "energia": 5 }, "cor": [255, 80, 80]
+    },
+    {
+      "id": "nucleo_overclock", "nome": "Núcleo de Overclock", "tipo": "implante", "slot": "implante", "raridade": "raro",
+      "descricao": "Processador que tira o limitador de fábrica. Esquenta, mas bate mais rápido.",
+      "peso": 0.3, "valor": 760, "requisitos": { "racas": ["androide", "robo"] }, "bonus": { "dano": 5, "velocidade": 0.05 }, "cor": [255, 120, 40]
+    },
+    {
       "id": "amuleto_runa_neon", "nome": "Amuleto de Runa Neon", "tipo": "acessorio", "slot": "acessorio", "raridade": "raro",
       "descricao": "Uma runa antiga gravada num chip. Amplifica a magia de quem tem afinidade com ela.",
-      "peso": 0.1, "valor": 650, "requisitos": { "atributos": { "magia": 6 } },
-      "bonus": { "energia": 25, "dano": 4 }, "cor": [255, 46, 196]
+      "peso": 0.1, "valor": 650, "requisitos": { "atributos": {"magia": 6} }, "bonus": { "energia": 25, "dano": 4 }, "cor": [255, 46, 196]
+    },
+    {
+      "id": "anel_estatico", "nome": "Anel Estático", "tipo": "acessorio", "slot": "acessorio", "raridade": "incomum",
+      "descricao": "Anel de bobina que solta faíscas a cada soco.",
+      "peso": 0.05, "valor": 260, "bonus": { "dano": 2, "energia": 10 }, "cor": [120, 220, 255]
+    },
+    {
+      "id": "talisma_forja", "nome": "Talismã da Forja", "tipo": "acessorio", "slot": "acessorio", "raridade": "raro",
+      "descricao": "Lasca do primeiro reator do Clã da Forja. Só aquece no peito de um anão.",
+      "peso": 0.2, "valor": 540, "requisitos": { "racas": ["anao"] }, "bonus": { "defesa": 4, "vida": 20 }, "cor": [255, 150, 50]
+    },
+    {
+      "id": "colar_presas", "nome": "Colar de Presas", "tipo": "acessorio", "slot": "acessorio", "raridade": "comum",
+      "descricao": "Troféus de caça da Horda Ferrugem. Lembra o orc de quem ele é.",
+      "peso": 0.2, "valor": 90, "requisitos": { "racas": ["orc"] }, "bonus": { "dano": 3 }, "cor": [230, 220, 190]
+    },
+    {
+      "id": "coroa_aurora", "nome": "Coroa da Aurora", "tipo": "acessorio", "slot": "acessorio", "raridade": "lendario",
+      "descricao": "Fragmento da aurora arcana preso num aro de cromo. Quem a usa nunca fica sem energia.",
+      "peso": 0.3, "valor": 3000, "requisitos": { "nivel": 6 }, "bonus": { "energia": 50, "vida": 20, "defesa": 3 }, "cor": [120, 255, 200]
     },
     {
       "id": "nanomedkit", "nome": "Nanomedkit", "tipo": "consumivel", "raridade": "comum",
@@ -113,6 +197,21 @@
       "peso": 0.3, "valor": 120, "pilha": 5, "efeito": { "vida": 25, "energia": 25 }, "cor": [140, 80, 255]
     },
     {
+      "id": "estimulante_neural", "nome": "Estimulante Neural", "tipo": "consumivel", "raridade": "comum",
+      "descricao": "Injeção de cafeína sintética e nanoglicose. Restaura 20 de energia e 10 de vida.",
+      "peso": 0.1, "valor": 35, "pilha": 10, "efeito": { "vida": 10, "energia": 20 }, "cor": [255, 220, 60]
+    },
+    {
+      "id": "bandagem_sintetica", "nome": "Bandagem Sintética", "tipo": "consumivel", "raridade": "comum",
+      "descricao": "Gaze com gel coagulante. Restaura 20 de vida.",
+      "peso": 0.1, "valor": 20, "pilha": 15, "efeito": { "vida": 20 }, "cor": [240, 240, 240]
+    },
+    {
+      "id": "kit_reparo", "nome": "Kit de Reparo de Chassi", "tipo": "consumivel", "raridade": "incomum",
+      "descricao": "Solda a frio e placas adesivas. Restaura 50 de vida.",
+      "peso": 0.8, "valor": 110, "pilha": 5, "efeito": { "vida": 50 }, "cor": [170, 190, 220]
+    },
+    {
       "id": "sucata_cromo", "nome": "Sucata de Cromo", "tipo": "material", "raridade": "comum",
       "descricao": "Peças recuperadas de carros e drones. Os ferreiros do distrito industrial pagam bem.",
       "peso": 0.5, "valor": 8, "pilha": 50, "cor": [190, 190, 200]
@@ -121,6 +220,26 @@
       "id": "cristal_arcano", "nome": "Cristal Arcano", "tipo": "material", "raridade": "incomum",
       "descricao": "Fragmento de energia mágica cristalizada, usado em runas e elixires.",
       "peso": 0.2, "valor": 35, "pilha": 20, "cor": [160, 110, 255]
+    },
+    {
+      "id": "fio_cobre", "nome": "Fio de Cobre", "tipo": "material", "raridade": "comum",
+      "descricao": "Bobinas arrancadas de postes e drones. Matéria-prima de qualquer gambiarra.",
+      "peso": 0.2, "valor": 5, "pilha": 50, "cor": [220, 130, 70]
+    },
+    {
+      "id": "circuito_queimado", "nome": "Circuito Queimado", "tipo": "material", "raridade": "comum",
+      "descricao": "Placa torrada; ainda dá para tirar alguns chips.",
+      "peso": 0.1, "valor": 12, "pilha": 30, "cor": [80, 160, 90]
+    },
+    {
+      "id": "nucleo_reator", "nome": "Núcleo de Reator", "tipo": "material", "raridade": "raro",
+      "descricao": "Célula de fusão compacta. Os ferreiros anões pagam qualquer preço.",
+      "peso": 1.0, "valor": 180, "pilha": 5, "cor": [255, 200, 80]
+    },
+    {
+      "id": "essencia_espectral", "nome": "Essência Espectral", "tipo": "material", "raridade": "raro",
+      "descricao": "Névoa luminosa presa num frasco. Resto de um espectro de neon.",
+      "peso": 0.1, "valor": 150, "pilha": 10, "cor": [140, 255, 240]
     }
   ]
 }

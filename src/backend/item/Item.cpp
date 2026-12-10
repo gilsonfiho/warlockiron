@@ -20,7 +20,7 @@ constexpr Nome kSlots[] = {
     {"", "—"},
 };
 constexpr Nome kRaridades[] = {
-    {"comum", "Comum"}, {"incomum", "Incomum"}, {"raro", "Raro"}, {"epico", "Épico"},
+    {"comum", "Comum"}, {"incomum", "Incomum"}, {"raro", "Raro"}, {"epico", "Épico"}, {"lendario", "Lendário"},
 };
 
 template <typename E, size_t N>
@@ -118,6 +118,17 @@ bool ItemRegistry::loadFromJson(const Json& root, std::string* err) {
             }
             if (j.contains("cor") && j["cor"].is_array() && j["cor"].size() >= 3) {
                 for (int i = 0; i < 3; ++i) d.cor[i] = static_cast<uint8_t>(j["cor"][i].get<int>());
+            }
+            // [armas] arma de combate e visual na mão
+            d.armaCombate = j.value("combate", std::string());
+            if (j.contains("visual")) {
+                const Json& v = j["visual"];
+                d.visual.item = d.id;
+                d.visual.modelo = v.value("modelo", std::string());
+                d.visual.mao = v.value("mao", d.visual.mao);
+                d.visual.postura = v.value("postura", std::string());
+                d.visual.golpe = v.value("golpe", std::string());
+                d.visual.cor = d.cor;
             }
             if (d.equipavel()) d.pilha = 1;  // equipamento não empilha
             loaded.push_back(std::move(d));

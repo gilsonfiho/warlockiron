@@ -30,6 +30,13 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
         ok = false;
         if (errors) errors->push_back(err);
     }
+    // [armas] arma de item precisa existir em combate.json
+    for (const ItemDef& d : itens.all()) {
+        if (!d.armaCombate.empty() && !combate.find(d.armaCombate)) {
+            ok = false;
+            if (errors) errors->push_back("itens.json: '" + d.id + "' aponta para arma inexistente: " + d.armaCombate);
+        }
+    }
     // [mobs] mobs do mundo aberto e tabelas de saque
     err.clear();
     if (!mobs.loadFromFile(dataPath("mobs.json"), &err)) {

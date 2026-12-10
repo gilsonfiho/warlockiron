@@ -4,49 +4,75 @@
     { "id": "drone_vigia", "itens": [
       { "item": "sucata_cromo", "chance": 0.8, "min": 1, "max": 2 },
       { "item": "celula_energia", "chance": 0.25 },
-      { "item": "visor_hud", "chance": 0.04 }
+      { "item": "visor_hud", "chance": 0.04 },
+      { "item": "fio_cobre", "chance": 0.5, "min": 1, "max": 3 },
+      { "item": "circuito_queimado", "chance": 0.3 }
     ] },
     { "id": "androide", "itens": [
       { "item": "sucata_cromo", "chance": 0.7, "min": 1, "max": 3 },
       { "item": "celula_energia", "chance": 0.2 },
       { "item": "nanomedkit", "chance": 0.15 },
-      { "item": "pistola_neon", "chance": 0.03 }
+      { "item": "pistola_neon", "chance": 0.03 },
+      { "item": "circuito_queimado", "chance": 0.4, "min": 1, "max": 2 },
+      { "item": "espada_neon", "chance": 0.04 },
+      { "item": "implante_optico", "chance": 0.03 }
     ] },
     { "id": "espectro", "itens": [
       { "item": "cristal_arcano", "chance": 0.6, "min": 1, "max": 2 },
       { "item": "elixir_arcano", "chance": 0.2 },
-      { "item": "amuleto_runa_neon", "chance": 0.03 }
+      { "item": "amuleto_runa_neon", "chance": 0.03 },
+      { "item": "essencia_espectral", "chance": 0.25 },
+      { "item": "sabre_runico", "chance": 0.03 },
+      { "item": "tiara_runica", "chance": 0.03 }
     ] },
     { "id": "robo_carga", "itens": [
       { "item": "sucata_cromo", "chance": 0.9, "min": 2, "max": 4 },
       { "item": "celula_energia", "chance": 0.25 },
-      { "item": "chassi_reforcado", "chance": 0.05 }
+      { "item": "chassi_reforcado", "chance": 0.05 },
+      { "item": "kit_reparo", "chance": 0.15 },
+      { "item": "nucleo_reator", "chance": 0.06 },
+      { "item": "grevas_titanio", "chance": 0.03 }
     ] },
     { "id": "mutante", "itens": [
       { "item": "sucata_cromo", "chance": 0.5, "min": 1, "max": 2 },
       { "item": "nanomedkit", "chance": 0.3 },
-      { "item": "machado_ferrugem", "chance": 0.05 }
+      { "item": "machado_ferrugem", "chance": 0.05 },
+      { "item": "espada_sucata", "chance": 0.08 },
+      { "item": "bandagem_sintetica", "chance": 0.35 },
+      { "item": "mascara_gas", "chance": 0.05 },
+      { "item": "colar_presas", "chance": 0.03 }
     ] },
     { "id": "drone_industrial", "itens": [
       { "item": "sucata_cromo", "chance": 0.8, "min": 1, "max": 3 },
       { "item": "celula_energia", "chance": 0.35 },
-      { "item": "botas_magneticas", "chance": 0.04 }
+      { "item": "botas_magneticas", "chance": 0.04 },
+      { "item": "fio_cobre", "chance": 0.6, "min": 1, "max": 3 },
+      { "item": "calca_tatica", "chance": 0.04 },
+      { "item": "nucleo_overclock", "chance": 0.02 }
     ] },
     { "id": "bioluminescente", "itens": [
       { "item": "cristal_arcano", "chance": 0.7, "min": 1, "max": 2 },
-      { "item": "elixir_arcano", "chance": 0.15 }
+      { "item": "elixir_arcano", "chance": 0.15 },
+      { "item": "estimulante_neural", "chance": 0.25 },
+      { "item": "anel_estatico", "chance": 0.03 }
     ] },
     { "id": "druida", "itens": [
       { "item": "cristal_arcano", "chance": 0.6, "min": 1, "max": 2 },
       { "item": "elixir_arcano", "chance": 0.3 },
       { "item": "manto_bosque", "chance": 0.06 },
-      { "item": "implante_reflexo", "chance": 0.03 }
+      { "item": "implante_reflexo", "chance": 0.03 },
+      { "item": "sobretudo_runico", "chance": 0.02 },
+      { "item": "katana_monofilamento", "chance": 0.02 }
     ] },
     { "id": "guardiao", "itens": [
       { "item": "cristal_arcano", "chance": 0.85, "min": 2, "max": 3 },
       { "item": "elixir_arcano", "chance": 0.4 },
       { "item": "martelo_runico", "chance": 0.08 },
-      { "item": "amuleto_runa_neon", "chance": 0.05 }
+      { "item": "amuleto_runa_neon", "chance": 0.05 },
+      { "item": "talisma_forja", "chance": 0.04 },
+      { "item": "capacete_neural", "chance": 0.05 },
+      { "item": "lamina_eclipse", "chance": 0.01 },
+      { "item": "coroa_aurora", "chance": 0.008 }
     ] }
   ]
 }

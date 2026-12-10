@@ -25,6 +25,8 @@ constexpr float kRitmoAcao = 1.35f;    // [combate] golpe e reação tocam um po
 constexpr float kChuteDur = 0.55f;     // [golpes] s do chute procedural
 constexpr float kVoadoraDur = 0.65f;
 constexpr float kGiratorioDur = 0.7f;
+constexpr float kRastroVida = 0.16f;   // [armas] s que o rastro da lâmina dura
+constexpr float kTracoVida = 0.12f;    // [armas] s do traço do disparo
 
 float smooth01(float a, float b, float x) {
     const float t = clampf((x - a) / (b - a), 0.0f, 1.0f);
@@ -90,6 +92,11 @@ void main() {
 )";
 
 Color toColor(const std::array<uint8_t, 3>& c) { return Color{c[0], c[1], c[2], 255}; }
+
+Color withAlphaF(Color c, float a) {
+    c.a = static_cast<unsigned char>(clampf(a, 0.0f, 1.0f) * 255.0f);
+    return c;
+}
 
 Transform lerpTransform(const Transform& a, const Transform& b, float t) {
     Transform r;
@@ -193,6 +200,24 @@ int CharacterRenderer::loadAsset(const std::string& path) {
             d.y = 0.0f;
             if (Vector3Length(d) > 1e-4f) l.lado = Vector3Normalize(d);
         }
+    }
+    // [armas] mãos (pegada) e braços (postura) do esqueleto UAL ou do androide
+    {
+        const Model& m = a.model;
+        HandRig& d = a.maos[0];
+        d.mao = findBone(m, {"hand_r", "palm2.r"});
+        d.indicador = findBone(m, {"index_01_r", "index.r"});
+        d.minimo = findBone(m, {"pinky_01_r", "ring1.r", "ring_01_r"});
+        d.medio = findBone(m, {"middle_01_r", "middle1.r"});
+        d.clavicula = findBone(m, {"clavicle_r", "shoulder.r"});
+        d.braco = findBone(m, {"upperarm_r", "upperarm.r"});
+        HandRig& e = a.maos[1];
+        e.mao = findBone(m, {"hand_l", "palm2.l"});
+        e.indicador = findBone(m, {"index_01_l", "index.l"});
+        e.minimo = findBone(m, {"pinky_01_l", "ring1.l", "ring_01_l"});
+        e.medio = findBone(m, {"middle_01_l", "middle1.l"});
+        e.clavicula = findBone(m, {"clavicle_l", "shoulder.l"});
+        e.braco = findBone(m, {"upperarm_l", "upperarm.l"});
     }
     for (int i = 0; i < a.model.materialCount; ++i) {
         a.originalShaders.push_back(a.model.materials[i].shader);
@@ -347,6 +372,9 @@ void CharacterRenderer::unload() {
         if (a.anims) UnloadModelAnimations(a.anims, a.animCount);
     }
     assets_.clear();
+    for (WeaponAsset& w : weapons_) UnloadModel(w.model);  // [armas]
+    weapons_.clear();
+    rastros_.clear();
     races_.clear();
     variants_.clear();
     states_.clear();
@@ -384,6 +412,7 @@ int CharacterRenderer::resolveClip(const RaceVisualState& r, Clip c) const {
         if (idx(Clip::Pular) >= 0) return idx(Clip::Pular);
         return idx(Clip::Parado);
     case Clip::Atacar2:
+    case Clip::ArmaGolpe:  // [armas] sem o clipe da arma: o soco da raça
         if (idx(Clip::Atacar2) >= 0) return idx(Clip::Atacar2);
         [[fallthrough]];
     case Clip::Atacar:
@@ -402,6 +431,57 @@ float CharacterRenderer::clipDuration(const RaceVisualState& r, Clip c) const {
     return static_cast<float>(assets_[static_cast<size_t>(r.asset)].anims[i].frameCount) * kFrameTime;
 }
 
+// [armas] Clipe e duração levando em conta a arma empunhada da entidade.
+int CharacterRenderer::clipIndex(const RaceVisualState& r, const AnimState& s, Clip c) const {
+    if (c == Clip::ArmaGolpe && s.armaGolpe >= 0) return s.armaGolpe;
+    return resolveClip(r, c);
+}
+
+float CharacterRenderer::clipLength(const RaceVisualState& r, const AnimState& s, Clip c) const {
+    const int i = clipIndex(r, s, c);
+    if (r.asset < 0 || i < 0) return 1.0f;
+    return static_cast<float>(assets_[static_cast<size_t>(r.asset)].anims[i].frameCount) * kFrameTime;
+}
+
+int CharacterRenderer::loadWeapon(const std::string& path) {
+    for (size_t i = 0; i < weapons_.size(); ++i) {
+        if (weapons_[i].path == path) return weapons_[i].model.meshCount > 0 ? static_cast<int>(i) : -1;
+    }
+    WeaponAsset w;
+    w.path = path;
+    if (FileExists(path.c_str())) w.model = LoadModel(path.c_str());
+    if (w.model.meshCount > 0) {
+        w.caixa = GetModelBoundingBox(w.model);
+        for (int i = 0; i < w.model.materialCount; ++i) w.model.materials[i].maps[MATERIAL_MAP_DIFFUSE].color.a = 255;
+    } else {
+        TraceLog(LOG_WARNING, "CHAR: arma '%s' não encontrada", path.c_str());
+    }
+    weapons_.push_back(w);
+    return w.model.meshCount > 0 ? static_cast<int>(weapons_.size()) - 1 : -1;
+}
+
+// [armas] Resolve (uma vez por troca de arma) os clipes de postura e golpe no
+// .glb do personagem e carrega o modelo da arma.
+void CharacterRenderer::ensureWeapon(const Entity& e, const RaceVisualState& r, AnimState& s) {
+    const std::string chave = e.empunhada.empty() ? std::string() : e.empunhada.item + "|" + e.empunhada.modelo;
+    if (chave == s.armaItem) return;
+    s.armaItem = chave;
+    s.armaPostura = s.armaGolpe = s.armaModelo = -1;
+    s.armaMao = e.empunhada.mao == "esquerda" ? 1 : 0;
+    if (chave.empty() || r.asset < 0) return;
+    const ModelAsset& a = assets_[static_cast<size_t>(r.asset)];
+    auto achar = [&](const std::string& nome) {
+        if (nome.empty()) return -1;
+        for (int i = 0; i < a.animCount; ++i) {
+            if (nome == a.anims[i].name && a.anims[i].boneCount == a.model.boneCount && a.anims[i].frameCount > 0) return i;
+        }
+        return -1;
+    };
+    s.armaPostura = a.maos[s.armaMao].bracoOk() ? achar(e.empunhada.postura) : -1;
+    s.armaGolpe = achar(e.empunhada.golpe);
+    if (a.maos[s.armaMao].ok()) s.armaModelo = loadWeapon(assetsDir_ + "/" + e.empunhada.modelo);
+}
+
 void CharacterRenderer::update(const Entity& e, float dt) {
     ensureVariant(e);
     const RaceVisualState* r = visualFor(e);
@@ -411,6 +491,8 @@ void CharacterRenderer::update(const Entity& e, float dt) {
         s = AnimState{};
         s.racaId = r->id;
     }
+    ensureWeapon(e, *r, s);  // [armas]
+    s.armaT += dt;
 
     const bool temInicio = r->clips[static_cast<int>(Clip::PularInicio)] >= 0;
     Clip alvo = s.clip;
@@ -438,8 +520,10 @@ void CharacterRenderer::update(const Entity& e, float dt) {
     const auto anim = static_cast<StrikeAnim>(e.combate.golpeAnim);
     const bool golpeDePerna = anim == StrikeAnim::Chute || anim == StrikeAnim::ChuteGiratorio ||
                               anim == StrikeAnim::Voadora;
-    const bool emAcao = ((s.clip == Clip::Atacar || s.clip == Clip::Atacar2 || s.clip == Clip::Dano) &&
-                         s.time < clipDuration(*r, s.clip) - kFadeChao * kRitmoAcao) ||
+    const bool emAcao = ((s.clip == Clip::Atacar || s.clip == Clip::Atacar2 || s.clip == Clip::Dano ||
+                          s.clip == Clip::ArmaGolpe) &&
+                         s.time < clipLength(*r, s, s.clip) -
+                                      kFadeChao * (s.clip == Clip::ArmaGolpe ? s.ritmoArma : kRitmoAcao)) ||
                         s.chute != 0;
     bool combate = true;
     if (!e.combate.vivo) {
@@ -452,6 +536,21 @@ void CharacterRenderer::update(const Entity& e, float dt) {
         // Base: no ar, o pulo; no chão, a guarda do soco (quadro inicial, mãos altas).
         alvo = !e.noChao ? Clip::Pular : tem(Clip::Atacar) ? Clip::Atacar : Clip::Parado;
         fade = 0.1f;
+    } else if (novoGolpe && isWeaponStrike(anim) && (s.armaGolpe >= 0 || tem(Clip::Atacar))) {
+        // [armas] golpe com a arma empunhada: clipe da arma, no ritmo do golpe
+        s.chute = 0;
+        s.golpeArma = static_cast<uint8_t>(anim);
+        switch (anim) {
+        case StrikeAnim::CortePesado: s.ritmoArma = 0.95f; break;
+        case StrikeAnim::CorteGiratorio: s.ritmoArma = 1.15f; break;
+        case StrikeAnim::Estocada: s.ritmoArma = 1.6f; break;
+        case StrikeAnim::Tiro: s.ritmoArma = 1.5f; break;
+        default: s.ritmoArma = 1.35f; break;
+        }
+        alvo = Clip::ArmaGolpe;
+        fade = 0.07f;
+        reiniciar = true;
+        rastros_[e.id].clear();
     } else if (novoGolpe && anim == StrikeAnim::Cross && tem(Clip::Atacar)) {
         alvo = Clip::Atacar2;
         fade = 0.08f;
@@ -461,7 +560,7 @@ void CharacterRenderer::update(const Entity& e, float dt) {
         alvo = Clip::Atacar;
         fade = 0.08f;
         reiniciar = true;
-    } else if (novoDano && tem(Clip::Dano) && s.clip != Clip::Atacar) {
+    } else if (novoDano && tem(Clip::Dano) && s.clip != Clip::Atacar && s.clip != Clip::ArmaGolpe) {
         alvo = Clip::Dano;
         fade = 0.08f;
         reiniciar = true;
@@ -518,6 +617,7 @@ void CharacterRenderer::update(const Entity& e, float dt) {
         case Clip::Atacar:
         case Clip::Atacar2:
         case Clip::Dano: return kRitmoAcao;
+        case Clip::ArmaGolpe: return s.ritmoArma;  // [armas]
         default: return 1.0f;
         }
     };
@@ -533,7 +633,7 @@ CharacterRenderer::PoseRequest CharacterRenderer::makePose(const RaceVisualState
     const bool temInicio = r.clips[static_cast<int>(Clip::PularInicio)] >= 0;
     auto loops = [&](Clip c) { return clipLoops(c) || (c == Clip::Pular && temInicio); };
     PoseRequest p;
-    p.animA = resolveClip(r, s.clip);
+    p.animA = clipIndex(r, s, s.clip);
     p.timeA = s.time;
     p.loopA = loops(s.clip);
     p.blend = s.blend;
@@ -541,9 +641,18 @@ CharacterRenderer::PoseRequest CharacterRenderer::makePose(const RaceVisualState
     p.chuteT = s.chuteT;
     if (s.chute && s.clip == Clip::Atacar) p.timeA = 0.0f;  // guarda parada durante o chute
     if (s.blend < 1.0f) {
-        p.animB = resolveClip(r, s.prevClip);
+        p.animB = clipIndex(r, s, s.prevClip);
         p.timeB = s.prevTime;
         p.loopB = loops(s.prevClip);
+    }
+    // [armas] braço da arma na postura (o golpe da arma já traz o corpo todo)
+    if (s.armaPostura >= 0 && s.clip != Clip::Morrer) {
+        p.postura = s.armaPostura;
+        p.posturaT = s.armaT;
+        p.mao = s.armaMao;
+        if (s.clip == Clip::ArmaGolpe) p.posturaPeso = 1.0f - s.blend;
+        else if (s.prevClip == Clip::ArmaGolpe && s.blend < 1.0f) p.posturaPeso = s.blend;
+        else p.posturaPeso = 1.0f;
     }
     return p;
 }
@@ -652,7 +761,12 @@ void CharacterRenderer::applyKick(const ModelAsset& a, const PoseRequest& p) con
     }
 }
 
-float CharacterRenderer::giroChute(const AnimState& s) const {
+float CharacterRenderer::giroChute(const RaceVisualState& r, const AnimState& s) const {
+    // [armas] corte giratório: uma volta inteira durante o golpe da arma
+    if (s.clip == Clip::ArmaGolpe && s.golpeArma == static_cast<uint8_t>(StrikeAnim::CorteGiratorio)) {
+        const float u = s.time / std::max(0.05f, clipLength(r, s, Clip::ArmaGolpe));
+        return 2.0f * PI * smooth01(0.08f, 0.7f, u);
+    }
     // Chute normal: só a virada de 45° do quadril, sem a volta.
     if (s.chute == 1) {
         const float u = s.chuteT / kChuteDur;
@@ -678,6 +792,7 @@ void CharacterRenderer::applyPose(const ModelAsset& a, const PoseRequest& p) con
     }
 
     if (p.chute) applyKick(a, p);  // [golpes]
+    if (p.postura >= 0 && p.posturaPeso > 0.0f) applyPosture(a, p);  // [armas]
 
     // Mesma conta de UpdateModelAnimationBones, sobre a pose misturada.
     boneMatrices_.resize(static_cast<size_t>(m.boneCount));
@@ -795,11 +910,7 @@ void CharacterRenderer::drawModel(const RaceVisualState& r, const PoseRequest& p
     applyPose(a, pose);
     skin(a);
 
-    const Matrix transform = MatrixMultiply(
-        a.model.transform,
-        MatrixMultiply(MatrixMultiply(MatrixScale(r.escalaXZ, r.escalaY, r.escalaXZ),
-                                      MatrixRotateY(yaw)),
-                       MatrixTranslate(pos.x, pos.y + r.offsetY, pos.z)));
+    const Matrix transform = bodyTransform(r, a, pos, yaw);
 
     if (r.holografico && holoShader_.id > 0) {
         const float t = static_cast<float>(GetTime());
@@ -822,6 +933,152 @@ void CharacterRenderer::drawModel(const RaceVisualState& r, const PoseRequest& p
         rlEnableDepthMask();
         EndBlendMode();
     }
+}
+
+// [armas] Troca o braço da arma (da clavícula para baixo) pelo da postura,
+// mantendo o ombro onde a pose atual o deixou: a postura é tomada em relação à
+// clavícula e reposta sobre a clavícula da pose atual. O resto do corpo segue
+// a locomoção (andar e correr com a espada em guarda).
+void CharacterRenderer::applyPosture(const ModelAsset& a, const PoseRequest& p) const {
+    const Model& m = a.model;
+    const HandRig& h = a.maos[p.mao];
+    if (!h.bracoOk() || poseA_.size() < static_cast<size_t>(m.boneCount)) return;
+    samplePose(a.anims[p.postura], p.posturaT, true, poseC_);
+    if (poseC_.size() < static_cast<size_t>(m.boneCount)) return;
+    const Transform& paiA = poseA_[static_cast<size_t>(h.clavicula)];
+    const Transform& paiC = poseC_[static_cast<size_t>(h.clavicula)];
+    const Quaternion q = QuaternionMultiply(paiA.rotation, QuaternionInvert(paiC.rotation));
+    auto descende = [&](int b) {
+        for (int k = b; k >= 0 && k < m.boneCount; k = m.bones[k].parent) {
+            if (k == h.braco) return true;
+        }
+        return false;
+    };
+    const float w = clampf(p.posturaPeso, 0.0f, 1.0f);
+    for (int b = 0; b < m.boneCount; ++b) {
+        if (!descende(b)) continue;
+        const Transform& c = poseC_[static_cast<size_t>(b)];
+        Transform alvo;
+        alvo.translation = Vector3Add(paiA.translation,
+                                      Vector3RotateByQuaternion(Vector3Subtract(c.translation, paiC.translation), q));
+        alvo.rotation = QuaternionNormalize(QuaternionMultiply(q, c.rotation));
+        alvo.scale = c.scale;
+        Transform& t = poseA_[static_cast<size_t>(b)];
+        t = lerpTransform(t, alvo, w);
+    }
+}
+
+Matrix CharacterRenderer::bodyTransform(const RaceVisualState& r, const ModelAsset& a, Vector3 pos, float yaw) const {
+    return MatrixMultiply(a.model.transform,
+                          MatrixMultiply(MatrixMultiply(MatrixScale(r.escalaXZ, r.escalaY, r.escalaXZ), MatrixRotateY(yaw)),
+                                         MatrixTranslate(pos.x, pos.y + r.offsetY, pos.z)));
+}
+
+// [armas] Arma na mão. A pegada sai dos ossos da mão na pose atual: o cabo
+// atravessa o punho fechado na linha dos nós dos dedos (do mínimo para o
+// indicador), um pouco para dentro da palma, e o fio aponta para onde os
+// dedos apontam. O modelo da arma tem o cabo na origem, a lâmina em +Y e o
+// fio (ou o cano) em +Z, em metros.
+void CharacterRenderer::drawWeapon(const Entity& e, const RaceVisualState& r, const AnimState& s, Vector3 pos,
+                                   float yaw) const {
+    const ModelAsset& a = assets_[static_cast<size_t>(r.asset)];
+    const WeaponAsset& w = weapons_[static_cast<size_t>(s.armaModelo)];
+    const HandRig& h = a.maos[s.armaMao];
+    if (!h.ok() || poseA_.size() < static_cast<size_t>(a.model.boneCount)) return;
+    const Matrix corpo = bodyTransform(r, a, pos, yaw);
+    auto P = [&](int b) { return Vector3Transform(poseA_[static_cast<size_t>(b)].translation, corpo); };
+    const Vector3 punho = P(h.mao);
+    const Vector3 medio = P(h.medio);
+    const Vector3 indicador = P(h.indicador);
+    const Vector3 minimo = P(h.minimo);
+    const Vector3 dedos = Vector3Subtract(medio, punho);
+    const float mao = Vector3Length(dedos);
+    if (mao < 1e-4f) return;
+    const Vector3 F = Vector3Scale(dedos, 1.0f / mao);
+    Vector3 Y = Vector3Subtract(indicador, minimo);  // do mínimo para o indicador
+    Y = Vector3Subtract(Y, Vector3Scale(F, Vector3DotProduct(Y, F)));
+    if (Vector3Length(Y) < 1e-5f) return;
+    Y = Vector3Normalize(Y);
+    // Palma (sistema destro): mão direita = Y x F; a esquerda é espelhada.
+    Vector3 palma = Vector3Normalize(Vector3CrossProduct(Y, F));
+    if (s.armaMao == 1) palma = Vector3Negate(palma);
+    const Vector3 Z = F;
+    const Vector3 X = Vector3CrossProduct(Y, Z);
+    // Centro do punho fechado: na altura dos nós dos dedos, para dentro da palma.
+    const Vector3 centro = Vector3Add(Vector3Add(punho, Vector3Scale(dedos, 0.8f)), Vector3Scale(palma, 0.3f * mao));
+    const float k = clampf(mao / 0.095f, 0.8f, 1.3f);  // mão maior, arma um pouco maior
+
+    Matrix base = MatrixIdentity();
+    base.m0 = X.x * k;  base.m1 = X.y * k;  base.m2 = X.z * k;
+    base.m4 = Y.x * k;  base.m5 = Y.y * k;  base.m6 = Y.z * k;
+    base.m8 = Z.x * k;  base.m9 = Z.y * k;  base.m10 = Z.z * k;
+    base.m12 = centro.x; base.m13 = centro.y; base.m14 = centro.z;
+    const Matrix transform = MatrixMultiply(w.model.transform, base);
+    for (int i = 0; i < w.model.meshCount; ++i) {
+        const int matIdx = w.model.meshMaterial ? w.model.meshMaterial[i] : 0;
+        Material mat = w.model.materials[matIdx];
+        if (hasSceneShader_) mat.shader = sceneShader_;
+        DrawMesh(w.model.meshes[i], mat, transform);
+    }
+
+    const Color cor{e.empunhada.cor[0], e.empunhada.cor[1], e.empunhada.cor[2], 255};
+    const auto golpe = static_cast<StrikeAnim>(s.golpeArma);
+    const bool golpeando = s.clip == Clip::ArmaGolpe && e.combate.vivo;
+    const float agora = static_cast<float>(GetTime());
+    auto local = [&](float x, float y, float z) {
+        return Vector3Add(centro, Vector3Add(Vector3Scale(X, x * k), Vector3Add(Vector3Scale(Y, y * k), Vector3Scale(Z, z * k))));
+    };
+
+    // Disparo: clarão na boca do cano e um traço reto para a frente.
+    if (golpeando && golpe == StrikeAnim::Tiro) {
+        const float dur = clipLength(r, s, Clip::ArmaGolpe) / std::max(0.1f, s.ritmoArma);
+        const float tiro = s.time / std::max(0.1f, s.ritmoArma);
+        const float disparo = std::min(0.22f, dur * 0.3f);  // instante do tiro no clipe
+        const float dt = tiro - disparo;
+        if (dt >= 0.0f && dt < kTracoVida) {
+            const float vida = 1.0f - dt / kTracoVida;
+            const Vector3 boca = s.armaMao == 0 ? local(0.0f, w.caixa.max.y * 0.85f, w.caixa.max.z) : centro;
+            const Vector3 frente{std::sin(yaw), 0.0f, std::cos(yaw)};
+            BeginBlendMode(BLEND_ADDITIVE);
+            rlDisableDepthMask();
+            DrawSphere(boca, 0.06f * vida + 0.02f, withAlphaF(cor, vida));
+            DrawCylinderEx(boca, Vector3Add(boca, Vector3Scale(frente, 9.0f)), 0.012f * vida, 0.004f, 6, withAlphaF(cor, 0.8f * vida));
+            rlEnableDepthMask();
+            EndBlendMode();
+        }
+        return;
+    }
+
+    // Rastro da lâmina durante o golpe (cortes): faixa que some em kRastroVida.
+    std::deque<TrailPoint>& rastro = rastros_[e.id];
+    while (!rastro.empty() && agora - rastro.front().t > kRastroVida) rastro.pop_front();
+    if (golpeando && golpe != StrikeAnim::Tiro && (rastro.empty() || rastro.back().t < agora)) {
+        const float base0 = std::max(0.12f, w.caixa.max.y * 0.25f);
+        rastro.push_back({local(0.0f, base0, 0.0f), local(0.0f, w.caixa.max.y, 0.0f), agora});
+    }
+    if (rastro.size() < 2) return;
+    BeginBlendMode(BLEND_ADDITIVE);
+    rlDisableDepthMask();
+    rlDisableBackfaceCulling();
+    rlBegin(RL_TRIANGLES);
+    for (size_t i = 1; i < rastro.size(); ++i) {
+        const TrailPoint& p0 = rastro[i - 1];
+        const TrailPoint& p1 = rastro[i];
+        const float a0 = clampf(1.0f - (agora - p0.t) / kRastroVida, 0.0f, 1.0f);
+        const float a1 = clampf(1.0f - (agora - p1.t) / kRastroVida, 0.0f, 1.0f);
+        const unsigned char c0 = static_cast<unsigned char>(170.0f * a0);
+        const unsigned char c1 = static_cast<unsigned char>(170.0f * a1);
+        auto v = [&](const Vector3& q, unsigned char al) {
+            rlColor4ub(cor.r, cor.g, cor.b, al);
+            rlVertex3f(q.x, q.y, q.z);
+        };
+        v(p0.base, 0); v(p0.ponta, c0); v(p1.ponta, c1);
+        v(p0.base, 0); v(p1.ponta, c1); v(p1.base, 0);
+    }
+    rlEnd();
+    rlEnableBackfaceCulling();
+    rlEnableDepthMask();
+    EndBlendMode();
 }
 
 void CharacterRenderer::drawProcedural(const RaceVisualState& r, Vector3 pos, float yaw,
@@ -877,7 +1134,9 @@ void CharacterRenderer::draw(const Entity& e) const {
         }
         return;
     }
-    drawModel(*r, makePose(*r, s), pos, e.yaw + giroChute(s));  // [golpes] giro do chute giratório
+    const float yaw = e.yaw + giroChute(*r, s);  // [golpes] giro do chute giratório
+    drawModel(*r, makePose(*r, s), pos, yaw);
+    if (s.armaModelo >= 0) drawWeapon(e, *r, s, pos, yaw);  // [armas] usa a pose que acabou de ser aplicada
 }
 
 void CharacterRenderer::drawPreview(const std::string& racaId, Vector3 pos, float yaw,

@@ -27,7 +27,7 @@ float CombatSystem::computeDamage(const World& world, const Entity& atacante, co
     const RaceDef* ra = d ? d->racas.find(atacante.racaId) : nullptr;
     const RaceDef* rb = d ? d->racas.find(alvo.racaId) : nullptr;
 
-    float dano = w.dano;
+    float dano = w.dano + std::max(0.0f, atacante.combate.bonusDano);  // [armas] bônus do equipamento
     if (ra) {
         dano *= 1.0f + static_cast<float>(ra->atributos.forca - 5) * g.bonusForca;
         dano *= ra->combate.dano;
@@ -38,6 +38,8 @@ float CombatSystem::computeDamage(const World& world, const Entity& atacante, co
         const float res = clampf(rb->combate.resistencia(w.tipo), g.fraquezaMax, g.resistenciaMax);
         dano *= 1.0f - res;
     }
+    // [armas] defesa do equipamento do alvo
+    dano *= 1.0f - clampf(alvo.combate.defesa * g.defesaPorPonto, 0.0f, g.defesaMax);
     return std::max(g.danoMinimo, dano);
 }
 
@@ -72,7 +74,10 @@ StrikeChoice CombatSystem::chooseStrike(const World& world, const Entity& a, Att
     const CombatDefs& d = defs(world);
     StrikeChoice out;
     if (d.golpes.empty()) return out;
-    const StrikeRules& r = d.golpesRegras;
+    // [armas] o estilo da arma (espada, pesada, distância) troca os golpes e combos
+    const StrikeStyle* estilo = d.findStyle(weaponFor(world, a).estilo);
+    const StrikeRules& r = estilo ? estilo->regras : d.golpesRegras;
+    const std::vector<ComboDef>& combos = estilo ? estilo->combos : d.combos;
     const uint8_t in = static_cast<uint8_t>(entrada);
 
     // Forte no ar: voadora (não entra em combo).
@@ -84,7 +89,7 @@ StrikeChoice CombatSystem::chooseStrike(const World& world, const Entity& a, Att
     }
 
     auto match = [&](const std::vector<uint8_t>& seq, bool exato) -> const ComboDef* {
-        for (const ComboDef& c : d.combos) {
+        for (const ComboDef& c : combos) {
             if (exato ? c.sequencia.size() != seq.size() : c.sequencia.size() <= seq.size()) continue;
             bool ok = true;
             for (size_t i = 0; i < seq.size() && ok; ++i) ok = static_cast<uint8_t>(c.sequencia[i]) == seq[i];

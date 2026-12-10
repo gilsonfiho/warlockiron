@@ -1,5 +1,6 @@
 #pragma once
 
+#include <deque>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -38,12 +39,35 @@ public:
     void setMobs(const MobDatabase* mobs) { mobs_ = mobs; }
 
     // Extras opcionais.
-    void forget(EntityId id) { states_.erase(id); }  // entidade removida do mundo
+    void forget(EntityId id) {  // entidade removida do mundo
+        states_.erase(id);
+        rastros_.erase(id);
+    }
     bool loaded() const { return loaded_; }
 
 private:
     // [golpes] Atacar2: segundo soco do combo (cruzado, ou jab se o atacar já for o cruzado).
-    enum class Clip { Parado, Andar, Correr, PularInicio, Pular, Atacar, Dano, Morrer, Atacar2, Count };
+    // [armas] ArmaGolpe: clipe de golpe da arma empunhada (Entity::empunhada.golpe).
+    enum class Clip { Parado, Andar, Correr, PularInicio, Pular, Atacar, Dano, Morrer, Atacar2, ArmaGolpe, Count };
+
+    // [armas] Ossos de uma mão (pegada da arma) e do braço (postura sobreposta).
+    struct HandRig {
+        int mao = -1;
+        int indicador = -1;
+        int minimo = -1;  // mínimo (ou anelar, se o esqueleto não tiver)
+        int medio = -1;
+        int clavicula = -1;  // pai do braço: a postura entra a partir daqui
+        int braco = -1;      // raiz da subárvore trocada pela postura
+        bool ok() const { return mao >= 0 && indicador >= 0 && minimo >= 0 && medio >= 0; }
+        bool bracoOk() const { return clavicula >= 0 && braco >= 0; }
+    };
+
+    // [armas] Modelo de arma (.glb), carregado uma vez por caminho.
+    struct WeaponAsset {
+        std::string path;
+        Model model{};
+        BoundingBox caixa{};
+    };
 
     // [golpes] Ossos da perna direita para o chute procedural (os .glb não têm
     // clipe de chute): -1 = o esqueleto não tem perna (robô quadrúpede etc.).
@@ -69,13 +93,14 @@ private:
         int animCount = 0;
         std::vector<Shader> originalShaders;
         LegRig perna;  // [golpes]
+        HandRig maos[2];  // [armas] 0 = direita, 1 = esquerda
     };
 
     struct RaceVisualState {
         std::string id;
         RaceDef def;  // cópia: usada para normalizar variantes de modelo
         int asset = -1;  // índice em assets_, -1 = procedural
-        int clips[static_cast<int>(Clip::Count)] = {-1, -1, -1, -1, -1, -1, -1, -1, -1};
+        int clips[static_cast<int>(Clip::Count)] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
         float escalaY = 1.0f;
         float escalaXZ = 1.0f;
         float offsetY = 0.0f;  // eleva o modelo para os pés ficarem em y = 0
@@ -101,6 +126,15 @@ private:
         // [golpes] chute procedural em andamento (0 = nenhum; 1 chute, 2 giratório, 3 voadora)
         uint8_t chute = 0;
         float chuteT = 0.0f;
+        // [armas] arma empunhada: clipes resolvidos no .glb do personagem e o modelo
+        std::string armaItem;      // item visto da última vez (troca = resolve de novo)
+        int armaPostura = -1;      // clipe da postura (só o braço da arma)
+        int armaGolpe = -1;        // clipe do golpe com a arma
+        int armaModelo = -1;       // índice em weapons_
+        int armaMao = 0;           // 0 = direita, 1 = esquerda
+        uint8_t golpeArma = 0;     // StrikeAnim do golpe de arma em curso
+        float ritmoArma = 1.35f;   // velocidade do clipe desse golpe
+        float armaT = 0.0f;        // tempo da postura (laço)
     };
 
     // Pose de amostragem: clipe + tempo, misturada com a anterior.
@@ -114,6 +148,17 @@ private:
         float blend = 1.0f;  // peso de A
         uint8_t chute = 0;   // [golpes] chute procedural por cima da pose
         float chuteT = 0.0f;
+        int postura = -1;          // [armas] clipe sobreposto no braço da arma
+        float posturaT = 0.0f;
+        float posturaPeso = 0.0f;  // 0 = sem postura, 1 = braço todo da postura
+        int mao = 0;
+    };
+
+    // [armas] Rastro da lâmina: pares base/ponta em coordenadas do mundo.
+    struct TrailPoint {
+        Vector3 base;
+        Vector3 ponta;
+        float t = 0.0f;
     };
 
     const RaceVisualState* findRace(const std::string& id) const;
@@ -132,7 +177,15 @@ private:
     void applyPose(const ModelAsset& a, const PoseRequest& p) const;
     void samplePose(const ModelAnimation& anim, float time, bool loop, std::vector<Transform>& out) const;
     void applyKick(const ModelAsset& a, const PoseRequest& p) const;  // [golpes] perna sobre poseA_
-    float giroChute(const AnimState& s) const;                        // [golpes] rad extras de yaw
+    float giroChute(const RaceVisualState& r, const AnimState& s) const;  // [golpes] rad extras de yaw
+    // [armas]
+    int clipIndex(const RaceVisualState& r, const AnimState& s, Clip c) const;
+    float clipLength(const RaceVisualState& r, const AnimState& s, Clip c) const;
+    void ensureWeapon(const Entity& e, const RaceVisualState& r, AnimState& s);
+    int loadWeapon(const std::string& path);
+    void applyPosture(const ModelAsset& a, const PoseRequest& p) const;
+    Matrix bodyTransform(const RaceVisualState& r, const ModelAsset& a, Vector3 pos, float yaw) const;
+    void drawWeapon(const Entity& e, const RaceVisualState& r, const AnimState& s, Vector3 pos, float yaw) const;
     void skin(const ModelAsset& a) const;
     void drawModel(const RaceVisualState& r, const PoseRequest& pose, Vector3 pos, float yaw) const;
     void drawProcedural(const RaceVisualState& r, Vector3 pos, float yaw, float walkPhase,
@@ -140,6 +193,8 @@ private:
     void computeNormalization(RaceVisualState& r, const RaceDef& def) const;
 
     std::vector<ModelAsset> assets_;
+    std::vector<WeaponAsset> weapons_;  // [armas]
+    mutable std::unordered_map<EntityId, std::deque<TrailPoint>> rastros_;  // [armas]
     std::vector<RaceVisualState> races_;
     std::unordered_map<std::string, RaceVisualState> variants_;  // "raca|modelo"
     std::string assetsDir_;
@@ -153,6 +208,7 @@ private:
 
     mutable std::vector<Transform> poseA_;
     mutable std::vector<Transform> poseB_;
+    mutable std::vector<Transform> poseC_;  // [armas] postura da arma
     mutable std::vector<Matrix> boneMatrices_;
 };
 

@@ -19,13 +19,18 @@ struct WeaponDef {
     float recarga = 0.6f;         // s entre golpes
     float custoEnergia = 4.0f;
     float travaGolpe = 0.3f;      // s com o movimento reduzido durante o golpe
+    std::string estilo;           // [armas] id em "estilos" (golpes da arma); vazio = punhos
 };
 
 // [golpes] Entrada do jogador: clique esquerdo (leve) ou direito (forte).
 enum class AttackInput : uint8_t { Leve, Forte };
 
 // [golpes] Como o golpe aparece no corpo (o frontend escolhe o clipe ou a pose).
-enum class StrikeAnim : uint8_t { Jab, Cross, Chute, ChuteGiratorio, Voadora };
+// [armas] Corte, CortePesado, CorteGiratorio e Estocada usam o clipe de golpe da arma
+// empunhada (espada, martelo...); Tiro, o de disparo (pistola, arco).
+enum class StrikeAnim : uint8_t { Jab, Cross, Chute, ChuteGiratorio, Voadora, Corte, CortePesado, CorteGiratorio, Estocada, Tiro };
+bool strikeAnimFromId(const std::string& id, StrikeAnim* out);
+bool isWeaponStrike(StrikeAnim a);  // [armas] golpe que usa o clipe da arma
 
 // [golpes] Golpe (lista "golpes" em combate.json): modifica a arma equipada.
 // Dano, recarga, custo e trava são multiplicadores sobre a arma; alcance soma.
@@ -60,6 +65,14 @@ struct StrikeRules {
     float bufferEntrada = 0.3f;      // s que um clique antecipado fica guardado
 };
 
+// [armas] Estilo de luta de um tipo de arma (lista "estilos"): os golpes de cada
+// botão e os combos próprios. Janela e buffer vêm de golpes_regras.
+struct StrikeStyle {
+    std::string id;
+    StrikeRules regras;
+    std::vector<ComboDef> combos;
+};
+
 // Regras gerais do combate.
 struct CombatRules {
     float tempoRenascer = 4.0f;      // s até o jogador renascer no ponto seguro
@@ -73,6 +86,8 @@ struct CombatRules {
     float regenVida = 2.0f;          // vida por segundo fora de combate
     float movimentoNoGolpe = 0.3f;   // fração da velocidade durante o golpe
     bool atacarNeutros = false;      // o jogador só fere quem é hostil
+    float defesaPorPonto = 0.015f;   // [armas] fração do dano que cada ponto de defesa segura
+    float defesaMax = 0.6f;          // [armas] teto da redução por defesa
 };
 
 // IA hostil simples: perseguir, atacar e voltar para casa.
@@ -91,6 +106,7 @@ struct CombatDefs {
     StrikeRules golpesRegras;            // [golpes]
     std::vector<StrikeDef> golpes;       // [golpes]
     std::vector<ComboDef> combos;        // [golpes]
+    std::vector<StrikeStyle> estilos;    // [armas]
 
     bool loadFromFile(const std::string& path, std::string* err = nullptr);
     bool loadFromJson(const Json& root, std::string* err = nullptr);
@@ -99,6 +115,7 @@ struct CombatDefs {
     const WeaponDef& weapon(const std::string& id) const;
     const WeaponDef* find(const std::string& id) const;
     const StrikeDef* findStrike(const std::string& id) const;  // [golpes]
+    const StrikeStyle* findStyle(const std::string& id) const; // [armas] nullptr = punhos (padrão)
 };
 
 } // namespace warlock

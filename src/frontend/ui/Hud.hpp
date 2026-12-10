@@ -25,6 +25,8 @@ public:
         std::string prompt;        // ex.: "Falar com Kael" ("" = nada)
         std::string teclaPrompt = "E";
         bool mostrarFps = false;
+        std::string golpeLeve = "murro";   // [armas] nome dos golpes da arma na mão
+        std::string golpeForte = "chute";
         // Minimapa
         bool minimapa = false;
         float px = 0, pz = 0, playerYaw = 0, cameraYaw = 0;

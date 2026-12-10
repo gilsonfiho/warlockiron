@@ -172,7 +172,8 @@ void Hud::draw(const Fonts& fonts, const Info& in) const {
         const float t = 18 * s;
         DrawRectangleGradientH(0, static_cast<int>(y - 12 * s), static_cast<int>(W * 0.7f), static_cast<int>(44 * s),
                                withAlpha(cor::Fundo, 0.6f * ajudaA), withAlpha(cor::Fundo, 0.0f));
-        const char* pares[][2] = {{"WASD", "mover"}, {"Shift", "correr"}, {"Espaço", "pular"}, {"Clique", "murro"}, {"Direito", "chute"},
+        const char* pares[][2] = {{"WASD", "mover"}, {"Shift", "correr"}, {"Espaço", "pular"},
+                                  {"Clique", in.golpeLeve.c_str()}, {"Direito", in.golpeForte.c_str()},
                                   {"E", "interagir"}, {"I", "inventário"}, {"C", "personagem"}, {"Alt", "soltar cursor"},
                                   {"Esc", "pausa"}, {"F3", "FPS"}};
         for (const auto& p : pares) x += keyHint(fonts.texto, p[0], p[1], Vector2{x, y}, t, ajudaA) + 20 * s;
