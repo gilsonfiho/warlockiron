@@ -156,6 +156,12 @@ void CharacterRenderer::resolveClips(RaceVisualState& r, const RaceAnimNames& n)
 // Variante de modelo por entidade (NPC com "modelo" no JSON): mesmo corpo da raça
 // (altura, velocidade), mas com o .glb próprio, animações UAL e sem tinta/largura extra.
 void CharacterRenderer::ensureVariant(const Entity& e) {
+    if (!e.mobId.empty() && mobs_ && loaded_) {
+        if (const MobDef* m = mobs_->find(e.mobId)) {
+            ensureMobVariant(e, *m);
+            return;
+        }
+    }
     if (e.modelo.empty() || !loaded_) return;
     const std::string key = e.racaId + "|" + e.modelo;
     if (variants_.count(key)) return;
@@ -192,7 +198,56 @@ void CharacterRenderer::ensureVariant(const Entity& e) {
     variants_.emplace(key, std::move(v));
 }
 
+// [mobs] Variante do mob: raça base com modelo/animações próprios (opcionais),
+// escala e tinta do mobs.json. Uma por mob, criada na primeira vez que aparece.
+void CharacterRenderer::ensureMobVariant(const Entity& e, const MobDef& m) {
+    const std::string key = "mob|" + m.id;
+    if (variants_.count(key)) return;
+    const RaceVisualState* base = findRace(e.racaId);
+    if (!base) return;
+    RaceVisualState v = *base;
+    v.id = key;
+    if (!m.modelo.empty()) {
+        const int asset = loadAsset(assetsDir_ + "/" + m.modelo);
+        if (asset >= 0) {
+            v.asset = asset;
+            for (int& c : v.clips) c = -1;
+            v.def.corpo.largura = 1.0f;
+            v.def.visual.largura = 1.0f;
+            v.def.visual.escala = 1.0f;
+            RaceAnimNames n;
+            if (m.temAnim) {
+                n = m.anim;
+            } else {
+                n.parado = "Idle_Loop";
+                n.andar = "Walk_Loop";
+                n.correr = "Sprint_Loop";
+                n.pular = "Jump_Loop";
+                n.pularInicio = "Jump_Start";
+                n.atacar = "Punch_Jab";
+                n.dano = "Hit_Chest";
+                n.morrer = "Death01";
+            }
+            resolveClips(v, n);
+        } else {
+            TraceLog(LOG_WARNING, "CHAR: modelo do mob '%s' não encontrado; usando o da raça", m.modelo.c_str());
+        }
+    } else if (m.temAnim && v.asset >= 0) {
+        for (int& c : v.clips) c = -1;
+        resolveClips(v, m.anim);
+    }
+    v.def.visual.escala *= m.escala;
+    if (v.asset >= 0) computeNormalization(v, v.def);
+    if (m.temTinta) v.tinta = Color{m.tinta[0], m.tinta[1], m.tinta[2], 255};
+    TraceLog(LOG_INFO, "CHAR: mob %s modelo=%d escala=%.3f clipes=%d,%d,%d,%d,%d", key.c_str(), v.asset, v.escalaY,
+             v.clips[0], v.clips[1], v.clips[2], v.clips[3], v.clips[4]);
+    variants_.emplace(key, std::move(v));
+}
+
 const CharacterRenderer::RaceVisualState* CharacterRenderer::visualFor(const Entity& e) const {
+    if (!e.mobId.empty()) {
+        if (auto it = variants_.find("mob|" + e.mobId); it != variants_.end()) return &it->second;
+    }
     if (!e.modelo.empty()) {
         if (auto it = variants_.find(e.racaId + "|" + e.modelo); it != variants_.end()) return &it->second;
     }

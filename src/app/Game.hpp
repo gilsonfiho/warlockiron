@@ -43,6 +43,7 @@
 // [combate]
 #include "combat/CombatOverlay.hpp"
 #include "combat/CombatSystem.hpp"
+#include "mob/MobSystem.hpp"
 // [combate] fim
 // [arcano]
 #include "arcano/ArcanoDefs.hpp"
@@ -115,6 +116,10 @@ private:
     void handleCombatEvents();
     void debugCombat();  // WARLOCK_DEBUG_COMBATE: leva o jogador a um hostil e golpeia (prints)
     // [combate] fim
+    // [mobs]
+    void initMobs();
+    void updateMobs(float dt);
+    // [mobs] fim
     // [arcano]
     void initArcano();
     void updateArcano(float dt);
@@ -186,6 +191,9 @@ private:
     fe::CombatOverlay combatFx_;
     bool golpePedido_ = false;  // clique lido no frame, golpe aplicado no passo fixo
     // [combate] fim
+    // [mobs]
+    MobSystem mobs_;
+    // [mobs] fim
     // [arcano]
     ArcanoDefs arcanoDefs_;
     fe::ArcanoRenderer arcano_;

@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "entity/Entity.hpp"
+#include "mob/Mob.hpp"
 #include "race/Race.hpp"
 #include "raylib.h"
 
@@ -30,6 +31,10 @@ public:
     void update(const Entity& e, float dt);  // avança a animação da entidade (estado guardado por EntityId)
     void draw(const Entity& e) const;        // desenha na pose atual
     void drawPreview(const std::string& racaId, Vector3 pos, float yaw, float time) const;  // tela de criação
+
+    // [mobs] Mob com Entity::mobId usa o visual de mobs.json (modelo, animações,
+    // escala e tinta) sobre a raça base.
+    void setMobs(const MobDatabase* mobs) { mobs_ = mobs; }
 
     // Extras opcionais.
     void forget(EntityId id) { states_.erase(id); }  // entidade removida do mundo
@@ -89,6 +94,7 @@ private:
     const RaceVisualState* findRace(const std::string& id) const;
     const RaceVisualState* visualFor(const Entity& e) const;  // raça ou variante por modelo
     void ensureVariant(const Entity& e);
+    void ensureMobVariant(const Entity& e, const MobDef& m);
     int loadAsset(const std::string& path);                   // índice em assets_ ou -1
     void resolveClips(RaceVisualState& r, const RaceAnimNames& n) const;
     int resolveClip(const RaceVisualState& r, Clip c) const;
@@ -110,6 +116,7 @@ private:
     std::vector<RaceVisualState> races_;
     std::unordered_map<std::string, RaceVisualState> variants_;  // "raca|modelo"
     std::string assetsDir_;
+    const MobDatabase* mobs_ = nullptr;
     std::unordered_map<EntityId, AnimState> states_;
     Shader sceneShader_{};
     bool hasSceneShader_ = false;

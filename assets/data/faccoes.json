@@ -7,7 +7,8 @@
     { "id": "horda_ferrugem", "nome": "Horda Ferrugem", "descricao": "Mercenários e mecânicos orcs." },
     { "id": "uniao_sintetica", "nome": "União Sintética", "descricao": "Androides e robôs em busca de direitos." },
     { "id": "rede_ia", "nome": "Rede", "descricao": "Coletivo de IAs holográficas." },
-    { "id": "cidadaos", "nome": "Cidadãos", "descricao": "Moradores comuns, sem bandeira." }
+    { "id": "cidadaos", "nome": "Cidadãos", "descricao": "Moradores comuns, sem bandeira." },
+    { "id": "criaturas", "nome": "Criaturas e Máquinas Selvagens", "descricao": "Mobs do mundo aberto: atacam qualquer um (regra fixa no combate, sem relações)." }
   ],
   "relacoes": [
     { "a": "conselho_neon", "b": "uniao_sintetica", "valor": -40 },

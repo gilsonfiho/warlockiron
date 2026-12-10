@@ -154,6 +154,7 @@ void Game::fixedUpdate(float dt) {
     combat_.update(world_, dt);
     world_.update(dt);  // [jogabilidade]
     handleCombatEvents();  // [combate]
+    updateMobs(dt);        // [mobs] corpos somem, vagas renascem, recompensas
     alvoInteracao_ = conversa_.active() ? kInvalidEntity : interacao_.findTarget(world_, npcs_);  // [npcs]
 }
 
@@ -174,6 +175,9 @@ void Game::loadContent() {
     world_.setData(&data_);
     npcs_.setCombat(&combat_);  // [combate] NPCs hostis perseguem e atacam
     characters_.load(assetsDir_, data_.racas);
+    characters_.setMobs(&data_.mobs);  // [mobs] visual dos mobs (modelo, escala e tinta)
+    mobs_.setData(&data_.mobs, &data_.drops);
+    mobs_.setPointFn([this](const std::string& d, Random& r) { return city_.randomWalkablePoint(d, r); });
     // [cidade] iluminação compartilhada pela cidade e pelos personagens
     env_.load(data_.cidade.mundo.ambiente);
     characters_.setShader(env_.litShader());
@@ -241,6 +245,9 @@ void Game::buildWorld(uint64_t seed) {
     const Vec3 c = city_.spawnPoint();
     inspectCam_.reset({c.x, 0.0f, c.z}, 95.0f);
     initNpcs();  // [npcs]
+    // [mobs] longe do ponto de partida, que é a área segura
+    mobs_.setSafePoint(c);
+    initMobs();
     // [combate] renascimento no ponto de partida da cidade (área segura)
     combat_.takeEvents();
     combat_.setRespawnPoint(c, 0.0f);
@@ -355,6 +362,7 @@ void Game::debugNpcs() {
 void Game::handleCombatEvents() {
     for (const CombatEvent& ev : combat_.takeEvents()) {
         combatFx_.push(ev, world_);
+        mobs_.onDeath(world_, ev);  // [mobs] XP e saque
         if (ev.tipo == CombatEventType::Renascer && ev.alvo == world_.playerId()) {
             if (const Entity* p = world_.player()) {
                 camera_.reset(*p);
@@ -374,7 +382,9 @@ void Game::handleCombatEvents() {
 // WARLOCK_DEBUG_COMBATE=1: põe o jogador diante do NPC hostil mais próximo e
 // golpeia sozinho (para prints junto com WARLOCK_DEBUG_SHOT).
 void Game::debugCombat() {
-    static const bool ligado = std::getenv("WARLOCK_DEBUG_COMBATE") != nullptr;
+    // [mobs] WARLOCK_DEBUG_MOB=<id> (ou 1 = qualquer mob) faz o mesmo com um mob.
+    static const char* mobAlvo = std::getenv("WARLOCK_DEBUG_MOB");
+    static const bool ligado = std::getenv("WARLOCK_DEBUG_COMBATE") != nullptr || mobAlvo;
     static bool posicionado = false;
     if (!ligado || elapsed_ < 0.3f) return;
     Entity* p = world_.player();
@@ -386,6 +396,7 @@ void Game::debugCombat() {
         float melhorDist = 1e9f;
         for (const Entity& e : world_.entities()) {
             if (e.kind != EntityKind::Npc || !combat_.canHarm(world_, *p, e)) continue;
+            if (mobAlvo && (e.mobId.empty() || (std::string(mobAlvo) != "1" && e.mobId != mobAlvo))) continue;
             const float d = distanceXZ(e.pos, p->pos);
             if (d < melhorDist) {
                 melhor = &e;
@@ -408,6 +419,37 @@ void Game::debugCombat() {
     }
 }
 // [combate] fim
+
+// ---------------------------------------------------------------------------
+// [mobs] Mobs do mundo aberto: spawn por área, respawn e recompensas
+// ---------------------------------------------------------------------------
+void Game::initMobs() {
+    mobs_.clear();
+    mobs_.reseed(world_.seed() ^ 0x4D4F42u);
+    mobs_.populate(world_, npcs_);
+    TraceLog(LOG_INFO, "[mobs] %d mobs no mundo", static_cast<int>(mobs_.instances().size()));
+}
+
+void Game::updateMobs(float dt) {
+    mobs_.update(world_, npcs_, dt);
+    for (EntityId id : mobs_.takeRemoved()) characters_.forget(id);
+    for (const MobReward& r : mobs_.takeRewards()) {
+        if (r.matador != world_.playerId()) continue;
+        grantXp(r.xp, r.nome);  // [progressao]
+        // [inventario] saque direto na mochila; o que não couber se perde (e avisa).
+        std::vector<std::string> itens;
+        for (const DropRoll& s : r.itens) {
+            const ItemDef* def = data_.itens.find(s.item);
+            const std::string nome = def ? def->nome : s.item;
+            const int coube = inventario_.add(s.item, s.quantidade);
+            std::string linha = std::to_string(s.quantidade) + "x " + nome;
+            if (coube < s.quantidade) linha += coube > 0 ? " (só " + std::to_string(coube) + " couberam)" : " (sem espaço)";
+            itens.push_back(linha);
+        }
+        combatFx_.pushReward(r.pos, r.nome, r.xp, itens);
+    }
+}
+// [mobs] fim
 
 // ---------------------------------------------------------------------------
 // [arcano] Camada mágica: runas, glifos, cristais, portais, partículas, auras

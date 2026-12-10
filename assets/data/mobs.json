@@ -1,0 +1,104 @@
+{
+  "// nota": "Mobs do mundo aberto. raca: raça base (altura, colisão, resistências e animações). modelo (opcional): .glb relativo a assets/; anim (opcional): nomes das animações desse modelo (sem anim, usa os nomes UAL). escala e tinta (RGB) mudam só o visual e o tamanho. vida e dano valem no nível 1; regras.escala_*_nivel sobem os dois por nível. dano multiplica o dano da arma (id em combate.json). comportamento: parado | vagando | patrulha (pontos relativos ao nascimento). agressivo=false só revida. percepcao: raio de agressão em metros (0 = o de combate.json). xp: experiência ao derrotar. drops: id da tabela em drops.json. areas: spawn por distrito com limite (max, contando corpos), tempo de respawn (s) e distância mínima do jogador (m).",
+  "regras": {
+    "escala_vida_nivel": 0.15,
+    "escala_dano_nivel": 0.08,
+    "tempo_corpo": 6.0,
+    "distancia_min_jogador": 24.0,
+    "tentativas_ponto": 12,
+    "faccao": "criaturas"
+  },
+  "mobs": [
+    {
+      "id": "drone_vigia", "nome": "Drone Vigia", "tipo": "drone", "distrito": "centro_neon", "nivel": 2,
+      "descricao": "Olho voador das corporações. Patrulha as avenidas e dá choque em quem chega perto demais.",
+      "raca": "robo", "modelo": "models/characters/robot_eyedrone.glb",
+      "anim": { "parado": "Idle", "andar": "Idle", "correr": "Charging", "atacar": "Attack", "dano": "Hit", "morrer": "Hit" },
+      "escala": 0.95, "tinta": [140, 220, 255],
+      "vida": 40, "energia": 60, "dano": 0.8, "arma": "choque_servo", "velocidade": 4.6,
+      "comportamento": "patrulha", "patrulha": [[0, 0, 0], [7, 0, 0], [7, 0, 7], [0, 0, 7]], "ritmo": 0.5,
+      "percepcao": 12, "xp": 18, "drops": "drone_vigia"
+    },
+    {
+      "id": "androide_desertor", "nome": "Androide Desertor", "tipo": "robo", "distrito": "centro_neon", "nivel": 3,
+      "descricao": "Androide que fugiu da linha de montagem com o firmware corrompido. Ataca qualquer um que pareça humano.",
+      "raca": "androide", "tinta": [255, 160, 160],
+      "vida": 70, "energia": 70, "dano": 0.9, "arma": "choque_servo",
+      "comportamento": "vagando", "raio_vagar": 8,
+      "percepcao": 9, "xp": 28, "drops": "androide"
+    },
+    {
+      "id": "espectro_neon", "nome": "Espectro de Neon", "tipo": "criatura_magica", "distrito": "centro_neon", "nivel": 4,
+      "descricao": "Eco mágico preso nos letreiros. Aparece onde a energia arcana vaza pelos cabos.",
+      "raca": "ia_holografica", "tinta": [255, 90, 220],
+      "vida": 55, "energia": 90, "dano": 1.1, "arma": "pulso_holografico",
+      "comportamento": "vagando", "raio_vagar": 6, "ritmo": 0.35,
+      "percepcao": 10, "xp": 36, "drops": "espectro"
+    },
+    {
+      "id": "robo_carga", "nome": "Robô de Carga", "tipo": "robo", "distrito": "zona_industrial", "nivel": 4,
+      "descricao": "Carregador pesado dos galpões. Ignora quem passa, mas revida com o punho hidráulico.",
+      "raca": "robo", "escala": 1.35, "tinta": [255, 205, 70],
+      "vida": 120, "energia": 80, "dano": 1.0, "arma": "punho_hidraulico", "velocidade": 3.0,
+      "comportamento": "patrulha", "patrulha": [[0, 0, 0], [10, 0, 0], [10, 0, 4]], "ritmo": 0.45,
+      "agressivo": false, "xp": 40, "drops": "robo_carga"
+    },
+    {
+      "id": "mutante_ferrugem", "nome": "Mutante da Ferrugem", "tipo": "mutante", "distrito": "zona_industrial", "nivel": 5,
+      "descricao": "Orc exposto aos tanques de resíduo. A pele virou casca de ferrugem e as garras cortam metal.",
+      "raca": "orc", "escala": 1.1, "tinta": [150, 200, 110],
+      "vida": 95, "energia": 80, "dano": 1.1, "arma": "garras_ferrugem",
+      "comportamento": "vagando", "raio_vagar": 9,
+      "percepcao": 10, "xp": 52, "drops": "mutante"
+    },
+    {
+      "id": "drone_solda", "nome": "Drone de Solda", "tipo": "drone", "distrito": "zona_industrial", "nivel": 6,
+      "descricao": "Drone de manutenção com o maçarico desregulado. Rápido e teimoso.",
+      "raca": "robo", "modelo": "models/characters/robot_eyedrone.glb",
+      "anim": { "parado": "Idle", "andar": "Idle", "correr": "Charging", "atacar": "Attack", "dano": "Hit", "morrer": "Hit" },
+      "escala": 1.1, "tinta": [255, 140, 50],
+      "vida": 70, "energia": 80, "dano": 1.0, "arma": "choque_servo", "velocidade": 5.0,
+      "comportamento": "vagando", "raio_vagar": 10, "ritmo": 0.6,
+      "percepcao": 13, "xp": 60, "drops": "drone_industrial"
+    },
+    {
+      "id": "vagalume_runico", "nome": "Vagalume Rúnico", "tipo": "criatura_magica", "distrito": "bosque_sintetico", "nivel": 5,
+      "descricao": "Constructo bioluminescente que os elfos soltaram no bosque. Brilha antes de atacar.",
+      "raca": "robo", "modelo": "models/characters/robot_eyedrone.glb",
+      "anim": { "parado": "Idle", "andar": "Look", "correr": "Charging", "atacar": "Attack", "dano": "Hit", "morrer": "Hit" },
+      "escala": 0.65, "tinta": [120, 255, 190],
+      "vida": 45, "energia": 90, "dano": 1.0, "arma": "pulso_holografico", "velocidade": 4.8,
+      "comportamento": "vagando", "raio_vagar": 7, "ritmo": 0.4,
+      "percepcao": 11, "xp": 48, "drops": "bioluminescente"
+    },
+    {
+      "id": "druida_corrompido", "nome": "Druida Corrompido", "tipo": "mutante", "distrito": "bosque_sintetico", "nivel": 7,
+      "descricao": "Elfo que fundiu a própria magia com implantes clandestinos. Guarda as clareiras com uma lâmina rúnica.",
+      "raca": "elfo", "modelo": "models/characters/druid_elf.glb", "tinta": [190, 140, 255],
+      "vida": 110, "energia": 100, "dano": 1.15, "arma": "lamina_runica",
+      "comportamento": "patrulha", "patrulha": [[0, 0, 0], [6, 0, 3], [0, 0, 6], [-6, 0, 3]], "ritmo": 0.4,
+      "percepcao": 10, "xp": 75, "drops": "druida"
+    },
+    {
+      "id": "guardiao_musgo", "nome": "Guardião de Musgo", "tipo": "criatura_magica", "distrito": "bosque_sintetico", "nivel": 8,
+      "descricao": "Sentinela antiga coberta de musgo luminoso. Fica imóvel até alguém invadir o seu círculo.",
+      "raca": "humano", "modelo": "models/characters/arcane_warden.glb", "escala": 1.3, "tinta": [110, 230, 140],
+      "vida": 160, "energia": 100, "dano": 1.2, "arma": "martelo_forja", "velocidade": 3.4,
+      "comportamento": "parado", "percepcao": 8, "xp": 95, "drops": "guardiao"
+    }
+  ],
+  "areas": [
+    {
+      "id": "centro_neon_ruas", "distrito": "centro_neon", "max": 6, "respawn": 30,
+      "mobs": [ { "id": "drone_vigia", "peso": 3 }, { "id": "androide_desertor", "peso": 2 }, { "id": "espectro_neon", "peso": 1 } ]
+    },
+    {
+      "id": "zona_industrial_galpoes", "distrito": "zona_industrial", "max": 6, "respawn": 35,
+      "mobs": [ { "id": "robo_carga", "peso": 2 }, { "id": "mutante_ferrugem", "peso": 2 }, { "id": "drone_solda", "peso": 1.5 } ]
+    },
+    {
+      "id": "bosque_sintetico_clareiras", "distrito": "bosque_sintetico", "max": 6, "respawn": 40,
+      "mobs": [ { "id": "vagalume_runico", "peso": 3 }, { "id": "druida_corrompido", "peso": 1.5 }, { "id": "guardiao_musgo", "peso": 1 } ]
+    }
+  ]
+}

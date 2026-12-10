@@ -32,6 +32,7 @@ public:
     // Cria a entidade no mundo e registra o NPC com origem em `origem`.
     EntityId spawn(World& world, const NpcDef& def, const Vec3& origem);
     void clear() { npcs_.clear(); }
+    void remove(EntityId id);  // [mobs] esquece o NPC (a entidade sai do World por fora)
 
     // Chamar antes de World::update, no mesmo passo fixo.
     void update(World& world, float dt);
