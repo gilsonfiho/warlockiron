@@ -40,6 +40,7 @@ private:
         float t = 0.0f;
         float desvio = 0.0f;
         bool noJogador = false;
+        std::string golpe;  // [golpes] nome do golpe especial (chute, voadora...)
     };
     std::vector<Numero> numeros_;
     struct Recompensa {
@@ -53,6 +54,8 @@ private:
     float dor_ = 0.0f;      // 1 = acabou de apanhar (borda vermelha)
     float acerto_ = 0.0f;   // 1 = acabou de acertar (marcador na mira)
     float tempo_ = 0.0f;
+    std::string combo_;     // [golpes] último combo do jogador (faixa no centro)
+    float comboT_ = 99.0f;  // s desde o último combo
     int sorteio_ = 0;
 };
 

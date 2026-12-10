@@ -19,7 +19,8 @@ const WeaponDef& CombatSystem::weaponFor(const World& world, const Entity& e) co
     return c.weapon(r ? r->combate.arma : std::string());
 }
 
-float CombatSystem::computeDamage(const World& world, const Entity& atacante, const Entity& alvo) const {
+float CombatSystem::computeDamage(const World& world, const Entity& atacante, const Entity& alvo,
+                                  const StrikeDef* golpe) const {
     const CombatRules& g = defs(world).regras;
     const WeaponDef& w = weaponFor(world, atacante);
     const GameData* d = world.data();
@@ -32,6 +33,7 @@ float CombatSystem::computeDamage(const World& world, const Entity& atacante, co
         dano *= ra->combate.dano;
     }
     dano *= atacante.combate.multDano;  // [mobs] nível do mob
+    if (golpe) dano *= golpe->multDano;  // [golpes]
     if (rb) {
         const float res = clampf(rb->combate.resistencia(w.tipo), g.fraquezaMax, g.resistenciaMax);
         dano *= 1.0f - res;
@@ -62,25 +64,92 @@ bool CombatSystem::canHarm(const World& world, const Entity& atacante, const Ent
 }
 
 bool CombatSystem::canAttack(const World& world, const Entity& e) const {
-    return e.combate.vivo && e.combate.recarga <= 0.0f &&
+    return e.combate.vivo && e.combate.recarga <= 0.0f && e.combate.atordoado <= 0.0f &&
            e.stats.energia >= weaponFor(world, e).custoEnergia;
 }
 
-EntityId CombatSystem::attack(World& world, EntityId atacanteId, const float* mira, bool* golpeou) {
+StrikeChoice CombatSystem::chooseStrike(const World& world, const Entity& a, AttackInput entrada) const {
+    const CombatDefs& d = defs(world);
+    StrikeChoice out;
+    if (d.golpes.empty()) return out;
+    const StrikeRules& r = d.golpesRegras;
+    const uint8_t in = static_cast<uint8_t>(entrada);
+
+    // Forte no ar: voadora (não entra em combo).
+    if (entrada == AttackInput::Forte && !a.noChao) {
+        if (const StrikeDef* s = d.findStrike(r.aereo)) {
+            out.golpe = s;
+            return out;
+        }
+    }
+
+    auto match = [&](const std::vector<uint8_t>& seq, bool exato) -> const ComboDef* {
+        for (const ComboDef& c : d.combos) {
+            if (exato ? c.sequencia.size() != seq.size() : c.sequencia.size() <= seq.size()) continue;
+            bool ok = true;
+            for (size_t i = 0; i < seq.size() && ok; ++i) ok = static_cast<uint8_t>(c.sequencia[i]) == seq[i];
+            if (ok) return &c;
+        }
+        return nullptr;
+    };
+
+    std::vector<uint8_t> seq = a.combate.comboTempo > 0.0f ? a.combate.comboSeq : std::vector<uint8_t>{};
+    seq.push_back(in);
+    // Sequência que não leva a combo nenhum recomeça nesta entrada.
+    if (seq.size() > 1 && !match(seq, true) && !match(seq, false)) seq = {in};
+
+    const StrikeDef* base = d.findStrike(entrada == AttackInput::Forte ? r.forte : r.leve);
+    out.golpe = base;
+    if (const ComboDef* c = match(seq, true)) {
+        if (const StrikeDef* s = d.findStrike(c->golpe)) {
+            out.golpe = s;
+            out.combo = c;
+        }
+    }
+    // Ainda dá para emendar? Senão, o combo fechou e a sequência zera.
+    if (match(seq, false)) out.sequencia = std::move(seq);
+    else if (!out.combo) out.sequencia = {in};
+    return out;
+}
+
+EntityId CombatSystem::attack(World& world, EntityId atacanteId, const float* mira, bool* golpeou,
+                              AttackInput entrada) {
     if (golpeou) *golpeou = false;
     Entity* a = world.get(atacanteId);
     if (!a || !canAttack(world, *a)) return kInvalidEntity;
     const WeaponDef& w = weaponFor(world, *a);
+
+    // [golpes] o golpe (murro, chute, combo, voadora) modifica a arma
+    StrikeChoice escolha = chooseStrike(world, *a, entrada);
+    const StrikeDef* s = escolha.golpe;
+    const float custo = w.custoEnergia * (s ? s->multCusto : 1.0f);
+    if (a->stats.energia < custo) return kInvalidEntity;
+    const float recarga = w.recarga * (s ? s->multRecarga : 1.0f);
+    const float alcance = w.alcance + (s ? s->alcanceExtra : 0.0f);
+    const float angulo = s && s->angulo > 0.0f ? s->angulo : w.angulo;
     if (mira) a->yaw = *mira;
 
-    a->combate.recarga = w.recarga;
-    a->combate.travaGolpe = w.travaGolpe;
+    a->combate.recarga = recarga;
+    a->combate.travaGolpe = w.travaGolpe * (s ? s->multTrava : 1.0f);
     a->combate.golpes++;
-    a->stats.energia = std::max(0.0f, a->stats.energia - w.custoEnergia);
+    a->stats.energia = std::max(0.0f, a->stats.energia - custo);
     if (golpeou) *golpeou = true;
+    a->combate.golpe = s ? s->id : std::string();
+    a->combate.golpeAnim = static_cast<uint8_t>(s ? s->anim : StrikeAnim::Jab);
+    a->combate.golpeNoAr = !a->noChao;
+    a->combate.comboSeq = std::move(escolha.sequencia);
+    a->combate.comboTempo = a->combate.comboSeq.empty() ? 0.0f : recarga + defs(world).golpesRegras.janelaCombo;
+    if (escolha.combo) {
+        a->combate.combos++;
+        eventos_.push_back({CombatEventType::Combo, a->id, kInvalidEntity, 0.0f, a->pos, escolha.combo->nome});
+    }
 
     const Vec3 frente = directionFromYaw(a->yaw);
-    const float cosMax = std::cos(w.angulo * 0.5f * kPi / 180.0f);
+    if (s && s->impulso > 0.0f) {  // avanço do chute / voadora
+        a->vel.x += frente.x * s->impulso;
+        a->vel.z += frente.z * s->impulso;
+    }
+    const float cosMax = std::cos(std::min(angulo, 359.0f) * 0.5f * kPi / 180.0f);
     const Vec3 peito{0.0f, 1.0f, 0.0f};
     Entity* melhor = nullptr;
     float melhorDist = 1e9f;
@@ -90,7 +159,7 @@ EntityId CombatSystem::attack(World& world, EntityId atacanteId, const float* mi
         const Vec3 delta{b.pos.x - a->pos.x, 0.0f, b.pos.z - a->pos.z};
         const float centro = lengthXZ(delta);
         const float dist = std::max(0.0f, centro - a->raio - b.raio);
-        if (dist > w.alcance || dist >= melhorDist) continue;
+        if (dist > alcance || dist >= melhorDist) continue;
         // Colado no atacante não precisa estar no cone.
         if (centro > 0.05f && dist > 0.15f && dot(delta / centro, frente) < cosMax) continue;
         if (world.raycast(a->pos + peito, b.pos + peito) <= 1.0f) continue;  // parede no meio
@@ -100,7 +169,14 @@ EntityId CombatSystem::attack(World& world, EntityId atacanteId, const float* mi
     if (!melhor) return kInvalidEntity;
     // Golpe certeiro: vira para o alvo (o golpe "puxa" o corpo).
     a->yaw = yawFromDirection(melhor->pos - a->pos);
-    applyDamage(world, *melhor, computeDamage(world, *a, *melhor), a->id);
+    golpeNome_ = s ? s->nome : std::string();
+    applyDamage(world, *melhor, computeDamage(world, *a, *melhor, s), a->id);
+    golpeNome_.clear();
+    // [golpes] atordoa: o alvo fica sem golpear e quase parado
+    if (s && s->atordoa > 0.0f && melhor->combate.vivo) {
+        melhor->combate.atordoado = std::max(melhor->combate.atordoado, s->atordoa);
+        melhor->combate.travaGolpe = std::max(melhor->combate.travaGolpe, s->atordoa);
+    }
     return melhor->id;
 }
 
@@ -111,7 +187,7 @@ void CombatSystem::applyDamage(World& world, Entity& alvo, float dano, EntityId 
     alvo.combate.ultimoDano = dano;
     alvo.combate.ultimoAgressor = atacante;
     alvo.combate.danos++;
-    eventos_.push_back({CombatEventType::Acerto, atacante, alvo.id, dano, alvo.pos});
+    eventos_.push_back({CombatEventType::Acerto, atacante, alvo.id, dano, alvo.pos, golpeNome_});
     if (alvo.stats.vida <= 0.0f) kill(world, alvo, atacante);
 }
 
@@ -144,6 +220,9 @@ void CombatSystem::respawn(World& world, Entity& e) {
     e.combate.recarga = 0.0f;
     e.combate.desdeDano = 1e9f;
     e.combate.ultimoAgressor = kInvalidEntity;
+    e.combate.atordoado = 0.0f;  // [golpes]
+    e.combate.comboSeq.clear();
+    e.combate.comboTempo = 0.0f;
     e.combate.renascimentos++;
     eventos_.push_back({CombatEventType::Renascer, kInvalidEntity, e.id, 0.0f, e.pos});
 }
@@ -154,6 +233,11 @@ void CombatSystem::update(World& world, float dt) {
         CombatState& c = e.combate;
         c.recarga = std::max(0.0f, c.recarga - dt);
         c.travaGolpe = std::max(0.0f, c.travaGolpe - dt);
+        c.atordoado = std::max(0.0f, c.atordoado - dt);  // [golpes]
+        if (c.comboTempo > 0.0f) {
+            c.comboTempo = std::max(0.0f, c.comboTempo - dt);
+            if (c.comboTempo <= 0.0f) c.comboSeq.clear();
+        }
         c.desdeDano += dt;
         if (!c.vivo) {
             c.tempoMorto += dt;

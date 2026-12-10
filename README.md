@@ -90,6 +90,7 @@ Runas, glifos, cristais, portais, partículas e aura de NPC ficam em `assets/dat
 Combate corpo a corpo contra NPCs hostis (pela relação entre as facções). A lógica fica em `src/backend/combat` (sem raylib) e os números em JSON:
 
 - `assets/data/combate.json`: `armas` (dano, tipo `fisico`/`energia`/`arcano`, alcance, ângulo do cone, recarga, custo de energia), `regras` (tempo para renascer, regeneração de vida, se neutros podem apanhar) e `ia_hostil` (raio de agressão, distância em que o NPC desiste e volta para casa).
+- Golpes e combos (`combate.json`, `golpes`, `golpes_regras` e `combos`): clique esquerdo = murro, clique direito = chute (golpe forte), pular + clique direito = voadora. Emendando dentro da janela: murro, murro = direto; murro, murro, murro = gancho (atordoa); murro, murro, chute = chute giratório (atordoa, pega quem está em volta); chute, chute = chute duplo. Cada golpe multiplica dano, recarga e custo da arma equipada. No gamepad, X/quadrado = murro e Y/triângulo = chute.
 - `assets/data/racas.json`, bloco `combate` de cada raça: arma padrão, multiplicador de dano e resistências por tipo de dano (negativo = fraqueza). As animações de golpe, dano e morte ficam em `anim` (`atacar`, `dano`, `morrer`).
 
 Dano final = dano da arma x (1 + (força - 5) x `bonus_forca`) x multiplicador da raça x (1 - resistência do alvo). Ao morrer, o jogador renasce no ponto de partida da cidade; NPCs renascem onde nasceram. `CombatSystem::onKill` é o gancho para XP e saque.

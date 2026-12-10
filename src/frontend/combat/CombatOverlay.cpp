@@ -39,11 +39,20 @@ void CombatOverlay::reset() {
     recompensas_.clear();
     dor_ = 0.0f;
     acerto_ = 0.0f;
+    combo_.clear();
+    comboT_ = 99.0f;
 }
 
 void CombatOverlay::push(const CombatEvent& ev, const World& world) {
     if (ev.tipo == CombatEventType::Renascer) {
         if (ev.alvo == world.playerId()) dor_ = 0.0f;
+        return;
+    }
+    if (ev.tipo == CombatEventType::Combo) {  // [golpes]
+        if (ev.atacante == world.playerId()) {
+            combo_ = ev.golpe;
+            comboT_ = 0.0f;
+        }
         return;
     }
     if (ev.tipo != CombatEventType::Acerto) return;
@@ -52,6 +61,7 @@ void CombatOverlay::push(const CombatEvent& ev, const World& world) {
     n.pos = ev.pos;
     n.valor = ev.dano;
     n.noJogador = ev.alvo == world.playerId();
+    if (ev.atacante == world.playerId() && ev.golpe != "Murro") n.golpe = ev.golpe;  // [golpes]
     n.desvio = static_cast<float>((sorteio_++ * 37) % 9 - 4) * 7.0f;  // não empilha números iguais
     numeros_.push_back(n);
     if (n.noJogador) dor_ = 1.0f;
@@ -66,6 +76,7 @@ void CombatOverlay::pushReward(const Vec3& pos, const std::string& nome, int xp,
 
 void CombatOverlay::update(float dt) {
     tempo_ += dt;
+    comboT_ += dt;
     for (Recompensa& r : recompensas_) r.t += dt;
     recompensas_.erase(std::remove_if(recompensas_.begin(), recompensas_.end(),
                                       [&](const Recompensa& r) { return r.t >= duracaoRecompensa; }),
@@ -136,6 +147,30 @@ void CombatOverlay::drawNumbers(const Font& font, const Camera3D& cam, const Wor
         const float y = sp.y - m.y * 0.5f;
         drawText(font, txt, x + 2, y + 2, tam, fade(Color{0, 0, 0, 220}, a));
         drawText(font, txt, x, y, tam, fade(n.noJogador ? kDanoRecebido : kDanoCausado, a));
+        if (!n.golpe.empty()) {  // [golpes] nome do golpe embaixo do número
+            const float ts = 20.0f;
+            const Vector2 mg = measureText(font, n.golpe.c_str(), ts);
+            const float gx = sp.x - mg.x * 0.5f + n.desvio;
+            drawText(font, n.golpe.c_str(), gx + 1, y + m.y + 1, ts, fade(Color{0, 0, 0, 220}, a));
+            drawText(font, n.golpe.c_str(), gx, y + m.y, ts, fade(kSaque, a));
+        }
+    }
+    // [golpes] faixa do combo acima da mira: surge grande e some em 1,3 s.
+    if (!combo_.empty() && comboT_ < 1.3f) {
+        const float sw = static_cast<float>(GetScreenWidth());
+        const float sh = static_cast<float>(GetScreenHeight());
+        const float a = clampf(comboT_ / 0.08f, 0.0f, 1.0f) * (1.0f - clampf((comboT_ - 0.9f) / 0.4f, 0.0f, 1.0f));
+        const float pop = 1.0f + 0.35f * std::max(0.0f, 1.0f - comboT_ / 0.18f);
+        const float tt = 26.0f * pop;
+        const float tc = 34.0f * pop;
+        const char* titulo = "COMBO";
+        const Vector2 mt = measureText(font, titulo, tt);
+        const Vector2 mc = measureText(font, combo_.c_str(), tc);
+        const float y = sh * 0.34f;  // abaixo do aviso de distrito
+        drawText(font, titulo, sw * 0.5f - mt.x * 0.5f + 2, y + 2, tt, fade(Color{0, 0, 0, 200}, a));
+        drawText(font, titulo, sw * 0.5f - mt.x * 0.5f, y, tt, fade(Color{255, 60, 170, 255}, a));
+        drawText(font, combo_.c_str(), sw * 0.5f - mc.x * 0.5f + 2, y + mt.y + 2, tc, fade(Color{0, 0, 0, 200}, a));
+        drawText(font, combo_.c_str(), sw * 0.5f - mc.x * 0.5f, y + mt.y, tc, fade(kXp, a));
     }
 }
 

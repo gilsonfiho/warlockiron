@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -18,6 +19,45 @@ struct WeaponDef {
     float recarga = 0.6f;         // s entre golpes
     float custoEnergia = 4.0f;
     float travaGolpe = 0.3f;      // s com o movimento reduzido durante o golpe
+};
+
+// [golpes] Entrada do jogador: clique esquerdo (leve) ou direito (forte).
+enum class AttackInput : uint8_t { Leve, Forte };
+
+// [golpes] Como o golpe aparece no corpo (o frontend escolhe o clipe ou a pose).
+enum class StrikeAnim : uint8_t { Jab, Cross, Chute, ChuteGiratorio, Voadora };
+
+// [golpes] Golpe (lista "golpes" em combate.json): modifica a arma equipada.
+// Dano, recarga, custo e trava são multiplicadores sobre a arma; alcance soma.
+struct StrikeDef {
+    std::string id;
+    std::string nome;
+    StrikeAnim anim = StrikeAnim::Jab;
+    float multDano = 1.0f;
+    float multRecarga = 1.0f;
+    float multCusto = 1.0f;
+    float multTrava = 1.0f;
+    float alcanceExtra = 0.0f;  // m somados ao alcance da arma
+    float angulo = 0.0f;        // graus; 0 = o da arma
+    float atordoa = 0.0f;       // s em que o alvo fica sem golpear e quase parado
+    float impulso = 0.0f;       // m/s para a frente no início do golpe (avanço, voadora)
+};
+
+// [golpes] Combo: sequência de entradas dentro da janela vira um golpe especial.
+struct ComboDef {
+    std::string id;
+    std::string nome;
+    std::vector<AttackInput> sequencia;
+    std::string golpe;  // id em "golpes"
+};
+
+// [golpes] Quais golpes saem de cada botão e quanto tempo o combo espera.
+struct StrikeRules {
+    std::string leve = "soco";       // clique esquerdo
+    std::string forte = "chute";     // clique direito
+    std::string aereo = "voadora";   // clique direito no ar
+    float janelaCombo = 0.6f;        // s depois da recarga para emendar o próximo golpe
+    float bufferEntrada = 0.3f;      // s que um clique antecipado fica guardado
 };
 
 // Regras gerais do combate.
@@ -48,6 +88,9 @@ struct CombatDefs {
     CombatRules regras;
     HostileAiDefs ia;
     std::vector<WeaponDef> armas;
+    StrikeRules golpesRegras;            // [golpes]
+    std::vector<StrikeDef> golpes;       // [golpes]
+    std::vector<ComboDef> combos;        // [golpes]
 
     bool loadFromFile(const std::string& path, std::string* err = nullptr);
     bool loadFromJson(const Json& root, std::string* err = nullptr);
@@ -55,6 +98,7 @@ struct CombatDefs {
     // Arma pelo id; se não existir, a primeira da lista (ou uma padrão).
     const WeaponDef& weapon(const std::string& id) const;
     const WeaponDef* find(const std::string& id) const;
+    const StrikeDef* findStrike(const std::string& id) const;  // [golpes]
 };
 
 } // namespace warlock

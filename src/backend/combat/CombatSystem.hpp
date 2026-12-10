@@ -1,6 +1,7 @@
 #pragma once
 
 #include <functional>
+#include <string>
 #include <vector>
 
 #include "combat/CombatDefs.hpp"
@@ -8,7 +9,7 @@
 
 namespace warlock {
 
-enum class CombatEventType { Acerto, Morte, Renascer };
+enum class CombatEventType { Acerto, Morte, Renascer, Combo };  // [golpes] Combo: combo completado
 
 // O que aconteceu num passo: o frontend usa para números de dano, barras e
 // sons; o gancho onKill usa as mortes (XP e saque, issue #18).
@@ -18,6 +19,15 @@ struct CombatEvent {
     EntityId alvo = kInvalidEntity;
     float dano = 0.0f;
     Vec3 pos;  // onde o alvo estava
+    std::string golpe;  // [golpes] nome do golpe (Acerto) ou do combo (Combo)
+};
+
+// [golpes] Golpe escolhido para uma entrada: o golpe, o combo que ele fecha (se
+// fechar) e como fica a sequência emendada depois dele.
+struct StrikeChoice {
+    const StrikeDef* golpe = nullptr;  // nullptr = sem golpes em combate.json (só a arma)
+    const ComboDef* combo = nullptr;
+    std::vector<uint8_t> sequencia;
 };
 
 // Lógica de combate corpo a corpo. Não conhece raylib: recebe pedidos de
@@ -38,7 +48,13 @@ public:
 
     // Dano final de `atacante` em `alvo` com a arma dele (força, multiplicador
     // da raça e resistência do alvo ao tipo de dano).
-    float computeDamage(const World& world, const Entity& atacante, const Entity& alvo) const;
+    // [golpes] `golpe` multiplica o dano (murro, chute, combo...).
+    float computeDamage(const World& world, const Entity& atacante, const Entity& alvo,
+                        const StrikeDef* golpe = nullptr) const;
+
+    // [golpes] Qual golpe sai desta entrada: no ar o forte vira voadora; dentro
+    // da janela, a sequência emendada que bate com um combo vira o golpe dele.
+    StrikeChoice chooseStrike(const World& world, const Entity& atacante, AttackInput entrada) const;
 
     // `atacante` pode ferir `alvo`? (vivo, não é ele mesmo, facção hostil).
     bool canHarm(const World& world, const Entity& atacante, const Entity& alvo) const;
@@ -48,7 +64,9 @@ public:
     // (o jogador mira com a câmera). Acerta o alvo válido mais próximo dentro do
     // alcance e do cone, com linha de visão. Retorna o atingido, kInvalidEntity
     // se errou, ou false em `golpeou` se nem chegou a golpear.
-    EntityId attack(World& world, EntityId atacante, const float* mira = nullptr, bool* golpeou = nullptr);
+    // [golpes] `entrada`: leve (clique esquerdo, a IA usa este) ou forte (direito).
+    EntityId attack(World& world, EntityId atacante, const float* mira = nullptr, bool* golpeou = nullptr,
+                    AttackInput entrada = AttackInput::Leve);
 
     // Aplica dano direto (golpe, armadilha, queda...). Mata se zerar a vida.
     void applyDamage(World& world, Entity& alvo, float dano, EntityId atacante);
@@ -70,6 +88,7 @@ private:
     Vec3 respawn_;
     float respawnYaw_ = 0.0f;
     std::vector<CombatEvent> eventos_;
+    std::string golpeNome_;  // [golpes] nome do golpe em curso (vai no evento de acerto)
 };
 
 } // namespace warlock

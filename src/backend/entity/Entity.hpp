@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <string>
+#include <vector>
 
 #include "core/Math.hpp"
 #include "progression/Progression.hpp"
@@ -46,6 +47,14 @@ struct CombatState {
     Vec3 casa;
     bool renasce = true;         // [mobs] false: fica caído até o spawner removê-lo
     float multDano = 1.0f;       // [mobs] multiplicador extra do dano causado (nível do mob)
+    // [golpes] último golpe e combo em andamento
+    std::string golpe;                // id do último golpe (combate.json, "golpes")
+    uint8_t golpeAnim = 0;            // StrikeAnim do último golpe (o frontend escolhe a pose)
+    bool golpeNoAr = false;           // o último golpe saiu no ar
+    std::vector<uint8_t> comboSeq;    // entradas emendadas (AttackInput) dentro da janela
+    float comboTempo = 0.0f;          // s que ainda dá para emendar o próximo golpe
+    float atordoado = 0.0f;           // s sem poder golpear (levou golpe que atordoa)
+    uint32_t combos = 0;              // combos completados
 };
 
 struct Entity {

@@ -190,6 +190,8 @@ private:
     CombatSystem combat_;
     fe::CombatOverlay combatFx_;
     bool golpePedido_ = false;  // clique lido no frame, golpe aplicado no passo fixo
+    AttackInput golpeEntrada_ = AttackInput::Leve;  // [golpes] leve (esquerdo) ou forte (direito)
+    float golpeBuffer_ = 0.0f;                      // [golpes] s que o clique antecipado ainda vale
     // [combate] fim
     // [mobs]
     MobSystem mobs_;

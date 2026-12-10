@@ -2,7 +2,9 @@
 
 #include <algorithm>
 #include <cfloat>
+#include <cctype>
 #include <cmath>
+#include <initializer_list>
 
 #include "raymath.h"
 #include "rlgl.h"
@@ -20,6 +22,26 @@ constexpr float kFadeAr = 0.10f;
 constexpr float kFadeAterrissar = 0.12f;
 constexpr float kParadoLimite = 0.2f;  // m/s abaixo disso conta como parado
 constexpr float kRitmoAcao = 1.35f;    // [combate] golpe e reação tocam um pouco mais rápido
+constexpr float kChuteDur = 0.55f;     // [golpes] s do chute procedural
+constexpr float kVoadoraDur = 0.65f;
+constexpr float kGiratorioDur = 0.7f;
+
+float smooth01(float a, float b, float x) {
+    const float t = clampf((x - a) / (b - a), 0.0f, 1.0f);
+    return t * t * (3.0f - 2.0f * t);
+}
+
+// [golpes] Osso pelo nome, ignorando maiúsculas: algum dos `nomes`, do lado direito.
+int findBone(const Model& m, std::initializer_list<const char*> nomes) {
+    for (int b = 0; b < m.boneCount; ++b) {
+        std::string n = m.bones[b].name;
+        for (char& ch : n) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+        for (const char* alvo : nomes) {
+            if (n == alvo) return b;
+        }
+    }
+    return -1;
+}
 
 // Shader holográfico: ciano translúcido, scanlines, borda (fresnel) e leve
 // cintilação. Desenhado com blending aditivo e sem escrever no depth buffer.
@@ -128,6 +150,20 @@ int CharacterRenderer::loadAsset(const std::string& path) {
         return -1;
     }
     a.anims = LoadModelAnimations(path.c_str(), &a.animCount);
+    // [golpes] perna direita para o chute (esqueleto UAL ou o do androide)
+    {
+        const Model& m = a.model;
+        LegRig& l = a.perna;
+        l.coxa = findBone(m, {"thigh_r", "upperleg.r", "upperleg_r", "rightupleg"});
+        l.canela = findBone(m, {"calf_r", "lowerleg.r", "lowerleg_r", "rightleg"});
+        l.pe = findBone(m, {"foot_r", "foot.r", "rightfoot", "lowerleg.r_end"});
+        const int ponta = findBone(m, {"ball_r", "foot.r_end", "righttoebase"});
+        if (l.ok() && m.bindPose && ponta >= 0) {
+            Vector3 f = Vector3Subtract(m.bindPose[ponta].translation, m.bindPose[l.pe].translation);
+            f.y = 0.0f;
+            if (Vector3Length(f) > 1e-4f) l.frente = Vector3Normalize(f);
+        }
+    }
     for (int i = 0; i < a.model.materialCount; ++i) {
         a.originalShaders.push_back(a.model.materials[i].shader);
         // Personagens são opacos; alguns .glb exportam alpha 0 na cor base.
@@ -139,8 +175,12 @@ int CharacterRenderer::loadAsset(const std::string& path) {
 
 void CharacterRenderer::resolveClips(RaceVisualState& r, const RaceAnimNames& n) const {
     const ModelAsset& a = assets_[static_cast<size_t>(r.asset)];
+    // [golpes] segundo soco do combo: o cruzado (ou o jab, se o atacar da raça já é o cruzado)
+    static const std::string kCruzado = "Punch_Cross";
+    static const std::string kJab = "Punch_Jab";
+    const std::string* segundo = n.atacar == kCruzado ? &kJab : &kCruzado;
     const std::string* nomes[] = {&n.parado, &n.andar, &n.correr, &n.pularInicio, &n.pular,
-                                  &n.atacar, &n.dano, &n.morrer};
+                                  &n.atacar, &n.dano, &n.morrer, segundo};
     for (int c = 0; c < static_cast<int>(Clip::Count); ++c) {
         if (nomes[c]->empty()) continue;
         for (int i = 0; i < a.animCount; ++i) {
@@ -313,6 +353,9 @@ int CharacterRenderer::resolveClip(const RaceVisualState& r, Clip c) const {
     case Clip::Pular:
         if (idx(Clip::Pular) >= 0) return idx(Clip::Pular);
         return idx(Clip::Parado);
+    case Clip::Atacar2:
+        if (idx(Clip::Atacar2) >= 0) return idx(Clip::Atacar2);
+        [[fallthrough]];
     case Clip::Atacar:
     case Clip::Dano:
     case Clip::Morrer:
@@ -355,13 +398,35 @@ void CharacterRenderer::update(const Entity& e, float dt) {
     const bool novoDano = e.combate.danos != s.danosVistos;
     s.golpesVistos = e.combate.golpes;
     s.danosVistos = e.combate.danos;
-    const bool emAcao = (s.clip == Clip::Atacar || s.clip == Clip::Dano) &&
-                        s.time < clipDuration(*r, s.clip) - kFadeChao * kRitmoAcao;
+    // [golpes] chute procedural: duração por tipo
+    auto duracaoChute = [](uint8_t c) { return c == 3 ? kVoadoraDur : c == 2 ? kGiratorioDur : kChuteDur; };
+    if (s.chute) {
+        s.chuteT += dt;
+        if (s.chuteT >= duracaoChute(s.chute) || !e.combate.vivo) s.chute = 0;
+    }
+    const bool temPerna = r->asset >= 0 && assets_[static_cast<size_t>(r->asset)].perna.ok();
+    const auto anim = static_cast<StrikeAnim>(e.combate.golpeAnim);
+    const bool golpeDePerna = anim == StrikeAnim::Chute || anim == StrikeAnim::ChuteGiratorio ||
+                              anim == StrikeAnim::Voadora;
+    const bool emAcao = ((s.clip == Clip::Atacar || s.clip == Clip::Atacar2 || s.clip == Clip::Dano) &&
+                         s.time < clipDuration(*r, s.clip) - kFadeChao * kRitmoAcao) ||
+                        s.chute != 0;
     bool combate = true;
     if (!e.combate.vivo) {
         alvo = tem(Clip::Morrer) ? Clip::Morrer : Clip::Parado;
         fade = 0.12f;
+    } else if (novoGolpe && golpeDePerna && temPerna) {
+        // [golpes] chute: perna procedural por cima de parado (ou do pulo, na voadora)
+        s.chute = anim == StrikeAnim::Voadora ? 3 : anim == StrikeAnim::ChuteGiratorio ? 2 : 1;
+        s.chuteT = 0.0f;
+        alvo = !e.noChao ? Clip::Pular : Clip::Parado;
+        fade = 0.1f;
+    } else if (novoGolpe && anim == StrikeAnim::Cross && tem(Clip::Atacar)) {
+        alvo = Clip::Atacar2;
+        fade = 0.08f;
+        reiniciar = true;
     } else if (novoGolpe && tem(Clip::Atacar)) {
+        s.chute = 0;
         alvo = Clip::Atacar;
         fade = 0.08f;
         reiniciar = true;
@@ -420,6 +485,7 @@ void CharacterRenderer::update(const Entity& e, float dt) {
         case Clip::Correr:
             return clampf(v / std::max(0.1f, e.velocidade * e.multCorrida), 0.6f, 1.4f);
         case Clip::Atacar:
+        case Clip::Atacar2:
         case Clip::Dano: return kRitmoAcao;
         default: return 1.0f;
         }
@@ -440,6 +506,8 @@ CharacterRenderer::PoseRequest CharacterRenderer::makePose(const RaceVisualState
     p.timeA = s.time;
     p.loopA = loops(s.clip);
     p.blend = s.blend;
+    p.chute = s.chute;  // [golpes]
+    p.chuteT = s.chuteT;
     if (s.blend < 1.0f) {
         p.animB = resolveClip(r, s.prevClip);
         p.timeB = s.prevTime;
@@ -468,6 +536,57 @@ void CharacterRenderer::samplePose(const ModelAnimation& anim, float time, bool 
     }
 }
 
+// [golpes] Chute procedural sobre a pose (espaço do modelo): a coxa sobe para a
+// frente, o joelho dobra (engatilha), estica no impacto e volta. Gira a subárvore
+// de cada osso em torno da junta, então o pé e os dedos acompanham.
+void CharacterRenderer::applyKick(const ModelAsset& a, const PoseRequest& p) const {
+    const LegRig& l = a.perna;
+    const Model& m = a.model;
+    if (!l.ok() || poseA_.size() < static_cast<size_t>(m.boneCount)) return;
+    const float dur = p.chute == 3 ? kVoadoraDur : p.chute == 2 ? kGiratorioDur : kChuteDur;
+    const float u = clampf(p.chuteT / dur, 0.0f, 1.0f);
+    const float peso = smooth01(0.0f, 0.12f, u) * (1.0f - smooth01(0.8f, 1.0f, u));
+    if (peso <= 0.0f) return;
+    const float sobe = smooth01(0.0f, 0.3f, u) * (1.0f - smooth01(0.7f, 1.0f, u));
+    const float estica = smooth01(0.22f, 0.45f, u) * (1.0f - smooth01(0.62f, 0.88f, u));
+    const float alturaMax = p.chute == 3 ? 80.0f : p.chute == 2 ? 95.0f : 88.0f;  // graus a partir de "para baixo"
+    const float theta = sobe * alturaMax * DEG2RAD;
+    const float joelho = (1.0f - estica) * sobe * 115.0f * DEG2RAD;
+
+    const Vector3 baixo{0.0f, -1.0f, 0.0f};
+    const Vector3 f = l.frente;
+    auto dirAngulo = [&](float ang) {
+        return Vector3Normalize(Vector3Add(Vector3Scale(baixo, std::cos(ang)), Vector3Scale(f, std::sin(ang))));
+    };
+    auto descende = [&](int b, int raiz) {
+        for (int k = b; k >= 0 && k < m.boneCount; k = m.bones[k].parent) {
+            if (k == raiz) return true;
+        }
+        return false;
+    };
+    auto girar = [&](int raiz, const Vector3& de, const Vector3& para) {
+        const Quaternion cheio = QuaternionFromVector3ToVector3(Vector3Normalize(de), para);
+        const Quaternion q = QuaternionSlerp(QuaternionIdentity(), cheio, peso);
+        const Vector3 pivo = poseA_[static_cast<size_t>(raiz)].translation;
+        for (int b = 0; b < m.boneCount; ++b) {
+            if (!descende(b, raiz)) continue;
+            Transform& t = poseA_[static_cast<size_t>(b)];
+            t.translation = Vector3Add(pivo, Vector3RotateByQuaternion(Vector3Subtract(t.translation, pivo), q));
+            t.rotation = QuaternionNormalize(QuaternionMultiply(q, t.rotation));
+        }
+    };
+    const Vector3 quadril = poseA_[static_cast<size_t>(l.coxa)].translation;
+    girar(l.coxa, Vector3Subtract(poseA_[static_cast<size_t>(l.canela)].translation, quadril), dirAngulo(theta));
+    const Vector3 joelhoPos = poseA_[static_cast<size_t>(l.canela)].translation;
+    girar(l.canela, Vector3Subtract(poseA_[static_cast<size_t>(l.pe)].translation, joelhoPos),
+          dirAngulo(theta - joelho));
+}
+
+float CharacterRenderer::giroChute(const AnimState& s) const {
+    if (s.chute != 2) return 0.0f;
+    return 2.0f * PI * smooth01(0.0f, 0.6f, s.chuteT / kGiratorioDur);  // uma volta inteira
+}
+
 void CharacterRenderer::applyPose(const ModelAsset& a, const PoseRequest& p) const {
     const Model& m = a.model;
     if (m.boneCount <= 0 || p.animA < 0) return;
@@ -478,6 +597,8 @@ void CharacterRenderer::applyPose(const ModelAsset& a, const PoseRequest& p) con
             poseA_[b] = lerpTransform(poseB_[b], poseA_[b], p.blend);
         }
     }
+
+    if (p.chute) applyKick(a, p);  // [golpes]
 
     // Mesma conta de UpdateModelAnimationBones, sobre a pose misturada.
     boneMatrices_.resize(static_cast<size_t>(m.boneCount));
@@ -677,7 +798,7 @@ void CharacterRenderer::draw(const Entity& e) const {
         }
         return;
     }
-    drawModel(*r, makePose(*r, s), pos, e.yaw);
+    drawModel(*r, makePose(*r, s), pos, e.yaw + giroChute(s));  // [golpes] giro do chute giratório
 }
 
 void CharacterRenderer::drawPreview(const std::string& racaId, Vector3 pos, float yaw,
