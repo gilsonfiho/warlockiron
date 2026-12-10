@@ -81,6 +81,8 @@ void Game::update(float dt) {
         if (conversa_.active()) {
             conversa_.end(npcs_);
             dialogueUi_.reset();
+        } else if (ficha_.isOpen()) {  // [progressao] Esc fecha a ficha
+            ficha_.close();
         } else {
             handleEscape();
         }
@@ -100,12 +102,17 @@ void Game::update(float dt) {
             inspectCam_.reset(inspectView_.target, 95.0f);
         }
         if (inspecting_) inspectCam_.update(dt, inspectView_);
+        // [progressao] C abre/fecha a tela de personagem
+        if (IsKeyPressed(KEY_C) && !conversa_.active()) {
+            if (ficha_.isOpen()) ficha_.close();
+            else ficha_.open();
+        }
     }
 
     // [jogabilidade] input -> MoveInput (antes do passo fixo), câmera e animação.
     // [interface] menus, pausa e diálogo bloqueiam o movimento e soltam o cursor.
-    const bool controla = jogando && !conversa_.active() && !inspecting_;
-    camera_.setCursorLocked(jogando && !inspecting_ && !conversa_.active());
+    const bool controla = jogando && !conversa_.active() && !inspecting_ && !ficha_.isOpen();
+    camera_.setCursorLocked(jogando && !inspecting_ && !conversa_.active() && !ficha_.isOpen());
     camera_.setEnabled(controla);
     if (Entity* p = world_.player(); p && flow_.inGame()) {
         MoveInput in = controla ? playerInput_.poll(camera_.yaw()) : MoveInput{};

@@ -161,6 +161,7 @@ void Game::startNewGame(const std::string& nome, const std::string& raca) {
     ultimaRaca_ = raca;
     flags_.clear();
     hud_.reset();
+    resetProgressao({});  // [progressao]
     distritoAtual_.clear();
     if (flow_.current() != Screen::Jogo) {
         if (flow_.current() == Screen::MenuPrincipal) flow_.handle(FlowEvent::Continuar);
@@ -182,7 +183,8 @@ bool Game::continueGame() {
     buildWorld(s->seedMundo);  // mesmo seed = mesma cidade
     applySave(world_, *s, &data_.faccoes);
     if (Entity* p = world_.player()) spawnPlayer(p->nome, p->racaId, p->pos, p->yaw);
-    if (Entity* p = world_.player()) {  // spawnPlayer recria: devolve vida/energia do save
+    if (Entity* p = world_.player()) {  // spawnPlayer recria: devolve nível, vida e energia do save
+        restoreProgress(*p, s->progresso, &data_);  // [progressao]
         if (s->vida > 0.0f) p->stats.vida = std::min(s->vida, p->stats.vidaMax);
         p->stats.energia = std::min(s->energia, p->stats.energiaMax);
     }
@@ -194,6 +196,7 @@ bool Game::continueGame() {
     }
     ultimaRaca_ = s->racaId;
     hud_.reset();
+    resetProgressao(s->descobertas);  // [progressao]
     distritoAtual_ = s->distritoAtual;
     flow_.handle(FlowEvent::Continuar);
     return true;
@@ -205,6 +208,7 @@ bool Game::saveGame(std::string* mensagem) {
     updateDistrict();
     s.distritoAtual = distritoAtual_;
     s.extra["flags"] = Json(std::vector<std::string>(flags_.begin(), flags_.end()));
+    s.descobertas.assign(descobertas_.begin(), descobertas_.end());  // [progressao]
     std::string err;
     const bool ok = writeSave(savePath_, s, &err);
     if (!ok) TraceLog(LOG_WARNING, "save: %s", err.c_str());
@@ -342,6 +346,7 @@ void Game::updateInterface(float dt) {
     case Screen::Jogo:
         updateDistrict();
         hud_.update(dt, hudInfo());
+        updateProgressao(dt);  // [progressao]
         break;
     }
 
@@ -468,8 +473,10 @@ void Game::drawInterface() {
         pause_.draw(fonts_, blur_, atual == Screen::Pausa);
     } else {
         drawCityScene();
-        if (!conversa_.active()) hud_.draw(fonts_, hudInfo());
+        if (!conversa_.active() && !ficha_.isOpen()) hud_.draw(fonts_, hudInfo());  // [progressao] ficha esconde o HUD
+        if (!conversa_.active() && !ficha_.isOpen()) xpHud_.draw(fonts_, xpHudInfo());  // [progressao]
         drawNpcUi();
+        ficha_.draw(fonts_, fichaInfo());  // [progressao]
     }
     if (atual == Screen::Opcoes) options_.draw(fonts_);
     if (fade_ > 0.005f) {
