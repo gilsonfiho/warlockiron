@@ -1,5 +1,12 @@
 # Changelog
 
+## [Não lançado]
+
+### Adicionado
+- Inventário e itens: 19 itens em `assets/data/itens.json` (armas, armaduras, implantes, consumíveis e materiais, com equipamentos exclusivos por raça), mochila com pilhas, limite de peso, equipamento por slot com requisitos de raça, atributo e nível, bônus na ficha e créditos.
+- Tela de inventário (tecla I) com mouse e teclado, tooltip do item e kit inicial por raça.
+- Save versão 2 com o inventário; saves da versão 1 continuam abrindo e recebem o kit inicial.
+
 ## [0.1.0] - 2026-12-10
 
 Primeira versão jogável (MVP offline).
