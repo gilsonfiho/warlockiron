@@ -1,0 +1,37 @@
+{
+  "id": "grukk_ferrolho",
+  "inicio": "abertura",
+  "entradas": [
+    { "no": "hostil", "condicoes": [{ "atitude": "hostil" }] },
+    { "no": "orc", "condicoes": [{ "raca_jogador": "orc" }] }
+  ],
+  "nos": {
+    "abertura": {
+      "texto": "Essa moto voadora tem mais idade que você e mais coragem também. Veio consertar algo ou só admirar?",
+      "opcoes": [
+        { "texto": "Admirar. Que motor é esse?", "proximo": "motor" },
+        { "texto": "Você pegou um compressor do Brokk?", "condicoes": [{ "flag": "ajudou_brokk" }], "proximo": "compressor" },
+        { "texto": "Nada não.", "proximo": "fim" }
+      ]
+    },
+    "motor": {
+      "texto": "V8 de fusão fria, roubado... digo, resgatado de um cruzador do Conselho. Ronca igual dragão.",
+      "opcoes": [{ "texto": "Impressionante.", "acoes": [{ "ajustar_relacao": 3 }], "proximo": "fim" }]
+    },
+    "compressor": {
+      "texto": "Emprestado! Orc não rouba de anão, orc pega emprestado por tempo indeterminado. Diz pro barbudo que devolvo amanhã. Palavra de orc.",
+      "opcoes": [{ "texto": "Palavra de orc vale ouro.", "acoes": [{ "definir_flag": "compressor_prometido" }], "proximo": "fim" }]
+    },
+    "orc": {
+      "texto": "Irmão de sangue! A Horda não esquece os seus. Senta aí, tem óleo quente e histórias piores.",
+      "opcoes": [
+        { "texto": "Conta uma história.", "proximo": "motor" },
+        { "texto": "Outra hora, irmão.", "acoes": [{ "ajustar_relacao": 2 }], "proximo": "fim" }
+      ]
+    },
+    "hostil": {
+      "texto": "Hmpf. Sua gente não é bem-vinda na minha oficina. Fala logo ou vaza.",
+      "opcoes": [{ "texto": "Vazando.", "proximo": "fim" }]
+    }
+  }
+}

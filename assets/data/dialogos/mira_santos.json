@@ -1,0 +1,34 @@
+{
+  "id": "mira_santos",
+  "inicio": "abertura",
+  "nos": {
+    "abertura": {
+      "texto": "Chuva ácida, néon piscando e um estranho me encarando. Ou você é cliente, ou é problema. Qual dos dois?",
+      "opcoes": [
+        { "texto": "Cliente. Procuro informação.", "proximo": "info" },
+        { "texto": "Problema, talvez.", "proximo": "problema" },
+        { "texto": "Nenhum dos dois.", "proximo": "fim" }
+      ]
+    },
+    "info": {
+      "texto": "Informação custa caro. Mas te dou uma de graça: os androides da União estão sumindo perto do Bosque. Alguém está colecionando.",
+      "opcoes": [
+        { "texto": "Vou investigar.", "acoes": [{ "definir_flag": "pista_androides" }], "proximo": "fim" },
+        { "texto": "Não é problema meu.", "proximo": "fim" }
+      ]
+    },
+    "problema": {
+      "texto": "Gosto de problemas. Pagam melhor. Volte quando tiver um nome para me dar.",
+      "opcoes": [
+        { "texto": "Eu tenho uma pista sobre os androides.", "condicoes": [{ "flag": "pista_androides" }], "proximo": "pista" },
+        { "texto": "Combinado.", "proximo": "fim" }
+      ]
+    },
+    "pista": {
+      "texto": "Então você me ouviu. Fale com Nyx-4 no Bosque. Ela vê mais feridos do que deveria.",
+      "opcoes": [
+        { "texto": "Obrigado, Mira.", "acoes": [{ "ajustar_relacao": 5 }], "proximo": "fim" }
+      ]
+    }
+  }
+}
