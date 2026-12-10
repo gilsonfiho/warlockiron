@@ -153,8 +153,8 @@ void CharacterRenderer::load(const std::string& assetsDir, const RaceRegistry& r
         if (!def.modelo.empty()) r.asset = loadAsset(assetsDir_ + "/" + def.modelo);
         if (r.asset >= 0) resolveClips(r, def.visual.anim);
         computeNormalization(r, def);
-        TraceLog(LOG_INFO, "CHAR: %s modelo=%d escala=%.3f largura=%.3f clipes=%d,%d,%d,%d,%d", r.id.c_str(),
-                 r.asset, r.escalaY, r.escalaXZ, r.clips[0], r.clips[1], r.clips[2], r.clips[3], r.clips[4]);
+        TraceLog(LOG_INFO, "CHAR: %s modelo=%d escala=%.3f largura=%.3f clipes=%d,%d,%d,%d,%d montado=%d", r.id.c_str(),
+                 r.asset, r.escalaY, r.escalaXZ, r.clips[0], r.clips[1], r.clips[2], r.clips[3], r.clips[4], r.clips[static_cast<int>(Clip::Montado)]);
         races_.push_back(std::move(r));
     }
     loaded_ = true;
@@ -260,6 +260,17 @@ void CharacterRenderer::resolveClips(RaceVisualState& r, const RaceAnimNames& n)
             if (*nomes[c] == a.anims[i].name && a.anims[i].boneCount == a.model.boneCount &&
                 a.anims[i].frameCount > 0) {
                 r.clips[c] = i;
+                break;
+            }
+        }
+    }
+    // [montarias] pose sentada (Quaternius UAL: Sitting_Idle_Loop; androide: Sitting)
+    for (const char* nome : {"Sitting_Idle_Loop", "Sitting", "Sit_Idle", "Sitting_Idle"}) {
+        if (r.clips[static_cast<int>(Clip::Montado)] >= 0) break;
+        for (int i = 0; i < a.animCount; ++i) {
+            if (std::string(a.anims[i].name) == nome && a.anims[i].boneCount == a.model.boneCount &&
+                a.anims[i].frameCount > 0) {
+                r.clips[static_cast<int>(Clip::Montado)] = i;
                 break;
             }
         }
@@ -446,6 +457,7 @@ int CharacterRenderer::resolveClip(const RaceVisualState& r, Clip c) const {
     case Clip::Atacar:
     case Clip::Dano:
     case Clip::Morrer:
+    case Clip::Montado:  // [montarias]
         if (idx(c) >= 0) return idx(c);
         return idx(Clip::Parado);
     default:
@@ -617,6 +629,8 @@ void CharacterRenderer::update(const Entity& e, float dt) {
 
     if (combate) {
         // Morte, golpe ou reação em andamento: fica com o clipe escolhido acima.
+    } else if (e.montaria.ativa()) {  // [montarias] sentado na sela
+        alvo = tem(Clip::Montado) ? Clip::Montado : Clip::Parado;
     } else if (!e.noChao) {
         if (!s.noAr) {
             alvo = temInicio ? Clip::PularInicio : Clip::Pular;
@@ -685,6 +699,8 @@ CharacterRenderer::PoseRequest CharacterRenderer::makePose(const RaceVisualState
     p.loopA = loops(s.clip);
     p.blend = s.blend;
     p.chute = s.chute;  // [golpes]
+    if (s.clip == Clip::Montado) p.montado = s.blend;  // [montarias]
+    else if (s.prevClip == Clip::Montado) p.montado = 1.0f - s.blend;
     p.chuteT = s.chuteT;
     if (s.chute && s.clip == Clip::Atacar) p.timeA = 0.0f;  // guarda parada durante o chute
     if (s.blend < 1.0f) {
@@ -731,6 +747,54 @@ void CharacterRenderer::samplePose(const ModelAnimation& anim, float time, bool 
 // giratório) para equilibrar. Cada segmento gira só no plano do movimento
 // (eixo fixo, sem torcer a perna), em torno da própria junta, levando junto
 // os ossos filhos.
+// [montarias] Pernas de quem monta: a pose sentada da cadeira deixa as coxas
+// na horizontal; aqui elas descem em diagonal, abertas para os lados do
+// lombo, e as canelas pendem quase na vertical até os estribos.
+void CharacterRenderer::applyStraddle(const ModelAsset& a, float peso) const {
+    const LegRig& l = a.perna;
+    const Model& m = a.model;
+    if (!l.ok() || !l.esquerdaOk() || poseA_.size() < static_cast<size_t>(m.boneCount) || peso <= 0.0f) return;
+    const Vector3 baixo{0.0f, -1.0f, 0.0f};
+    auto descende = [&](int b, int raiz) {
+        for (int k = b; k >= 0 && k < m.boneCount; k = m.bones[k].parent) {
+            if (k == raiz) return true;
+        }
+        return false;
+    };
+    auto pos = [&](int b) { return poseA_[static_cast<size_t>(b)].translation; };
+    auto girarEixo = [&](int raiz, const Vector3& eixo, float ang) {
+        if (std::fabs(ang) < 1e-5f) return;
+        const Quaternion q = QuaternionFromAxisAngle(eixo, ang);
+        const Vector3 pivo = pos(raiz);
+        for (int b = 0; b < m.boneCount; ++b) {
+            if (!descende(b, raiz)) continue;
+            Transform& t = poseA_[static_cast<size_t>(b)];
+            t.translation = Vector3Add(pivo, Vector3RotateByQuaternion(Vector3Subtract(t.translation, pivo), q));
+            t.rotation = QuaternionNormalize(QuaternionMultiply(q, t.rotation));
+        }
+    };
+    // Leva o segmento raiz->filho à direção dada (unitária), com o peso.
+    auto apontar = [&](int raiz, int filho, Vector3 alvo) {
+        const Vector3 d = Vector3Normalize(Vector3Subtract(pos(filho), pos(raiz)));
+        alvo = Vector3Normalize(alvo);
+        const Vector3 eixo = Vector3CrossProduct(d, alvo);
+        const float s = Vector3Length(eixo);
+        if (s < 1e-5f) return;
+        const float ang = std::atan2(s, Vector3DotProduct(d, alvo));
+        girarEixo(raiz, Vector3Scale(eixo, 1.0f / s), ang * peso);
+    };
+    const Vector3 f = l.frente;
+    for (int lado = 0; lado < 2; ++lado) {
+        const Vector3 fora = lado == 0 ? l.lado : Vector3Negate(l.lado);
+        const int coxa = lado == 0 ? l.coxa : l.coxaE;
+        const int canela = lado == 0 ? l.canela : l.canelaE;
+        const int pe = lado == 0 ? l.pe : l.peE;
+        // coxa: 35° para a frente e 38° para fora; canela: quase vertical, um pouco para trás e para fora
+        apontar(coxa, canela, Vector3Add(Vector3Add(Vector3Scale(baixo, 0.62f), Vector3Scale(f, 0.5f)), Vector3Scale(fora, 0.6f)));
+        apontar(canela, pe, Vector3Add(Vector3Add(baixo, Vector3Scale(f, -0.12f)), Vector3Scale(fora, 0.12f)));
+    }
+}
+
 void CharacterRenderer::applyKick(const ModelAsset& a, const PoseRequest& p) const {
     const LegRig& l = a.perna;
     const Model& m = a.model;
@@ -839,6 +903,7 @@ void CharacterRenderer::applyPose(const ModelAsset& a, const PoseRequest& p) con
     }
 
     if (p.chute) applyKick(a, p);  // [golpes]
+    if (p.montado > 0.0f) applyStraddle(a, p.montado);  // [montarias]
     if (p.postura >= 0 && p.posturaPeso > 0.0f) applyPosture(a, p);  // [armas]
 
     // Mesma conta de UpdateModelAnimationBones, sobre a pose misturada.
@@ -1317,6 +1382,24 @@ void CharacterRenderer::draw(const Entity& e) const {
     const float yaw = e.yaw + giroChute(*r, s);  // [golpes] giro do chute giratório
     drawModel(*r, makePose(*r, s), pos, yaw, &e.vestes);
     if (s.armaModelo >= 0) drawWeapon(e, *r, s, pos, yaw);  // [armas] usa a pose que acabou de ser aplicada
+}
+
+float CharacterRenderer::mountedHipHeight(const Entity& e) const {
+    const RaceVisualState* r = visualFor(e);
+    if (!r || r->asset < 0) return 0.9f;
+    if (auto it = quadrilMontado_.find(r->id); it != quadrilMontado_.end()) return it->second;
+    const ModelAsset& a = assets_[static_cast<size_t>(r->asset)];
+    float h = 0.5f * r->def.corpo.altura;
+    const int clip = r->clips[static_cast<int>(Clip::Montado)];
+    if (clip >= 0 && a.perna.bacia >= 0) {
+        PoseRequest p;
+        p.animA = clip;
+        applyPose(a, p);
+        const Matrix T = bodyTransform(*r, a, Vector3{0, 0, 0}, 0.0f);
+        h = Vector3Transform(poseA_[static_cast<size_t>(a.perna.bacia)].translation, T).y;
+    }
+    quadrilMontado_[r->id] = h;
+    return h;
 }
 
 void CharacterRenderer::drawPreview(const std::string& racaId, Vector3 pos, float yaw,

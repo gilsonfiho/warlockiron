@@ -49,6 +49,7 @@ Game::~Game() {
     audio_.unload();         // [audio]
     shutdownInterface();     // [interface]
     characters_.unload();    // [jogabilidade]
+    montariasFx_.unload();   // [montarias]
     arcano_.unload();        // [arcano]
     cityRenderer_.unload();  // [cidade]
     env_.unload();           // [cidade]
@@ -124,17 +125,18 @@ void Game::update(float dt) {
         // [golpes] direito = golpe forte (chute; no ar, voadora). O clique fica
         // guardado um instante para emendar combos sem esperar a recarga exata.
         if (!p->combate.vivo) in = MoveInput{};
-        else if (controla && (playerInput_.attackPressed() || playerInput_.heavyPressed())) {
+        else if (controla && !p->montaria.ativa() && (playerInput_.attackPressed() || playerInput_.heavyPressed())) {
             golpePedido_ = true;
             golpeEntrada_ = playerInput_.heavyPressed() ? AttackInput::Forte : AttackInput::Leve;
             golpeBuffer_ = world_.data() ? world_.data()->combate.golpesRegras.bufferEntrada : 0.3f;
         }
         // [habilidades] teclas 1 a 4
-        if (p->combate.vivo && controla) {
+        if (p->combate.vivo && controla && !p->montaria.ativa()) {
             for (int k = 0; k < 4; ++k) {
                 if (IsKeyPressed(KEY_ONE + k)) habilidadePedida_ = k;
             }
         }
+        updateMontarias(dt, controla, &in);  // [montarias] H monta/desmonta, N troca; sem golpes montado
         if (debugWalk_ && jogando) {
             in.direcao = directionFromYaw(camera_.yaw());
             in.correr = std::fmod(elapsed_, 4.0f) > 1.5f;
@@ -146,7 +148,10 @@ void Game::update(float dt) {
     }
     if (!flow_.simulationPaused()) {
         for (const Entity& e : world_.entities()) {
-            if (dentroDoRaio(e)) characters_.update(e, dt);  // [npcs] culling por distância
+            if (dentroDoRaio(e)) {
+                characters_.update(e, dt);  // [npcs] culling por distância
+                montariasFx_.update(e, dt);  // [montarias]
+            }
         }
         combatFx_.update(dt);             // [combate] números de dano e flashes
         habilidadeFx_.update(dt, world_, data_.habilidades);  // [habilidades]
@@ -207,7 +212,7 @@ void Game::fixedUpdate(float dt) {
     if (conduzindo_.active()) {
         alvoInteracao_ = kInvalidEntity;
         alvoChao_ = 0;
-    } else if (jogador && jogador->combate.vivo && !conversa_.active() && traffic_.defs()) {
+    } else if (jogador && jogador->combate.vivo && !jogador->montaria.ativa() && !conversa_.active() && traffic_.defs()) {  // [montarias] montado não entra em veículo
         if (const Vehicle* v = traffic_.nearest(jogador->pos, traffic_.defs()->alcanceEntrar())) alvoVeiculo_ = v->id;
     }
 }
@@ -221,6 +226,9 @@ void Game::readDebugEnv() {
         debugWalk_ = true;
         debugJump_ = std::string(walk) == "2";  // 2 = anda e pula
     }
+    if (const char* m = std::getenv("WARLOCK_DEBUG_MONTARIA")) debugMontaria_ = m;  // [montarias]
+    if (const char* a = std::getenv("WARLOCK_DEBUG_VOO")) debugVoo_ = static_cast<float>(std::atof(a));
+    debugLineup_ = std::getenv("WARLOCK_DEBUG_MONTARIAS") != nullptr;
 }
 
 void Game::loadContent() {
@@ -235,6 +243,8 @@ void Game::loadContent() {
     // [cidade] iluminação compartilhada pela cidade e pelos personagens
     env_.load(data_.cidade.mundo.ambiente);
     characters_.setShader(env_.litShader());
+    montariasFx_.load(assetsDir_, data_.montarias);  // [montarias]
+    montariasFx_.setShader(env_.litShader());
     rlSetClipPlanes(0.1, 2000.0);
     // [npcs] banco de NPCs e diálogos
     std::string err;
@@ -332,8 +342,11 @@ void Game::drawCityScene() {
     arcano_.drawSolid(cam, env_, elapsed_);   // [arcano]
     env_.setEmissive(0.0f);
     for (const Entity& e : world_.entities()) {
-        if (dentroDoRaio(e) && !e.pilotando) characters_.draw(e);  // [npcs] culling por distância
+        if (!dentroDoRaio(e) || e.pilotando) continue;  // [npcs] culling por distância; [pilotar] no veículo
+        if (e.montaria.ativa()) drawMounted(e);  // [montarias] montaria + cavaleiro na sela
+        else characters_.draw(e);
     }
+    drawMountLineup();  // [montarias] WARLOCK_DEBUG_MONTARIAS (prints)
     trafficFx_.draw(cam, traffic_, cityRenderer_, env_, elapsed_);  // [veiculos]
     drawGroundLoot();  // [chao]
     if (flow_.inGame()) habilidadeFx_.draw(world_, data_.habilidades, elapsed_);  // [habilidades]

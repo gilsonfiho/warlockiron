@@ -32,6 +32,8 @@ public:
     void setShader(Shader shader);           // aplica a todos os materiais (iluminação da cidade)
     void update(const Entity& e, float dt);  // avança a animação da entidade (estado guardado por EntityId)
     void draw(const Entity& e) const;        // desenha na pose atual
+    // [montarias] Altura do quadril (m, acima dos pés) na pose sentada da raça.
+    float mountedHipHeight(const Entity& e) const;
     void drawPreview(const std::string& racaId, Vector3 pos, float yaw, float time) const;  // tela de criação
 
     // [mobs] Mob com Entity::mobId usa o visual de mobs.json (modelo, animações,
@@ -51,7 +53,7 @@ public:
 private:
     // [golpes] Atacar2: segundo soco do combo (cruzado, ou jab se o atacar já for o cruzado).
     // [armas] ArmaGolpe: clipe de golpe da arma empunhada (Entity::empunhada.golpe).
-    enum class Clip { Parado, Andar, Correr, PularInicio, Pular, Atacar, Dano, Morrer, Atacar2, ArmaGolpe, Count };
+    enum class Clip { Parado, Andar, Correr, PularInicio, Pular, Atacar, Dano, Morrer, Atacar2, ArmaGolpe, Montado, Count };
 
     // [armas] Ossos de uma mão (pegada da arma) e do braço (postura sobreposta).
     struct HandRig {
@@ -120,7 +122,7 @@ private:
         std::string id;
         RaceDef def;  // cópia: usada para normalizar variantes de modelo
         int asset = -1;  // índice em assets_, -1 = procedural
-        int clips[static_cast<int>(Clip::Count)] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+        int clips[static_cast<int>(Clip::Count)] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
         float escalaY = 1.0f;
         float escalaXZ = 1.0f;
         float offsetY = 0.0f;  // eleva o modelo para os pés ficarem em y = 0
@@ -172,6 +174,7 @@ private:
         float posturaT = 0.0f;
         float posturaPeso = 0.0f;  // 0 = sem postura, 1 = braço todo da postura
         int mao = 0;
+        float montado = 0.0f;      // [montarias] peso das pernas abertas na sela
     };
 
     // [armas] Rastro da lâmina: pares base/ponta em coordenadas do mundo.
@@ -196,7 +199,8 @@ private:
     PoseRequest makePose(const RaceVisualState& r, const AnimState& s) const;
     void applyPose(const ModelAsset& a, const PoseRequest& p) const;
     void samplePose(const ModelAnimation& anim, float time, bool loop, std::vector<Transform>& out) const;
-    void applyKick(const ModelAsset& a, const PoseRequest& p) const;  // [golpes] perna sobre poseA_
+    void applyKick(const ModelAsset& a, const PoseRequest& p) const;
+    void applyStraddle(const ModelAsset& a, float peso) const;  // [montarias] pernas na sela  // [golpes] perna sobre poseA_
     float giroChute(const RaceVisualState& r, const AnimState& s) const;  // [golpes] rad extras de yaw
     // [armas]
     int clipIndex(const RaceVisualState& r, const AnimState& s, Clip c) const;
@@ -225,6 +229,7 @@ private:
     std::unordered_map<EntityId, AnimState> states_;
     Shader sceneShader_{};
     bool hasSceneShader_ = false;
+    mutable std::map<std::string, float> quadrilMontado_;  // [montarias] cache por visual
     Shader holoShader_{};
     int holoTimeLoc_ = -1;
     bool loaded_ = false;

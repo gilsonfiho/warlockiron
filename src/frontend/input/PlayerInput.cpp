@@ -18,6 +18,8 @@ MoveInput PlayerInput::poll(float cameraYaw) const {
     if (down(k.esquerda, k.esquerdaAlt)) direita -= 1.0f;
     bool correr = down(k.correr, k.correrAlt);
     bool pular = IsKeyPressed(k.pular);
+    bool subir = IsKeyDown(k.pular);                          // [montarias]
+    bool descer = down(k.descer, k.descerAlt);                // [montarias]
 
     if (IsGamepadAvailable(k.gamepad)) {
         const float gx = GetGamepadAxisMovement(k.gamepad, GAMEPAD_AXIS_LEFT_X);
@@ -29,14 +31,25 @@ MoveInput PlayerInput::poll(float cameraYaw) const {
         correr = correr || IsGamepadButtonDown(k.gamepad, k.padCorrer) ||
                  IsGamepadButtonDown(k.gamepad, k.padCorrerAlt);
         pular = pular || IsGamepadButtonPressed(k.gamepad, k.padPular);
+        subir = subir || IsGamepadButtonDown(k.gamepad, k.padPular);
+        descer = descer || IsGamepadButtonDown(k.gamepad, k.padDescer);
     }
 
     MoveInput in;
     in.direcao = cameraRelativeMove(cameraYaw, frente, direita);
     in.correr = correr;
     in.pular = pular;
+    in.subir = subir;
+    in.descer = descer;
     return in;
 }
+
+// [montarias] H monta/desmonta; N troca a montaria escolhida.
+bool PlayerInput::mountPressed() const {
+    return IsKeyPressed(keys_.montar) ||
+           (IsGamepadAvailable(keys_.gamepad) && IsGamepadButtonPressed(keys_.gamepad, keys_.padMontar));
+}
+bool PlayerInput::nextMountPressed() const { return IsKeyPressed(keys_.trocarMontaria); }
 
 bool PlayerInput::attackPressed() const {
     if (IsMouseButtonPressed(keys_.atacar)) return true;

@@ -4,6 +4,7 @@
 
 ### Adicionado
 - Dirigir os veículos do tráfego (#38): F entra e sai, W/S acelera, freia e dá ré, A/D vira, Espaço freio de mão, H buzina. Câmera de perseguição, colisão com prédios, veículos e pedestres, motor com tom pela velocidade, porta, buzina e batida. Resposta de cada tipo em `conducao` no `veiculos.json`; a física (`ride/Ride`) é genérica para as montarias.
+- Montarias (#39): Cavalo Baio, Raptor de Sela, Corcel Cibernético, Hipogrifo Dourado (asas de penas procedurais) e Dragão Rubro em `assets/data/montarias.json`, liberadas por nível. H monta e desmonta, N troca a montaria; Shift galopa; nas voadoras Espaço sobe, Ctrl desce e solto paira. Cavaleiro sentado com as pernas na sela, câmera mais alta e afastada; sem golpes montado. Modelos CC0 com créditos em `assets/CREDITS.md`.
 - Nível e XP: curva em `assets/data/progressao.json` (nível máximo 30), XP por abate escalado pela diferença de nível, missões e descoberta de distritos, ganho racial automático, pontos de atributo, barra de XP, aviso de subida de nível e tela de personagem (C). Nível e XP no save (versão 2, compatível com saves antigos).
 - Inventário e itens: 19 itens em `assets/data/itens.json` (armas, armaduras, implantes, consumíveis e materiais, com equipamentos exclusivos por raça), mochila com pilhas, limite de peso, equipamento por slot com requisitos de raça, atributo e nível, bônus na ficha e créditos.
 - Tela de inventário (tecla I) com mouse e teclado, tooltip do item e kit inicial por raça.

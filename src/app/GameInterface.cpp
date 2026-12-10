@@ -145,6 +145,7 @@ void Game::enterCreation() {
 
 void Game::startNewGame(const std::string& nome, const std::string& raca) {
     characters_.setShader(env_.litShader());
+    montariasFx_.setShader(env_.litShader());  // [montarias]
     buildWorld(data_.cidade.mundo.seed);
     const Vec3 spawn = city_.spawnPoint();
     // Começa olhando para a rua mais próxima (não para a parede).
@@ -184,6 +185,7 @@ bool Game::continueGame() {
         return false;
     }
     characters_.setShader(env_.litShader());
+    montariasFx_.setShader(env_.litShader());  // [montarias]
     buildWorld(s->seedMundo);  // mesmo seed = mesma cidade
     applySave(world_, *s, &data_.faccoes);
     if (Entity* p = world_.player()) spawnPlayer(p->nome, p->racaId, p->pos, p->yaw);
@@ -262,6 +264,7 @@ void Game::handleEscape() {
         break;
     case Screen::CriacaoPersonagem:
         characters_.setShader(env_.litShader());
+        montariasFx_.setShader(env_.litShader());  // [montarias]
         flow_.handle(FlowEvent::Voltar);
         sons_.back();
         enterMainMenu();
