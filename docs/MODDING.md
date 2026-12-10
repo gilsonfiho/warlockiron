@@ -4,7 +4,7 @@ Tudo o que é ajustável no WarlockIron fica em JSON dentro de `assets/data`. Es
 
 ## Save e configurações
 
-- Save: `%APPDATA%\WarlockIron\save.json` no Windows (`$XDG_DATA_HOME/warlockiron` ou `~/.local/share/warlockiron` no Linux). Se a pasta não puder ser criada, usa `saves/` ao lado do executável.
+- Save: `%APPDATA%\WarlockIron\save.json` no Windows (`$XDG_DATA_HOME/warlockiron` ou `~/.local/share/warlockiron` no Linux, `~/Library/Application Support/WarlockIron` no macOS). Se a pasta não puder ser criada, usa `saves/` ao lado do executável.
 - Configurações (volume, sensibilidade do mouse, tela cheia, mostrar FPS): `config.json` na mesma pasta, gravado ao sair das Opções.
 - O save guarda seed da cidade, posição, raça, nome, vida, energia, distrito e flags de diálogo. O jogo salva ao escolher "Salvar jogo", ao voltar ao menu e ao fechar.
 

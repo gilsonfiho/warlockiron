@@ -2,6 +2,12 @@
 
 ## [Não lançado]
 
+### Adicionado
+- Build para macOS Apple Silicon (arm64) (#55): preset `macos`, job `macos-14` no CI (compila, confere `arm64` e frameworks, roda os testes) e zip `WarlockIron-x.y.z-macos-arm64.zip` com `WarlockIron.app`, publicado como artefato do CI e anexado à release. Sem assinatura nem notarização: veja o README para abrir pelo Gatekeeper. `tools/build-macos.sh` faz tudo localmente.
+
+### Alterado
+- No macOS o save e as opções ficam em `~/Library/Application Support/WarlockIron`; o jogo também procura `assets/` em `Contents/Resources` do bundle.
+
 ## [0.2.1] - 2026-12-10
 
 Correções e lore depois da 0.2.0.

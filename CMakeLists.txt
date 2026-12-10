@@ -66,7 +66,11 @@ if(MSVC)
 elseif(WIN32)
     target_link_options(warlockiron PRIVATE -static -static-libgcc -static-libstdc++
         $<$<NOT:$<CONFIG:Debug>>:-mwindows>)
-elseif(UNIX AND NOT APPLE)
+elseif(APPLE)
+    # A raylib já traz estes frameworks; listados aqui para deixar explícito.
+    target_link_libraries(warlockiron PRIVATE
+        "-framework Cocoa" "-framework OpenGL" "-framework IOKit" "-framework CoreVideo")
+elseif(UNIX)
     target_link_options(warlockiron PRIVATE -static-libgcc -static-libstdc++)
 endif()
 
@@ -92,14 +96,28 @@ endif()
 # ---------------------------------------------------------------------------
 # Só o componente "jogo" entra no zip: as regras de install da raylib
 # (include/, lib/, cmake/, pkgconfig) ficam de fora.
-install(TARGETS warlockiron RUNTIME DESTINATION . COMPONENT jogo)
-install(DIRECTORY assets DESTINATION . COMPONENT jogo)
+if(APPLE)
+    # Bundle WarlockIron.app: executável em Contents/MacOS e assets em
+    # Contents/Resources (o jogo procura ../Resources/assets).
+    set(WARLOCK_APP_BUNDLE WarlockIron.app)
+    configure_file(cmake/Info.plist.in
+        ${CMAKE_CURRENT_BINARY_DIR}/generated/Info.plist @ONLY)
+    install(TARGETS warlockiron RUNTIME DESTINATION ${WARLOCK_APP_BUNDLE}/Contents/MacOS COMPONENT jogo)
+    install(DIRECTORY assets DESTINATION ${WARLOCK_APP_BUNDLE}/Contents/Resources COMPONENT jogo)
+    install(FILES ${CMAKE_CURRENT_BINARY_DIR}/generated/Info.plist
+        DESTINATION ${WARLOCK_APP_BUNDLE}/Contents COMPONENT jogo)
+else()
+    install(TARGETS warlockiron RUNTIME DESTINATION . COMPONENT jogo)
+    install(DIRECTORY assets DESTINATION . COMPONENT jogo)
+endif()
 install(FILES README.md DESTINATION . COMPONENT jogo)
 set(CPACK_GENERATOR ZIP)
 set(CPACK_PACKAGE_NAME "WarlockIron")
 set(CPACK_PACKAGE_VERSION ${PROJECT_VERSION})
 if(WIN32)
     set(CPACK_SYSTEM_NAME "windows-x64")
+elseif(APPLE)
+    set(CPACK_SYSTEM_NAME "macos-arm64")
 else()
     set(CPACK_SYSTEM_NAME "linux-x64")
 endif()

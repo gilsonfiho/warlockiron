@@ -6,6 +6,7 @@ namespace warlock {
 
 // Onde ficam o save e as opções do jogador:
 //   Windows: %APPDATA%/WarlockIron
+//   macOS:   ~/Library/Application Support/WarlockIron
 //   Linux:   $XDG_DATA_HOME/warlockiron ou ~/.local/share/warlockiron
 // Se a pasta do usuário não existir ou não puder ser criada, o jogo usa
 // <pasta do executável>/saves (passada como `fallback`).

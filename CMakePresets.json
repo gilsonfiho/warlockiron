@@ -17,15 +17,29 @@
       "binaryDir": "${sourceDir}/build/linux",
       "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" },
       "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" }
+    },
+    {
+      "name": "macos",
+      "displayName": "macOS Apple Silicon arm64 (Unix Makefiles, Release)",
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/macos",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_OSX_ARCHITECTURES": "arm64",
+        "CMAKE_OSX_DEPLOYMENT_TARGET": "12.0"
+      },
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Darwin" }
     }
   ],
   "buildPresets": [
     { "name": "windows-release", "configurePreset": "windows", "configuration": "Release" },
     { "name": "windows-debug", "configurePreset": "windows", "configuration": "Debug" },
-    { "name": "linux-release", "configurePreset": "linux" }
+    { "name": "linux-release", "configurePreset": "linux" },
+    { "name": "macos-release", "configurePreset": "macos" }
   ],
   "testPresets": [
     { "name": "windows-release", "configurePreset": "windows", "configuration": "Release", "output": { "outputOnFailure": true } },
-    { "name": "linux-release", "configurePreset": "linux", "output": { "outputOnFailure": true } }
+    { "name": "linux-release", "configurePreset": "linux", "output": { "outputOnFailure": true } },
+    { "name": "macos-release", "configurePreset": "macos", "output": { "outputOnFailure": true } }
   ]
 }
