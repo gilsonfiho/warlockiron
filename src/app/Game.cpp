@@ -128,6 +128,12 @@ void Game::update(float dt) {
             golpeEntrada_ = playerInput_.heavyPressed() ? AttackInput::Forte : AttackInput::Leve;
             golpeBuffer_ = world_.data() ? world_.data()->combate.golpesRegras.bufferEntrada : 0.3f;
         }
+        // [habilidades] teclas 1 a 4
+        if (p->combate.vivo && controla) {
+            for (int k = 0; k < 4; ++k) {
+                if (IsKeyPressed(KEY_ONE + k)) habilidadePedida_ = k;
+            }
+        }
         if (debugWalk_ && jogando) {
             in.direcao = directionFromYaw(camera_.yaw());
             in.correr = std::fmod(elapsed_, 4.0f) > 1.5f;
@@ -142,6 +148,7 @@ void Game::update(float dt) {
             if (dentroDoRaio(e)) characters_.update(e, dt);  // [npcs] culling por distância
         }
         combatFx_.update(dt);             // [combate] números de dano e flashes
+        habilidadeFx_.update(dt, world_, data_.habilidades);  // [habilidades]
         env_.update(dt, activeCamera());  // [cidade] chuva em volta da câmera
         updateArcano(dt);                 // [arcano]
     }
@@ -163,6 +170,22 @@ void Game::fixedUpdate(float dt) {
         golpeBuffer_ -= dt;
         if (golpeou || golpeBuffer_ <= 0.0f) golpePedido_ = false;  // [golpes] buffer de entrada
     }
+    // [habilidades] tecla pedida, recargas, bônus e passivas
+    if (habilidadePedida_ >= 0) {
+        if (const Entity* p = world_.player()) {
+            const float mira = camera_.yaw();
+            const AbilityResult r = habilidades_.useSlot(world_, combat_, p->id, habilidadePedida_, &mira);
+            if (r == AbilityResult::Ok) audioSwing(p->id);  // [audio]
+            else if (r == AbilityResult::SemEnergia) combatFx_.pushNotice(p->pos, "Sem energia", {});
+            else if (r == AbilityResult::Bloqueada) {
+                const auto ativas = data_.habilidades.actives(p->racaId);
+                const auto* a = ativas[static_cast<size_t>(habilidadePedida_)];
+                combatFx_.pushNotice(p->pos, a->nome, {"Libera no nível " + std::to_string(a->nivel)});
+            }
+        }
+        habilidadePedida_ = -1;
+    }
+    habilidades_.update(world_, dt);
     combat_.update(world_, dt);
     world_.update(dt);  // [jogabilidade]
     handleCombatEvents();  // [combate]
@@ -271,6 +294,8 @@ void Game::buildWorld(uint64_t seed) {
     combat_.takeEvents();
     combat_.setRespawnPoint(c, 0.0f);
     combatFx_.reset();
+    habilidadeFx_.reset();  // [habilidades]
+    habilidadePedida_ = -1;
     golpePedido_ = false;
     chao_.clear();  // [chao]
     chao_.reseed(world_.seed() ^ 0x43484Fu);
@@ -295,6 +320,7 @@ void Game::drawCityScene() {
         if (dentroDoRaio(e)) characters_.draw(e);  // [npcs] culling por distância
     }
     drawGroundLoot();  // [chao]
+    if (flow_.inGame()) habilidadeFx_.draw(world_, data_.habilidades, elapsed_);  // [habilidades]
     arcano_.drawGlow(cam, env_, elapsed_);    // [arcano] runas, glifos, portais, partículas
     if (showColliders_) cityRenderer_.drawColliders(cam);
     env_.drawRain(cam);
@@ -444,7 +470,10 @@ void Game::debugCombat() {
         camera_.setYawPitch(p->yaw + 0.5f, 0.28f);
         return;
     }
-    if (p->combate.vivo && std::fmod(elapsed_, 0.75f) < GetFrameTime()) {
+    // [habilidades] WARLOCK_DEBUG_HABILIDADE=N usa a tecla N a cada 2 s.
+    static const char* hab = std::getenv("WARLOCK_DEBUG_HABILIDADE");
+    if (hab && p->combate.vivo && std::fmod(elapsed_, 2.0f) < GetFrameTime()) habilidadePedida_ = std::atoi(hab) - 1;
+    if (!hab && p->combate.vivo && std::fmod(elapsed_, 0.75f) < GetFrameTime()) {
         golpePedido_ = true;
         golpeBuffer_ = 0.3f;
         // [golpes] WARLOCK_DEBUG_GOLPES=chute só chuta; =1 repete murro, murro, chute (giratório).

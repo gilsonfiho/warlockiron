@@ -1,5 +1,5 @@
 {
-  "// nota": "Regras de nível e XP (issue #18). curva: XP para ir do nível n ao n+1 = base * n^expoente, arredondado para múltiplo de 'arredondar'. por_nivel: ganho a cada nível acima do 1. crescimento_racial: a cada 'a_cada_niveis' níveis a raça ganha +1 no próximo atributo do seu ciclo (automático). xp: fontes de XP; abate escala pela diferença de nível (mob - jogador). desbloqueios: o que o nível libera (habilidades vêm da issue de habilidades; aqui ficam só id e nome).",
+  "// nota": "Regras de nível e XP (issue #18). curva: XP para ir do nível n ao n+1 = base * n^expoente, arredondado para múltiplo de 'arredondar'. por_nivel: ganho a cada nível acima do 1. crescimento_racial: a cada 'a_cada_niveis' níveis a raça ganha +1 no próximo atributo do seu ciclo (automático). xp: fontes de XP; abate escala pela diferença de nível (mob - jogador). desbloqueios: títulos que o nível libera (as habilidades de cada raça e o nível delas ficam em habilidades.json).",
   "nivel_maximo": 30,
   "curva": { "base": 150, "expoente": 1.5, "arredondar": 10 },
   "por_nivel": { "vida": 8, "energia": 5, "pontos_atributo": 1 },
@@ -35,16 +35,11 @@
     }
   },
   "desbloqueios": [
-    { "nivel": 2, "tipo": "habilidade", "id": "golpe_carregado", "nome": "Golpe Carregado" },
-    { "nivel": 4, "tipo": "habilidade", "id": "esquiva_neon", "nome": "Esquiva Neon" },
-    { "nivel": 6, "tipo": "habilidade", "id": "escudo_runico", "nome": "Escudo Rúnico" },
-    { "nivel": 8, "tipo": "habilidade", "id": "pulso_arcano", "nome": "Pulso Arcano" },
-    { "nivel": 10, "tipo": "habilidade", "id": "sobrecarga", "nome": "Sobrecarga" },
-    { "nivel": 12, "tipo": "habilidade", "id": "drone_auxiliar", "nome": "Drone Auxiliar" },
-    { "nivel": 15, "tipo": "habilidade", "id": "assinatura_racial", "nome": "Assinatura Racial" },
-    { "nivel": 18, "tipo": "habilidade", "id": "tempestade_de_dados", "nome": "Tempestade de Dados" },
-    { "nivel": 20, "tipo": "habilidade", "id": "forma_desperta", "nome": "Forma Desperta" },
-    { "nivel": 25, "tipo": "habilidade", "id": "colapso_runico", "nome": "Colapso Rúnico" },
+    { "nivel": 5, "tipo": "titulo", "id": "rosto_conhecido", "nome": "Rosto Conhecido nas Ruas" },
+    { "nivel": 10, "tipo": "titulo", "id": "veterano_neon", "nome": "Veterano Neon" },
+    { "nivel": 15, "tipo": "titulo", "id": "cacador_sucata", "nome": "Caçador de Sucata" },
+    { "nivel": 20, "tipo": "titulo", "id": "lamina_distrito", "nome": "Lâmina do Distrito" },
+    { "nivel": 25, "tipo": "titulo", "id": "arconte_cromo", "nome": "Arconte de Cromo" },
     { "nivel": 30, "tipo": "titulo", "id": "lenda_de_ferro", "nome": "Lenda de Ferro" }
   ],
   "viabilidade": {

@@ -134,6 +134,7 @@ void Hud::draw(const Fonts& fonts, const Info& in) const {
     const float H = screenH();
     drawBars(fonts, in);
     drawDistrict(fonts, in);
+    drawAbilities(fonts, in);  // [habilidades]
 
     // Minimapa no canto superior direito.
     const float lado = 230 * s;
@@ -173,7 +174,7 @@ void Hud::draw(const Fonts& fonts, const Info& in) const {
         DrawRectangleGradientH(0, static_cast<int>(y - 12 * s), static_cast<int>(W * 0.7f), static_cast<int>(44 * s),
                                withAlpha(cor::Fundo, 0.6f * ajudaA), withAlpha(cor::Fundo, 0.0f));
         const char* pares[][2] = {{"WASD", "mover"}, {"Shift", "correr"}, {"Espaço", "pular"},
-                                  {"Clique", in.golpeLeve.c_str()}, {"Direito", in.golpeForte.c_str()},
+                                  {"Clique", in.golpeLeve.c_str()}, {"Direito", in.golpeForte.c_str()}, {"1-4", "habilidades"},
                                   {"E", "interagir"}, {"I", "inventário"}, {"C", "personagem"}, {"Alt", "soltar cursor"},
                                   {"Esc", "pausa"}, {"F3", "FPS"}};
         for (const auto& p : pares) x += keyHint(fonts.texto, p[0], p[1], Vector2{x, y}, t, ajudaA) + 20 * s;
@@ -188,6 +189,70 @@ void Hud::draw(const Fonts& fonts, const Info& in) const {
         const int fps = GetFPS();
         const Color c = fps >= 55 ? cor::Ok : (fps >= 30 ? cor::Ambar : cor::Erro);
         text(fonts.negrito, buf, Vector2{W - m.x - 32 * s, y}, t, c);
+    }
+}
+
+// [habilidades] Barra no rodapé, acima da barra de XP: um quadro por tecla,
+// com varredura escura da recarga, segundos restantes e brilho do bônus ativo.
+void Hud::drawAbilities(const Fonts& fonts, const Info& in) const {
+    if (in.habilidades.empty()) return;
+    const float s = uiScale();
+    const float W = screenW();
+    const float H = screenH();
+    const int n = std::max(4, static_cast<int>(in.habilidades.size()));
+    const float lado = 62 * s;
+    const float gap = 12 * s;
+    const float total = n * lado + (n - 1) * gap;
+    const float x0 = W * 0.5f - total * 0.5f;
+    const float y = H - 180 * s;
+    if (!in.passiva.empty()) {
+        const std::string t = "Passiva: " + in.passiva;
+        const Vector2 m = measure(fonts.texto, t, 16 * s);
+        text(fonts.texto, t, Vector2{W * 0.5f - m.x * 0.5f, y - 24 * s}, 16 * s, withAlpha(in.corPassiva, 0.9f));
+    }
+    for (int i = 0; i < n; ++i) {
+        const Rectangle r{x0 + i * (lado + gap), y, lado, lado};
+        const bool tem = i < static_cast<int>(in.habilidades.size());
+        fillChamfer(r, 8 * s, withAlpha(cor::Painel, tem ? 0.88f : 0.45f));
+        const char tecla[2] = {static_cast<char>('1' + i), 0};
+        if (!tem) {
+            strokeChamfer(r, 8 * s, 1.0f * s, withAlpha(cor::TextoFraco, 0.35f));
+            text(fonts.negrito, tecla, Vector2{r.x + 6 * s, r.y + 3 * s}, 15 * s, withAlpha(cor::TextoFraco, 0.5f));
+            continue;
+        }
+        const Info::Habilidade& h = in.habilidades[static_cast<size_t>(i)];
+        const Color c = h.bloqueada ? cor::TextoFraco : h.cor;
+        // Losango com a cor da habilidade no centro.
+        const Vector2 m{r.x + lado * 0.5f, r.y + lado * 0.52f};
+        const float d = lado * 0.26f;
+        const Vector2 lz[4] = {{m.x, m.y - d}, {m.x + d, m.y}, {m.x, m.y + d}, {m.x - d, m.y}};
+        fillConvex(lz, 4, withAlpha(c, h.bloqueada ? 0.25f : (h.semEnergia ? 0.45f : 0.85f)));
+        if (h.ativa > 0.0f) {
+            const float pulso = 0.6f + 0.4f * std::sin(tempo_ * 8.0f);
+            strokeChamfer(Rectangle{r.x - 3 * s, r.y - 3 * s, r.width + 6 * s, r.height + 6 * s}, 10 * s, 2.5f * s,
+                          withAlpha(h.cor, pulso));
+        }
+        if (h.recarga > 0.0f) {  // varredura de baixo para cima
+            const float f = clamp01(h.recarga / std::max(0.01f, h.recargaTotal));
+            DrawRectangleRec(Rectangle{r.x, r.y + r.height * (1.0f - f), r.width, r.height * f}, withAlpha(cor::Fundo, 0.7f));
+            char buf[16];
+            std::snprintf(buf, sizeof(buf), h.recarga >= 1.0f ? "%.0f" : "%.1f", h.recarga);
+            textCentered(fonts.negrito, buf, m.x, m.y - 12 * s, 24 * s, cor::Texto);
+        }
+        if (h.bloqueada) {
+            const std::string t = "Nv " + std::to_string(h.nivel);
+            textCentered(fonts.negrito, t, m.x, m.y - 10 * s, 18 * s, cor::Texto);
+        }
+        strokeChamfer(r, 8 * s, 1.4f * s, withAlpha(c, 0.85f));
+        text(fonts.negrito, tecla, Vector2{r.x + 6 * s, r.y + 3 * s}, 15 * s, cor::Texto);
+        // Nome embaixo, cortado para caber.
+        std::string nome = h.nome;
+        while (nome.size() > 4 && measure(fonts.texto, nome, 13 * s).x > lado + gap * 0.5f) {
+            size_t k = nome.size() - 1;  // apaga o último caractere UTF-8 inteiro
+            while (k > 0 && (static_cast<unsigned char>(nome[k]) & 0xC0) == 0x80) --k;
+            nome.erase(k);
+        }
+        textCentered(fonts.texto, nome, m.x, r.y + r.height + 4 * s, 13 * s, withAlpha(cor::Texto, h.bloqueada ? 0.5f : 0.9f));
     }
 }
 

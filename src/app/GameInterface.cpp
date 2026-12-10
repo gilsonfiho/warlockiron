@@ -471,6 +471,28 @@ ui::Hud::Info Game::hudInfo() const {
     } else if (alvoInteracao_ != kInvalidEntity && !conversa_.active()) {
         if (const Entity* n = world_.get(alvoInteracao_)) in.prompt = "Falar com " + n->nome;
     }
+    // [habilidades] barra (teclas 1 a 4) e passiva
+    for (const AbilityDef* a : data_.habilidades.forRace(p->racaId)) {
+        const Color c{a->cor[0], a->cor[1], a->cor[2], 255};
+        if (a->tipo == AbilityKind::Passiva) {
+            if (a->nivel <= p->progresso.nivel) {
+                in.passiva += (in.passiva.empty() ? "" : ", ") + a->nome;
+                in.corPassiva = c;
+            }
+            continue;
+        }
+        if (static_cast<int>(in.habilidades.size()) >= data_.habilidades.regras().teclas) continue;
+        ui::Hud::Info::Habilidade h;
+        h.nome = a->nome;
+        h.cor = c;
+        h.nivel = a->nivel;
+        h.bloqueada = p->progresso.nivel < a->nivel;
+        h.recarga = AbilitySystem::cooldown(*p, a->id);
+        h.recargaTotal = a->recarga;
+        h.semEnergia = p->stats.energia < a->custo;
+        if (a->efeito.duracao > 0.0f) h.ativa = AbilitySystem::buffLeft(*p, a->id) / a->efeito.duracao;
+        in.habilidades.push_back(std::move(h));
+    }
     in.mostrarFps = settings_.mostrarFps;
     in.minimapa = !hud_.minimap().empty();
     in.px = p->pos.x;

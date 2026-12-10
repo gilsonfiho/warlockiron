@@ -20,7 +20,11 @@
 
 - Saque no chão (#19): o que os mobs derrubam cai em volta do corpo com facho e anel na cor da raridade (armas aparecem deitadas, o resto como cristal); E pega o item mais perto e manda para a mochila, o que não couber fica no chão. Some depois de 3 minutos (`raio_coleta` e `duracao_chao` em `itens.json`).
 
+- Habilidades por raça (#21): 28 habilidades em `assets/data/habilidades.json` (uma passiva e três ativas por raça, liberadas nos níveis 1, 3 e 6), como Rajada Rúnica do elfo, Armadura Reforçada do anão, Investida do orc, Análise de Alvo do androide, Blindagem do robô, Fase de Luz da IA holográfica e Adaptação humana (+15% de XP). Barra no rodapé com as teclas 1 a 4, recarga e bônus ativo visíveis, e efeitos simples (anel de área, leque de cone, aura, bolha de invulnerabilidade e marca no alvo).
+- A subida de nível avisa as habilidades liberadas e a tela de personagem lista as da raça. Os desbloqueios de `progressao.json` viraram títulos.
+
 ### Corrigido
+- O jogo podia fechar ao carregar os personagens (leitura fora da lista de animações em `CharacterRenderer::resolveClips`).
 - Equipar uma arma ou armadura não mudava nada no jogo: o dano e a defesa do item eram ignorados no combate e a arma não aparecia. Agora a arma equipada define dano, alcance e golpes, a defesa reduz o dano recebido e a arma aparece na mão.
 - Inventário: o clique direito descartava o item (que sumia em vez de ser equipado); agora clique esquerdo ou direito equipa/usa o item sob o mouse, mesmo sem mover o mouse antes, e descartar fica só no X/Delete.
 - Elfo, anão e orc agora entram no jogo iguais à prévia da criação: cabelo, orelhas, barba, presas, tiara e avental sumiam porque a raylib lia uma cor de vértice transparente nessas peças.

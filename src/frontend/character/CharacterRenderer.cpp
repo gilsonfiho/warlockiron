@@ -236,7 +236,9 @@ void CharacterRenderer::resolveClips(RaceVisualState& r, const RaceAnimNames& n)
     const std::string* segundo = n.atacar == kCruzado ? &kJab : &kCruzado;
     const std::string* nomes[] = {&n.parado, &n.andar, &n.correr, &n.pularInicio, &n.pular,
                                   &n.atacar, &n.dano, &n.morrer, segundo};
-    for (int c = 0; c < static_cast<int>(Clip::Count); ++c) {
+    // Só os clipes com nome aqui; os demais (ex.: golpe da arma) são resolvidos à parte.
+    constexpr int kNomes = static_cast<int>(sizeof(nomes) / sizeof(nomes[0]));
+    for (int c = 0; c < std::min(kNomes, static_cast<int>(Clip::Count)); ++c) {
         if (nomes[c]->empty()) continue;
         for (int i = 0; i < a.animCount; ++i) {
             if (*nomes[c] == a.anims[i].name && a.anims[i].boneCount == a.model.boneCount &&

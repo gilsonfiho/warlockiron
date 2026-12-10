@@ -48,6 +48,18 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
         ok = false;
         if (errors) errors->push_back(err);
     }
+    // [habilidades] habilidades por raça
+    err.clear();
+    if (!habilidades.loadFromFile(dataPath("habilidades.json"), &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
+    for (const AbilityDef& a : habilidades.all()) {
+        if (!racas.find(a.raca)) {
+            ok = false;
+            if (errors) errors->push_back("habilidades.json: '" + a.id + "' aponta para raça inexistente: " + a.raca);
+        }
+    }
     // Cidade: distritos, catálogo de modelos e configuração do mundo.
     struct Arquivo {
         const char* nome;
