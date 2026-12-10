@@ -88,7 +88,8 @@ private:
     // [jogabilidade]
     void loadContent();       // dados, modelos, iluminação, NPCs e diálogos
     void readDebugEnv();
-    void spawnPlayer(const std::string& nome, const std::string& raca, const Vec3& pos, float yaw);
+    void spawnPlayer(std::string nome, std::string raca, Vec3 pos, float yaw);
+    void setupPlayerCamera();  // câmera atrás do jogador já criado
 
     // [cidade]
     void buildWorld(uint64_t seed);  // gera a cidade (se o seed mudou) e repõe NPCs
