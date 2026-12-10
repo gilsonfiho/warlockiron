@@ -3,9 +3,11 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "core/Math.hpp"
 #include "data/Json.hpp"
+#include "progression/Progression.hpp"
 
 namespace warlock {
 
@@ -13,7 +15,7 @@ class World;
 class FactionSystem;
 
 struct SaveData {
-    int versao = 1;
+    int versao = 2;  // 2: nível e XP (saves da versão 1 carregam no nível 1)
     std::string nomeJogador;
     std::string racaId;
     std::string faccaoId;
@@ -25,6 +27,8 @@ struct SaveData {
     std::string distritoAtual;
     double tempoJogo = 0.0;
     std::string dataHora;     // ISO 8601, horário local
+    Progress progresso;
+    std::vector<std::string> descobertas;  // distritos/locais que já deram XP de descoberta
     Json relacoesFaccoes = Json::array();
     Json extra = Json::object();  // espaço para sistemas futuros (missões, inventário)
 };
@@ -41,6 +45,12 @@ SaveData captureSave(const World& world, const FactionSystem* factions);
 // Recria o jogador no mundo a partir do save. O mundo já deve estar gerado
 // com o mesmo seed. Retorna o id do jogador.
 uint32_t applySave(World& world, const SaveData& s, FactionSystem* factions);
+
+// Aplica nível/XP do save na entidade e recalcula a ficha (vida/energia cheias;
+// o chamador repõe os valores salvos depois).
+struct GameData;
+struct Entity;
+void restoreProgress(Entity& e, const Progress& prog, const GameData* data);
 
 std::string nowIso8601();
 

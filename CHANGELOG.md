@@ -1,5 +1,10 @@
 # Changelog
 
+## [Não lançado]
+
+### Adicionado
+- Nível e XP: curva em `assets/data/progressao.json` (nível máximo 30), XP por abate escalado pela diferença de nível, missões e descoberta de distritos, ganho racial automático, pontos de atributo, barra de XP, aviso de subida de nível e tela de personagem (C). Nível e XP no save (versão 2, compatível com saves antigos).
+
 ## [0.1.0] - 2026-12-10
 
 Primeira versão jogável (MVP offline).

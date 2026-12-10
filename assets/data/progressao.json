@@ -1,0 +1,56 @@
+{
+  "// nota": "Regras de nível e XP (issue #18). curva: XP para ir do nível n ao n+1 = base * n^expoente, arredondado para múltiplo de 'arredondar'. por_nivel: ganho a cada nível acima do 1. crescimento_racial: a cada 'a_cada_niveis' níveis a raça ganha +1 no próximo atributo do seu ciclo (automático). xp: fontes de XP; abate escala pela diferença de nível (mob - jogador). desbloqueios: o que o nível libera (habilidades vêm da issue de habilidades; aqui ficam só id e nome).",
+  "nivel_maximo": 30,
+  "curva": { "base": 150, "expoente": 1.5, "arredondar": 10 },
+  "por_nivel": { "vida": 8, "energia": 5, "pontos_atributo": 1 },
+  "crescimento_racial": {
+    "a_cada_niveis": 2,
+    "ciclos": {
+      "humano": ["tecnologia", "intelecto", "forca", "agilidade", "vigor"],
+      "elfo": ["magia", "agilidade", "intelecto", "magia", "vigor"],
+      "anao": ["vigor", "tecnologia", "forca", "vigor", "intelecto"],
+      "orc": ["forca", "vigor", "forca", "agilidade", "tecnologia"],
+      "androide": ["tecnologia", "agilidade", "intelecto", "vigor", "forca"],
+      "robo": ["vigor", "forca", "tecnologia", "vigor", "intelecto"],
+      "ia_holografica": ["intelecto", "tecnologia", "magia", "intelecto", "agilidade"]
+    }
+  },
+  "xp": {
+    "abate": {
+      "base": 20,
+      "por_nivel_mob": 8,
+      "bonus_por_nivel_acima": 0.1,
+      "multiplicador_maximo": 1.5,
+      "penalidade_por_nivel_abaixo": 0.15,
+      "multiplicador_minimo": 0.1,
+      "sem_xp_abaixo": 8
+    },
+    "missao": {
+      "principal": { "base": 300, "por_nivel": 60 },
+      "secundaria": { "base": 120, "por_nivel": 25 }
+    },
+    "descoberta": {
+      "distrito": { "base": 150, "por_nivel": 10 },
+      "local": { "base": 40, "por_nivel": 4 }
+    }
+  },
+  "desbloqueios": [
+    { "nivel": 2, "tipo": "habilidade", "id": "golpe_carregado", "nome": "Golpe Carregado" },
+    { "nivel": 4, "tipo": "habilidade", "id": "esquiva_neon", "nome": "Esquiva Neon" },
+    { "nivel": 6, "tipo": "habilidade", "id": "escudo_runico", "nome": "Escudo Rúnico" },
+    { "nivel": 8, "tipo": "habilidade", "id": "pulso_arcano", "nome": "Pulso Arcano" },
+    { "nivel": 10, "tipo": "habilidade", "id": "sobrecarga", "nome": "Sobrecarga" },
+    { "nivel": 12, "tipo": "habilidade", "id": "drone_auxiliar", "nome": "Drone Auxiliar" },
+    { "nivel": 15, "tipo": "habilidade", "id": "assinatura_racial", "nome": "Assinatura Racial" },
+    { "nivel": 18, "tipo": "habilidade", "id": "tempestade_de_dados", "nome": "Tempestade de Dados" },
+    { "nivel": 20, "tipo": "habilidade", "id": "forma_desperta", "nome": "Forma Desperta" },
+    { "nivel": 25, "tipo": "habilidade", "id": "colapso_runico", "nome": "Colapso Rúnico" },
+    { "nivel": 30, "tipo": "titulo", "id": "lenda_de_ferro", "nome": "Lenda de Ferro" }
+  ],
+  "viabilidade": {
+    "// nota": "Premissas do ritmo médio usado para estimar o tempo do nível 1 ao máximo (teste e GDD).",
+    "abates_por_minuto": 2.5,
+    "minutos_por_missao_secundaria": 12,
+    "minutos_por_missao_principal": 45
+  }
+}
