@@ -10,8 +10,8 @@
 namespace warlock {
 
 Json saveToJson(const SaveData& s) {
-    return Json{
-        {"versao", s.versao},
+    Json j{
+        {"versao", kSaveVersao},
         {"jogador", {{"nome", s.nomeJogador}, {"raca", s.racaId}, {"faccao", s.faccaoId}}},
         {"mundo", {{"seed", s.seedMundo}, {"distrito", s.distritoAtual}, {"tempo", s.tempoJogo}}},
         {"posicao", writeVec3(s.posicao)},
@@ -24,6 +24,8 @@ Json saveToJson(const SaveData& s) {
         {"relacoes", s.relacoesFaccoes},
         {"extra", s.extra},
     };
+    if (!s.inventario.is_null()) j["inventario"] = s.inventario;
+    return j;
 }
 
 SaveData saveFromJson(const Json& j) {
@@ -49,6 +51,8 @@ SaveData saveFromJson(const Json& j) {
     }
     s.relacoesFaccoes = j.value("relacoes", Json::array());
     s.extra = j.value("extra", Json::object());
+    // Saves das versões 1 e 2 não têm inventário: fica nulo e o jogo entrega o kit inicial.
+    if (j.contains("inventario") && j["inventario"].is_object()) s.inventario = j["inventario"];
     return s;
 }
 

@@ -14,8 +14,12 @@ namespace warlock {
 class World;
 class FactionSystem;
 
+// Versão do formato do save. 1 = base; 2 = nível e XP; 3 = bloco "inventario".
+// Saves antigos continuam abrindo: o que faltar volta ao padrão.
+constexpr int kSaveVersao = 3;
+
 struct SaveData {
-    int versao = 2;  // 2: nível e XP (saves da versão 1 carregam no nível 1)
+    int versao = kSaveVersao;
     std::string nomeJogador;
     std::string racaId;
     std::string faccaoId;
@@ -30,7 +34,8 @@ struct SaveData {
     Progress progresso;
     std::vector<std::string> descobertas;  // distritos/locais que já deram XP de descoberta
     Json relacoesFaccoes = Json::array();
-    Json extra = Json::object();  // espaço para sistemas futuros (missões, inventário)
+    Json inventario;              // Inventory::toJson(); nulo em saves das versões 1 e 2
+    Json extra = Json::object();  // espaço para sistemas futuros (missões)
 };
 
 Json saveToJson(const SaveData& s);

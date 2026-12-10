@@ -19,6 +19,7 @@ void Game::grantXp(int64_t xp, const std::string& motivo) {
     if (g.xpAplicado > 0) xpHud_.notifyXp(g.xpAplicado, motivo);
     if (g.niveisGanhos() <= 0) return;
     if (const RaceDef* r = data_.racas.find(p->racaId)) applyProgressionStats(*p, *r, data_.progressao, true);
+    applyEquipment(true);  // [inventario] devolve os bônus do equipamento
     ui::XpHud::LevelUp l;
     l.nivel = g.nivelNovo;
     l.vida = p->stats.vidaMax - vidaAntes;
@@ -63,6 +64,7 @@ void Game::updateProgressao(float dt) {
     if (!attr.empty()) {
         if (Entity* p = world_.player(); p && spendAttributePoint(p->progresso, attr)) {
             if (const RaceDef* r = data_.racas.find(p->racaId)) applyProgressionStats(*p, *r, data_.progressao, false);
+            applyEquipment();  // [inventario]
         }
     }
     xpHud_.update(dt, xpHudInfo());

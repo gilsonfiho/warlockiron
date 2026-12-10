@@ -78,7 +78,7 @@ void Game::initInterface() {
     if (debugScreen_ == "criacao") {
         flow_.handle(FlowEvent::NovoJogo);
         enterCreation();
-    } else if (debugScreen_ == "jogo" || debugScreen_ == "pausa") {
+    } else if (debugScreen_ == "jogo" || debugScreen_ == "pausa" || debugScreen_ == "inventario") {
         startNewGame(kNomePadrao, debugRace_.empty() ? "humano" : debugRace_);
     } else if (debugScreen_ == "opcoes") {
         flow_.handle(FlowEvent::AbrirOpcoes);
@@ -158,6 +158,7 @@ void Game::startNewGame(const std::string& nome, const std::string& raca) {
         }
     }
     spawnPlayer(nome, raca, spawn, yaw);
+    newInventory(raca);  // [inventario]
     ultimaRaca_ = raca;
     flags_.clear();
     hud_.reset();
@@ -185,6 +186,7 @@ bool Game::continueGame() {
     if (Entity* p = world_.player()) spawnPlayer(p->nome, p->racaId, p->pos, p->yaw);
     if (Entity* p = world_.player()) {  // spawnPlayer recria: devolve nível, vida e energia do save
         restoreProgress(*p, s->progresso, &data_);  // [progressao]
+        loadInventory(s->inventario);  // [inventario] antes da vida: o equipamento muda a vida máxima
         if (s->vida > 0.0f) p->stats.vida = std::min(s->vida, p->stats.vidaMax);
         p->stats.energia = std::min(s->energia, p->stats.energiaMax);
     }
@@ -208,6 +210,7 @@ bool Game::saveGame(std::string* mensagem) {
     updateDistrict();
     s.distritoAtual = distritoAtual_;
     s.extra["flags"] = Json(std::vector<std::string>(flags_.begin(), flags_.end()));
+    s.inventario = inventario_.toJson();  // [inventario]
     s.descobertas.assign(descobertas_.begin(), descobertas_.end());  // [progressao]
     std::string err;
     const bool ok = writeSave(savePath_, s, &err);
@@ -256,6 +259,10 @@ void Game::handleEscape() {
         flow_.handle(FlowEvent::Voltar);
         sons_.back();
         enterMainMenu();
+        break;
+    case Screen::Inventario:  // [inventario]
+        flow_.handle(FlowEvent::Voltar);
+        sons_.back();
         break;
     case Screen::MenuPrincipal:
         break;
@@ -347,6 +354,10 @@ void Game::updateInterface(float dt) {
         updateDistrict();
         hud_.update(dt, hudInfo());
         updateProgressao(dt);  // [progressao]
+        if (IsKeyPressed(KEY_I) && !conversa_.active() && !inspecting_ && !ficha_.isOpen()) openInventory();  // [inventario]
+        break;
+    case Screen::Inventario:  // [inventario]
+        updateInventory(dt);
         break;
     }
 
@@ -357,6 +368,12 @@ void Game::updateInterface(float dt) {
         flowChanges_ = flow_.changes();
     }
 
+    // [inventario] WARLOCK_DEBUG_SCREEN=inventario abre o inventário depois de um tempo.
+    if (!debugScreenDone_ && debugScreen_ == "inventario" && elapsed_ > debugShotTime_ * 0.4f &&
+        flow_.current() == Screen::Jogo) {
+        debugScreenDone_ = true;
+        openInventory();
+    }
     // Depuração: WARLOCK_DEBUG_SCREEN=pausa abre a pausa depois de um tempo.
     if (!debugScreenDone_ && debugScreen_ == "pausa" && elapsed_ > debugShotTime_ * 0.6f &&
         flow_.current() == Screen::Jogo) {
@@ -464,7 +481,7 @@ void Game::drawInterface() {
             ui::drawGameTitle(fonts_, Vector2{120 * ui::uiScale(), ui::screenH() * 0.5f - 250 * ui::uiScale()},
                               104 * ui::uiScale(), elapsed_, 0.35f);
         }
-    } else if (flow_.simulationPaused()) {
+    } else if (flow_.simulationPaused() && atual != Screen::Inventario) {
         if (!blur_.hasCapture()) {
             blur_.beginCapture();
             drawCityScene();
@@ -473,10 +490,11 @@ void Game::drawInterface() {
         pause_.draw(fonts_, blur_, atual == Screen::Pausa);
     } else {
         drawCityScene();
-        if (!conversa_.active() && !ficha_.isOpen()) hud_.draw(fonts_, hudInfo());  // [progressao] ficha esconde o HUD
-        if (!conversa_.active() && !ficha_.isOpen()) xpHud_.draw(fonts_, xpHudInfo());  // [progressao]
+        if (!conversa_.active() && !ficha_.isOpen() && atual != Screen::Inventario) hud_.draw(fonts_, hudInfo());  // [progressao] ficha esconde o HUD
+        if (!conversa_.active() && !ficha_.isOpen() && atual != Screen::Inventario) xpHud_.draw(fonts_, xpHudInfo());  // [progressao]
         drawNpcUi();
         ficha_.draw(fonts_, fichaInfo());  // [progressao]
+        if (atual == Screen::Inventario) inventarioUi_.draw(fonts_, inventoryContext());  // [inventario]
     }
     if (atual == Screen::Opcoes) options_.draw(fonts_);
     if (fade_ > 0.005f) {

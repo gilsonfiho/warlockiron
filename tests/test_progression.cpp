@@ -152,7 +152,7 @@ TEST_CASE("Nível e XP persistem no save e saves antigos carregam no nível 1") 
     SaveData s = captureSave(w, nullptr);
     s.descobertas = {"centro_neon", "zona_industrial"};
     const SaveData lido = saveFromJson(saveToJson(s));
-    CHECK(lido.versao == 2);
+    CHECK(lido.versao == kSaveVersao);
     CHECK(lido.progresso.nivel == 4);
     CHECK(lido.progresso.xp == 55);
     CHECK(lido.progresso.pontosLivres == 2);
