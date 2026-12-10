@@ -7,6 +7,7 @@
 #include "player/PlayerName.hpp"
 #include "race/Race.hpp"
 #include "raymath.h"
+#include "rlgl.h"
 
 namespace warlock::fe::ui {
 namespace {
@@ -46,6 +47,7 @@ void main() {
     vec4 tex = texture(texture0, fragTexCoord) * colDiffuse;
     if (tex.a < 0.1) discard;
     vec3 n = normalize(fragNormal);
+    if (!gl_FrontFacing) n = -n;
     vec3 v = normalize(camPos - fragPos);
     vec3 key = normalize(vec3(0.55, 0.75, 0.65));
     vec3 fill = normalize(vec3(-0.7, 0.2, 0.5));
@@ -58,7 +60,7 @@ void main() {
     vec3 col = tex.rgb * luz + rimCor * rim * 0.75;
     // Reflexo do pedestal neon de baixo.
     col += vec3(0.0, 0.6, 0.8) * max(-n.y, 0.0) * 0.25 * (1.0 - clamp(fragPos.y, 0.0, 1.0));
-    finalColor = vec4(col, tex.a);
+    finalColor = vec4(col, 1.0);
 }
 )";
 
@@ -220,6 +222,7 @@ CharacterCreation::Action CharacterCreation::update(float dt, const GameData& da
 void CharacterCreation::drawStage(const GameData& data, const CharacterRenderer& personagens) const {
     const float W = screenW();
     const float H = screenH();
+    ClearBackground(cor::Fundo);  // limpa também a profundidade do quadro anterior
     // Fundo: gradiente e um brilho radial atrás do pedestal.
     DrawRectangleGradientV(0, 0, static_cast<int>(W), static_cast<int>(H), Color{8, 8, 26, 255}, Color{3, 3, 10, 255});
     const RaceDef* r = data.racas.find(racaId_);
@@ -259,6 +262,9 @@ void CharacterCreation::drawStage(const GameData& data, const CharacterRenderer&
 
     if (!racaId_.empty()) personagens.drawPreview(racaId_, Vector3{0, 0, 0}, yaw_, tempo_);
 
+    // Transparências sem gravar profundidade (não escondem o personagem nem a grade).
+    rlDrawRenderBatchActive();
+    rlDisableDepthMask();
     // Efeito de materializar ao trocar de raça: anel subindo e coluna de luz.
     if (trocaRaca_ < 1.0f) {
         const float t = easeOutCubic(trocaRaca_);
@@ -271,6 +277,8 @@ void CharacterCreation::drawStage(const GameData& data, const CharacterRenderer&
     BeginBlendMode(BLEND_ADDITIVE);
     DrawCylinder(Vector3{0, 0, 0}, 0.55f, 0.95f, 0.5f, 32, withAlpha(cor::Ciano, 0.05f + 0.03f * pulso));
     EndBlendMode();
+    rlDrawRenderBatchActive();
+    rlEnableDepthMask();
     EndMode3D();
 }
 

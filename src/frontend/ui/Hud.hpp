@@ -36,6 +36,7 @@ public:
     void draw(const Fonts& fonts, const Info& info) const;
 
     Minimap& minimap() { return mapa_; }
+    const Minimap& minimap() const { return mapa_; }
 
 private:
     void drawBars(const Fonts& fonts, const Info& info) const;

@@ -51,7 +51,7 @@ void Hud::update(float dt, const Info& in) {
 
 void Hud::drawBars(const Fonts& fonts, const Info& in) const {
     const float s = uiScale();
-    const Rectangle p{28 * s, 26 * s, 400 * s, 136 * s};
+    const Rectangle p{28 * s, 26 * s, 400 * s, 150 * s};
     drawPanel(p, cor::Ciano, 0.95f, 12.0f);
     // Losango da raça + nome.
     const Vector2 c{p.x + 30 * s, p.y + 34 * s};
@@ -90,9 +90,9 @@ void Hud::drawBars(const Fonts& fonts, const Info& in) const {
     };
     // Vida pisca quando baixa.
     const float baixa = in.vidaMax > 0 && in.vida / in.vidaMax < 0.25f ? 0.5f + 0.5f * std::sin(tempo_ * 8.0f) : 0.0f;
-    barra(p.y + 80 * s, "VIDA", vidaVista_, vidaRastro_, in.vida, in.vidaMax, lerpColor(cor::Vida, WHITE, baixa * 0.4f),
+    barra(p.y + 78 * s, "VIDA", vidaVista_, vidaRastro_, in.vida, in.vidaMax, lerpColor(cor::Vida, WHITE, baixa * 0.4f),
           Color{255, 150, 110, 255});
-    barra(p.y + 120 * s - 6 * s, "ENERGIA", energiaVista_, energiaRastro_, in.energia, in.energiaMax, cor::Energia,
+    barra(p.y + 124 * s, "ENERGIA", energiaVista_, energiaRastro_, in.energia, in.energiaMax, cor::Energia,
           Color{150, 120, 255, 255});
 }
 
@@ -108,6 +108,13 @@ void Hud::drawDistrict(const Fonts& fonts, const Info& in) const {
     const float y = screenH() * 0.2f;
     const float tamS = 22 * s;
     const float tam = 56 * s;
+    // Faixa escura atrás do texto para ler sobre qualquer cenário.
+    const float bandaH = tam + 70 * s;
+    const float bandaY = y - 16 * s;
+    DrawRectangleGradientH(0, static_cast<int>(bandaY), static_cast<int>(W * 0.5f), static_cast<int>(bandaH),
+                           withAlpha(cor::Fundo, 0.0f), withAlpha(cor::Fundo, 0.6f * a));
+    DrawRectangleGradientH(static_cast<int>(W * 0.5f), static_cast<int>(bandaY), static_cast<int>(W * 0.5f) + 1,
+                           static_cast<int>(bandaH), withAlpha(cor::Fundo, 0.6f * a), withAlpha(cor::Fundo, 0.0f));
     textCentered(fonts.negrito, "ENTRANDO EM", W * 0.5f, y - (1.0f - entra) * 10 * s, tamS, withAlpha(cor::TextoFraco, a));
     const Vector2 m = measure(fonts.titulo, avisoTexto_, tam);
     const float x = W * 0.5f - m.x * 0.5f;
