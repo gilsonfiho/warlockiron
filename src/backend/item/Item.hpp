@@ -74,6 +74,8 @@ struct InventoryConfig {
     int capacidade = 24;   // espaços
     float pesoMax = 45.0f; // kg
     int moedaInicial = 0;
+    float raioColeta = 1.6f;    // [chao] m: alcance do E para pegar item do chão
+    float duracaoChao = 180.0f; // [chao] s até o item caído sumir (0 = nunca)
     std::vector<ItemQuantity> kitPadrao;
     std::vector<std::pair<std::string, std::vector<ItemQuantity>>> kitPorRaca;
 

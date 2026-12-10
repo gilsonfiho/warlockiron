@@ -139,6 +139,8 @@ bool ItemRegistry::loadFromJson(const Json& root, std::string* err) {
             cfg.capacidade = std::max(1, c.value("capacidade", cfg.capacidade));
             cfg.pesoMax = c.value("peso_max", cfg.pesoMax);
             cfg.moedaInicial = std::max(0, c.value("moeda_inicial", 0));
+            cfg.raioColeta = std::max(0.3f, c.value("raio_coleta", cfg.raioColeta));  // [chao]
+            cfg.duracaoChao = std::max(0.0f, c.value("duracao_chao", cfg.duracaoChao));
             if (c.contains("kit_inicial")) {
                 for (const auto& [chave, valor] : c["kit_inicial"].items()) {
                     if (chave == "padrao") cfg.kitPadrao = readKit(valor);

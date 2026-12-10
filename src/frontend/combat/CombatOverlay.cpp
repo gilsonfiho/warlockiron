@@ -74,6 +74,11 @@ void CombatOverlay::pushReward(const Vec3& pos, const std::string& nome, int xp,
     if (recompensas_.size() > 4) recompensas_.erase(recompensas_.begin());
 }
 
+void CombatOverlay::pushNotice(const Vec3& pos, const std::string& titulo, const std::vector<std::string>& itens) {
+    recompensas_.push_back({pos, titulo, 0, itens, 0.0f});
+    if (recompensas_.size() > 4) recompensas_.erase(recompensas_.begin());
+}
+
 void CombatOverlay::update(float dt) {
     tempo_ += dt;
     comboT_ += dt;
@@ -198,9 +203,9 @@ void CombatOverlay::drawRewards(const Font& font, const Camera3D& cam) const {
         char xp[48];
         std::snprintf(xp, sizeof(xp), "+%d XP", r.xp);
         linhas.emplace_back(r.titulo, Color{240, 240, 250, 255});
-        linhas.emplace_back(xp, kXp);
+        if (r.xp > 0) linhas.emplace_back(xp, kXp);
         for (const auto& i : r.itens) linhas.emplace_back(i, kSaque);
-        if (r.itens.empty()) linhas.emplace_back("Nenhum saque", Color{170, 170, 190, 255});
+        if (r.itens.empty() && r.xp > 0) linhas.emplace_back("Nenhum saque", Color{170, 170, 190, 255});
         const float ts = 22.0f;
         float w = 0.0f;
         for (const auto& l : linhas) w = std::max(w, measureText(font, l.first.c_str(), ts).x);

@@ -18,6 +18,8 @@ public:
     void push(const CombatEvent& ev, const World& world);  // eventos do CombatSystem
     // [mobs] mob derrotado pelo jogador: "+XP" subindo do corpo e o saque no canto.
     void pushReward(const Vec3& pos, const std::string& nome, int xp, const std::vector<std::string>& itens);
+    // [chao] Aviso no mesmo painel, sem XP (ex.: item pego do chão).
+    void pushNotice(const Vec3& pos, const std::string& titulo, const std::vector<std::string>& itens);
     void update(float dt);
     void draw(const Font& font, const Camera3D& cam, const World& world, const NpcSystem& npcs,
               const CombatRules& regras) const;

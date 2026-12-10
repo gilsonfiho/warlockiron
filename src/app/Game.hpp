@@ -50,6 +50,7 @@
 #include "arcano/ArcanoRenderer.hpp"
 // [arcano] fim
 // [inventario]
+#include "item/GroundLoot.hpp"
 #include "item/Inventory.hpp"
 #include "ui/InventoryScreen.hpp"
 // [inventario] fim
@@ -128,6 +129,8 @@ private:
     // [mobs]
     void initMobs();
     void updateMobs(float dt);
+    void pickUpLoot();         // [chao] E perto de um item caído
+    void drawGroundLoot();     // [chao] itens no chão (modelo ou cristal, brilho da raridade)
     // [mobs] fim
     // [arcano]
     void initArcano();
@@ -193,6 +196,8 @@ private:
     fe::DialogueUI dialogueUi_;
     fe::NpcOverlay npcOverlay_;
     EntityId alvoInteracao_ = kInvalidEntity;
+    GroundLoot chao_;          // [chao] saque caído esperando o E
+    uint32_t alvoChao_ = 0;    // [chao] item ao alcance do jogador (0 = nenhum)
     float distanciaDesenho_ = 45.0f;  // m: personagens além disso não animam nem desenham
     // [npcs] fim
     // [combate]

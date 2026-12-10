@@ -38,6 +38,9 @@ public:
     // escala e tinta) sobre a raça base.
     void setMobs(const MobDatabase* mobs) { mobs_ = mobs; }
 
+    // [chao] Arma deitada no chão (mesmo modelo da mão), centrada em `pos`.
+    void drawProp(const std::string& modelo, Vector3 pos, float yaw);
+
     // Extras opcionais.
     void forget(EntityId id) {  // entidade removida do mundo
         states_.erase(id);

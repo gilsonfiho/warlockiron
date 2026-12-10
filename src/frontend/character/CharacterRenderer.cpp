@@ -482,6 +482,25 @@ void CharacterRenderer::ensureWeapon(const Entity& e, const RaceVisualState& r, 
     if (a.maos[s.armaMao].ok()) s.armaModelo = loadWeapon(assetsDir_ + "/" + e.empunhada.modelo);
 }
 
+void CharacterRenderer::drawProp(const std::string& modelo, Vector3 pos, float yaw) {
+    if (modelo.empty() || !loaded_) return;
+    const int i = loadWeapon(assetsDir_ + "/" + modelo);
+    if (i < 0) return;
+    const WeaponAsset& w = weapons_[static_cast<size_t>(i)];
+    const Vector3 c = Vector3Scale(Vector3Add(w.caixa.min, w.caixa.max), 0.5f);
+    // Lâmina (+Y do modelo) deitada na horizontal, girando devagar.
+    const Matrix m = MatrixMultiply(
+        MatrixMultiply(MatrixMultiply(w.model.transform, MatrixTranslate(-c.x, -c.y, -c.z)),
+                       MatrixMultiply(MatrixRotateZ(PI * 0.5f), MatrixRotateY(yaw))),
+        MatrixTranslate(pos.x, pos.y, pos.z));
+    for (int k = 0; k < w.model.meshCount; ++k) {
+        const int matIdx = w.model.meshMaterial ? w.model.meshMaterial[k] : 0;
+        Material mat = w.model.materials[matIdx];
+        if (hasSceneShader_) mat.shader = sceneShader_;
+        DrawMesh(w.model.meshes[k], mat, m);
+    }
+}
+
 void CharacterRenderer::update(const Entity& e, float dt) {
     ensureVariant(e);
     const RaceVisualState* r = visualFor(e);

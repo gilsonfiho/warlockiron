@@ -168,6 +168,13 @@ void Game::fixedUpdate(float dt) {
     handleCombatEvents();  // [combate]
     updateMobs(dt);        // [mobs] corpos somem, vagas renascem, recompensas
     alvoInteracao_ = conversa_.active() ? kInvalidEntity : interacao_.findTarget(world_, npcs_);  // [npcs]
+    // [chao] itens caídos envelhecem e o mais perto do jogador vira alvo do E
+    const InventoryConfig& inv = data_.itens.config();
+    chao_.update(dt, inv.duracaoChao);
+    const Entity* jogador = world_.player();
+    const GroundItem* g = jogador && jogador->combate.vivo && !conversa_.active()
+                              ? chao_.nearest(jogador->pos, inv.raioColeta) : nullptr;
+    alvoChao_ = g ? g->id : 0;
 }
 
 // [jogabilidade] ------------------------------------------------------------
@@ -265,6 +272,9 @@ void Game::buildWorld(uint64_t seed) {
     combat_.setRespawnPoint(c, 0.0f);
     combatFx_.reset();
     golpePedido_ = false;
+    chao_.clear();  // [chao]
+    chao_.reseed(world_.seed() ^ 0x43484Fu);
+    alvoChao_ = 0;
 }
 
 const Camera3D& Game::activeCamera() const {
@@ -284,6 +294,7 @@ void Game::drawCityScene() {
     for (const Entity& e : world_.entities()) {
         if (dentroDoRaio(e)) characters_.draw(e);  // [npcs] culling por distância
     }
+    drawGroundLoot();  // [chao]
     arcano_.drawGlow(cam, env_, elapsed_);    // [arcano] runas, glifos, portais, partículas
     if (showColliders_) cityRenderer_.drawColliders(cam);
     env_.drawRain(cam);
@@ -316,6 +327,10 @@ void Game::updateNpcs(float dt) {
         return;
     }
     const Entity* p = world_.player();
+    if (IsKeyPressed(KEY_E) && alvoChao_ != 0 && p && p->combate.vivo) {  // [chao] item no chão tem prioridade
+        pickUpLoot();
+        return;
+    }
     if (IsKeyPressed(KEY_E) && alvoInteracao_ != kInvalidEntity && p && p->combate.vivo &&
         conversa_.begin(world_, npcs_, dialogos_, alvoInteracao_, &data_.faccoes, &flags_)) {
         dialogueUi_.reset();
@@ -458,15 +473,13 @@ void Game::updateMobs(float dt) {
     for (const MobReward& r : mobs_.takeRewards()) {
         if (r.matador != world_.playerId()) continue;
         grantXp(r.xp, r.nome);  // [progressao]
-        // [inventario] saque direto na mochila; o que não couber se perde (e avisa).
+        // [chao] o saque cai no chão em volta do corpo; pega com E.
         std::vector<std::string> itens;
         for (const DropRoll& s : r.itens) {
             const ItemDef* def = data_.itens.find(s.item);
-            const std::string nome = def ? def->nome : s.item;
-            const int coube = inventario_.add(s.item, s.quantidade);
-            std::string linha = std::to_string(s.quantidade) + "x " + nome;
-            if (coube < s.quantidade) linha += coube > 0 ? " (só " + std::to_string(coube) + " couberam)" : " (sem espaço)";
-            itens.push_back(linha);
+            if (!def) continue;
+            chao_.drop(s.item, s.quantidade, r.pos);
+            itens.push_back(std::to_string(s.quantidade) + "x " + def->nome);
         }
         combatFx_.pushReward(r.pos, r.nome, r.xp, itens);
         if (!itens.empty()) audio_.play("saque");  // [audio]

@@ -465,7 +465,10 @@ ui::Hud::Info Game::hudInfo() const {
         in.distritoNome = d->nome;
         in.corDistrito = districtColor(*d);
     }
-    if (alvoInteracao_ != kInvalidEntity && !conversa_.active()) {
+    if (const GroundItem* g = alvoChao_ ? chao_.find(alvoChao_) : nullptr) {  // [chao]
+        const ItemDef* d = data_.itens.find(g->item);
+        in.prompt = "Pegar " + (d ? d->nome : g->item) + (g->qtd > 1 ? " x" + std::to_string(g->qtd) : std::string());
+    } else if (alvoInteracao_ != kInvalidEntity && !conversa_.active()) {
         if (const Entity* n = world_.get(alvoInteracao_)) in.prompt = "Falar com " + n->nome;
     }
     in.mostrarFps = settings_.mostrarFps;
