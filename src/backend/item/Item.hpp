@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "data/Json.hpp"
+#include "entity/Entity.hpp"
 #include "race/Race.hpp"
 
 namespace warlock {
@@ -16,7 +17,7 @@ enum class ItemType { Arma, Armadura, Implante, Acessorio, Consumivel, Material 
 enum class EquipSlot { Arma, Cabeca, Torso, Pernas, Implante, Acessorio, Nenhum };
 constexpr int kEquipSlots = 6;
 
-enum class Rarity { Comum, Incomum, Raro, Epico };
+enum class Rarity { Comum, Incomum, Raro, Epico, Lendario };
 
 // Bônus que o item dá enquanto equipado. velocidade é fração (0.05 = +5%).
 struct ItemBonus {
@@ -56,6 +57,8 @@ struct ItemDef {
     ItemBonus bonus;
     ItemEffect efeito;
     std::array<uint8_t, 3> cor{180, 200, 255};  // cor do ícone
+    std::string armaCombate;  // [armas] id em combate.json (só armas); vazio = arma da raça
+    WeaponVisual visual;      // [armas] modelo na mão e clipes (só armas)
 
     bool equipavel() const { return slot != EquipSlot::Nenhum; }
     bool consumivel() const { return tipo == ItemType::Consumivel; }

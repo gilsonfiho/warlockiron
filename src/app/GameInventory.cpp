@@ -56,6 +56,15 @@ void Game::applyEquipment(bool encher) {
     p->stats.vida = encher ? p->stats.vidaMax : std::min(p->stats.vida, p->stats.vidaMax);
     p->stats.energia = encher ? p->stats.energiaMax : std::min(p->stats.energia, p->stats.energiaMax);
     p->velocidade = base.velocidade * std::max(0.5f, 1.0f + b.velocidade);
+    // [armas] a arma equipada vale no combate (dano, alcance, golpes) e aparece na mão
+    p->combate.bonusDano = b.dano;
+    p->combate.defesa = b.defesa;
+    const ItemStack& arma = inventario_.equipped(EquipSlot::Arma);
+    const ItemDef* d = arma.empty() ? nullptr : data_.itens.find(arma.id);
+    p->combate.arma = d ? d->armaCombate : std::string();
+    p->empunhada = d ? d->visual : WeaponVisual{};
+    p->combate.comboSeq.clear();  // trocar de arma zera o combo em andamento
+    p->combate.comboTempo = 0.0f;
 }
 
 void Game::openInventory() {

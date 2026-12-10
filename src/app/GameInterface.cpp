@@ -434,6 +434,24 @@ ui::Hud::Info Game::hudInfo() const {
     const Entity* p = world_.player();
     if (!p) return in;
     in.nome = p->nome;
+    // [armas] as dicas mostram os golpes da arma empunhada (corte, tiro...)
+    {
+        const CombatDefs& c = data_.combate;
+        const WeaponDef* w = c.find(p->combate.arma);
+        const StrikeStyle* st = w ? c.findStyle(w->estilo) : nullptr;
+        const StrikeRules& r = st ? st->regras : c.golpesRegras;
+        auto nome = [&](const std::string& id, const char* padrao) {
+            const StrikeDef* s = c.findStrike(id);
+            if (!s) return std::string(padrao);
+            std::string n = s->nome;
+            for (char& ch : n) {
+                if (ch >= 'A' && ch <= 'Z') ch = static_cast<char>(ch - 'A' + 'a');
+            }
+            return n;
+        };
+        in.golpeLeve = nome(r.leve, "murro");
+        in.golpeForte = nome(r.forte, "chute");
+    }
     if (const RaceDef* r = data_.racas.find(p->racaId)) {
         in.raca = r->nome;
         in.corRaca = Color{r->cor[0], r->cor[1], r->cor[2], 255};

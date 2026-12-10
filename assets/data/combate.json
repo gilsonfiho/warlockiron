@@ -1,5 +1,5 @@
 {
-  "// nota": "Combate corpo a corpo. armas: dano base, tipo (fisico | energia | arcano, casa com as resistências da raça em racas.json), alcance em metros entre os corpos, angulo do cone à frente (graus), recarga (s), custo_energia e trava_golpe (s com o movimento reduzido). Dano final = dano x (1 + (força - 5) x bonus_forca) x multiplicador da raça x (1 - resistência do alvo). regras: renascimento, regeneração e quem pode ser atacado. ia_hostil: distâncias da IA que persegue, ataca e volta para casa. golpes: modificam a arma equipada (mult_dano, mult_recarga, mult_custo, mult_trava multiplicam; alcance_extra soma; angulo 0 = o da arma; atordoa = s em que o alvo fica sem golpear; impulso = m/s para a frente; anim = jab | cross | chute | chute_giratorio | voadora). golpes_regras: golpe do clique esquerdo (leve), do direito (forte) e do direito no ar (aereo); janela_combo = s depois da recarga para emendar; buffer_entrada = s que um clique antecipado fica guardado. combos: sequência de entradas (leve/forte) que vira um golpe especial.",
+  "// nota": "Combate corpo a corpo. armas: dano base, tipo (fisico | energia | arcano, casa com as resistências da raça em racas.json), alcance em metros entre os corpos, angulo do cone à frente (graus), recarga (s), custo_energia e trava_golpe (s com o movimento reduzido). Dano final = dano x (1 + (força - 5) x bonus_forca) x multiplicador da raça x (1 - resistência do alvo). regras: renascimento, regeneração e quem pode ser atacado. ia_hostil: distâncias da IA que persegue, ataca e volta para casa. golpes: modificam a arma equipada (mult_dano, mult_recarga, mult_custo, mult_trava multiplicam; alcance_extra soma; angulo 0 = o da arma; atordoa = s em que o alvo fica sem golpear; impulso = m/s para a frente; anim = jab | cross | chute | chute_giratorio | voadora). golpes_regras: golpe do clique esquerdo (leve), do direito (forte) e do direito no ar (aereo); janela_combo = s depois da recarga para emendar; buffer_entrada = s que um clique antecipado fica guardado. combos: sequência de entradas (leve/forte) que vira um golpe especial. armas[].estilo: id em estilos (vazio = punhos). estilos: golpes de cada botão (leve, forte, aereo) e combos próprios de um tipo de arma (espada, pesada, distancia); janela e buffer vêm de golpes_regras. anim de arma: corte | corte_pesado | corte_giratorio | estocada | tiro (usam o clipe da arma empunhada). regras.defesa_por_ponto e defesa_max: quanto a defesa do equipamento segura do dano recebido.",
   "regras": {
     "tempo_renascer": 4.0,
     "tempo_renascer_npc": 25.0,
@@ -11,7 +11,9 @@
     "espera_regen": 6.0,
     "regen_vida": 2.5,
     "movimento_no_golpe": 0.3,
-    "atacar_neutros": false
+    "atacar_neutros": false,
+    "defesa_por_ponto": 0.015,
+    "defesa_max": 0.6
   },
   "ia_hostil": {
     "raio_agressao": 9.0,
@@ -27,7 +29,15 @@
     { "id": "garras_ferrugem", "nome": "Garras de Ferrugem", "tipo": "fisico", "dano": 12, "alcance": 1.2, "angulo": 90, "recarga": 0.7, "custo_energia": 5, "trava_golpe": 0.35 },
     { "id": "choque_servo", "nome": "Choque Servo", "tipo": "energia", "dano": 10, "alcance": 1.3, "angulo": 80, "recarga": 0.6, "custo_energia": 4, "trava_golpe": 0.3 },
     { "id": "punho_hidraulico", "nome": "Punho Hidráulico", "tipo": "fisico", "dano": 18, "alcance": 1.4, "angulo": 70, "recarga": 1.2, "custo_energia": 8, "trava_golpe": 0.5 },
-    { "id": "pulso_holografico", "nome": "Pulso Holográfico", "tipo": "energia", "dano": 9, "alcance": 1.8, "angulo": 100, "recarga": 0.6, "custo_energia": 6, "trava_golpe": 0.3 }
+    { "id": "pulso_holografico", "nome": "Pulso Holográfico", "tipo": "energia", "dano": 9, "alcance": 1.8, "angulo": 100, "recarga": 0.6, "custo_energia": 6, "trava_golpe": 0.3 },
+    { "id": "espada_neon", "nome": "Espada Neon", "estilo": "espada", "tipo": "fisico", "dano": 12, "alcance": 1.75, "angulo": 110, "recarga": 0.55, "custo_energia": 4, "trava_golpe": 0.3 },
+    { "id": "katana_mono", "nome": "Katana Monofilamento", "estilo": "espada", "tipo": "fisico", "dano": 15, "alcance": 1.85, "angulo": 100, "recarga": 0.5, "custo_energia": 5, "trava_golpe": 0.28 },
+    { "id": "sabre_runico", "nome": "Sabre Rúnico", "estilo": "espada", "tipo": "arcano", "dano": 14, "alcance": 1.8, "angulo": 110, "recarga": 0.55, "custo_energia": 5, "trava_golpe": 0.3 },
+    { "id": "faca_plasma", "nome": "Faca de Plasma", "estilo": "espada", "tipo": "energia", "dano": 9, "alcance": 1.25, "angulo": 90, "recarga": 0.42, "custo_energia": 3, "trava_golpe": 0.25 },
+    { "id": "martelo_runico", "nome": "Martelo Rúnico", "estilo": "pesada", "tipo": "fisico", "dano": 19, "alcance": 1.6, "angulo": 120, "recarga": 0.95, "custo_energia": 7, "trava_golpe": 0.45 },
+    { "id": "machado_serra", "nome": "Machado Serra", "estilo": "pesada", "tipo": "fisico", "dano": 17, "alcance": 1.65, "angulo": 115, "recarga": 0.9, "custo_energia": 6, "trava_golpe": 0.42 },
+    { "id": "pistola_pulso", "nome": "Pistola de Pulso", "estilo": "distancia", "tipo": "energia", "dano": 11, "alcance": 12.0, "angulo": 14, "recarga": 0.5, "custo_energia": 4, "trava_golpe": 0.2 },
+    { "id": "arco_optico", "nome": "Arco Óptico", "estilo": "distancia", "tipo": "arcano", "dano": 14, "alcance": 16.0, "angulo": 10, "recarga": 0.8, "custo_energia": 5, "trava_golpe": 0.3 }
   ],
   "golpes_regras": { "leve": "soco", "forte": "chute", "aereo": "voadora", "janela_combo": 0.6, "buffer_entrada": 0.3 },
   "golpes": [
@@ -37,12 +47,37 @@
     { "id": "chute", "nome": "Chute", "anim": "chute", "mult_dano": 1.7, "mult_recarga": 1.5, "mult_custo": 1.8, "mult_trava": 1.4, "alcance_extra": 0.35, "atordoa": 0.25, "impulso": 1.5 },
     { "id": "chute_duplo", "nome": "Chute Duplo", "anim": "chute", "mult_dano": 2.0, "mult_recarga": 1.5, "mult_custo": 1.8, "mult_trava": 1.4, "alcance_extra": 0.45, "atordoa": 0.4, "impulso": 2.5 },
     { "id": "chute_giratorio", "nome": "Chute Giratório", "anim": "chute_giratorio", "mult_dano": 2.6, "mult_recarga": 1.8, "mult_custo": 2.0, "mult_trava": 1.7, "alcance_extra": 0.45, "angulo": 200, "atordoa": 0.9 },
-    { "id": "voadora", "nome": "Voadora", "anim": "voadora", "mult_dano": 2.2, "mult_recarga": 1.6, "mult_custo": 2.2, "mult_trava": 1.2, "alcance_extra": 0.9, "angulo": 110, "atordoa": 0.7, "impulso": 7.0 }
+    { "id": "voadora", "nome": "Voadora", "anim": "voadora", "mult_dano": 2.2, "mult_recarga": 1.6, "mult_custo": 2.2, "mult_trava": 1.2, "alcance_extra": 0.9, "angulo": 110, "atordoa": 0.7, "impulso": 7.0 },
+    { "id": "corte", "nome": "Corte", "anim": "corte", "impulso": 1.0 },
+    { "id": "corte_reverso", "nome": "Corte Reverso", "anim": "corte", "mult_dano": 1.25, "mult_recarga": 0.9, "impulso": 1.2 },
+    { "id": "corte_pesado", "nome": "Corte Pesado", "anim": "corte_pesado", "mult_dano": 1.8, "mult_recarga": 1.6, "mult_custo": 1.8, "mult_trava": 1.6, "alcance_extra": 0.2, "angulo": 130, "atordoa": 0.35, "impulso": 1.8 },
+    { "id": "corte_giratorio", "nome": "Corte Giratório", "anim": "corte_giratorio", "mult_dano": 2.0, "mult_recarga": 1.7, "mult_custo": 2.0, "mult_trava": 1.7, "alcance_extra": 0.25, "angulo": 340, "atordoa": 0.45 },
+    { "id": "estocada", "nome": "Estocada", "anim": "estocada", "mult_dano": 2.2, "mult_recarga": 1.4, "mult_custo": 1.8, "mult_trava": 1.2, "alcance_extra": 0.9, "angulo": 45, "atordoa": 0.3, "impulso": 5.5 },
+    { "id": "corte_aereo", "nome": "Corte Aéreo", "anim": "corte_pesado", "mult_dano": 2.1, "mult_recarga": 1.5, "mult_custo": 2.0, "mult_trava": 1.2, "alcance_extra": 0.6, "angulo": 130, "atordoa": 0.5, "impulso": 3.5 },
+    { "id": "golpe_pesado", "nome": "Golpe Pesado", "anim": "corte", "impulso": 0.8 },
+    { "id": "esmagar", "nome": "Esmagar", "anim": "corte_pesado", "mult_dano": 2.1, "mult_recarga": 1.6, "mult_custo": 1.8, "mult_trava": 1.6, "alcance_extra": 0.2, "angulo": 90, "atordoa": 0.9, "impulso": 1.2 },
+    { "id": "rodopio_pesado", "nome": "Rodopio Pesado", "anim": "corte_giratorio", "mult_dano": 2.3, "mult_recarga": 1.8, "mult_custo": 2.2, "mult_trava": 1.8, "angulo": 340, "atordoa": 0.6 },
+    { "id": "tiro", "nome": "Tiro", "anim": "tiro" },
+    { "id": "tiro_carregado", "nome": "Tiro Carregado", "anim": "tiro", "mult_dano": 1.9, "mult_recarga": 1.8, "mult_custo": 2.0, "mult_trava": 1.5, "alcance_extra": 2.0, "atordoa": 0.3 }
   ],
   "combos": [
     { "id": "um_dois", "nome": "Um-dois", "sequencia": ["leve", "leve"], "golpe": "direto" },
     { "id": "tres_murros", "nome": "Murro, murro, gancho", "sequencia": ["leve", "leve", "leve"], "golpe": "gancho" },
     { "id": "murro_murro_chute", "nome": "Murro, murro, chute giratório", "sequencia": ["leve", "leve", "forte"], "golpe": "chute_giratorio" },
     { "id": "chute_duplo", "nome": "Chute duplo", "sequencia": ["forte", "forte"], "golpe": "chute_duplo" }
+  ],
+  "estilos": [
+    { "id": "espada", "leve": "corte", "forte": "corte_pesado", "aereo": "corte_aereo",
+      "combos": [
+        { "id": "corte_duplo", "nome": "Corte duplo", "sequencia": ["leve", "leve"], "golpe": "corte_reverso" },
+        { "id": "danca_lamina", "nome": "Dança da lâmina", "sequencia": ["leve", "leve", "leve"], "golpe": "corte_giratorio" },
+        { "id": "investida", "nome": "Investida", "sequencia": ["forte", "forte"], "golpe": "estocada" },
+        { "id": "corte_estocada", "nome": "Corte e estocada", "sequencia": ["leve", "forte"], "golpe": "estocada" }
+      ] },
+    { "id": "pesada", "leve": "golpe_pesado", "forte": "esmagar", "aereo": "esmagar",
+      "combos": [
+        { "id": "rodopio", "nome": "Rodopio", "sequencia": ["leve", "leve", "leve"], "golpe": "rodopio_pesado" }
+      ] },
+    { "id": "distancia", "leve": "tiro", "forte": "tiro_carregado", "aereo": "tiro" }
   ]
 }
