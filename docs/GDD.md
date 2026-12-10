@@ -55,6 +55,18 @@ Nomes, descrições, cores, modelos, densidades, alturas e os textos dos letreir
 | Soltar o cursor | Alt (segurar) | |
 | Interagir | E | |
 | Pausa | Esc | |
+| Mostrar FPS | F3 | |
+
+## Telas e interface
+
+Fluxo: Menu principal → Criação de personagem → Jogo ↔ Pausa; Menu → Continuar → Jogo. Opções abre por cima do menu ou da pausa. Visual neon (ciano, magenta e violeta) com cantos chanfrados, brilho e scanlines; todo texto em português.
+
+- **Menu principal**: título WarlockIron com aberração cromática e glitch, a cidade ao fundo com câmera orbitando o ponto inicial. Continuar fica desabilitado sem save e mostra nome, raça, distrito e data do save.
+- **Opções**: volume geral, sensibilidade do mouse, tela cheia e FPS; valem na hora e ficam em `config.json`.
+- **Criação de personagem**: nome (2 a 16 letras, acentos aceitos, padrão "Viajante"), lista das 7 raças, prévia 3D iluminada num pedestal (arrastar gira), descrição, facção, barras dos 6 atributos e ficha derivada (vida, energia, velocidade, impulso do pulo).
+- **HUD**: nome e raça, barras de vida e energia com valores, minimapa que gira com a câmera (quarteirões na cor do distrito, ruas, NPCs, seta do jogador), nome do distrito e faixa "Entrando em <distrito>" ao mudar, prompt "E Falar com <NPC>" e dicas de teclas que somem depois de alguns segundos.
+- **Pausa**: jogo desfocado e escurecido, Continuar, Salvar jogo (confirma com "Jogo salvo às HH:MM"), Opções, Menu principal e Sair.
+- **Save**: um slot, em `%APPDATA%/WarlockIron/save.json`; salva ao pedir, ao voltar ao menu e ao fechar. Continuar regenera a cidade com a seed do save.
 
 ## Jogabilidade em terceira pessoa
 
