@@ -1,3 +1,4 @@
+#include <fstream>
 #include <doctest/doctest.h>
 
 #include <cmath>
@@ -238,6 +239,23 @@ TEST_CASE("Spawn de todos os NPCs do jogo") {
     CHECK(ids.size() == db.size());
     step(w, npcs, 5.0f);  // sem jogador: IA roda sem travar
     for (EntityId id : ids) CHECK(w.get(id)->pos.y == doctest::Approx(0.0f));
+}
+
+TEST_CASE("Modelo opcional do NPC vai para a entidade e o arquivo existe") {
+    World w(1);
+    w.setData(&data());
+    NpcSystem npcs(1);
+    NpcDatabase db;
+    REQUIRE(db.loadFromFile(kAssets + "/data/npcs.json"));
+    int comModelo = 0;
+    for (const NpcDef& d : db.all()) {
+        if (d.modelo.empty()) continue;
+        ++comModelo;
+        const EntityId id = npcs.spawn(w, d, Vec3{0, 0, 0});
+        CHECK(w.get(id)->modelo == d.modelo);
+        CHECK_MESSAGE(std::ifstream(pathFromUtf8(kAssets + "/" + d.modelo), std::ios::binary).good(), d.modelo);
+    }
+    CHECK(comModelo >= 4);
 }
 
 TEST_CASE("Interação escolhe o NPC mais próximo à frente do jogador") {

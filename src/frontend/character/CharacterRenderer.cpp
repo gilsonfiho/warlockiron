@@ -90,6 +90,7 @@ CharacterRenderer::~CharacterRenderer() { unload(); }
 
 void CharacterRenderer::load(const std::string& assetsDir, const RaceRegistry& races) {
     unload();
+    assetsDir_ = assetsDir;
 
     holoShader_ = LoadShaderFromMemory(kHoloVs, kHoloFs);
     holoTimeLoc_ = GetShaderLocation(holoShader_, "time");
@@ -97,57 +98,100 @@ void CharacterRenderer::load(const std::string& assetsDir, const RaceRegistry& r
     for (const RaceDef& def : races.all()) {
         RaceVisualState r;
         r.id = def.id;
+        r.def = def;
         r.corpo = def.corpo;
         r.cor = toColor(def.cor);
         r.tinta = def.visual.temTinta ? toColor(def.visual.tinta) : WHITE;
         r.holografico = def.visual.holografico;
 
-        if (!def.modelo.empty()) {
-            const std::string path = assetsDir + "/" + def.modelo;
-            auto it = std::find_if(assets_.begin(), assets_.end(),
-                                   [&](const ModelAsset& a) { return a.path == path; });
-            if (it != assets_.end()) {
-                r.asset = static_cast<int>(it - assets_.begin());
-            } else if (FileExists(path.c_str())) {
-                ModelAsset a;
-                a.path = path;
-                a.model = LoadModel(path.c_str());
-                if (a.model.meshCount > 0) {
-                    a.anims = LoadModelAnimations(path.c_str(), &a.animCount);
-                    for (int i = 0; i < a.model.materialCount; ++i) {
-                        a.originalShaders.push_back(a.model.materials[i].shader);
-                        // Personagens são opacos; alguns .glb exportam alpha 0 na cor base.
-                        a.model.materials[i].maps[MATERIAL_MAP_DIFFUSE].color.a = 255;
-                    }
-                    assets_.push_back(std::move(a));
-                    r.asset = static_cast<int>(assets_.size()) - 1;
-                } else {
-                    UnloadModel(a.model);
-                }
-            }
-        }
-
-        if (r.asset >= 0) {
-            const ModelAsset& a = assets_[static_cast<size_t>(r.asset)];
-            const RaceAnimNames& n = def.visual.anim;
-            const std::string* nomes[] = {&n.parado, &n.andar, &n.correr, &n.pularInicio, &n.pular};
-            for (int c = 0; c < static_cast<int>(Clip::Count); ++c) {
-                if (nomes[c]->empty()) continue;
-                for (int i = 0; i < a.animCount; ++i) {
-                    if (*nomes[c] == a.anims[i].name &&
-                        a.anims[i].boneCount == a.model.boneCount && a.anims[i].frameCount > 0) {
-                        r.clips[c] = i;
-                        break;
-                    }
-                }
-            }
-        }
+        if (!def.modelo.empty()) r.asset = loadAsset(assetsDir_ + "/" + def.modelo);
+        if (r.asset >= 0) resolveClips(r, def.visual.anim);
         computeNormalization(r, def);
         TraceLog(LOG_INFO, "CHAR: %s modelo=%d escala=%.3f largura=%.3f clipes=%d,%d,%d,%d,%d", r.id.c_str(),
                  r.asset, r.escalaY, r.escalaXZ, r.clips[0], r.clips[1], r.clips[2], r.clips[3], r.clips[4]);
         races_.push_back(std::move(r));
     }
     loaded_ = true;
+}
+
+int CharacterRenderer::loadAsset(const std::string& path) {
+    auto it = std::find_if(assets_.begin(), assets_.end(),
+                           [&](const ModelAsset& a) { return a.path == path; });
+    if (it != assets_.end()) return static_cast<int>(it - assets_.begin());
+    if (!FileExists(path.c_str())) return -1;
+    ModelAsset a;
+    a.path = path;
+    a.model = LoadModel(path.c_str());
+    if (a.model.meshCount <= 0) {
+        UnloadModel(a.model);
+        return -1;
+    }
+    a.anims = LoadModelAnimations(path.c_str(), &a.animCount);
+    for (int i = 0; i < a.model.materialCount; ++i) {
+        a.originalShaders.push_back(a.model.materials[i].shader);
+        // Personagens são opacos; alguns .glb exportam alpha 0 na cor base.
+        a.model.materials[i].maps[MATERIAL_MAP_DIFFUSE].color.a = 255;
+    }
+    assets_.push_back(std::move(a));
+    return static_cast<int>(assets_.size()) - 1;
+}
+
+void CharacterRenderer::resolveClips(RaceVisualState& r, const RaceAnimNames& n) const {
+    const ModelAsset& a = assets_[static_cast<size_t>(r.asset)];
+    const std::string* nomes[] = {&n.parado, &n.andar, &n.correr, &n.pularInicio, &n.pular};
+    for (int c = 0; c < static_cast<int>(Clip::Count); ++c) {
+        if (nomes[c]->empty()) continue;
+        for (int i = 0; i < a.animCount; ++i) {
+            if (*nomes[c] == a.anims[i].name && a.anims[i].boneCount == a.model.boneCount &&
+                a.anims[i].frameCount > 0) {
+                r.clips[c] = i;
+                break;
+            }
+        }
+    }
+}
+
+// Variante de modelo por entidade (NPC com "modelo" no JSON): mesmo corpo da raça
+// (altura, velocidade), mas com o .glb próprio, animações UAL e sem tinta/largura extra.
+void CharacterRenderer::ensureVariant(const Entity& e) {
+    if (e.modelo.empty() || !loaded_) return;
+    const std::string key = e.racaId + "|" + e.modelo;
+    if (variants_.count(key)) return;
+    const RaceVisualState* base = findRace(e.racaId);
+    if (!base) return;
+    RaceVisualState v = *base;
+    v.id = key;
+    v.asset = loadAsset(assetsDir_ + "/" + e.modelo);
+    for (int& c : v.clips) c = -1;
+    v.def.corpo.largura = 1.0f;
+    v.def.visual.escala = 1.0f;
+    v.def.visual.largura = 1.0f;
+    v.def.visual.temTinta = false;
+    v.tinta = WHITE;
+    if (v.asset >= 0) {
+        RaceAnimNames ual;
+        ual.parado = "Idle_Loop";
+        ual.andar = "Walk_Loop";
+        ual.correr = "Sprint_Loop";
+        ual.pular = "Jump_Loop";
+        ual.pularInicio = "Jump_Start";
+        resolveClips(v, ual);
+        computeNormalization(v, v.def);
+    } else {
+        TraceLog(LOG_WARNING, "CHAR: modelo '%s' não encontrado; usando o da raça", e.modelo.c_str());
+        v = *base;
+        v.id = key;
+    }
+    TraceLog(LOG_INFO, "CHAR: variante %s modelo=%d escala=%.3f clipes=%d,%d,%d,%d,%d", key.c_str(), v.asset,
+             v.escalaY, v.clips[0], v.clips[1], v.clips[2], v.clips[3], v.clips[4]);
+    variants_.emplace(key, std::move(v));
+}
+
+const CharacterRenderer::RaceVisualState* CharacterRenderer::visualFor(const Entity& e) const {
+    if (!e.modelo.empty()) {
+        if (auto it = variants_.find(e.racaId + "|" + e.modelo); it != variants_.end()) return &it->second;
+    }
+    return findRace(e.racaId);
 }
 
 void CharacterRenderer::unload() {
@@ -174,6 +218,7 @@ void CharacterRenderer::unload() {
     }
     assets_.clear();
     races_.clear();
+    variants_.clear();
     states_.clear();
     if (holoShader_.id > 0) UnloadShader(holoShader_);
     holoShader_ = Shader{};
@@ -220,12 +265,13 @@ float CharacterRenderer::clipDuration(const RaceVisualState& r, Clip c) const {
 }
 
 void CharacterRenderer::update(const Entity& e, float dt) {
-    const RaceVisualState* r = findRace(e.racaId);
+    ensureVariant(e);
+    const RaceVisualState* r = visualFor(e);
     if (!r) return;
     AnimState& s = states_[e.id];
-    if (s.racaId != e.racaId) {
+    if (s.racaId != r->id) {
         s = AnimState{};
-        s.racaId = e.racaId;
+        s.racaId = r->id;
     }
 
     const bool temInicio = r->clips[static_cast<int>(Clip::PularInicio)] >= 0;
@@ -515,10 +561,10 @@ void CharacterRenderer::drawProcedural(const RaceVisualState& r, Vector3 pos, fl
 }
 
 void CharacterRenderer::draw(const Entity& e) const {
-    const RaceVisualState* r = findRace(e.racaId);
+    const RaceVisualState* r = visualFor(e);
     if (!r) return;
     AnimState s;
-    if (auto it = states_.find(e.id); it != states_.end() && it->second.racaId == e.racaId) {
+    if (auto it = states_.find(e.id); it != states_.end() && it->second.racaId == r->id) {
         s = it->second;
     }
     const Vector3 pos{e.pos.x, e.pos.y, e.pos.z};
