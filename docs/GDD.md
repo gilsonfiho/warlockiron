@@ -64,6 +64,17 @@ Nomes, descrições, cores, modelos, densidades, alturas e os textos dos letreir
 - **Colisão**: o personagem desliza ao longo das paredes dos prédios.
 - **Personagens**: um modelo por raça com altura normalizada por `corpo.altura`. Humano (base masculina), elfo (patrulheiro), anão (bárbaro baixo e largo), orc (o mesmo bárbaro, maior e com tinta verde), androide, robô (quatro patas) e IA holográfica (ciano translúcido, scanlines e cintilação). Animações parado/andar/correr/pular com transição suave e velocidade proporcional ao deslocamento. O mapeamento fica em `assets/data/racas.json` (`modelo`, `visual`, `tinta`, `anim`).
 
+## NPCs e diálogo
+
+Cada raça tem ao menos dois NPCs espalhados pelos três distritos (lista em `assets/data/npcs.json`, falas em `assets/data/dialogos/`).
+
+- **Comportamentos**: `parado` (fica no lugar e volta à direção de descanso), `vagando` (escolhe pontos dentro de um raio da origem, anda devagar e espera), `patrulha` (rota de pontos em loop ou vai-e-volta). Se ficar preso numa parede por 1,5 s, desiste do ponto e escolhe outro.
+- **Olhar para o jogador**: funciona em qualquer comportamento. Quando o jogador chega a menos de `distancia_olhar` metros, o NPC para e vira suavemente para ele.
+- **A facção importa**: a atitude da facção do NPC em relação à do jogador (`faccoes.json`) muda tudo. Amigável cumprimenta com o nome do jogador e mostra o nome em verde. Neutro olha e comenta. Hostil não dá atenção (segue a rotina), só resmunga, aparece em vermelho e abre o diálogo alternativo (`dialogo_hostil` ou uma entrada com condição `atitude: hostil`).
+- **Interação**: o NPC mais próximo até 2,5 m, à frente do jogador, mostra "[E] Falar com <nome>". Durante o diálogo o jogador fica travado e o NPC para e o encara.
+- **Diálogo**: texto com efeito de digitação (E, Espaço, Enter ou clique pulam), opções numeradas (1-9, setas + Enter ou mouse) e Esc para sair. O cabeçalho mostra nome, raça e atitude. As opções podem depender da raça do jogador, da atitude e de flags, e podem mudar a relação entre facções ou definir flags (base para missões).
+- **Desempenho**: personagens a mais de 45 m da câmera não animam nem são desenhados (o skinning é na CPU).
+
 ## Escopo v0.1.0
 
 Cidade por seed com 3 distritos, personagem em terceira pessoa, NPCs de todas as raças com diálogo, criação de personagem, HUD, pausa, salvar e continuar.

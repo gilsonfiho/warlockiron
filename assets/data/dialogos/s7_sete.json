@@ -1,0 +1,54 @@
+{
+  "// nota": "Exemplo de arquivo com mais de um diálogo: o NPC usa s7_sete_hostil quando a atitude da facção dele em relação ao jogador é hostil (campo dialogo_hostil em npcs.json).",
+  "dialogos": [
+    {
+      "id": "s7_sete",
+      "inicio": "abertura",
+      "entradas": [{ "no": "sintetico", "condicoes": [{ "raca_jogador": ["androide", "robo", "ia_holografica"] }] }],
+      "nos": {
+        "abertura": {
+          "texto": "Uma mente é uma mente, seja de carne, de silício ou de luz. A União Sintética só pede o que já é nosso: cidadania. Leva um panfleto?",
+          "opcoes": [
+            { "texto": "Levo. A causa é justa.", "acoes": [{ "ajustar_relacao": 10 }, { "definir_flag": "panfleto_sete" }], "proximo": "obrigado" },
+            { "texto": "Máquinas não têm direitos.", "acoes": [{ "ajustar_relacao": -15 }], "proximo": "triste" }
+          ]
+        },
+        "obrigado": {
+          "texto": "Obrigado. Cada panfleto lido é um processador a menos no ferro-velho.",
+          "opcoes": [{ "texto": "Boa sorte, Sete.", "proximo": "fim" }]
+        },
+        "triste": {
+          "texto": "Já ouvi isso antes. De gente que depois precisou de uma enfermeira sintética para continuar respirando.",
+          "opcoes": [{ "texto": "...", "proximo": "fim" }]
+        },
+        "sintetico": {
+          "texto": "Irmão de circuito! Você sabe o que é acordar e descobrir que seu número de série vale mais que seu nome. Assine a petição?",
+          "opcoes": [
+            { "texto": "Assino.", "acoes": [{ "ajustar_relacao": 10 }, { "definir_flag": "panfleto_sete" }], "proximo": "obrigado" },
+            { "texto": "Não me meto em política.", "proximo": "fim" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "s7_sete_hostil",
+      "inicio": "frio",
+      "nos": {
+        "frio": {
+          "texto": "Um corporativo do Conselho, falando comigo? Deve ter se perdido. O escritório de recompra de androides é do outro lado.",
+          "opcoes": [
+            { "texto": "Eu não sou como eles.", "proximo": "prova" },
+            { "texto": "Saia da minha frente, lata.", "acoes": [{ "ajustar_relacao": -10 }], "proximo": "fim" }
+          ]
+        },
+        "prova": {
+          "texto": "Todos dizem isso. Prove. Leve um panfleto e leia em voz alta na praça do Conselho.",
+          "opcoes": [
+            { "texto": "Feito.", "acoes": [{ "ajustar_relacao": 15 }, { "definir_flag": "panfleto_sete" }], "proximo": "fim" },
+            { "texto": "Aí já é demais.", "proximo": "fim" }
+          ]
+        }
+      }
+    }
+  ]
+}

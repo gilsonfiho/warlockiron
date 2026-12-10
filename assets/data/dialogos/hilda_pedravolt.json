@@ -1,0 +1,32 @@
+{
+  "id": "hilda_pedravolt",
+  "inicio": "abertura",
+  "entradas": [{ "no": "robo", "condicoes": [{ "raca_jogador": ["robo", "androide"] }] }],
+  "nos": {
+    "abertura": {
+      "texto": "Reator 7, pressão nominal, temperatura nominal, e você no meio da minha ronda. Nome e função, rápido.",
+      "opcoes": [
+        { "texto": "{jogador}. Só estou conhecendo a Zona.", "proximo": "turista" },
+        { "texto": "O que acontece se o reator falhar?", "proximo": "reator" }
+      ]
+    },
+    "turista": {
+      "texto": "Conheça de longe. Aqui, quem tropeça em cabo vira estatística.",
+      "opcoes": [{ "texto": "Entendido, chefe.", "proximo": "fim" }]
+    },
+    "reator": {
+      "texto": "Se o 7 falhar, metade do Centro Neon apaga e a outra metade derrete. Por isso eu não pulo ronda.",
+      "opcoes": [
+        { "texto": "Respeito o trabalho.", "acoes": [{ "ajustar_relacao": 5 }], "proximo": "fim" },
+        { "texto": "Parece exagero.", "proximo": "fim" }
+      ]
+    },
+    "robo": {
+      "texto": "Uma unidade sintética! Ótimo. Pode carregar estas barras de resfriamento? Brincadeira. Você agora tem direitos, eu sei. Ainda me acostumando.",
+      "opcoes": [
+        { "texto": "Eu carrego, se pedir com educação.", "acoes": [{ "ajustar_relacao": 5 }], "proximo": "reator" },
+        { "texto": "Continue se acostumando.", "proximo": "fim" }
+      ]
+    }
+  }
+}

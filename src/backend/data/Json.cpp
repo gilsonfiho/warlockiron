@@ -39,6 +39,17 @@ fs::path toPath(const std::string& utf8) {
 }
 } // namespace
 
+fs::path pathFromUtf8(const std::string& utf8) { return toPath(utf8); }
+
+std::string pathToUtf8(const fs::path& p) {
+#if defined(__cpp_char8_t)
+    const std::u8string s = p.u8string();
+    return std::string(s.begin(), s.end());
+#else
+    return p.u8string();
+#endif
+}
+
 bool loadJsonFile(const std::string& path, Json& out, std::string* err) {
     std::ifstream in(toPath(path), std::ios::binary);
     if (!in) {

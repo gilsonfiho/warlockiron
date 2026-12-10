@@ -47,6 +47,8 @@ Todo conteúdo fica em `assets/data/*.json` e é carregado pelo backend. Modelos
 | `world/` | `World` (entidades, física, colisão círculo x caixa, raycast), `GameData` |
 | `save/` | `SaveData`, gravação em JSON e reaplicação no mundo |
 | `city/` | `CityDefs` (distritos, catálogo de modelos e mundo lidos do JSON), `CityGenerator` (cidade determinística por seed) e `CityLayout` (instâncias, letreiros, luzes, ruas, colliders, `districtAt`, `spawnPoint`, `randomWalkablePoint`, `applyTo(World&)`) |
+| `npc/` | `NpcDatabase` (lê `npcs.json`), `NpcSystem` (IA: parado, vagando, patrulha, olhar para o jogador, desvio de colisão, falas curtas por atitude), `NpcSpawner` (posiciona com uma função `escolherPonto` injetada), `InteractionSystem` (NPC mais próximo à frente do jogador) e `Conversation` (liga a sessão de diálogo ao NPC) |
+| `dialogue/` | `DialogueRegistry` (lê e valida `dialogos/*.json`), condições, ações e `DialogueSession` |
 
 ## Módulos do frontend
 
@@ -73,6 +75,7 @@ env.apply(model);              // ou model.materials[i].shader = env.litShader()
 characters.setShader(env.litShader());
 env.pushDynamicLight(pos, cor, raio, intensidade);  // luz extra só no frame
 ```
+| `npc/` | `DialogueUI` (caixa de diálogo neon com digitação e opções) e `NpcOverlay` (nome sobre a cabeça, balão de fala e prompt "[E] Falar com") |
 
 ### Contrato do `CharacterRenderer`
 

@@ -51,13 +51,15 @@ O executável fica em `build/windows/Release/warlockiron.exe` (Linux: `build/lin
 | Trocar a raça do jogador (teste, temporário) | F1 | |
 | Mostrar caixas de colisão (depuração) | F2 | |
 | Câmera livre de inspeção (depuração): botão direito + mouse olha, WASD anda, Q/E sobe e desce, Tab alterna para órbita | F3 | |
-| Sair | Esc | |
+| Falar com NPC / pular a digitação | E |
+| Escolher opção do diálogo | 1-9, setas + Enter ou mouse |
+| Sair do diálogo / sair | Esc | |
 
 As teclas ficam centralizadas em `KeyBindings` (`src/frontend/input/PlayerInput.hpp`).
 
 ## Variáveis de depuração
 
-Úteis para gerar prints sem interação: `WARLOCK_DEBUG_SHOT=arquivo.png` salva um print e fecha (`WARLOCK_DEBUG_SHOT_TIME` em segundos, padrão 4), `WARLOCK_DEBUG_RACE=<id>` escolhe a raça inicial, `WARLOCK_DEBUG_WALK=1` anda e corre sozinho (`2` também pula), `WARLOCK_DEBUG_YAW` e `WARLOCK_DEBUG_DIST` posicionam a câmera. `WARLOCK_CAM=px,py,pz,tx,ty,tz` fixa uma câmera de inspeção (posição e alvo) para prints da cidade.
+Úteis para gerar prints sem interação: `WARLOCK_DEBUG_SHOT=arquivo.png` salva um print e fecha (`WARLOCK_DEBUG_SHOT_TIME` em segundos, padrão 4), `WARLOCK_DEBUG_RACE=<id>` escolhe a raça inicial, `WARLOCK_DEBUG_WALK=1` anda e corre sozinho (`2` também pula), `WARLOCK_DEBUG_YAW` e `WARLOCK_DEBUG_DIST` posicionam a câmera, `WARLOCK_DEBUG_NPC=<id>` põe o jogador diante de um NPC e `WARLOCK_DEBUG_DIALOGO=1` já abre a conversa com ele. `WARLOCK_CAM=px,py,pz,tx,ty,tz` fixa uma câmera de inspeção (posição e alvo) para prints da cidade.
 
 ## Editar a cidade
 
@@ -68,6 +70,109 @@ Tudo é JSON em `assets/data` (copiado para o lado do executável a cada build; 
 - `modelos_cidade.json`: catálogo de modelos (arquivo `.glb`, categoria, escala, caixa do modelo e, opcionalmente, caixa de colisão própria e pontos de luz). Um modelo novo entra aqui e depois nas listas de um distrito.
 
 Os IDs `centro_neon`, `zona_industrial` e `bosque_sintetico` são usados por outras partes do jogo; mude os nomes exibidos, não os IDs.
+
+## Como adicionar NPCs e diálogos
+
+Nada de NPC ou fala fica no código: basta editar os JSON em `assets/data` e rodar o jogo de novo. Os testes (`ctest`) conferem que todo NPC tem diálogo e que nenhum diálogo aponta para nó inexistente; erros de carga aparecem no log com o nome do arquivo.
+
+### 1. O NPC (`assets/data/npcs.json`)
+
+```json
+{
+  "id": "brokk_martelo",
+  "nome": "Brokk Martelo-de-Plasma",
+  "raca": "anao",
+  "faccao": "cla_forja",
+  "distrito": "zona_industrial",
+  "comportamento": "patrulha",
+  "descricao": "Ferreiro de plasma. Fala alto e ri alto.",
+  "parametros": {
+    "pontos": [[0, 0, 0], [6, 0, 0], [6, 0, 4]],
+    "modo": "vai_e_volta",
+    "espera": [2, 4],
+    "ritmo": 0.5,
+    "distancia_olhar": 4.5
+  },
+  "dialogo": "brokk_martelo",
+  "dialogo_hostil": "brokk_martelo_bravo",
+  "falas": { "amigavel": "Chegou na hora, {jogador}!", "neutro": "Cuidado com as faíscas.", "hostil": "Some daqui." }
+}
+```
+
+| Campo | Obrigatório | Significado |
+|-------|-------------|-------------|
+| `id` | sim | identificador único (sem espaço) |
+| `nome` | sim | nome mostrado no jogo |
+| `raca` | sim | id de `racas.json` |
+| `faccao` | não | id de `faccoes.json`; vazio = facção padrão da raça |
+| `distrito` | sim* | `centro_neon`, `zona_industrial` ou `bosque_sintetico`: o NPC nasce num ponto livre do distrito |
+| `posicao` | não | `[x, y, z]` fixo em metros; se existir, ignora o sorteio no distrito |
+| `direcao_graus` | não | para onde o NPC olha parado (0 = +Z) |
+| `comportamento` | não | `parado` (padrão), `vagando` ou `patrulha` |
+| `parametros.raio` | vagando | distância máxima da origem, em metros (padrão 6) |
+| `parametros.pontos` | patrulha | 2 ou mais pontos **relativos** ao ponto de nascimento |
+| `parametros.modo` | patrulha | `loop` (A B C A) ou `vai_e_volta` (A B C B A) |
+| `parametros.espera` | não | pausa em cada ponto: número ou `[min, max]` segundos |
+| `parametros.ritmo` | não | fração da velocidade de caminhada da raça (0,1 a 1; padrão 0,5) |
+| `parametros.olhar_jogador` | não | `true` (padrão): para e encara o jogador quando ele chega perto |
+| `parametros.distancia_olhar` | não | metros (padrão 4) |
+| `dialogo` | sim | id do diálogo |
+| `dialogo_hostil` | não | diálogo usado quando a facção do NPC é hostil à do jogador |
+| `falas` | não | balão curto quando o jogador se aproxima, por atitude (`amigavel`, `neutro`, `hostil`); `{jogador}` vira o nome do jogador |
+
+### 2. O diálogo (`assets/data/dialogos/<qualquer_nome>.json`)
+
+Um arquivo por NPC ou por tema. O arquivo pode ter um diálogo só (como abaixo) ou vários em `{"dialogos": [ ... ]}`.
+
+```json
+{
+  "id": "brokk_martelo",
+  "inicio": "abertura",
+  "entradas": [
+    { "no": "bravo", "condicoes": [{ "atitude": "hostil" }] },
+    { "no": "primo", "condicoes": [{ "raca_jogador": "anao" }] }
+  ],
+  "nos": {
+    "abertura": {
+      "texto": "HAH! Mais um curioso na forja. Quer alguma coisa, {jogador}?",
+      "opcoes": [
+        { "texto": "O que você forja?", "proximo": "forja" },
+        { "texto": "Precisa de ajuda?", "condicoes": [{ "sem_flag": "ajudou_brokk" }], "proximo": "ajuda" },
+        { "texto": "Só passando." }
+      ]
+    },
+    "forja": { "texto": "Lâminas, eixos e um anel de casamento de vez em quando." },
+    "ajuda": {
+      "texto": "Os orcs levaram meu compressor. Traga de volta e te devo uma.",
+      "opcoes": [
+        { "texto": "Deixa comigo.", "acoes": [{ "definir_flag": "ajudou_brokk" }, { "ajustar_relacao": 5 }], "proximo": "fim" }
+      ]
+    },
+    "primo": { "texto": "Barba de respeito, primo!", "opcoes": [{ "texto": "Oi, primo.", "proximo": "abertura" }] },
+    "bravo": { "falante": "Brokk", "texto": "Some da minha forja." }
+  }
+}
+```
+
+- **Nós** (`nos`): `texto` (obrigatório), `falante` (vazio = o NPC; `"jogador"` = o jogador; ou qualquer nome), `opcoes` e `acoes` (executadas ao entrar no nó). Nó sem opções mostra só "(Encerrar conversa)".
+- **Opções**: `texto`, `proximo` (id de nó; sem `proximo` ou `"fim"` encerra), `condicoes` e `acoes`. Opções cujas condições falham não aparecem.
+- **Entradas** (`entradas`): pontos de partida alternativos; vale o primeiro cujas condições passarem, senão `inicio` (padrão `"inicio"`).
+- `{jogador}` e `{npc}` no texto viram os nomes.
+
+| Condição | Exemplo | Passa quando |
+|----------|---------|--------------|
+| `raca_jogador` | `{"raca_jogador": ["orc", "anao"]}` | a raça do jogador está na lista |
+| `raca_jogador_nao` | `{"raca_jogador_nao": "elfo"}` | a raça do jogador não está na lista |
+| `faccao_jogador` | `{"faccao_jogador": "cla_forja"}` | a facção do jogador está na lista |
+| `atitude` | `{"atitude": "hostil"}` | atitude da facção do NPC para a do jogador (`hostil`, `neutro`, `amigavel`) |
+| `flag` | `{"flag": "ajudou_brokk"}` | a flag foi definida |
+| `sem_flag` | `{"sem_flag": "ajudou_brokk"}` | a flag não foi definida |
+
+| Ação | Exemplo | Efeito |
+|------|---------|--------|
+| `ajustar_relacao` | `{"ajustar_relacao": 5}` ou `{"ajustar_relacao": {"faccao": "rede_ia", "valor": -10}}` | soma ao valor da relação entre a facção do jogador e a do NPC (ou a indicada) |
+| `definir_flag` | `{"definir_flag": "ajudou_brokk"}` | define a flag |
+| `remover_flag` | `{"remover_flag": "ajudou_brokk"}` | remove a flag |
 
 ## Estrutura de pastas
 

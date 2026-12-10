@@ -1,0 +1,35 @@
+{
+  "id": "eco",
+  "inicio": "abertura",
+  "entradas": [{ "no": "ia", "condicoes": [{ "raca_jogador": "ia_holografica" }] }],
+  "nos": {
+    "abertura": {
+      "texto": "Olá! Eu sou ECO, sua guia holográfica oficial do Centro Neon! Hoje a chuva ácida está em nível dois: leve, quase refrescante! Como posso ajudar?",
+      "opcoes": [
+        { "texto": "Me fala dos distritos.", "proximo": "distritos" },
+        { "texto": "Você sabe tudo sobre todos?", "proximo": "fofoca" },
+        { "texto": "Nada, obrigado.", "proximo": "fim" }
+      ]
+    },
+    "distritos": {
+      "texto": "Centro Neon: arranha-céus e compras! Zona Industrial: reatores e robôs muito suados! Bosque Sintético: elfos, árvores de luz e zero sinal de rede. Eca.",
+      "opcoes": [
+        { "texto": "Valeu, ECO.", "proximo": "fim" },
+        { "texto": "E você sabe de fofoca?", "proximo": "fofoca" }
+      ]
+    },
+    "fofoca": {
+      "texto": "Eu não faço fofoca, eu faço indexação! Mas digamos que Kael Voss compra peças de gente que nunca volta para buscar.",
+      "opcoes": [
+        { "texto": "Interessante...", "acoes": [{ "definir_flag": "suspeita_kael" }], "proximo": "fim" }
+      ]
+    },
+    "ia": {
+      "texto": "Ping! Outra instância da Rede! Que alegria. Quer sincronizar? Tenho trinta mil avaliações de restaurantes para compartilhar.",
+      "opcoes": [
+        { "texto": "Sincronizar.", "acoes": [{ "ajustar_relacao": 5 }], "proximo": "fofoca" },
+        { "texto": "Desligar a conversa.", "proximo": "fim" }
+      ]
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "nyx_4",
+  "inicio": "abertura",
+  "entradas": [
+    { "no": "hostil", "condicoes": [{ "atitude": "hostil" }] },
+    { "no": "pista", "condicoes": [{ "flag": "pista_androides" }] }
+  ],
+  "nos": {
+    "abertura": {
+      "texto": "Pressão estável, temperatura normal, nenhum osso quebrado. Você está ótimo. Isso é raro por aqui.",
+      "opcoes": [
+        { "texto": "Você cuida de todo mundo?", "proximo": "todos" },
+        { "texto": "Obrigado, Nyx.", "proximo": "fim" }
+      ]
+    },
+    "todos": {
+      "texto": "Elfo, orc, humano, robô. Todo mundo sangra, ou vaza, do mesmo jeito. Eu só remendo.",
+      "opcoes": [{ "texto": "Admirável.", "acoes": [{ "ajustar_relacao": 5 }], "proximo": "fim" }]
+    },
+    "pista": {
+      "texto": "Mira mandou você, não foi? Tenho recebido androides com o núcleo arrancado. Cortes limpos. Ferramenta de anão, eu diria.",
+      "opcoes": [
+        { "texto": "Vou descobrir quem foi.", "acoes": [{ "definir_flag": "pista_ferramenta_anao" }], "proximo": "fim" },
+        { "texto": "Isso é perigoso demais.", "proximo": "fim" }
+      ]
+    },
+    "hostil": {
+      "texto": "Triagem: você não está morrendo. Então espere na fila, atrás dos que a sua facção machucou.",
+      "opcoes": [
+        { "texto": "Eu não machuquei ninguém.", "proximo": "fim" },
+        { "texto": "Tudo bem, eu espero.", "acoes": [{ "ajustar_relacao": 3 }], "proximo": "fim" }
+      ]
+    }
+  }
+}
