@@ -1,0 +1,124 @@
+#include "ability/Ability.hpp"
+
+#include <algorithm>
+
+namespace warlock {
+
+void AbilityMods::add(const AbilityEffect& e) {
+    multDano *= e.multDano;
+    reducaoDano = 1.0f - (1.0f - reducaoDano) * (1.0f - std::clamp(e.reducaoDano, 0.0f, 0.95f));
+    multVelocidade *= e.multVelocidade;
+    multXp *= e.multXp;
+    regenVida += e.regenVida;
+    regenEnergia += e.regenEnergia;
+    invulneravel = invulneravel || e.invulneravel;
+}
+
+bool AbilityDatabase::loadFromFile(const std::string& path, std::string* err) {
+    Json root;
+    if (!loadJsonFile(path, root, err)) return false;
+    return loadFromJson(root, err);
+}
+
+bool AbilityDatabase::loadFromJson(const Json& root, std::string* err) {
+    AbilityDatabase d;
+    try {
+        if (root.contains("regras")) {
+            const Json& r = root["regras"];
+            d.regras_.teclas = r.value("teclas", d.regras_.teclas);
+            d.regras_.escalaPorNivel = r.value("escala_por_nivel", d.regras_.escalaPorNivel);
+            d.regras_.marcaPadrao = r.value("marca_padrao", d.regras_.marcaPadrao);
+        }
+        for (const Json& j : root.at("habilidades")) {
+            AbilityDef a;
+            a.id = j.at("id").get<std::string>();
+            a.raca = j.at("raca").get<std::string>();
+            a.nome = j.value("nome", a.id);
+            a.descricao = j.value("descricao", std::string());
+            const std::string tipo = j.value("tipo", std::string("ativa"));
+            if (tipo != "ativa" && tipo != "passiva") {
+                if (err) *err = "habilidades.json: '" + a.id + "' com tipo inválido: " + tipo;
+                return false;
+            }
+            a.tipo = tipo == "passiva" ? AbilityKind::Passiva : AbilityKind::Ativa;
+            a.nivel = std::max(1, j.value("nivel", 1));
+            a.custo = std::max(0.0f, j.value("custo", 0.0f));
+            a.recarga = std::max(0.0f, j.value("recarga", 0.0f));
+            if (j.contains("cor")) {
+                for (size_t i = 0; i < 3 && i < j["cor"].size(); ++i) a.cor[i] = j["cor"][i].get<uint8_t>();
+            }
+            const Json e = j.value("efeito", Json::object());
+            AbilityEffect& f = a.efeito;
+            f.dano = e.value("dano", f.dano);
+            f.tipoDano = e.value("tipo_dano", f.tipoDano);
+            f.alcance = e.value("alcance", f.alcance);
+            f.angulo = e.value("angulo", f.angulo);
+            f.raio = e.value("raio", f.raio);
+            f.atordoa = e.value("atordoa", f.atordoa);
+            f.impulso = e.value("impulso", f.impulso);
+            f.cura = e.value("cura", f.cura);
+            f.energia = e.value("energia", f.energia);
+            f.duracao = e.value("duracao", f.duracao);
+            f.invulneravel = e.value("invulneravel", f.invulneravel);
+            f.multDano = e.value("mult_dano", f.multDano);
+            f.reducaoDano = e.value("reducao_dano", f.reducaoDano);
+            f.multVelocidade = e.value("mult_velocidade", f.multVelocidade);
+            f.marca = e.value("marca", f.marca);
+            f.multXp = e.value("mult_xp", f.multXp);
+            f.regenVida = e.value("regen_vida", f.regenVida);
+            f.regenEnergia = e.value("regen_energia", f.regenEnergia);
+            if (d.find(a.id)) {
+                if (err) *err = "habilidades.json: id repetido: " + a.id;
+                return false;
+            }
+            d.lista_.push_back(std::move(a));
+        }
+    } catch (const std::exception& ex) {
+        if (err) *err = std::string("habilidades.json: ") + ex.what();
+        return false;
+    }
+    *this = std::move(d);
+    return true;
+}
+
+const AbilityDef* AbilityDatabase::find(const std::string& id) const {
+    for (const AbilityDef& a : lista_) {
+        if (a.id == id) return &a;
+    }
+    return nullptr;
+}
+
+std::vector<const AbilityDef*> AbilityDatabase::forRace(const std::string& raca) const {
+    std::vector<const AbilityDef*> out;
+    for (const AbilityDef& a : lista_) {
+        if (a.raca == raca) out.push_back(&a);
+    }
+    return out;
+}
+
+std::vector<const AbilityDef*> AbilityDatabase::actives(const std::string& raca) const {
+    std::vector<const AbilityDef*> out;
+    for (const AbilityDef& a : lista_) {
+        if (a.raca == raca && a.tipo == AbilityKind::Ativa && static_cast<int>(out.size()) < regras_.teclas) out.push_back(&a);
+    }
+    return out;
+}
+
+std::vector<const AbilityDef*> AbilityDatabase::unlockedBetween(const std::string& raca, int nivelAnterior,
+                                                                int nivelNovo) const {
+    std::vector<const AbilityDef*> out;
+    for (const AbilityDef& a : lista_) {
+        if (a.raca == raca && a.nivel > nivelAnterior && a.nivel <= nivelNovo) out.push_back(&a);
+    }
+    return out;
+}
+
+AbilityMods AbilityDatabase::passives(const std::string& raca, int nivel) const {
+    AbilityMods m;
+    for (const AbilityDef& a : lista_) {
+        if (a.raca == raca && a.tipo == AbilityKind::Passiva && a.nivel <= nivel) m.add(a.efeito);
+    }
+    return m;
+}
+
+} // namespace warlock

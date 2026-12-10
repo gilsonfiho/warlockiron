@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cstdint>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -71,6 +72,25 @@ struct CombatState {
     float comboTempo = 0.0f;          // s que ainda dá para emendar o próximo golpe
     float atordoado = 0.0f;           // s sem poder golpear (levou golpe que atordoa)
     uint32_t combos = 0;              // combos completados
+    // [habilidades] bônus em vigor (passivas + ativas), recalculados pelo AbilitySystem
+    float multDanoHabil = 1.0f;       // multiplica o dano causado
+    float reducaoDano = 0.0f;         // fração do dano recebido que some
+    float multVelocidade = 1.0f;      // multiplica a velocidade de movimento
+    bool invulneravel = false;        // não recebe dano
+    float marca = 0.0f;               // fração de dano extra recebido (Análise de Alvo)
+    float marcaTempo = 0.0f;          // s até a marca sumir
+};
+
+// [habilidades] Habilidades de raça do personagem (issue #21).
+struct AbilityBuff {
+    std::string id;
+    float tempo = 0.0f;  // s restantes
+};
+struct AbilityState {
+    std::map<std::string, float> recargas;  // s até poder usar de novo
+    std::vector<AbilityBuff> buffs;         // bônus ativos
+    uint32_t usos = 0;                      // sobe a cada uso (o frontend toca o efeito)
+    std::string ultima;                     // id da última usada
 };
 
 struct Entity {
@@ -104,7 +124,8 @@ struct Entity {
     Stats stats;
     Progress progresso;  // nível e XP (jogador; mobs usam só o nível)
     CombatState combate;
-    WeaponVisual empunhada;  // [armas] arma desenhada na mão (vazio = mãos livres)
+    WeaponVisual empunhada;
+    AbilityState habilidades;  // [habilidades]  // [armas] arma desenhada na mão (vazio = mãos livres)
 
     // [mobs] mob do mundo aberto (id em mobs.json); o nível dele fica em progresso.nivel.
     std::string mobId;

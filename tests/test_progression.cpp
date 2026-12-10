@@ -55,9 +55,8 @@ TEST_CASE("Subida exata e subida de vários níveis de uma vez") {
     CHECK(p.xp == 0);
     CHECK(g.niveisGanhos() == 1);
     CHECK(g.pontosGanhos == def.pontosPorNivel());
-    // Nível 2 libera uma habilidade e dá o primeiro ganho racial do elfo (magia).
-    REQUIRE(g.desbloqueios.size() == 1);
-    CHECK(g.desbloqueios[0].id == "golpe_carregado");
+    // Nível 2 não libera título e dá o primeiro ganho racial do elfo (magia).
+    CHECK(g.desbloqueios.empty());
     CHECK(p.racial.magia == 1);
 
     Progress q;
@@ -69,7 +68,8 @@ TEST_CASE("Subida exata e subida de vários níveis de uma vez") {
     CHECK(g.nivelNovo == 6);
     CHECK(g.niveisGanhos() == 5);
     CHECK(q.pontosLivres == 5 * def.pontosPorNivel());
-    CHECK(g.desbloqueios.size() == 3);  // níveis 2, 4 e 6
+    REQUIRE(g.desbloqueios.size() == 1);  // título do nível 5
+    CHECK(g.desbloqueios[0].tipo == "titulo");
     // Anão: ciclo vigor, tecnologia, forca nos níveis 2, 4 e 6.
     CHECK(q.racial.vigor == 1);
     CHECK(q.racial.tecnologia == 1);

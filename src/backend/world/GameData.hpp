@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 
+#include "ability/Ability.hpp"
 #include "city/CityDefs.hpp"
 #include "combat/CombatDefs.hpp"
 #include "faction/Faction.hpp"
@@ -25,6 +26,7 @@ struct GameData {
     CombatDefs combate;  // combate.json: armas, regras e IA hostil
     MobDatabase mobs;    // mobs.json: mobs, níveis e áreas de spawn
     DropDatabase drops;  // drops.json: tabelas de saque
+    AbilityDatabase habilidades;  // [habilidades] habilidades.json
 
     // Carrega tudo de <assetsDir>/data. Erros não fatais vão para warnings.
     bool loadAll(const std::string& assetsDirPath, std::vector<std::string>* errors = nullptr);

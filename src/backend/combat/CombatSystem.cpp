@@ -25,7 +25,6 @@ float CombatSystem::computeDamage(const World& world, const Entity& atacante, co
     const WeaponDef& w = weaponFor(world, atacante);
     const GameData* d = world.data();
     const RaceDef* ra = d ? d->racas.find(atacante.racaId) : nullptr;
-    const RaceDef* rb = d ? d->racas.find(alvo.racaId) : nullptr;
 
     float dano = w.dano + std::max(0.0f, atacante.combate.bonusDano);  // [armas] bônus do equipamento
     if (ra) {
@@ -34,13 +33,32 @@ float CombatSystem::computeDamage(const World& world, const Entity& atacante, co
     }
     dano *= atacante.combate.multDano;  // [mobs] nível do mob
     if (golpe) dano *= golpe->multDano;  // [golpes]
+    return finishDamage(world, atacante, alvo, dano, w.tipo);
+}
+
+float CombatSystem::finishDamage(const World& world, const Entity& atacante, const Entity& alvo, float dano,
+                                 const std::string& tipo) const {
+    const CombatRules& g = defs(world).regras;
+    const GameData* d = world.data();
+    const RaceDef* rb = d ? d->racas.find(alvo.racaId) : nullptr;
+    // [habilidades] bônus do atacante, marca e redução do alvo
+    dano *= std::max(0.0f, atacante.combate.multDanoHabil);
+    dano *= 1.0f + std::max(0.0f, alvo.combate.marca);
+    dano *= 1.0f - clampf(alvo.combate.reducaoDano, 0.0f, 0.95f);
     if (rb) {
-        const float res = clampf(rb->combate.resistencia(w.tipo), g.fraquezaMax, g.resistenciaMax);
+        const float res = clampf(rb->combate.resistencia(tipo), g.fraquezaMax, g.resistenciaMax);
         dano *= 1.0f - res;
     }
     // [armas] defesa do equipamento do alvo
     dano *= 1.0f - clampf(alvo.combate.defesa * g.defesaPorPonto, 0.0f, g.defesaMax);
     return std::max(g.danoMinimo, dano);
+}
+
+void CombatSystem::applyAbilityDamage(World& world, Entity& atacante, Entity& alvo, float base,
+                                      const std::string& tipo, const std::string& nome) {
+    golpeNome_ = nome;
+    applyDamage(world, alvo, finishDamage(world, atacante, alvo, base, tipo), atacante.id);
+    golpeNome_.clear();
 }
 
 bool CombatSystem::canHarm(const World& world, const Entity& atacante, const Entity& alvo) const {
@@ -187,6 +205,7 @@ EntityId CombatSystem::attack(World& world, EntityId atacanteId, const float* mi
 
 void CombatSystem::applyDamage(World& world, Entity& alvo, float dano, EntityId atacante) {
     if (!alvo.combate.vivo || dano <= 0.0f) return;
+    if (alvo.combate.invulneravel) return;  // [habilidades] Fase de Luz
     alvo.stats.vida = std::max(0.0f, alvo.stats.vida - dano);
     alvo.combate.desdeDano = 0.0f;
     alvo.combate.ultimoDano = dano;
@@ -228,6 +247,9 @@ void CombatSystem::respawn(World& world, Entity& e) {
     e.combate.atordoado = 0.0f;  // [golpes]
     e.combate.comboSeq.clear();
     e.combate.comboTempo = 0.0f;
+    e.combate.marca = 0.0f;  // [habilidades]
+    e.combate.marcaTempo = 0.0f;
+    e.habilidades.buffs.clear();
     e.combate.renascimentos++;
     eventos_.push_back({CombatEventType::Renascer, kInvalidEntity, e.id, 0.0f, e.pos});
 }

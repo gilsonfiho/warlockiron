@@ -2,6 +2,8 @@
 // barra no rodapé, descoberta de distritos e a tela de personagem (C).
 #include "Game.hpp"
 
+#include <algorithm>
+#include <cmath>
 #include <cstdlib>
 
 #include "save/SaveGame.hpp"
@@ -15,6 +17,8 @@ void Game::grantXp(int64_t xp, const std::string& motivo) {
     if (!p || xp <= 0) return;
     const float vidaAntes = p->stats.vidaMax;
     const float energiaAntes = p->stats.energiaMax;
+    // [habilidades] passiva (Adaptação humana) multiplica o XP
+    xp = static_cast<int64_t>(std::llround(static_cast<double>(xp) * AbilitySystem::mods(world_, *p).multXp));
     const XpGain g = addXp(p->progresso, xp, data_.progressao, p->racaId);
     if (g.xpAplicado > 0) xpHud_.notifyXp(g.xpAplicado, motivo);
     if (g.niveisGanhos() <= 0) return;
@@ -25,6 +29,9 @@ void Game::grantXp(int64_t xp, const std::string& motivo) {
     l.vida = p->stats.vidaMax - vidaAntes;
     l.energia = p->stats.energiaMax - energiaAntes;
     l.pontos = g.pontosGanhos;
+    for (const AbilityDef* a : data_.habilidades.unlockedBetween(p->racaId, g.nivelAnterior, g.nivelNovo)) {
+        l.desbloqueios.push_back(a->nome);  // [habilidades]
+    }
     for (const LevelUnlock& u : g.desbloqueios) l.desbloqueios.push_back(u.nome);
     xpHud_.notifyLevelUp(l);
     audio_.play("nivel");  // [audio]
@@ -115,7 +122,12 @@ ui::CharacterSheet::Info Game::fichaInfo() const {
         in.atributos.push_back(std::move(a));
     }
     // Os desbloqueios mais recentes já liberados e os próximos.
-    const auto& todos = data_.progressao.desbloqueios();
+    // [habilidades] as habilidades da raça entram junto com os títulos.
+    std::vector<LevelUnlock> todos = data_.progressao.desbloqueios();
+    for (const AbilityDef* a : data_.habilidades.forRace(p->racaId)) {
+        todos.push_back({a->nivel, "habilidade", a->id, a->nome});
+    }
+    std::stable_sort(todos.begin(), todos.end(), [](const LevelUnlock& a, const LevelUnlock& b) { return a.nivel < b.nivel; });
     size_t inicio = 0;
     for (size_t i = 0; i < todos.size(); ++i) {
         if (todos[i].nivel <= pr.nivel) inicio = i;

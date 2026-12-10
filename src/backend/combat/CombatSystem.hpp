@@ -52,6 +52,14 @@ public:
     float computeDamage(const World& world, const Entity& atacante, const Entity& alvo,
                         const StrikeDef* golpe = nullptr) const;
 
+    // [habilidades] Parte final do dano, comum a golpes e habilidades: bônus de
+    // habilidade do atacante, marca e redução do alvo, resistência racial e defesa.
+    float finishDamage(const World& world, const Entity& atacante, const Entity& alvo, float dano,
+                       const std::string& tipo) const;
+    // [habilidades] Dano de habilidade (`nome` vai no evento de acerto).
+    void applyAbilityDamage(World& world, Entity& atacante, Entity& alvo, float base, const std::string& tipo,
+                            const std::string& nome);
+
     // [golpes] Qual golpe sai desta entrada: no ar o forte vira voadora; dentro
     // da janela, a sequência emendada que bate com um combo vira o golpe dele.
     StrikeChoice chooseStrike(const World& world, const Entity& atacante, AttackInput entrada) const;

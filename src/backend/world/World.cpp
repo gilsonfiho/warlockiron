@@ -126,7 +126,7 @@ void World::stepEntity(Entity& e, float dt) {
         e.stats.energia = std::min(e.stats.energiaMax, e.stats.energia + p.regenEnergia * dt);
     }
 
-    const float vMax = e.velocidade * (e.correndo ? e.multCorrida : 1.0f);
+    const float vMax = e.velocidade * (e.correndo ? e.multCorrida : 1.0f) * e.combate.multVelocidade;  // [habilidades]
     const Vec3 alvo = dir * vMax;
     Vec3 horiz{e.vel.x, 0.0f, e.vel.z};
     // No chão, frear (alvo mais lento que a velocidade atual) usa a desaceleração.

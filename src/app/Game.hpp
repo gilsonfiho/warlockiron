@@ -42,6 +42,8 @@
 // [progressao] fim
 // [combate]
 #include "combat/CombatOverlay.hpp"
+#include "ability/AbilityFx.hpp"
+#include "ability/AbilitySystem.hpp"
 #include "combat/CombatSystem.hpp"
 #include "mob/MobSystem.hpp"
 // [combate] fim
@@ -203,6 +205,9 @@ private:
     // [combate]
     CombatSystem combat_;
     fe::CombatOverlay combatFx_;
+    AbilitySystem habilidades_;   // [habilidades] habilidades de raça (teclas 1 a 4)
+    fe::AbilityFx habilidadeFx_;  // [habilidades] efeitos visuais
+    int habilidadePedida_ = -1;   // tecla lida no frame, aplicada no passo fixo
     bool golpePedido_ = false;  // clique lido no frame, golpe aplicado no passo fixo
     AttackInput golpeEntrada_ = AttackInput::Leve;  // [golpes] leve (esquerdo) ou forte (direito)
     float golpeBuffer_ = 0.0f;                      // [golpes] s que o clique antecipado ainda vale
