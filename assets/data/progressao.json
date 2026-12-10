@@ -1,0 +1,51 @@
+{
+  "// nota": "Regras de nível e XP (issue #18). curva: XP para ir do nível n ao n+1 = base * n^expoente, arredondado para múltiplo de 'arredondar'. por_nivel: ganho a cada nível acima do 1. crescimento_racial: a cada 'a_cada_niveis' níveis a raça ganha +1 no próximo atributo do seu ciclo (automático). xp: fontes de XP; abate escala pela diferença de nível (mob - jogador). desbloqueios: títulos que o nível libera (as habilidades de cada raça e o nível delas ficam em habilidades.json).",
+  "nivel_maximo": 30,
+  "curva": { "base": 150, "expoente": 1.5, "arredondar": 10 },
+  "por_nivel": { "vida": 8, "energia": 5, "pontos_atributo": 1 },
+  "crescimento_racial": {
+    "a_cada_niveis": 2,
+    "ciclos": {
+      "humano": ["tecnologia", "intelecto", "forca", "agilidade", "vigor"],
+      "elfo": ["magia", "agilidade", "intelecto", "magia", "vigor"],
+      "anao": ["vigor", "tecnologia", "forca", "vigor", "intelecto"],
+      "orc": ["forca", "vigor", "forca", "agilidade", "tecnologia"],
+      "androide": ["tecnologia", "agilidade", "intelecto", "vigor", "forca"],
+      "robo": ["vigor", "forca", "tecnologia", "vigor", "intelecto"],
+      "ia_holografica": ["intelecto", "tecnologia", "magia", "intelecto", "agilidade"]
+    }
+  },
+  "xp": {
+    "abate": {
+      "base": 20,
+      "por_nivel_mob": 8,
+      "bonus_por_nivel_acima": 0.1,
+      "multiplicador_maximo": 1.5,
+      "penalidade_por_nivel_abaixo": 0.15,
+      "multiplicador_minimo": 0.1,
+      "sem_xp_abaixo": 8
+    },
+    "missao": {
+      "principal": { "base": 300, "por_nivel": 60 },
+      "secundaria": { "base": 120, "por_nivel": 25 }
+    },
+    "descoberta": {
+      "distrito": { "base": 150, "por_nivel": 10 },
+      "local": { "base": 40, "por_nivel": 4 }
+    }
+  },
+  "desbloqueios": [
+    { "nivel": 5, "tipo": "titulo", "id": "rosto_conhecido", "nome": "Rosto Conhecido nas Ruas" },
+    { "nivel": 10, "tipo": "titulo", "id": "veterano_neon", "nome": "Veterano Neon" },
+    { "nivel": 15, "tipo": "titulo", "id": "cacador_sucata", "nome": "Caçador de Sucata" },
+    { "nivel": 20, "tipo": "titulo", "id": "lamina_distrito", "nome": "Lâmina do Distrito" },
+    { "nivel": 25, "tipo": "titulo", "id": "arconte_cromo", "nome": "Arconte de Cromo" },
+    { "nivel": 30, "tipo": "titulo", "id": "lenda_de_ferro", "nome": "Lenda de Ferro" }
+  ],
+  "viabilidade": {
+    "// nota": "Premissas do ritmo médio usado para estimar o tempo do nível 1 ao máximo (teste e GDD).",
+    "abates_por_minuto": 2.5,
+    "minutos_por_missao_secundaria": 12,
+    "minutos_por_missao_principal": 45
+  }
+}

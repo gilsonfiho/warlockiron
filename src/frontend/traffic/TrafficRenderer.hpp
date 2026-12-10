@@ -1,0 +1,30 @@
+#pragma once
+
+#include <map>
+#include <vector>
+
+#include "city/CityRenderer.hpp"
+#include "raylib.h"
+#include "render/Environment.hpp"
+#include "traffic/Traffic.hpp"
+
+namespace warlock::fe {
+
+// [veiculos] Desenha o tráfego: modelo do veículo (flutuando, se levita),
+// neon sob o chassi, faróis e lanternas (freio mais forte), anel de runas do
+// núcleo rúnico e rastro de luz. Só perto da câmera.
+class TrafficRenderer {
+public:
+    void reset() { rastros_.clear(); }
+    void update(float dt, const TrafficSystem& traffic);
+    void draw(const Camera3D& cam, const TrafficSystem& traffic, CityRenderer& city, Environment& env, float tempo) const;
+
+private:
+    struct Rastro {
+        std::vector<Vector3> pontos;  // mais novo no fim
+        float acumulado = 0.0f;
+    };
+    std::map<uint32_t, Rastro> rastros_;
+};
+
+} // namespace warlock::fe

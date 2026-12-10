@@ -19,7 +19,8 @@ public:
     const GameSettings& settings() const { return s_; }
 
 private:
-    static constexpr int kLinhas = 5;
+    static constexpr int kLinhas = 8;
+    static constexpr int kSliders = 5;  // volumes (geral, música, ambiente, efeitos) e sensibilidade
     struct Layout {
         Rectangle painel{};
         Rectangle linhas[kLinhas]{};
@@ -30,7 +31,7 @@ private:
     GameSettings s_;
     int sel_ = 0;
     float hover_[kLinhas]{};
-    bool arrastando_[2]{};
+    bool arrastando_[kSliders]{};
     float tempo_ = 0.0f;
     Vector2 lastMouse_{};
 };

@@ -45,10 +45,14 @@ O executável fica em `build/windows/Release/warlockiron.exe` (Linux: `build/lin
 | Mover (relativo à câmera) | W A S D ou setas | analógico esquerdo |
 | Correr (gasta energia) | Shift | clicar o analógico esquerdo ou LB |
 | Pular | Espaço | A |
+| Atacar (corpo a corpo, na direção da câmera) | botão esquerdo do mouse | X |
 | Girar a câmera | mouse (cursor travado) | analógico direito |
 | Zoom | roda do mouse | |
 | Soltar o cursor | segurar Alt | |
 | Falar com NPC / pular a digitação | E | |
+| Entrar / sair de um veículo | F (perto do veículo) | |
+| Dirigir: acelerar, frear e ré / virar | W e S / A e D (ou setas) | RT e LT / analógico esquerdo |
+| Freio de mão / buzina | Espaço / H | B |
 | Escolher opção do diálogo | 1-9, setas + Enter ou mouse | |
 | Pausar / voltar (menus) / sair do diálogo | Esc | |
 | Navegar nos menus | setas + Enter ou mouse | |
@@ -68,7 +72,7 @@ As teclas ficam centralizadas em `KeyBindings` (`src/frontend/input/PlayerInput.
 
 ## Variáveis de depuração
 
-Úteis para gerar prints sem interação: `WARLOCK_DEBUG_SHOT=arquivo.png` salva um print e fecha (`WARLOCK_DEBUG_SHOT_TIME` em segundos, padrão 4), `WARLOCK_DEBUG_RACE=<id>` escolhe a raça inicial, `WARLOCK_DEBUG_WALK=1` anda e corre sozinho (`2` também pula), `WARLOCK_DEBUG_YAW` e `WARLOCK_DEBUG_DIST` posicionam a câmera, `WARLOCK_DEBUG_NPC=<id>` põe o jogador diante de um NPC e `WARLOCK_DEBUG_DIALOGO=1` já abre a conversa com ele. `WARLOCK_CAM=px,py,pz,tx,ty,tz` fixa uma câmera de inspeção (posição e alvo) para prints da cidade. `WARLOCK_DEBUG_SCREEN=menu|criacao|jogo|pausa|opcoes` abre direto numa tela (o padrão é o menu; as variáveis de jogador acima levam ao jogo) e `WARLOCK_SAVE_DIR=<pasta>` troca a pasta de save e configurações.
+Úteis para gerar prints sem interação: `WARLOCK_DEBUG_SHOT=arquivo.png` salva um print e fecha (`WARLOCK_DEBUG_SHOT_TIME` em segundos, padrão 4), `WARLOCK_DEBUG_RACE=<id>` escolhe a raça inicial, `WARLOCK_DEBUG_WALK=1` anda e corre sozinho (`2` também pula), `WARLOCK_DEBUG_YAW` e `WARLOCK_DEBUG_DIST` posicionam a câmera, `WARLOCK_DEBUG_NPC=<id>` põe o jogador diante de um NPC e `WARLOCK_DEBUG_DIALOGO=1` já abre a conversa com ele, `WARLOCK_DEBUG_COMBATE=1` leva o jogador ao NPC hostil mais próximo e golpeia sozinho, `WARLOCK_DEBUG_MOB=<id>` faz o mesmo com um mob (`1` = qualquer mob) e `WARLOCK_DEBUG_HABILIDADE=N` usa a habilidade da tecla N a cada 2 s. `WARLOCK_CAM=px,py,pz,tx,ty,tz` fixa uma câmera de inspeção (posição e alvo) para prints da cidade. `WARLOCK_DEBUG_SCREEN=menu|criacao|jogo|pausa|opcoes` abre direto numa tela (o padrão é o menu; as variáveis de jogador acima levam ao jogo) e `WARLOCK_SAVE_DIR=<pasta>` troca a pasta de save e configurações.
 
 ## Editar a cidade
 
@@ -83,6 +87,25 @@ Os IDs `centro_neon`, `zona_industrial` e `bosque_sintetico` são usados por out
 ## Camada arcana
 
 Runas, glifos, cristais, portais, partículas e aura de NPC ficam em `assets/data/arcano.json` (densidades e cores por distrito). Para dar aura a um NPC, acrescente `"aura": "arcana"` no `npcs.json` (elfos e IAs holográficas já têm). `WARLOCK_ARCANO=0` desliga a camada; `WARLOCK_DEBUG_BENCH=1` mede o tempo de frame sem vsync.
+
+## Combate
+
+Combate corpo a corpo contra NPCs hostis (pela relação entre as facções). A lógica fica em `src/backend/combat` (sem raylib) e os números em JSON:
+
+- `assets/data/combate.json`: `armas` (dano, tipo `fisico`/`energia`/`arcano`, alcance, ângulo do cone, recarga, custo de energia), `regras` (tempo para renascer, regeneração de vida, se neutros podem apanhar) e `ia_hostil` (raio de agressão, distância em que o NPC desiste e volta para casa).
+- Golpes e combos (`combate.json`, `golpes`, `golpes_regras` e `combos`): clique esquerdo = murro, clique direito = chute (golpe forte), pular + clique direito = voadora. Emendando dentro da janela: murro, murro = direto; murro, murro, murro = gancho (atordoa); murro, murro, chute = chute giratório (atordoa, pega quem está em volta); chute, chute = chute duplo. Cada golpe multiplica dano, recarga e custo da arma equipada. No gamepad, X/quadrado = murro e Y/triângulo = chute.
+- `assets/data/racas.json`, bloco `combate` de cada raça: arma padrão, multiplicador de dano e resistências por tipo de dano (negativo = fraqueza). As animações de golpe, dano e morte ficam em `anim` (`atacar`, `dano`, `morrer`).
+
+Dano final = dano da arma x (1 + (força - 5) x `bonus_forca`) x multiplicador da raça x (1 - resistência do alvo). Ao morrer, o jogador renasce no ponto de partida da cidade; NPCs renascem onde nasceram. `CombatSystem::onKill` é o gancho para XP e saque.
+
+## Mobs
+
+Criaturas e máquinas do mundo aberto (`src/backend/mob`, sem raylib), sempre hostis ao jogador de qualquer raça. Usam a mesma IA dos NPCs hostis: patrulham ou vagam, percebem o jogador, perseguem, atacam e voltam.
+
+- `assets/data/mobs.json`: `mobs` (nome, descrição, `tipo` `criatura_magica`/`drone`/`robo`/`mutante`, distrito, nível, raça base, modelo e animações opcionais, escala, tinta, vida, dano, arma, comportamento, `percepcao`, `agressivo`, `xp` e tabela de `drops`), `areas` (distrito, mobs sorteados por peso, `max` ao mesmo tempo e `respawn` em segundos) e `regras` (quanto cada nível soma em vida e dano, tempo que o corpo fica no chão e distância mínima do jogador e do ponto de partida para nascer).
+- `assets/data/drops.json`: tabelas de saque com ids de `itens.json`; cada item rola a própria chance e uma quantidade entre `min` e `max`.
+
+Derrotar um mob dá o `xp` dele ajustado pela diferença de nível (regras de abate em `progressao.json`) e põe o saque direto no inventário; os dois aparecem na tela. Há 9 mobs, 3 por distrito, do nível 2 ao 8.
 
 ## Como adicionar NPCs e diálogos
 

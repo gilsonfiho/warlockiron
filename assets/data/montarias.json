@@ -1,0 +1,50 @@
+{
+  "// nota": "Montarias do jogador (issue #39). H monta/desmonta a escolhida; N troca entre as liberadas pelo nível. modelo: .glb relativo a assets/, escalado para 'comprimento' (m, eixo Z). velocidades em m/s; mult_corrida = Shift. voa: Espaço sobe, Ctrl desce, solto paira; velocidade_voo no ar; subida em m/s; altitude_max em m; pairar = altura mínima (voadora que não pousa). sela: [x, y, z] em m, onde fica o quadril do cavaleiro (relativo aos pés da montaria, +z = frente; com osso_sela, relativo a esse osso do .glb ou ao 'centro' da montaria). rotacao: graus que corrigem a orientação do .glb. anim: clipes do .glb (parado vazio = primeiro quadro de andar). asas: asas de penas procedurais. tinta: RGB que multiplica a cor; brilho: RGB do anel neon/rúnico no chão (0,0,0 = sem).",
+  "montarias": [
+    {
+      "id": "cavalo_baio", "nome": "Cavalo Baio", "nivel": 1,
+      "lore": "Cavalo de carne e osso criado nos estábulos do Bosque Sintético. Num mundo de motos e levitadores, os elfos ainda juram que nenhuma máquina sente o caminho como ele.",
+      "modelo": "models/mounts/horse.glb", "comprimento": 2.6,
+      "velocidade": 7.5, "mult_corrida": 1.75, "aceleracao": 9.0, "pulo": 7.0, "raio": 0.6,
+      "sela": [0.0, 1.62, -0.08], "ritmo": 1.0,
+      "anim": { "andar": "Walk_Loop", "correr": "Trot_Loop" }
+    },
+    {
+      "id": "raptor_sela", "nome": "Raptor de Sela", "nivel": 1,
+      "lore": "Lagarto gigante domado pelos orcs da Horda da Ferrugem. Escala entulho, não teme tiros e morde quem chega perto do cavaleiro sem pedir licença.",
+      "modelo": "models/mounts/riding_lizard.glb", "comprimento": 4.0,
+      "velocidade": 7.0, "mult_corrida": 1.85, "aceleracao": 11.0, "pulo": 9.0, "raio": 0.75,
+      "sela": [0.0, 1.12, -0.08], "ritmo": 1.0,
+      "anim": { "parado": "Idle_Loop", "andar": "Walk_Loop", "correr": "Trot_Loop" }
+    },
+    {
+      "id": "corcel_neon", "nome": "Corcel Cibernético", "nivel": 2,
+      "lore": "Cavalo com músculos sintéticos e cascos de liga da Forja, vendido pelas corporações do Centro Neon. O anel de luz sob ele é o sinal do implante de navegação.",
+      "modelo": "models/mounts/horse.glb", "comprimento": 2.7,
+      "velocidade": 8.5, "mult_corrida": 1.8, "aceleracao": 11.0, "pulo": 7.5, "raio": 0.6,
+      "sela": [0.0, 1.68, -0.08], "ritmo": 1.1,
+      "anim": { "andar": "Walk_Loop", "correr": "Trot_Loop" },
+      "tinta": [125, 140, 175], "brilho": [60, 220, 255]
+    },
+    {
+      "id": "hipogrifo", "nome": "Hipogrifo Dourado", "nivel": 3,
+      "lore": "Parente dos grifos, metade cavalo e metade águia, criado pelos druidas élficos nos telhados do Bosque Sintético. As penas douradas captam a luz da aurora arcana.",
+      "modelo": "models/mounts/horse.glb", "comprimento": 2.6, "asas": true,
+      "voa": true, "velocidade": 7.0, "mult_corrida": 1.7, "velocidade_voo": 15.0, "subida": 6.0, "altitude_max": 70.0,
+      "aceleracao": 9.0, "raio": 0.6,
+      "sela": [0.0, 1.62, -0.08], "ritmo": 1.0,
+      "anim": { "andar": "Walk_Loop", "correr": "Trot_Loop", "voar": "Trot_Loop" },
+      "tinta": [255, 236, 205], "brilho": [255, 200, 90]
+    },
+    {
+      "id": "dragao_rubro", "nome": "Dragão Rubro", "nivel": 4,
+      "lore": "Filhote de dragão chocado num ninho rúnico sob a Forja Arcana. Cresceu acima dos arranha-céus e só aceita na sela quem já sangrou pela cidade.",
+      "modelo": "models/mounts/dragon.glb", "comprimento": 6.0, "rotacao": [-165, 0, 180],
+      "voa": true, "velocidade": 6.0, "mult_corrida": 1.6, "velocidade_voo": 20.0, "subida": 8.0, "altitude_max": 90.0,
+      "aceleracao": 10.0, "raio": 0.9, "pairar": 0.4,
+      "osso_sela": "centro", "sela": [0.0, 0.3, 0.0], "ritmo": 1.0,
+      "anim": { "parado": "Flying_Idle", "andar": "Flying_Idle", "correr": "Fast_Flying", "voar": "Flying_Idle", "voar_rapido": "Fast_Flying" },
+      "brilho": [255, 90, 40]
+    }
+  ]
+}

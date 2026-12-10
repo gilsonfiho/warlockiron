@@ -4,6 +4,11 @@
 
 namespace warlock {
 
+float RaceCombat::resistencia(const std::string& tipo) const {
+    const auto it = resistencias.find(tipo);
+    return it == resistencias.end() ? 0.0f : it->second;
+}
+
 DerivedStats computeStats(const RaceDef& race) {
     const Attributes& a = race.atributos;
     DerivedStats s;
@@ -77,6 +82,19 @@ bool RaceRegistry::loadFromJson(const Json& root, std::string* err) {
                 r.visual.anim.correr = a.value("correr", "");
                 r.visual.anim.pular = a.value("pular", "");
                 r.visual.anim.pularInicio = a.value("pular_inicio", "");
+                r.visual.anim.atacar = a.value("atacar", "");
+                r.visual.anim.dano = a.value("dano", "");
+                r.visual.anim.morrer = a.value("morrer", "");
+            }
+            if (j.contains("combate")) {
+                const Json& c = j["combate"];
+                r.combate.arma = c.value("arma", r.combate.arma);
+                r.combate.dano = c.value("dano", r.combate.dano);
+                if (c.contains("resistencias")) {
+                    for (const auto& [tipo, v] : c["resistencias"].items()) {
+                        r.combate.resistencias[tipo] = v.get<float>();
+                    }
+                }
             }
             if (std::any_of(loaded.begin(), loaded.end(),
                             [&](const RaceDef& o) { return o.id == r.id; })) {

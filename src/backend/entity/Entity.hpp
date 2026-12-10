@@ -1,9 +1,13 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
+#include <map>
 #include <string>
+#include <vector>
 
 #include "core/Math.hpp"
+#include "progression/Progression.hpp"
 
 namespace warlock {
 
@@ -18,6 +22,16 @@ struct MoveInput {
     Vec3 direcao;        // direção no plano XZ, módulo 0..1
     bool correr = false;
     bool pular = false;  // consumido no próximo passo de simulação
+    bool subir = false;  // [montarias] Espaço segurado: voadora sobe
+    bool descer = false; // [montarias] Ctrl segurado: voadora desce
+};
+
+// [montarias] Montaria em uso (id em montarias.json; vazio = a pé).
+struct MountState {
+    std::string id;
+    bool voando = false;    // fora do chão numa montaria voadora
+    float raioAPe = 0.35f;  // raio de colisão para restaurar ao desmontar
+    bool ativa() const { return !id.empty(); }
 };
 
 struct Stats {
@@ -25,6 +39,84 @@ struct Stats {
     float vidaMax = 100.0f;
     float energia = 100.0f;
     float energiaMax = 100.0f;
+};
+
+// [armas] Arma na mão, para o frontend desenhar (itens.json, bloco "visual").
+// modelo: .glb relativo a assets/; mao: "direita" ou "esquerda"; postura e
+// golpe: clipes do .glb do personagem (braço segurando e golpe com a arma).
+struct WeaponVisual {
+    std::string item;     // id do item equipado
+    std::string modelo;
+    std::string mao = "direita";
+    std::string postura;  // ex.: Sword_Idle (só o braço da arma)
+    std::string golpe;    // ex.: Sword_Attack
+    std::array<uint8_t, 3> cor{255, 255, 255};  // brilho do rastro e do disparo
+    bool empty() const { return modelo.empty(); }
+};
+
+// [roupas] Peça vestida (cabeça, torso ou pernas): o frontend desenha uma
+// camada sobre o corpo, na região dos ossos do slot, com a cor do item.
+struct WornPiece {
+    std::string item;  // id do item equipado (vazio = nada vestido)
+    std::array<uint8_t, 3> cor{255, 255, 255};
+    bool empty() const { return item.empty(); }
+    bool operator==(const WornPiece& o) const { return item == o.item && cor == o.cor; }
+};
+
+struct Outfit {
+    WornPiece cabeca;
+    WornPiece torso;
+    WornPiece pernas;
+    bool empty() const { return cabeca.empty() && torso.empty() && pernas.empty(); }
+};
+
+// Estado de combate (vida e energia ficam em Stats). Os contadores só sobem:
+// o frontend compara com o último valor visto para tocar golpe e reação.
+struct CombatState {
+    bool vivo = true;
+    std::string arma;            // id em combate.json; vazio = arma padrão da raça
+    float recarga = 0.0f;        // s até poder golpear de novo
+    float travaGolpe = 0.0f;     // s em que o golpe segura o movimento
+    float tempoMorto = 0.0f;     // s desde a morte
+    float desdeDano = 1e9f;      // s desde o último dano recebido
+    float ultimoDano = 0.0f;     // valor do último dano recebido
+    EntityId ultimoAgressor = kInvalidEntity;
+    uint32_t golpes = 0;         // golpes desferidos
+    uint32_t danos = 0;          // golpes recebidos
+    uint32_t renascimentos = 0;
+    bool temCasa = false;        // NPC: renasce em `casa`
+    Vec3 casa;
+    bool renasce = true;         // [mobs] false: fica caído até o spawner removê-lo
+    float multDano = 1.0f;       // [mobs] multiplicador extra do dano causado (nível do mob)
+    float bonusDano = 0.0f;      // [armas] somado ao dano da arma (equipamento)
+    float defesa = 0.0f;         // [armas] reduz o dano recebido (equipamento)
+    // [golpes] último golpe e combo em andamento
+    std::string golpe;                // id do último golpe (combate.json, "golpes")
+    uint8_t golpeAnim = 0;            // StrikeAnim do último golpe (o frontend escolhe a pose)
+    bool golpeNoAr = false;           // o último golpe saiu no ar
+    std::vector<uint8_t> comboSeq;    // entradas emendadas (AttackInput) dentro da janela
+    float comboTempo = 0.0f;          // s que ainda dá para emendar o próximo golpe
+    float atordoado = 0.0f;           // s sem poder golpear (levou golpe que atordoa)
+    uint32_t combos = 0;              // combos completados
+    // [habilidades] bônus em vigor (passivas + ativas), recalculados pelo AbilitySystem
+    float multDanoHabil = 1.0f;       // multiplica o dano causado
+    float reducaoDano = 0.0f;         // fração do dano recebido que some
+    float multVelocidade = 1.0f;      // multiplica a velocidade de movimento
+    bool invulneravel = false;        // não recebe dano
+    float marca = 0.0f;               // fração de dano extra recebido (Análise de Alvo)
+    float marcaTempo = 0.0f;          // s até a marca sumir
+};
+
+// [habilidades] Habilidades de raça do personagem (issue #21).
+struct AbilityBuff {
+    std::string id;
+    float tempo = 0.0f;  // s restantes
+};
+struct AbilityState {
+    std::map<std::string, float> recargas;  // s até poder usar de novo
+    std::vector<AbilityBuff> buffs;         // bônus ativos
+    uint32_t usos = 0;                      // sobe a cada uso (o frontend toca o efeito)
+    std::string ultima;                     // id da última usada
 };
 
 struct Entity {
@@ -43,6 +135,7 @@ struct Entity {
     float raio = 0.35f;
     float altura = 1.8f;
     float escala = 1.0f;     // multiplicador visual (proporção da raça)
+    bool pilotando = false;  // [pilotar] dentro de um veículo/montaria: sem física nem desenho próprios
 
     // Movimento
     float velocidade = 4.0f;  // caminhada, m/s
@@ -56,6 +149,16 @@ struct Entity {
     float tempoNoAr = 0.0f;
 
     Stats stats;
+    Progress progresso;  // nível e XP (jogador; mobs usam só o nível)
+    CombatState combate;
+    WeaponVisual empunhada;
+    Outfit vestes;  // [roupas] roupas e armaduras desenhadas no corpo
+    AbilityState habilidades;  // [habilidades]  // [armas] arma desenhada na mão (vazio = mãos livres)
+
+    MountState montaria;  // [montarias]
+
+    // [mobs] mob do mundo aberto (id em mobs.json); o nível dele fica em progresso.nivel.
+    std::string mobId;
 };
 
 } // namespace warlock

@@ -25,6 +25,22 @@ public:
         std::string prompt;        // ex.: "Falar com Kael" ("" = nada)
         std::string teclaPrompt = "E";
         bool mostrarFps = false;
+        std::string golpeLeve = "murro";   // [armas] nome dos golpes da arma na mão
+        std::string golpeForte = "chute";
+        // [habilidades] barra de habilidades (teclas 1 a 4) e passiva da raça
+        struct Habilidade {
+            std::string nome;
+            Color cor{150, 200, 255, 255};
+            float recarga = 0.0f;       // s restantes
+            float recargaTotal = 1.0f;
+            float ativa = 0.0f;         // 0..1 do bônus ainda em vigor
+            int nivel = 1;              // nível que libera
+            bool bloqueada = false;
+            bool semEnergia = false;
+        };
+        std::vector<Habilidade> habilidades;
+        std::string passiva;
+        Color corPassiva{150, 200, 255, 255};
         // Minimapa
         bool minimapa = false;
         float px = 0, pz = 0, playerYaw = 0, cameraYaw = 0;
@@ -41,6 +57,7 @@ public:
 private:
     void drawBars(const Fonts& fonts, const Info& info) const;
     void drawDistrict(const Fonts& fonts, const Info& info) const;
+    void drawAbilities(const Fonts& fonts, const Info& info) const;  // [habilidades]
 
     Minimap mapa_;
     float tempo_ = 0.0f;

@@ -2,7 +2,9 @@
 
 #include <algorithm>
 #include <cfloat>
+#include <cctype>
 #include <cmath>
+#include <initializer_list>
 
 #include "raymath.h"
 #include "rlgl.h"
@@ -19,6 +21,29 @@ constexpr float kFadeChao = 0.18f;
 constexpr float kFadeAr = 0.10f;
 constexpr float kFadeAterrissar = 0.12f;
 constexpr float kParadoLimite = 0.2f;  // m/s abaixo disso conta como parado
+constexpr float kRitmoAcao = 1.35f;    // [combate] golpe e reação tocam um pouco mais rápido
+constexpr float kChuteDur = 0.55f;     // [golpes] s do chute procedural
+constexpr float kVoadoraDur = 0.65f;
+constexpr float kGiratorioDur = 0.7f;
+constexpr float kRastroVida = 0.16f;   // [armas] s que o rastro da lâmina dura
+constexpr float kTracoVida = 0.12f;    // [armas] s do traço do disparo
+
+float smooth01(float a, float b, float x) {
+    const float t = clampf((x - a) / (b - a), 0.0f, 1.0f);
+    return t * t * (3.0f - 2.0f * t);
+}
+
+// [golpes] Osso pelo nome, ignorando maiúsculas: algum dos `nomes`, do lado direito.
+int findBone(const Model& m, std::initializer_list<const char*> nomes) {
+    for (int b = 0; b < m.boneCount; ++b) {
+        std::string n = m.bones[b].name;
+        for (char& ch : n) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+        for (const char* alvo : nomes) {
+            if (n == alvo) return b;
+        }
+    }
+    return -1;
+}
 
 // Shader holográfico: ciano translúcido, scanlines, borda (fresnel) e leve
 // cintilação. Desenhado com blending aditivo e sem escrever no depth buffer.
@@ -66,7 +91,28 @@ void main() {
 }
 )";
 
+// [roupas] Região do corpo de um osso: 0 = cabeça, 1 = torso (com os braços,
+// como uma jaqueta), 2 = pernas (da bacia aos pés), -1 = fora (mãos, raiz).
+// Vale para o esqueleto UAL, o do androide e o do robô quadrúpede.
+int boneRegion(const char* nome) {
+    std::string n = nome ? nome : "";
+    for (char& ch : n) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+    auto tem = [&](const char* s) { return n.find(s) != std::string::npos; };
+    if (n.rfind("head", 0) == 0 || n.rfind("neck", 0) == 0) return 0;
+    if (n == "pelvis" || n == "hips" || tem("thigh") || tem("calf") || tem("foot") || tem("ball") || tem("leg")) return 2;
+    if (tem("spine") || tem("clavicle") || tem("upperarm") || tem("lowerarm") || tem("shoulder") || n == "abdomen" ||
+        n == "torso" || n == "body") {
+        return 1;
+    }
+    return -1;
+}
+
 Color toColor(const std::array<uint8_t, 3>& c) { return Color{c[0], c[1], c[2], 255}; }
+
+Color withAlphaF(Color c, float a) {
+    c.a = static_cast<unsigned char>(clampf(a, 0.0f, 1.0f) * 255.0f);
+    return c;
+}
 
 Transform lerpTransform(const Transform& a, const Transform& b, float t) {
     Transform r;
@@ -107,8 +153,8 @@ void CharacterRenderer::load(const std::string& assetsDir, const RaceRegistry& r
         if (!def.modelo.empty()) r.asset = loadAsset(assetsDir_ + "/" + def.modelo);
         if (r.asset >= 0) resolveClips(r, def.visual.anim);
         computeNormalization(r, def);
-        TraceLog(LOG_INFO, "CHAR: %s modelo=%d escala=%.3f largura=%.3f clipes=%d,%d,%d,%d,%d", r.id.c_str(),
-                 r.asset, r.escalaY, r.escalaXZ, r.clips[0], r.clips[1], r.clips[2], r.clips[3], r.clips[4]);
+        TraceLog(LOG_INFO, "CHAR: %s modelo=%d escala=%.3f largura=%.3f clipes=%d,%d,%d,%d,%d montado=%d", r.id.c_str(),
+                 r.asset, r.escalaY, r.escalaXZ, r.clips[0], r.clips[1], r.clips[2], r.clips[3], r.clips[4], r.clips[static_cast<int>(Clip::Montado)]);
         races_.push_back(std::move(r));
     }
     loaded_ = true;
@@ -126,7 +172,69 @@ int CharacterRenderer::loadAsset(const std::string& path) {
         UnloadModel(a.model);
         return -1;
     }
+    // A raylib grava COLOR_1 por cima de COLOR_0. Peças criadas por script (cabelo,
+    // orelhas, barba, acessórios) podem trazer cor (0,0,0,0) ali, e o shader da
+    // cidade recorta alfa < 0.5: essas peças sumiam no jogo. Vértice transparente
+    // vira branco opaco (não tinge a textura).
+    for (int mi = 0; mi < a.model.meshCount; ++mi) {
+        Mesh& mesh = a.model.meshes[mi];
+        if (!mesh.colors) continue;
+        bool mudou = false;
+        for (int v = 0; v < mesh.vertexCount; ++v) {
+            unsigned char* c = mesh.colors + v * 4;
+            if (c[3] < 128) {
+                c[0] = c[1] = c[2] = c[3] = 255;
+                mudou = true;
+            }
+        }
+        if (mudou && mesh.vboId && mesh.vboId[3] > 0) {
+            rlUpdateVertexBuffer(mesh.vboId[3], mesh.colors, mesh.vertexCount * 4, 0);
+        }
+    }
     a.anims = LoadModelAnimations(path.c_str(), &a.animCount);
+    // [golpes] perna direita para o chute (esqueleto UAL ou o do androide)
+    {
+        const Model& m = a.model;
+        LegRig& l = a.perna;
+        l.coxa = findBone(m, {"thigh_r", "upperleg.r", "upperleg_r", "rightupleg"});
+        l.canela = findBone(m, {"calf_r", "lowerleg.r", "lowerleg_r", "rightleg"});
+        l.pe = findBone(m, {"foot_r", "foot.r", "rightfoot", "lowerleg.r_end"});
+        l.coxaE = findBone(m, {"thigh_l", "upperleg.l", "upperleg_l", "leftupleg"});
+        l.canelaE = findBone(m, {"calf_l", "lowerleg.l", "lowerleg_l", "leftleg"});
+        l.peE = findBone(m, {"foot_l", "foot.l", "leftfoot", "lowerleg.l_end"});
+        l.tronco = findBone(m, {"spine_01", "abdomen", "spine"});
+        l.bacia = findBone(m, {"pelvis", "hips"});
+        const int ponta = findBone(m, {"ball_r", "foot.r_end", "righttoebase"});
+        if (l.ok() && m.bindPose && ponta >= 0) {
+            Vector3 f = Vector3Subtract(m.bindPose[ponta].translation, m.bindPose[l.pe].translation);
+            f.y = 0.0f;
+            if (Vector3Length(f) > 1e-4f) l.frente = Vector3Normalize(f);
+        }
+        if (l.ok() && l.esquerdaOk() && m.bindPose) {
+            Vector3 d = Vector3Subtract(m.bindPose[l.coxa].translation, m.bindPose[l.coxaE].translation);
+            d = Vector3Subtract(d, Vector3Scale(l.frente, Vector3DotProduct(d, l.frente)));
+            d.y = 0.0f;
+            if (Vector3Length(d) > 1e-4f) l.lado = Vector3Normalize(d);
+        }
+    }
+    // [armas] mãos (pegada) e braços (postura) do esqueleto UAL ou do androide
+    {
+        const Model& m = a.model;
+        HandRig& d = a.maos[0];
+        d.mao = findBone(m, {"hand_r", "palm2.r"});
+        d.indicador = findBone(m, {"index_01_r", "index.r"});
+        d.minimo = findBone(m, {"pinky_01_r", "ring1.r", "ring_01_r"});
+        d.medio = findBone(m, {"middle_01_r", "middle1.r"});
+        d.clavicula = findBone(m, {"clavicle_r", "shoulder.r"});
+        d.braco = findBone(m, {"upperarm_r", "upperarm.r"});
+        HandRig& e = a.maos[1];
+        e.mao = findBone(m, {"hand_l", "palm2.l"});
+        e.indicador = findBone(m, {"index_01_l", "index.l"});
+        e.minimo = findBone(m, {"pinky_01_l", "ring1.l", "ring_01_l"});
+        e.medio = findBone(m, {"middle_01_l", "middle1.l"});
+        e.clavicula = findBone(m, {"clavicle_l", "shoulder.l"});
+        e.braco = findBone(m, {"upperarm_l", "upperarm.l"});
+    }
     for (int i = 0; i < a.model.materialCount; ++i) {
         a.originalShaders.push_back(a.model.materials[i].shader);
         // Personagens são opacos; alguns .glb exportam alpha 0 na cor base.
@@ -138,8 +246,15 @@ int CharacterRenderer::loadAsset(const std::string& path) {
 
 void CharacterRenderer::resolveClips(RaceVisualState& r, const RaceAnimNames& n) const {
     const ModelAsset& a = assets_[static_cast<size_t>(r.asset)];
-    const std::string* nomes[] = {&n.parado, &n.andar, &n.correr, &n.pularInicio, &n.pular};
-    for (int c = 0; c < static_cast<int>(Clip::Count); ++c) {
+    // [golpes] segundo soco do combo: o cruzado (ou o jab, se o atacar da raça já é o cruzado)
+    static const std::string kCruzado = "Punch_Cross";
+    static const std::string kJab = "Punch_Jab";
+    const std::string* segundo = n.atacar == kCruzado ? &kJab : &kCruzado;
+    const std::string* nomes[] = {&n.parado, &n.andar, &n.correr, &n.pularInicio, &n.pular,
+                                  &n.atacar, &n.dano, &n.morrer, segundo};
+    // Só os clipes com nome aqui; os demais (ex.: golpe da arma) são resolvidos à parte.
+    constexpr int kNomes = static_cast<int>(sizeof(nomes) / sizeof(nomes[0]));
+    for (int c = 0; c < std::min(kNomes, static_cast<int>(Clip::Count)); ++c) {
         if (nomes[c]->empty()) continue;
         for (int i = 0; i < a.animCount; ++i) {
             if (*nomes[c] == a.anims[i].name && a.anims[i].boneCount == a.model.boneCount &&
@@ -149,11 +264,28 @@ void CharacterRenderer::resolveClips(RaceVisualState& r, const RaceAnimNames& n)
             }
         }
     }
+    // [montarias] pose sentada (Quaternius UAL: Sitting_Idle_Loop; androide: Sitting)
+    for (const char* nome : {"Sitting_Idle_Loop", "Sitting", "Sit_Idle", "Sitting_Idle"}) {
+        if (r.clips[static_cast<int>(Clip::Montado)] >= 0) break;
+        for (int i = 0; i < a.animCount; ++i) {
+            if (std::string(a.anims[i].name) == nome && a.anims[i].boneCount == a.model.boneCount &&
+                a.anims[i].frameCount > 0) {
+                r.clips[static_cast<int>(Clip::Montado)] = i;
+                break;
+            }
+        }
+    }
 }
 
 // Variante de modelo por entidade (NPC com "modelo" no JSON): mesmo corpo da raça
 // (altura, velocidade), mas com o .glb próprio, animações UAL e sem tinta/largura extra.
 void CharacterRenderer::ensureVariant(const Entity& e) {
+    if (!e.mobId.empty() && mobs_ && loaded_) {
+        if (const MobDef* m = mobs_->find(e.mobId)) {
+            ensureMobVariant(e, *m);
+            return;
+        }
+    }
     if (e.modelo.empty() || !loaded_) return;
     const std::string key = e.racaId + "|" + e.modelo;
     if (variants_.count(key)) return;
@@ -175,6 +307,9 @@ void CharacterRenderer::ensureVariant(const Entity& e) {
         ual.correr = "Sprint_Loop";
         ual.pular = "Jump_Loop";
         ual.pularInicio = "Jump_Start";
+        ual.atacar = "Punch_Jab";
+        ual.dano = "Hit_Chest";
+        ual.morrer = "Death01";
         resolveClips(v, ual);
         computeNormalization(v, v.def);
     } else {
@@ -187,7 +322,56 @@ void CharacterRenderer::ensureVariant(const Entity& e) {
     variants_.emplace(key, std::move(v));
 }
 
+// [mobs] Variante do mob: raça base com modelo/animações próprios (opcionais),
+// escala e tinta do mobs.json. Uma por mob, criada na primeira vez que aparece.
+void CharacterRenderer::ensureMobVariant(const Entity& e, const MobDef& m) {
+    const std::string key = "mob|" + m.id;
+    if (variants_.count(key)) return;
+    const RaceVisualState* base = findRace(e.racaId);
+    if (!base) return;
+    RaceVisualState v = *base;
+    v.id = key;
+    if (!m.modelo.empty()) {
+        const int asset = loadAsset(assetsDir_ + "/" + m.modelo);
+        if (asset >= 0) {
+            v.asset = asset;
+            for (int& c : v.clips) c = -1;
+            v.def.corpo.largura = 1.0f;
+            v.def.visual.largura = 1.0f;
+            v.def.visual.escala = 1.0f;
+            RaceAnimNames n;
+            if (m.temAnim) {
+                n = m.anim;
+            } else {
+                n.parado = "Idle_Loop";
+                n.andar = "Walk_Loop";
+                n.correr = "Sprint_Loop";
+                n.pular = "Jump_Loop";
+                n.pularInicio = "Jump_Start";
+                n.atacar = "Punch_Jab";
+                n.dano = "Hit_Chest";
+                n.morrer = "Death01";
+            }
+            resolveClips(v, n);
+        } else {
+            TraceLog(LOG_WARNING, "CHAR: modelo do mob '%s' não encontrado; usando o da raça", m.modelo.c_str());
+        }
+    } else if (m.temAnim && v.asset >= 0) {
+        for (int& c : v.clips) c = -1;
+        resolveClips(v, m.anim);
+    }
+    v.def.visual.escala *= m.escala;
+    if (v.asset >= 0) computeNormalization(v, v.def);
+    if (m.temTinta) v.tinta = Color{m.tinta[0], m.tinta[1], m.tinta[2], 255};
+    TraceLog(LOG_INFO, "CHAR: mob %s modelo=%d escala=%.3f clipes=%d,%d,%d,%d,%d", key.c_str(), v.asset, v.escalaY,
+             v.clips[0], v.clips[1], v.clips[2], v.clips[3], v.clips[4]);
+    variants_.emplace(key, std::move(v));
+}
+
 const CharacterRenderer::RaceVisualState* CharacterRenderer::visualFor(const Entity& e) const {
+    if (!e.mobId.empty()) {
+        if (auto it = variants_.find("mob|" + e.mobId); it != variants_.end()) return &it->second;
+    }
     if (!e.modelo.empty()) {
         if (auto it = variants_.find(e.racaId + "|" + e.modelo); it != variants_.end()) return &it->second;
     }
@@ -216,7 +400,20 @@ void CharacterRenderer::unload() {
         UnloadModel(a.model);
         if (a.anims) UnloadModelAnimations(a.anims, a.animCount);
     }
+    for (ModelAsset& a : assets_) {  // [roupas]
+        for (OutfitShell& sh : a.vestes) {
+            for (ShellPart& p : sh.partes) UnloadMesh(p.malha);
+        }
+    }
     assets_.clear();
+    if (roupaMatOk_) {
+        roupaMat_.shader = roupaShaderPadrao_;  // o da cidade não é nosso
+        UnloadMaterial(roupaMat_);
+        roupaMatOk_ = false;
+    }
+    for (WeaponAsset& w : weapons_) UnloadModel(w.model);  // [armas]
+    weapons_.clear();
+    rastros_.clear();
     races_.clear();
     variants_.clear();
     states_.clear();
@@ -253,6 +450,16 @@ int CharacterRenderer::resolveClip(const RaceVisualState& r, Clip c) const {
     case Clip::Pular:
         if (idx(Clip::Pular) >= 0) return idx(Clip::Pular);
         return idx(Clip::Parado);
+    case Clip::Atacar2:
+    case Clip::ArmaGolpe:  // [armas] sem o clipe da arma: o soco da raça
+        if (idx(Clip::Atacar2) >= 0) return idx(Clip::Atacar2);
+        [[fallthrough]];
+    case Clip::Atacar:
+    case Clip::Dano:
+    case Clip::Morrer:
+    case Clip::Montado:  // [montarias]
+        if (idx(c) >= 0) return idx(c);
+        return idx(Clip::Parado);
     default:
         return idx(Clip::Parado);
     }
@@ -264,6 +471,76 @@ float CharacterRenderer::clipDuration(const RaceVisualState& r, Clip c) const {
     return static_cast<float>(assets_[static_cast<size_t>(r.asset)].anims[i].frameCount) * kFrameTime;
 }
 
+// [armas] Clipe e duração levando em conta a arma empunhada da entidade.
+int CharacterRenderer::clipIndex(const RaceVisualState& r, const AnimState& s, Clip c) const {
+    if (c == Clip::ArmaGolpe && s.armaGolpe >= 0) return s.armaGolpe;
+    return resolveClip(r, c);
+}
+
+float CharacterRenderer::clipLength(const RaceVisualState& r, const AnimState& s, Clip c) const {
+    const int i = clipIndex(r, s, c);
+    if (r.asset < 0 || i < 0) return 1.0f;
+    return static_cast<float>(assets_[static_cast<size_t>(r.asset)].anims[i].frameCount) * kFrameTime;
+}
+
+int CharacterRenderer::loadWeapon(const std::string& path) {
+    for (size_t i = 0; i < weapons_.size(); ++i) {
+        if (weapons_[i].path == path) return weapons_[i].model.meshCount > 0 ? static_cast<int>(i) : -1;
+    }
+    WeaponAsset w;
+    w.path = path;
+    if (FileExists(path.c_str())) w.model = LoadModel(path.c_str());
+    if (w.model.meshCount > 0) {
+        w.caixa = GetModelBoundingBox(w.model);
+        for (int i = 0; i < w.model.materialCount; ++i) w.model.materials[i].maps[MATERIAL_MAP_DIFFUSE].color.a = 255;
+    } else {
+        TraceLog(LOG_WARNING, "CHAR: arma '%s' não encontrada", path.c_str());
+    }
+    weapons_.push_back(w);
+    return w.model.meshCount > 0 ? static_cast<int>(weapons_.size()) - 1 : -1;
+}
+
+// [armas] Resolve (uma vez por troca de arma) os clipes de postura e golpe no
+// .glb do personagem e carrega o modelo da arma.
+void CharacterRenderer::ensureWeapon(const Entity& e, const RaceVisualState& r, AnimState& s) {
+    const std::string chave = e.empunhada.empty() ? std::string() : e.empunhada.item + "|" + e.empunhada.modelo;
+    if (chave == s.armaItem) return;
+    s.armaItem = chave;
+    s.armaPostura = s.armaGolpe = s.armaModelo = -1;
+    s.armaMao = e.empunhada.mao == "esquerda" ? 1 : 0;
+    if (chave.empty() || r.asset < 0) return;
+    const ModelAsset& a = assets_[static_cast<size_t>(r.asset)];
+    auto achar = [&](const std::string& nome) {
+        if (nome.empty()) return -1;
+        for (int i = 0; i < a.animCount; ++i) {
+            if (nome == a.anims[i].name && a.anims[i].boneCount == a.model.boneCount && a.anims[i].frameCount > 0) return i;
+        }
+        return -1;
+    };
+    s.armaPostura = a.maos[s.armaMao].bracoOk() ? achar(e.empunhada.postura) : -1;
+    s.armaGolpe = achar(e.empunhada.golpe);
+    if (a.maos[s.armaMao].ok()) s.armaModelo = loadWeapon(assetsDir_ + "/" + e.empunhada.modelo);
+}
+
+void CharacterRenderer::drawProp(const std::string& modelo, Vector3 pos, float yaw) {
+    if (modelo.empty() || !loaded_) return;
+    const int i = loadWeapon(assetsDir_ + "/" + modelo);
+    if (i < 0) return;
+    const WeaponAsset& w = weapons_[static_cast<size_t>(i)];
+    const Vector3 c = Vector3Scale(Vector3Add(w.caixa.min, w.caixa.max), 0.5f);
+    // Lâmina (+Y do modelo) deitada na horizontal, girando devagar.
+    const Matrix m = MatrixMultiply(
+        MatrixMultiply(MatrixMultiply(w.model.transform, MatrixTranslate(-c.x, -c.y, -c.z)),
+                       MatrixMultiply(MatrixRotateZ(PI * 0.5f), MatrixRotateY(yaw))),
+        MatrixTranslate(pos.x, pos.y, pos.z));
+    for (int k = 0; k < w.model.meshCount; ++k) {
+        const int matIdx = w.model.meshMaterial ? w.model.meshMaterial[k] : 0;
+        Material mat = w.model.materials[matIdx];
+        if (hasSceneShader_) mat.shader = sceneShader_;
+        DrawMesh(w.model.meshes[k], mat, m);
+    }
+}
+
 void CharacterRenderer::update(const Entity& e, float dt) {
     ensureVariant(e);
     const RaceVisualState* r = visualFor(e);
@@ -273,11 +550,88 @@ void CharacterRenderer::update(const Entity& e, float dt) {
         s = AnimState{};
         s.racaId = r->id;
     }
+    ensureWeapon(e, *r, s);  // [armas]
+    s.armaT += dt;
 
     const bool temInicio = r->clips[static_cast<int>(Clip::PularInicio)] >= 0;
     Clip alvo = s.clip;
     float fade = kFadeChao;
-    if (!e.noChao) {
+    bool reiniciar = false;
+
+    // [combate] morte, golpe e reação ao dano têm prioridade sobre a locomoção.
+    auto tem = [&](Clip c) { return r->clips[static_cast<int>(c)] >= 0; };
+    if (!s.combateIniciado) {
+        s.combateIniciado = true;
+        s.golpesVistos = e.combate.golpes;
+        s.danosVistos = e.combate.danos;
+    }
+    const bool novoGolpe = e.combate.golpes != s.golpesVistos;
+    const bool novoDano = e.combate.danos != s.danosVistos;
+    s.golpesVistos = e.combate.golpes;
+    s.danosVistos = e.combate.danos;
+    // [golpes] chute procedural: duração por tipo
+    auto duracaoChute = [](uint8_t c) { return c == 3 ? kVoadoraDur : c == 2 ? kGiratorioDur : kChuteDur; };
+    if (s.chute) {
+        s.chuteT += dt;
+        if (s.chuteT >= duracaoChute(s.chute) || !e.combate.vivo) s.chute = 0;
+    }
+    const bool temPerna = r->asset >= 0 && assets_[static_cast<size_t>(r->asset)].perna.ok();
+    const auto anim = static_cast<StrikeAnim>(e.combate.golpeAnim);
+    const bool golpeDePerna = anim == StrikeAnim::Chute || anim == StrikeAnim::ChuteGiratorio ||
+                              anim == StrikeAnim::Voadora;
+    const bool emAcao = ((s.clip == Clip::Atacar || s.clip == Clip::Atacar2 || s.clip == Clip::Dano ||
+                          s.clip == Clip::ArmaGolpe) &&
+                         s.time < clipLength(*r, s, s.clip) -
+                                      kFadeChao * (s.clip == Clip::ArmaGolpe ? s.ritmoArma : kRitmoAcao)) ||
+                        s.chute != 0;
+    bool combate = true;
+    if (!e.combate.vivo) {
+        alvo = tem(Clip::Morrer) ? Clip::Morrer : Clip::Parado;
+        fade = 0.12f;
+    } else if (novoGolpe && golpeDePerna && temPerna) {
+        // [golpes] chute: perna procedural por cima de parado (ou do pulo, na voadora)
+        s.chute = anim == StrikeAnim::Voadora ? 3 : anim == StrikeAnim::ChuteGiratorio ? 2 : 1;
+        s.chuteT = 0.0f;
+        // Base: no ar, o pulo; no chão, a guarda do soco (quadro inicial, mãos altas).
+        alvo = !e.noChao ? Clip::Pular : tem(Clip::Atacar) ? Clip::Atacar : Clip::Parado;
+        fade = 0.1f;
+    } else if (novoGolpe && isWeaponStrike(anim) && (s.armaGolpe >= 0 || tem(Clip::Atacar))) {
+        // [armas] golpe com a arma empunhada: clipe da arma, no ritmo do golpe
+        s.chute = 0;
+        s.golpeArma = static_cast<uint8_t>(anim);
+        switch (anim) {
+        case StrikeAnim::CortePesado: s.ritmoArma = 0.95f; break;
+        case StrikeAnim::CorteGiratorio: s.ritmoArma = 1.15f; break;
+        case StrikeAnim::Estocada: s.ritmoArma = 1.6f; break;
+        case StrikeAnim::Tiro: s.ritmoArma = 1.5f; break;
+        default: s.ritmoArma = 1.35f; break;
+        }
+        alvo = Clip::ArmaGolpe;
+        fade = 0.07f;
+        reiniciar = true;
+        rastros_[e.id].clear();
+    } else if (novoGolpe && anim == StrikeAnim::Cross && tem(Clip::Atacar)) {
+        alvo = Clip::Atacar2;
+        fade = 0.08f;
+        reiniciar = true;
+    } else if (novoGolpe && tem(Clip::Atacar)) {
+        s.chute = 0;
+        alvo = Clip::Atacar;
+        fade = 0.08f;
+        reiniciar = true;
+    } else if (novoDano && tem(Clip::Dano) && s.clip != Clip::Atacar && s.clip != Clip::ArmaGolpe) {
+        alvo = Clip::Dano;
+        fade = 0.08f;
+        reiniciar = true;
+    } else if (!emAcao) {
+        combate = false;
+    }
+
+    if (combate) {
+        // Morte, golpe ou reação em andamento: fica com o clipe escolhido acima.
+    } else if (e.montaria.ativa()) {  // [montarias] sentado na sela
+        alvo = tem(Clip::Montado) ? Clip::Montado : Clip::Parado;
+    } else if (!e.noChao) {
         if (!s.noAr) {
             alvo = temInicio ? Clip::PularInicio : Clip::Pular;
             fade = kFadeAr;
@@ -297,7 +651,7 @@ void CharacterRenderer::update(const Entity& e, float dt) {
     }
     s.noAr = !e.noChao;
 
-    if (alvo != s.clip) {
+    if (alvo != s.clip || reiniciar) {
         // Andar <-> correr mantém a fase do passo para não trocar de pé.
         float novoTempo = 0.0f;
         const bool locomocao = (s.clip == Clip::Andar || s.clip == Clip::Correr) &&
@@ -321,6 +675,10 @@ void CharacterRenderer::update(const Entity& e, float dt) {
         case Clip::Andar: return clampf(v / std::max(0.1f, e.velocidade), 0.45f, 1.6f);
         case Clip::Correr:
             return clampf(v / std::max(0.1f, e.velocidade * e.multCorrida), 0.6f, 1.4f);
+        case Clip::Atacar:
+        case Clip::Atacar2:
+        case Clip::Dano: return kRitmoAcao;
+        case Clip::ArmaGolpe: return s.ritmoArma;  // [armas]
         default: return 1.0f;
         }
     };
@@ -336,14 +694,28 @@ CharacterRenderer::PoseRequest CharacterRenderer::makePose(const RaceVisualState
     const bool temInicio = r.clips[static_cast<int>(Clip::PularInicio)] >= 0;
     auto loops = [&](Clip c) { return clipLoops(c) || (c == Clip::Pular && temInicio); };
     PoseRequest p;
-    p.animA = resolveClip(r, s.clip);
+    p.animA = clipIndex(r, s, s.clip);
     p.timeA = s.time;
     p.loopA = loops(s.clip);
     p.blend = s.blend;
+    p.chute = s.chute;  // [golpes]
+    if (s.clip == Clip::Montado) p.montado = s.blend;  // [montarias]
+    else if (s.prevClip == Clip::Montado) p.montado = 1.0f - s.blend;
+    p.chuteT = s.chuteT;
+    if (s.chute && s.clip == Clip::Atacar) p.timeA = 0.0f;  // guarda parada durante o chute
     if (s.blend < 1.0f) {
-        p.animB = resolveClip(r, s.prevClip);
+        p.animB = clipIndex(r, s, s.prevClip);
         p.timeB = s.prevTime;
         p.loopB = loops(s.prevClip);
+    }
+    // [armas] braço da arma na postura (o golpe da arma já traz o corpo todo)
+    if (s.armaPostura >= 0 && s.clip != Clip::Morrer) {
+        p.postura = s.armaPostura;
+        p.posturaT = s.armaT;
+        p.mao = s.armaMao;
+        if (s.clip == Clip::ArmaGolpe) p.posturaPeso = 1.0f - s.blend;
+        else if (s.prevClip == Clip::ArmaGolpe && s.blend < 1.0f) p.posturaPeso = s.blend;
+        else p.posturaPeso = 1.0f;
     }
     return p;
 }
@@ -368,6 +740,157 @@ void CharacterRenderer::samplePose(const ModelAnimation& anim, float time, bool 
     }
 }
 
+// [golpes] Chute procedural sobre a pose (espaço do modelo), seguindo as fases
+// do chute de artes marciais: engatilhar (coxa sobe com o joelho bem dobrado),
+// estender (a canela estala para a frente no impacto), recolher (volta a
+// engatilhar) e apoiar o pé. O tronco inclina para trás (ou para o lado no
+// giratório) para equilibrar. Cada segmento gira só no plano do movimento
+// (eixo fixo, sem torcer a perna), em torno da própria junta, levando junto
+// os ossos filhos.
+// [montarias] Pernas de quem monta: a pose sentada da cadeira deixa as coxas
+// na horizontal; aqui elas descem em diagonal, abertas para os lados do
+// lombo, e as canelas pendem quase na vertical até os estribos.
+void CharacterRenderer::applyStraddle(const ModelAsset& a, float peso) const {
+    const LegRig& l = a.perna;
+    const Model& m = a.model;
+    if (!l.ok() || !l.esquerdaOk() || poseA_.size() < static_cast<size_t>(m.boneCount) || peso <= 0.0f) return;
+    const Vector3 baixo{0.0f, -1.0f, 0.0f};
+    auto descende = [&](int b, int raiz) {
+        for (int k = b; k >= 0 && k < m.boneCount; k = m.bones[k].parent) {
+            if (k == raiz) return true;
+        }
+        return false;
+    };
+    auto pos = [&](int b) { return poseA_[static_cast<size_t>(b)].translation; };
+    auto girarEixo = [&](int raiz, const Vector3& eixo, float ang) {
+        if (std::fabs(ang) < 1e-5f) return;
+        const Quaternion q = QuaternionFromAxisAngle(eixo, ang);
+        const Vector3 pivo = pos(raiz);
+        for (int b = 0; b < m.boneCount; ++b) {
+            if (!descende(b, raiz)) continue;
+            Transform& t = poseA_[static_cast<size_t>(b)];
+            t.translation = Vector3Add(pivo, Vector3RotateByQuaternion(Vector3Subtract(t.translation, pivo), q));
+            t.rotation = QuaternionNormalize(QuaternionMultiply(q, t.rotation));
+        }
+    };
+    // Leva o segmento raiz->filho à direção dada (unitária), com o peso.
+    auto apontar = [&](int raiz, int filho, Vector3 alvo) {
+        const Vector3 d = Vector3Normalize(Vector3Subtract(pos(filho), pos(raiz)));
+        alvo = Vector3Normalize(alvo);
+        const Vector3 eixo = Vector3CrossProduct(d, alvo);
+        const float s = Vector3Length(eixo);
+        if (s < 1e-5f) return;
+        const float ang = std::atan2(s, Vector3DotProduct(d, alvo));
+        girarEixo(raiz, Vector3Scale(eixo, 1.0f / s), ang * peso);
+    };
+    const Vector3 f = l.frente;
+    for (int lado = 0; lado < 2; ++lado) {
+        const Vector3 fora = lado == 0 ? l.lado : Vector3Negate(l.lado);
+        const int coxa = lado == 0 ? l.coxa : l.coxaE;
+        const int canela = lado == 0 ? l.canela : l.canelaE;
+        const int pe = lado == 0 ? l.pe : l.peE;
+        // coxa: 35° para a frente e 38° para fora; canela: quase vertical, um pouco para trás e para fora
+        apontar(coxa, canela, Vector3Add(Vector3Add(Vector3Scale(baixo, 0.62f), Vector3Scale(f, 0.5f)), Vector3Scale(fora, 0.6f)));
+        apontar(canela, pe, Vector3Add(Vector3Add(baixo, Vector3Scale(f, -0.12f)), Vector3Scale(fora, 0.12f)));
+    }
+}
+
+void CharacterRenderer::applyKick(const ModelAsset& a, const PoseRequest& p) const {
+    const LegRig& l = a.perna;
+    const Model& m = a.model;
+    if (!l.ok() || poseA_.size() < static_cast<size_t>(m.boneCount)) return;
+    const float dur = p.chute == 3 ? kVoadoraDur : p.chute == 2 ? kGiratorioDur : kChuteDur;
+    const float u = clampf(p.chuteT / dur, 0.0f, 1.0f);
+    const float peso = smooth01(0.0f, 0.1f, u) * (1.0f - smooth01(0.85f, 1.0f, u));
+    if (peso <= 0.0f) return;
+
+    // Curvas das fases (0..1): coxa erguida e perna esticada.
+    const float sobe = smooth01(0.0f, 0.28f, u) * (1.0f - smooth01(0.72f, 1.0f, u));
+    const float estica = smooth01(0.3f, 0.42f, u) * (1.0f - smooth01(0.55f, 0.7f, u));
+    const bool lateral = p.chute == 1 || p.chute == 2;  // chute normal e giratório: roundhouse
+    const float coxaMax = (p.chute == 3 ? 80.0f : lateral ? 85.0f : 82.0f) * DEG2RAD;
+    const float joelhoEngatilhado = 125.0f * DEG2RAD;  // dobra no chambre
+    const float joelhoImpacto = 8.0f * DEG2RAD;        // quase reto, sem travar
+    const float coxa = sobe * coxaMax;
+    const float joelho = sobe * (joelhoEngatilhado + (joelhoImpacto - joelhoEngatilhado) * estica);
+    const float inclina = sobe * (p.chute == 3 ? 10.0f : lateral ? 14.0f : 5.0f) * DEG2RAD;
+    const float bascula = sobe * (lateral ? 12.0f : 15.0f) * DEG2RAD;  // pelve para trás (retroversão)
+
+    const Vector3 baixo{0.0f, -1.0f, 0.0f};
+    const Vector3 cima{0.0f, 1.0f, 0.0f};
+    auto descende = [&](int b, int raiz) {
+        for (int k = b; k >= 0 && k < m.boneCount; k = m.bones[k].parent) {
+            if (k == raiz) return true;
+        }
+        return false;
+    };
+    auto pos = [&](int b) { return poseA_[static_cast<size_t>(b)].translation; };
+    // Gira a subárvore de `raiz` em torno da própria junta, no eixo dado.
+    auto girarEixo = [&](int raiz, const Vector3& eixo, float ang) {
+        if (std::fabs(ang) < 1e-5f) return;
+        const Quaternion q = QuaternionFromAxisAngle(eixo, ang);
+        const Vector3 pivo = pos(raiz);
+        for (int b = 0; b < m.boneCount; ++b) {
+            if (!descende(b, raiz)) continue;
+            Transform& t = poseA_[static_cast<size_t>(b)];
+            t.translation = Vector3Add(pivo, Vector3RotateByQuaternion(Vector3Subtract(t.translation, pivo), q));
+            t.rotation = QuaternionNormalize(QuaternionMultiply(q, t.rotation));
+        }
+    };
+    // Leva o segmento raiz->filho ao ângulo `alvo` (a partir de "para baixo",
+    // positivo na direção `dir`), só no plano (baixo, dir), com o peso da fase.
+    auto segmento = [&](int raiz, int filho, const Vector3& dir, float alvo) {
+        const Vector3 d = Vector3Subtract(pos(filho), pos(raiz));
+        const float atual = std::atan2(Vector3DotProduct(d, dir), Vector3DotProduct(d, baixo));
+        girarEixo(raiz, Vector3Normalize(Vector3CrossProduct(baixo, dir)), (alvo - atual) * peso);
+    };
+
+    // Giratório = roundhouse: a perna sobe pelo lado, quase horizontal, e o
+    // quadril vira (giroChute) para a canela entrar de lado no alvo.
+    // Chute normal: a perna entra na diagonal (entre o lado e a frente) e o
+    // quadril vira só 45°, então a canela chega de frente no alvo e o corpo
+    // fica meio de lado, como no roundhouse de muay thai.
+    const Vector3 dir = p.chute == 1 ? Vector3Normalize(Vector3Add(l.lado, l.frente)) : lateral ? l.lado : l.frente;
+    // Tronco para trás (ou para longe da perna no giratório): o eixo leva "cima" para -dir.
+    const Vector3 eixoTras = Vector3Normalize(Vector3CrossProduct(cima, Vector3Negate(dir)));
+    // A pelve bascula para trás: o quadril do chute dobra menos (a malha não
+    // amassa) e a perna de apoio volta para a vertical, com o joelho destravado.
+    if (l.bacia >= 0) girarEixo(l.bacia, eixoTras, bascula * peso);
+    if (l.tronco >= 0) girarEixo(l.tronco, eixoTras, inclina * peso);
+    if (p.chute != 3 && l.esquerdaOk()) {
+        const float apoio = sobe * 12.0f * DEG2RAD;
+        segmento(l.coxaE, l.canelaE, l.frente, apoio * 0.5f);
+        segmento(l.canelaE, l.peE, l.frente, -apoio * 0.5f);
+    }
+    segmento(l.coxa, l.canela, dir, coxa);
+    segmento(l.canela, l.pe, dir, coxa - joelho);
+    // Voadora: a outra perna encolhe (joelho alto, pé junto da coxa).
+    if (p.chute == 3 && l.esquerdaOk()) {
+        const float encolhe = smooth01(0.0f, 0.25f, u) * (1.0f - smooth01(0.75f, 1.0f, u));
+        segmento(l.coxaE, l.canelaE, l.frente, encolhe * 55.0f * DEG2RAD);
+        segmento(l.canelaE, l.peE, l.frente, encolhe * (55.0f - 120.0f) * DEG2RAD);
+    }
+}
+
+float CharacterRenderer::giroChute(const RaceVisualState& r, const AnimState& s) const {
+    // [armas] corte giratório: uma volta inteira durante o golpe da arma
+    if (s.clip == Clip::ArmaGolpe && s.golpeArma == static_cast<uint8_t>(StrikeAnim::CorteGiratorio)) {
+        const float u = s.time / std::max(0.05f, clipLength(r, s, Clip::ArmaGolpe));
+        return 2.0f * PI * smooth01(0.08f, 0.7f, u);
+    }
+    // Chute normal: só a virada de 45° do quadril, sem a volta.
+    if (s.chute == 1) {
+        const float u = s.chuteT / kChuteDur;
+        return 0.25f * PI * smooth01(0.15f, 0.4f, u) * (1.0f - smooth01(0.65f, 0.95f, u));
+    }
+    if (s.chute != 2) return 0.0f;
+    // Uma volta inteira no impulso e, no impacto, mais 90° de quadril virado
+    // (o lado da perna de chute fica de frente para o alvo), desfeitos no retorno.
+    const float u = s.chuteT / kGiratorioDur;
+    const float quadril = smooth01(0.15f, 0.4f, u) * (1.0f - smooth01(0.65f, 0.95f, u));
+    return 2.0f * PI * smooth01(0.0f, 0.4f, u) + 0.5f * PI * quadril;
+}
+
 void CharacterRenderer::applyPose(const ModelAsset& a, const PoseRequest& p) const {
     const Model& m = a.model;
     if (m.boneCount <= 0 || p.animA < 0) return;
@@ -378,6 +901,10 @@ void CharacterRenderer::applyPose(const ModelAsset& a, const PoseRequest& p) con
             poseA_[b] = lerpTransform(poseB_[b], poseA_[b], p.blend);
         }
     }
+
+    if (p.chute) applyKick(a, p);  // [golpes]
+    if (p.montado > 0.0f) applyStraddle(a, p.montado);  // [montarias]
+    if (p.postura >= 0 && p.posturaPeso > 0.0f) applyPosture(a, p);  // [armas]
 
     // Mesma conta de UpdateModelAnimationBones, sobre a pose misturada.
     boneMatrices_.resize(static_cast<size_t>(m.boneCount));
@@ -490,16 +1017,12 @@ void CharacterRenderer::computeNormalization(RaceVisualState& r, const RaceDef& 
 }
 
 void CharacterRenderer::drawModel(const RaceVisualState& r, const PoseRequest& pose,
-                                  Vector3 pos, float yaw) const {
+                                  Vector3 pos, float yaw, const Outfit* vestes) const {
     const ModelAsset& a = assets_[static_cast<size_t>(r.asset)];
     applyPose(a, pose);
     skin(a);
 
-    const Matrix transform = MatrixMultiply(
-        a.model.transform,
-        MatrixMultiply(MatrixMultiply(MatrixScale(r.escalaXZ, r.escalaY, r.escalaXZ),
-                                      MatrixRotateY(yaw)),
-                       MatrixTranslate(pos.x, pos.y + r.offsetY, pos.z)));
+    const Matrix transform = bodyTransform(r, a, pos, yaw);
 
     if (r.holografico && holoShader_.id > 0) {
         const float t = static_cast<float>(GetTime());
@@ -518,10 +1041,289 @@ void CharacterRenderer::drawModel(const RaceVisualState& r, const PoseRequest& p
         DrawMesh(a.model.meshes[i], mat, transform);
         mat.maps[MATERIAL_MAP_DIFFUSE].color = original;
     }
+    if (vestes && !vestes->empty()) drawOutfit(r, a, *vestes, transform);  // [roupas] sobre o corpo já deformado
     if (r.holografico && holoShader_.id > 0) {
         rlEnableDepthMask();
         EndBlendMode();
     }
+}
+
+// [roupas] Monta a camada de uma região: escolhe os vértices com peso >= 0,5
+// nos ossos da região (na cabeça, só da altura dos olhos para cima: capacete
+// com o rosto livre) e os triângulos que têm os três. Bordas da região (peso
+// dividido com outra: gola, punhos, cintura), a faixa do visor e uma faixa no
+// peito ficam claras (neon); o resto, escuro. A cor vem do item ao desenhar.
+void CharacterRenderer::buildShell(const ModelAsset& a, int regiao) const {
+    OutfitShell& sh = a.vestes[regiao];
+    sh.pronto = true;
+    const Model& m = a.model;
+    if (m.boneCount <= 0) return;
+    std::vector<int> ossos(static_cast<size_t>(m.boneCount));
+    for (int b = 0; b < m.boneCount; ++b) ossos[static_cast<size_t>(b)] = boneRegion(m.bones[b].name);
+
+    float minY = FLT_MAX, maxY = -FLT_MAX;  // altura do corpo (espaço da malha)
+    float rMin = FLT_MAX, rMax = -FLT_MAX;  // altura da região
+    std::vector<std::vector<float>> pesos(static_cast<size_t>(m.meshCount));
+    for (int mi = 0; mi < m.meshCount; ++mi) {
+        const Mesh& mesh = m.meshes[mi];
+        if (!mesh.vertices) continue;
+        for (int v = 0; v < mesh.vertexCount; ++v) {
+            minY = std::min(minY, mesh.vertices[v * 3 + 1]);
+            maxY = std::max(maxY, mesh.vertices[v * 3 + 1]);
+        }
+        if (!mesh.boneIds || !mesh.boneWeights || !mesh.normals) continue;
+        std::vector<float>& p = pesos[static_cast<size_t>(mi)];
+        p.assign(static_cast<size_t>(mesh.vertexCount), 0.0f);
+        for (int v = 0; v < mesh.vertexCount; ++v) {
+            for (int j = 0; j < 4; ++j) {
+                const unsigned osso = mesh.boneIds[v * 4 + j];
+                if (osso < ossos.size() && ossos[osso] == regiao) p[static_cast<size_t>(v)] += mesh.boneWeights[v * 4 + j];
+            }
+            if (p[static_cast<size_t>(v)] >= 0.5f) {
+                rMin = std::min(rMin, mesh.vertices[v * 3 + 1]);
+                rMax = std::max(rMax, mesh.vertices[v * 3 + 1]);
+            }
+        }
+    }
+    if (maxY <= minY || rMax <= rMin) return;
+    static constexpr float kAfasta[kRegioesRoupa] = {0.02f, 0.011f, 0.009f};  // fração da altura do corpo
+    sh.afasta = (maxY - minY) * kAfasta[regiao];
+
+    for (int mi = 0; mi < m.meshCount; ++mi) {
+        const std::vector<float>& p = pesos[static_cast<size_t>(mi)];
+        if (p.empty()) continue;
+        const Mesh& mesh = m.meshes[mi];
+        auto fracao = [&](int v) { return (mesh.vertices[v * 3 + 1] - rMin) / (rMax - rMin); };
+        auto escolhido = [&](int v) { return p[static_cast<size_t>(v)] >= 0.5f && (regiao != 0 || fracao(v) >= 0.42f); };
+        const int tris = mesh.indices ? mesh.triangleCount : mesh.vertexCount / 3;
+        auto vert = [&](int t, int k) { return mesh.indices ? static_cast<int>(mesh.indices[t * 3 + k]) : t * 3 + k; };
+        std::vector<int> novo(static_cast<size_t>(mesh.vertexCount), -1);
+        ShellPart parte;
+        parte.mesh = mi;
+        std::vector<unsigned short> indices;
+        for (int t = 0; t < tris; ++t) {
+            const int v0 = vert(t, 0), v1 = vert(t, 1), v2 = vert(t, 2);
+            if (!escolhido(v0) || !escolhido(v1) || !escolhido(v2)) continue;
+            for (int v : {v0, v1, v2}) {
+                int& n = novo[static_cast<size_t>(v)];
+                if (n < 0) {
+                    n = static_cast<int>(parte.origem.size());
+                    parte.origem.push_back(v);
+                }
+                indices.push_back(static_cast<unsigned short>(n));
+            }
+        }
+        const int nv = static_cast<int>(parte.origem.size());
+        if (nv == 0 || nv > 65535) continue;
+        Mesh& out = parte.malha;
+        out.vertexCount = nv;
+        out.triangleCount = static_cast<int>(indices.size() / 3);
+        out.vertices = static_cast<float*>(MemAlloc(static_cast<unsigned>(nv * 3 * sizeof(float))));
+        out.normals = static_cast<float*>(MemAlloc(static_cast<unsigned>(nv * 3 * sizeof(float))));
+        out.texcoords = static_cast<float*>(MemAlloc(static_cast<unsigned>(nv * 2 * sizeof(float))));
+        out.colors = static_cast<unsigned char*>(MemAlloc(static_cast<unsigned>(nv * 4)));
+        out.indices = static_cast<unsigned short*>(MemAlloc(static_cast<unsigned>(indices.size() * sizeof(unsigned short))));
+        std::copy(indices.begin(), indices.end(), out.indices);
+        for (int i = 0; i < nv; ++i) {
+            const int v = parte.origem[static_cast<size_t>(i)];
+            for (int k = 0; k < 3; ++k) {
+                out.vertices[i * 3 + k] = mesh.vertices[v * 3 + k];
+                out.normals[i * 3 + k] = mesh.normals[v * 3 + k];
+            }
+            const float f = fracao(v);
+            const bool borda = p[static_cast<size_t>(v)] < 0.85f;
+            const bool faixa = (regiao == 0 && f < 0.5f) || (regiao == 1 && f > 0.6f && f < 0.66f);
+            const unsigned char c = (borda || faixa) ? 255 : 92;
+            out.colors[i * 4] = out.colors[i * 4 + 1] = out.colors[i * 4 + 2] = c;
+            out.colors[i * 4 + 3] = 255;
+        }
+        UploadMesh(&out, true);
+        sh.partes.push_back(std::move(parte));
+    }
+}
+
+// [roupas] Desenha o que está vestido sobre o corpo na pose já aplicada
+// (skin() acabou de deformar animVertices): cada vértice da camada segue o do
+// corpo, afastado pela normal.
+void CharacterRenderer::drawOutfit(const RaceVisualState& r, const ModelAsset& a, const Outfit& o,
+                                   const Matrix& transform) const {
+    if (!roupaMatOk_) {
+        roupaMat_ = LoadMaterialDefault();
+        roupaShaderPadrao_ = roupaMat_.shader;
+        roupaMatOk_ = true;
+    }
+    if (r.holografico && holoShader_.id > 0) roupaMat_.shader = holoShader_;
+    else if (hasSceneShader_) roupaMat_.shader = sceneShader_;
+    else roupaMat_.shader = roupaShaderPadrao_;
+    const WornPiece* pecas[kRegioesRoupa] = {&o.cabeca, &o.torso, &o.pernas};
+    for (int regiao = 0; regiao < kRegioesRoupa; ++regiao) {
+        if (pecas[regiao]->empty()) continue;
+        OutfitShell& sh = a.vestes[regiao];
+        if (!sh.pronto) buildShell(a, regiao);
+        roupaMat_.maps[MATERIAL_MAP_DIFFUSE].color = toColor(pecas[regiao]->cor);
+        for (ShellPart& parte : sh.partes) {
+            const Mesh& src = a.model.meshes[parte.mesh];
+            const float* pv = src.animVertices ? src.animVertices : src.vertices;
+            const float* pn = src.animNormals ? src.animNormals : src.normals;
+            Mesh& out = parte.malha;
+            for (int i = 0; i < out.vertexCount; ++i) {
+                const int v = parte.origem[static_cast<size_t>(i)];
+                for (int k = 0; k < 3; ++k) {
+                    out.normals[i * 3 + k] = pn[v * 3 + k];
+                    out.vertices[i * 3 + k] = pv[v * 3 + k] + pn[v * 3 + k] * sh.afasta;
+                }
+            }
+            rlUpdateVertexBuffer(out.vboId[0], out.vertices, out.vertexCount * 3 * static_cast<int>(sizeof(float)), 0);
+            rlUpdateVertexBuffer(out.vboId[2], out.normals, out.vertexCount * 3 * static_cast<int>(sizeof(float)), 0);
+            DrawMesh(out, roupaMat_, transform);
+        }
+    }
+}
+
+// [armas] Troca o braço da arma (da clavícula para baixo) pelo da postura,
+// mantendo o ombro onde a pose atual o deixou: a postura é tomada em relação à
+// clavícula e reposta sobre a clavícula da pose atual. O resto do corpo segue
+// a locomoção (andar e correr com a espada em guarda).
+void CharacterRenderer::applyPosture(const ModelAsset& a, const PoseRequest& p) const {
+    const Model& m = a.model;
+    const HandRig& h = a.maos[p.mao];
+    if (!h.bracoOk() || poseA_.size() < static_cast<size_t>(m.boneCount)) return;
+    samplePose(a.anims[p.postura], p.posturaT, true, poseC_);
+    if (poseC_.size() < static_cast<size_t>(m.boneCount)) return;
+    const Transform& paiA = poseA_[static_cast<size_t>(h.clavicula)];
+    const Transform& paiC = poseC_[static_cast<size_t>(h.clavicula)];
+    const Quaternion q = QuaternionMultiply(paiA.rotation, QuaternionInvert(paiC.rotation));
+    auto descende = [&](int b) {
+        for (int k = b; k >= 0 && k < m.boneCount; k = m.bones[k].parent) {
+            if (k == h.braco) return true;
+        }
+        return false;
+    };
+    const float w = clampf(p.posturaPeso, 0.0f, 1.0f);
+    for (int b = 0; b < m.boneCount; ++b) {
+        if (!descende(b)) continue;
+        const Transform& c = poseC_[static_cast<size_t>(b)];
+        Transform alvo;
+        alvo.translation = Vector3Add(paiA.translation,
+                                      Vector3RotateByQuaternion(Vector3Subtract(c.translation, paiC.translation), q));
+        alvo.rotation = QuaternionNormalize(QuaternionMultiply(q, c.rotation));
+        alvo.scale = c.scale;
+        Transform& t = poseA_[static_cast<size_t>(b)];
+        t = lerpTransform(t, alvo, w);
+    }
+}
+
+Matrix CharacterRenderer::bodyTransform(const RaceVisualState& r, const ModelAsset& a, Vector3 pos, float yaw) const {
+    return MatrixMultiply(a.model.transform,
+                          MatrixMultiply(MatrixMultiply(MatrixScale(r.escalaXZ, r.escalaY, r.escalaXZ), MatrixRotateY(yaw)),
+                                         MatrixTranslate(pos.x, pos.y + r.offsetY, pos.z)));
+}
+
+// [armas] Arma na mão. A pegada sai dos ossos da mão na pose atual: o cabo
+// atravessa o punho fechado na linha dos nós dos dedos (do mínimo para o
+// indicador), um pouco para dentro da palma, e o fio aponta para onde os
+// dedos apontam. O modelo da arma tem o cabo na origem, a lâmina em +Y e o
+// fio (ou o cano) em +Z, em metros.
+void CharacterRenderer::drawWeapon(const Entity& e, const RaceVisualState& r, const AnimState& s, Vector3 pos,
+                                   float yaw) const {
+    const ModelAsset& a = assets_[static_cast<size_t>(r.asset)];
+    const WeaponAsset& w = weapons_[static_cast<size_t>(s.armaModelo)];
+    const HandRig& h = a.maos[s.armaMao];
+    if (!h.ok() || poseA_.size() < static_cast<size_t>(a.model.boneCount)) return;
+    const Matrix corpo = bodyTransform(r, a, pos, yaw);
+    auto P = [&](int b) { return Vector3Transform(poseA_[static_cast<size_t>(b)].translation, corpo); };
+    const Vector3 punho = P(h.mao);
+    const Vector3 medio = P(h.medio);
+    const Vector3 indicador = P(h.indicador);
+    const Vector3 minimo = P(h.minimo);
+    const Vector3 dedos = Vector3Subtract(medio, punho);
+    const float mao = Vector3Length(dedos);
+    if (mao < 1e-4f) return;
+    const Vector3 F = Vector3Scale(dedos, 1.0f / mao);
+    Vector3 Y = Vector3Subtract(indicador, minimo);  // do mínimo para o indicador
+    Y = Vector3Subtract(Y, Vector3Scale(F, Vector3DotProduct(Y, F)));
+    if (Vector3Length(Y) < 1e-5f) return;
+    Y = Vector3Normalize(Y);
+    // Palma (sistema destro): mão direita = Y x F; a esquerda é espelhada.
+    Vector3 palma = Vector3Normalize(Vector3CrossProduct(Y, F));
+    if (s.armaMao == 1) palma = Vector3Negate(palma);
+    const Vector3 Z = F;
+    const Vector3 X = Vector3CrossProduct(Y, Z);
+    // Centro do punho fechado: na altura dos nós dos dedos, para dentro da palma.
+    const Vector3 centro = Vector3Add(Vector3Add(punho, Vector3Scale(dedos, 0.8f)), Vector3Scale(palma, 0.3f * mao));
+    const float k = clampf(mao / 0.095f, 0.8f, 1.3f);  // mão maior, arma um pouco maior
+
+    Matrix base = MatrixIdentity();
+    base.m0 = X.x * k;  base.m1 = X.y * k;  base.m2 = X.z * k;
+    base.m4 = Y.x * k;  base.m5 = Y.y * k;  base.m6 = Y.z * k;
+    base.m8 = Z.x * k;  base.m9 = Z.y * k;  base.m10 = Z.z * k;
+    base.m12 = centro.x; base.m13 = centro.y; base.m14 = centro.z;
+    const Matrix transform = MatrixMultiply(w.model.transform, base);
+    for (int i = 0; i < w.model.meshCount; ++i) {
+        const int matIdx = w.model.meshMaterial ? w.model.meshMaterial[i] : 0;
+        Material mat = w.model.materials[matIdx];
+        if (hasSceneShader_) mat.shader = sceneShader_;
+        DrawMesh(w.model.meshes[i], mat, transform);
+    }
+
+    const Color cor{e.empunhada.cor[0], e.empunhada.cor[1], e.empunhada.cor[2], 255};
+    const auto golpe = static_cast<StrikeAnim>(s.golpeArma);
+    const bool golpeando = s.clip == Clip::ArmaGolpe && e.combate.vivo;
+    const float agora = static_cast<float>(GetTime());
+    auto local = [&](float x, float y, float z) {
+        return Vector3Add(centro, Vector3Add(Vector3Scale(X, x * k), Vector3Add(Vector3Scale(Y, y * k), Vector3Scale(Z, z * k))));
+    };
+
+    // Disparo: clarão na boca do cano e um traço reto para a frente.
+    if (golpeando && golpe == StrikeAnim::Tiro) {
+        const float dur = clipLength(r, s, Clip::ArmaGolpe) / std::max(0.1f, s.ritmoArma);
+        const float tiro = s.time / std::max(0.1f, s.ritmoArma);
+        const float disparo = std::min(0.22f, dur * 0.3f);  // instante do tiro no clipe
+        const float dt = tiro - disparo;
+        if (dt >= 0.0f && dt < kTracoVida) {
+            const float vida = 1.0f - dt / kTracoVida;
+            const Vector3 boca = s.armaMao == 0 ? local(0.0f, w.caixa.max.y * 0.85f, w.caixa.max.z) : centro;
+            const Vector3 frente{std::sin(yaw), 0.0f, std::cos(yaw)};
+            BeginBlendMode(BLEND_ADDITIVE);
+            rlDisableDepthMask();
+            DrawSphere(boca, 0.06f * vida + 0.02f, withAlphaF(cor, vida));
+            DrawCylinderEx(boca, Vector3Add(boca, Vector3Scale(frente, 9.0f)), 0.012f * vida, 0.004f, 6, withAlphaF(cor, 0.8f * vida));
+            rlEnableDepthMask();
+            EndBlendMode();
+        }
+        return;
+    }
+
+    // Rastro da lâmina durante o golpe (cortes): faixa que some em kRastroVida.
+    std::deque<TrailPoint>& rastro = rastros_[e.id];
+    while (!rastro.empty() && agora - rastro.front().t > kRastroVida) rastro.pop_front();
+    if (golpeando && golpe != StrikeAnim::Tiro && (rastro.empty() || rastro.back().t < agora)) {
+        const float base0 = std::max(0.12f, w.caixa.max.y * 0.25f);
+        rastro.push_back({local(0.0f, base0, 0.0f), local(0.0f, w.caixa.max.y, 0.0f), agora});
+    }
+    if (rastro.size() < 2) return;
+    BeginBlendMode(BLEND_ADDITIVE);
+    rlDisableDepthMask();
+    rlDisableBackfaceCulling();
+    rlBegin(RL_TRIANGLES);
+    for (size_t i = 1; i < rastro.size(); ++i) {
+        const TrailPoint& p0 = rastro[i - 1];
+        const TrailPoint& p1 = rastro[i];
+        const float a0 = clampf(1.0f - (agora - p0.t) / kRastroVida, 0.0f, 1.0f);
+        const float a1 = clampf(1.0f - (agora - p1.t) / kRastroVida, 0.0f, 1.0f);
+        const unsigned char c0 = static_cast<unsigned char>(170.0f * a0);
+        const unsigned char c1 = static_cast<unsigned char>(170.0f * a1);
+        auto v = [&](const Vector3& q, unsigned char al) {
+            rlColor4ub(cor.r, cor.g, cor.b, al);
+            rlVertex3f(q.x, q.y, q.z);
+        };
+        v(p0.base, 0); v(p0.ponta, c0); v(p1.ponta, c1);
+        v(p0.base, 0); v(p1.ponta, c1); v(p1.base, 0);
+    }
+    rlEnd();
+    rlEnableBackfaceCulling();
+    rlEnableDepthMask();
+    EndBlendMode();
 }
 
 void CharacterRenderer::drawProcedural(const RaceVisualState& r, Vector3 pos, float yaw,
@@ -570,14 +1372,34 @@ void CharacterRenderer::draw(const Entity& e) const {
     const Vector3 pos{e.pos.x, e.pos.y, e.pos.z};
     if (r->asset < 0 || r->clips[static_cast<int>(Clip::Parado)] < 0) {
         if (r->asset >= 0) {
-            drawModel(*r, PoseRequest{}, pos, e.yaw);
+            drawModel(*r, PoseRequest{}, pos, e.yaw, &e.vestes);
         } else {
             const float swing = clampf(e.velocidadeAtual / std::max(0.1f, e.velocidade), 0.0f, 1.0f);
             drawProcedural(*r, pos, e.yaw, s.time * 9.0f, e.noChao ? swing : 0.3f);
         }
         return;
     }
-    drawModel(*r, makePose(*r, s), pos, e.yaw);
+    const float yaw = e.yaw + giroChute(*r, s);  // [golpes] giro do chute giratório
+    drawModel(*r, makePose(*r, s), pos, yaw, &e.vestes);
+    if (s.armaModelo >= 0) drawWeapon(e, *r, s, pos, yaw);  // [armas] usa a pose que acabou de ser aplicada
+}
+
+float CharacterRenderer::mountedHipHeight(const Entity& e) const {
+    const RaceVisualState* r = visualFor(e);
+    if (!r || r->asset < 0) return 0.9f;
+    if (auto it = quadrilMontado_.find(r->id); it != quadrilMontado_.end()) return it->second;
+    const ModelAsset& a = assets_[static_cast<size_t>(r->asset)];
+    float h = 0.5f * r->def.corpo.altura;
+    const int clip = r->clips[static_cast<int>(Clip::Montado)];
+    if (clip >= 0 && a.perna.bacia >= 0) {
+        PoseRequest p;
+        p.animA = clip;
+        applyPose(a, p);
+        const Matrix T = bodyTransform(*r, a, Vector3{0, 0, 0}, 0.0f);
+        h = Vector3Transform(poseA_[static_cast<size_t>(a.perna.bacia)].translation, T).y;
+    }
+    quadrilMontado_[r->id] = h;
+    return h;
 }
 
 void CharacterRenderer::drawPreview(const std::string& racaId, Vector3 pos, float yaw,

@@ -14,8 +14,10 @@ void turnTowards(Entity& e, float alvoYaw, float giro, float dt) {
 EntityId NpcSystem::spawn(World& world, const NpcDef& def, const Vec3& origem) {
     const EntityId id = world.spawnCharacter(def.nome, def.raca, EntityKind::Npc, origem,
                                              def.yaw, def.faccao);
-    if (!def.modelo.empty()) {
-        if (Entity* e = world.get(id)) e->modelo = def.modelo;
+    if (Entity* e = world.get(id)) {
+        if (!def.modelo.empty()) e->modelo = def.modelo;
+        e->combate.temCasa = true;  // [combate] renasce onde nasceu
+        e->combate.casa = origem;
     }
     NpcState s;
     s.entity = id;
@@ -25,6 +27,11 @@ EntityId NpcSystem::spawn(World& world, const NpcDef& def, const Vec3& origem) {
     s.espera = rng_.range(0.0f, std::max(0.5f, def.esperaMax));
     npcs_.push_back(std::move(s));
     return id;
+}
+
+void NpcSystem::remove(EntityId id) {
+    npcs_.erase(std::remove_if(npcs_.begin(), npcs_.end(), [id](const NpcState& s) { return s.entity == id; }),
+                npcs_.end());
 }
 
 NpcState* NpcSystem::find(EntityId id) {
@@ -75,6 +82,7 @@ void NpcSystem::think(World& world, NpcState& s, Entity& e, const Entity* player
     const GameData* data = world.data();
     s.atitude = (player && data) ? data->faccoes.attitude(e.faccaoId, player->faccaoId)
                                  : Attitude::Neutro;
+    if (s.def.mob) s.atitude = Attitude::Hostil;  // [mobs] criaturas e máquinas atacam qualquer um
 
     // Balão de fala ao jogador se aproximar.
     s.falaTempo = std::max(0.0f, s.falaTempo - dt);
@@ -93,6 +101,15 @@ void NpcSystem::think(World& world, NpcState& s, Entity& e, const Entity* player
         }
     }
     s.jogadorPerto = perto;
+
+    // [combate] morto não pensa; hostil em combate persegue, golpeia ou volta.
+    if (!e.combate.vivo) {
+        s.emCombate = false;
+        s.voltando = false;
+        s.temAlvo = false;
+        return;
+    }
+    if (combat_ && !s.emDialogo && thinkCombat(world, s, e, player, dt)) return;
 
     // Em diálogo ou olhando: para e encara o jogador. Hostil não dá atenção.
     s.olhandoJogador = player && (s.emDialogo || (perto && s.def.olharJogador &&
@@ -155,6 +172,72 @@ void NpcSystem::think(World& world, NpcState& s, Entity& e, const Entity* player
         break;
     }
     }
+}
+
+bool NpcSystem::thinkCombat(World& world, NpcState& s, Entity& e, const Entity* player, float dt) {
+    const CombatDefs& defs = combat_->defs(world);
+    const HostileAiDefs& ia = defs.ia;
+    const bool podeLutar = player && combat_->canHarm(world, e, *player);
+    const float distJogador = player ? distanceXZ(e.pos, player->pos) : 1e9f;
+    const float distCasa = distanceXZ(e.pos, s.origem);
+
+    if (s.emCombate) {
+        if (!podeLutar || distCasa > ia.raioDesistir || distJogador > ia.raioPerder) {
+            s.emCombate = false;
+            s.voltando = true;
+            s.temAlvo = false;
+            s.tempoPreso = 0.0f;
+        }
+    } else if (podeLutar && !s.voltando) {
+        // Atingido pelo jogador: revida de qualquer distância. Senão, precisa vê-lo perto.
+        const bool provocado = e.combate.desdeDano < 0.5f && e.combate.ultimoAgressor == player->id;
+        const Vec3 olho{0.0f, 1.4f, 0.0f};
+        const float raio = s.def.raioAgressao > 0.0f ? s.def.raioAgressao : ia.raioAgressao;  // [mobs] percepção
+        const bool ve = s.def.agressivo && distJogador < raio &&
+                        world.raycast(e.pos + olho, player->pos + olho) > 1.0f;
+        if (provocado || ve) {
+            s.emCombate = true;
+            s.temAlvo = false;
+            s.fala.clear();
+        }
+    }
+
+    if (s.emCombate) {
+        const WeaponDef& w = combat_->weaponFor(world, e);
+        const float folga = distJogador - e.raio - player->raio;  // distância entre os corpos
+        const float alvoYaw = yawFromDirection(player->pos - e.pos);
+        if (folga > w.alcance * 0.8f) {
+            MoveInput in;
+            in.direcao = normalizeXZ(player->pos - e.pos);
+            in.correr = ia.correr;
+            world.setInput(s.entity, in);
+        } else {
+            stop(world, s);
+            turnTowards(e, alvoYaw, cfg_.giroOlhar, dt);
+            const float erro = std::fabs(angleDelta(e.yaw, alvoYaw));
+            if (erro < w.angulo * 0.5f * kPi / 180.0f) combat_->attack(world, s.entity);
+        }
+        return true;
+    }
+
+    if (s.voltando) {
+        // Na volta, um golpe do jogador reacende a briga.
+        if (podeLutar && e.combate.desdeDano < 0.5f && e.combate.ultimoAgressor == player->id) {
+            s.voltando = false;
+            s.emCombate = true;
+            return true;
+        }
+        s.alvo = s.origem;
+        s.temAlvo = true;
+        if (moveTo(world, s, e, dt) || s.tempoPreso > cfg_.tempoPresoMax * 2.0f) {
+            s.voltando = false;
+            s.temAlvo = false;
+            s.espera = 0.5f;
+            if (ia.curarAoVoltar) e.stats.vida = e.stats.vidaMax;
+        }
+        return true;
+    }
+    return false;
 }
 
 bool NpcSystem::moveTo(World& world, NpcState& s, Entity& e, float dt) {

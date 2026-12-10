@@ -15,6 +15,51 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
         ok = false;
         if (errors) errors->push_back(err);
     }
+    err.clear();
+    if (!progressao.loadFromFile(dataPath("progressao.json"), &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
+    err.clear();
+    if (!itens.loadFromFile(dataPath("itens.json"), &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
+    err.clear();
+    if (!combate.loadFromFile(dataPath("combate.json"), &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
+    // [armas] arma de item precisa existir em combate.json
+    for (const ItemDef& d : itens.all()) {
+        if (!d.armaCombate.empty() && !combate.find(d.armaCombate)) {
+            ok = false;
+            if (errors) errors->push_back("itens.json: '" + d.id + "' aponta para arma inexistente: " + d.armaCombate);
+        }
+    }
+    // [mobs] mobs do mundo aberto e tabelas de saque
+    err.clear();
+    if (!mobs.loadFromFile(dataPath("mobs.json"), &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
+    err.clear();
+    if (!drops.loadFromFile(dataPath("drops.json"), &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
+    // [habilidades] habilidades por raça
+    err.clear();
+    if (!habilidades.loadFromFile(dataPath("habilidades.json"), &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
+    for (const AbilityDef& a : habilidades.all()) {
+        if (!racas.find(a.raca)) {
+            ok = false;
+            if (errors) errors->push_back("habilidades.json: '" + a.id + "' aponta para raça inexistente: " + a.raca);
+        }
+    }
     // Cidade: distritos, catálogo de modelos e configuração do mundo.
     struct Arquivo {
         const char* nome;
@@ -30,6 +75,30 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
         if (!(cidade.*a.carregar)(dataPath(a.nome), &err)) {
             ok = false;
             if (errors) errors->push_back(err);
+        }
+    }
+    // [montarias]
+    err.clear();
+    if (!montarias.loadFromFile(dataPath("montarias.json"), &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
+    // [veiculos] tráfego: modelos e distritos precisam existir
+    err.clear();
+    if (!veiculos.loadFromFile(dataPath("veiculos.json"), &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
+    for (const VehicleType& t : veiculos.tipos()) {
+        if (!cidade.findModel(t.modelo)) {
+            ok = false;
+            if (errors) errors->push_back("veiculos.json: '" + t.id + "' com modelo inexistente: " + t.modelo);
+        }
+    }
+    for (const TrafficDistrict& d : veiculos.distritos()) {
+        if (!cidade.findDistrict(d.distrito)) {
+            ok = false;
+            if (errors) errors->push_back("veiculos.json: distrito inexistente: " + d.distrito);
         }
     }
     return ok;

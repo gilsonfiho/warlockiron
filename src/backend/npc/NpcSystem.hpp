@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "combat/CombatSystem.hpp"
 #include "core/Random.hpp"
 #include "npc/Npc.hpp"
 #include "world/World.hpp"
@@ -31,6 +32,7 @@ public:
     // Cria a entidade no mundo e registra o NPC com origem em `origem`.
     EntityId spawn(World& world, const NpcDef& def, const Vec3& origem);
     void clear() { npcs_.clear(); }
+    void remove(EntityId id);  // [mobs] esquece o NPC (a entidade sai do World por fora)
 
     // Chamar antes de World::update, no mesmo passo fixo.
     void update(World& world, float dt);
@@ -46,6 +48,9 @@ public:
     // Diálogo a usar agora (o alternativo hostil, se houver e a atitude pedir).
     static const std::string& dialogueIdFor(const NpcState& s);
 
+    // [combate] Sem sistema de combate os NPCs só passeiam e conversam.
+    void setCombat(CombatSystem* combat) { combat_ = combat; }
+
     NpcAiConfig& config() { return cfg_; }
     void reseed(uint64_t seed) { rng_.reseed(seed); }
 
@@ -55,10 +60,12 @@ private:
     Vec3 pickWanderPoint(const World& world, const NpcState& s, const Entity& e);
     void advanceWaypoint(NpcState& s);
     void stop(World& world, NpcState& s);
+    bool thinkCombat(World& world, NpcState& s, Entity& e, const Entity* player, float dt);
 
     std::vector<NpcState> npcs_;
     NpcAiConfig cfg_;
     Random rng_;
+    CombatSystem* combat_ = nullptr;
 };
 
 // Gira o corpo suavemente até `alvoYaw` com velocidade máxima `giro` (rad/s).

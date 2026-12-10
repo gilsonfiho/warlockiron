@@ -1,0 +1,104 @@
+{
+  "_comentario": "Mapa de sons do jogo. Caminhos relativos a assets/audio. Volumes de 0 a 1, multiplicados pelo volume da categoria nas Opções (música, ambiente, efeitos) e pelo volume geral. Efeitos com vários arquivos sorteiam um a cada vez; 'variacao_tom' sorteia o tom em ±valor. Licenças em assets/CREDITS.md.",
+  "transicao_musica": 2.5,
+  "musica": {
+    "menu": { "arquivo": "musica/menu.ogg", "volume": 0.55 },
+    "centro_neon": { "arquivo": "musica/centro_neon.ogg", "volume": 0.45 },
+    "zona_industrial": { "arquivo": "musica/zona_industrial.ogg", "volume": 0.5 },
+    "bosque_sintetico": { "arquivo": "musica/bosque_sintetico.ogg", "volume": 0.55 }
+  },
+  "musica_menu": "menu",
+  "musica_distritos": {
+    "centro_neon": "centro_neon",
+    "zona_industrial": "zona_industrial",
+    "bosque_sintetico": "bosque_sintetico"
+  },
+  "musica_padrao": "centro_neon",
+  "ambiente": [
+    { "id": "chuva", "arquivo": "ambiente/chuva.ogg", "volume": 0.5 },
+    { "id": "zumbido_cidade", "arquivo": "ambiente/zumbido_cidade.ogg", "volume": 0.18, "distritos": ["centro_neon", "zona_industrial"] },
+    { "id": "campo_arcano", "arquivo": "ambiente/campo_arcano.ogg", "volume": 0.08, "distritos": ["bosque_sintetico"] }
+  ],
+  "efeitos": {
+    "passo_concreto": { "arquivos": ["efeitos/passo_concreto_0.ogg", "efeitos/passo_concreto_1.ogg", "efeitos/passo_concreto_2.ogg", "efeitos/passo_concreto_3.ogg", "efeitos/passo_concreto_4.ogg"], "volume": 0.35, "variacao_tom": 0.08 },
+    "passo_grama": { "arquivos": ["efeitos/passo_grama_0.ogg", "efeitos/passo_grama_1.ogg", "efeitos/passo_grama_2.ogg", "efeitos/passo_grama_3.ogg", "efeitos/passo_grama_4.ogg"], "volume": 0.4, "variacao_tom": 0.08 },
+    "passo_metal": { "arquivos": ["efeitos/passo_metal_0.ogg", "efeitos/passo_metal_1.ogg", "efeitos/passo_metal_2.ogg", "efeitos/passo_metal_3.ogg", "efeitos/passo_metal_4.ogg"], "volume": 0.22, "variacao_tom": 0.1 },
+    "aterrissar": { "arquivos": ["efeitos/aterrissar_0.ogg"], "volume": 0.5, "variacao_tom": 0.05 },
+    "golpe_ar": { "arquivos": ["efeitos/golpe_ar_0.ogg", "efeitos/golpe_ar_1.ogg"], "volume": 0.4, "variacao_tom": 0.15 },
+    "soco": { "arquivos": ["efeitos/soco_0.ogg", "efeitos/soco_1.ogg", "efeitos/soco_2.ogg"], "volume": 0.6, "variacao_tom": 0.1 },
+    "chute": { "arquivos": ["efeitos/chute_0.ogg", "efeitos/chute_1.ogg", "efeitos/chute_2.ogg"], "volume": 0.7, "variacao_tom": 0.08 },
+    "lamina_corte": { "arquivos": ["efeitos/lamina_corte_0.ogg", "efeitos/lamina_corte_1.ogg"], "volume": 0.55, "variacao_tom": 0.1 },
+    "lamina_acerto": { "arquivos": ["efeitos/lamina_acerto_0.ogg", "efeitos/lamina_acerto_1.ogg", "efeitos/lamina_acerto_2.ogg"], "volume": 0.55, "variacao_tom": 0.1 },
+    "martelo_acerto": { "arquivos": ["efeitos/martelo_acerto_0.ogg", "efeitos/martelo_acerto_1.ogg", "efeitos/martelo_acerto_2.ogg"], "volume": 0.65, "variacao_tom": 0.06 },
+    "choque": { "arquivos": ["efeitos/choque_0.ogg"], "volume": 0.45, "variacao_tom": 0.12 },
+    "combo": { "arquivos": ["efeitos/combo_0.ogg"], "volume": 0.5 },
+    "queda": { "arquivos": ["efeitos/queda_0.ogg", "efeitos/queda_1.ogg"], "volume": 0.7, "variacao_tom": 0.05 },
+    "morte_robo": { "arquivos": ["efeitos/morte_robo_0.ogg"], "volume": 0.5, "variacao_tom": 0.05 },
+    "renascer": { "arquivos": ["efeitos/renascer.ogg"], "volume": 0.5 },
+    "dialogo_abrir": { "arquivos": ["efeitos/dialogo_abrir.ogg"], "volume": 0.45 },
+    "dialogo_fechar": { "arquivos": ["efeitos/dialogo_fechar.ogg"], "volume": 0.4 },
+    "dialogo_opcao": { "arquivos": ["efeitos/dialogo_opcao.ogg"], "volume": 0.35 },
+    "saque": { "arquivos": ["efeitos/saque_0.ogg", "efeitos/saque_1.ogg"], "volume": 0.55 },
+    "nivel": { "arquivos": ["efeitos/nivel.ogg"], "volume": 0.6 },
+    "equipar": { "arquivos": ["efeitos/equipar_0.ogg"], "volume": 0.55 },
+    "equipar_lamina": { "arquivos": ["efeitos/equipar_lamina.ogg"], "volume": 0.55 },
+    "veiculo_eletrico": { "arquivos": ["efeitos/veiculo_eletrico.ogg"], "volume": 0.35 },
+    "veiculo_moto": { "arquivos": ["efeitos/veiculo_moto.ogg"], "volume": 0.35 },
+    "veiculo_carga": { "arquivos": ["efeitos/veiculo_carga.ogg"], "volume": 0.4 },
+    "veiculo_levitador": { "arquivos": ["efeitos/veiculo_levitador.ogg"], "volume": 0.35 },
+    "porta_veiculo": { "arquivos": ["efeitos/porta_veiculo.ogg"], "volume": 0.6, "variacao_tom": 0.08 },
+    "buzina": { "arquivos": ["efeitos/buzina.ogg"], "volume": 0.45 },
+    "batida_veiculo": { "arquivos": ["efeitos/batida_veiculo.ogg"], "volume": 0.6, "variacao_tom": 0.1 }
+  },
+  "passos": {
+    "_comentario": "Efeito de passo por distrito (o piso de cada um). Sem entrada, usa 'padrao'.",
+    "padrao": "passo_concreto",
+    "zona_industrial": "passo_metal",
+    "bosque_sintetico": "passo_grama"
+  },
+  "acertos": {
+    "_comentario": "Som do acerto pela arma do atacante (id em combate.json); depois pelo golpe; senão 'padrao'.",
+    "padrao": "soco",
+    "armas": {
+      "lamina_runica": "lamina_acerto",
+      "martelo_forja": "martelo_acerto",
+      "garras_ferrugem": "lamina_acerto",
+      "choque_servo": "choque",
+      "punho_hidraulico": "martelo_acerto",
+      "pulso_holografico": "choque",
+      "espada_neon": "lamina_acerto",
+      "katana_mono": "lamina_acerto",
+      "sabre_runico": "lamina_acerto",
+      "faca_plasma": "lamina_acerto",
+      "martelo_runico": "martelo_acerto",
+      "machado_serra": "martelo_acerto",
+      "pistola_pulso": "choque",
+      "arco_optico": "choque"
+    },
+    "golpes": {
+      "chute": "chute",
+      "chute_duplo": "chute",
+      "chute_giratorio": "chute",
+      "voadora": "chute"
+    }
+  },
+  "golpe_no_ar": {
+    "_comentario": "Som do movimento do golpe (antes de acertar), pela arma do atacante; senão 'padrao'.",
+    "padrao": "golpe_ar",
+    "armas": {
+      "lamina_runica": "lamina_corte",
+      "garras_ferrugem": "lamina_corte",
+      "espada_neon": "lamina_corte",
+      "katana_mono": "lamina_corte",
+      "sabre_runico": "lamina_corte",
+      "faca_plasma": "lamina_corte",
+      "martelo_runico": "golpe_ar",
+      "machado_serra": "lamina_corte",
+      "pistola_pulso": "choque",
+      "arco_optico": "choque"
+    }
+  },
+  "morte": { "padrao": "queda", "racas": { "androide": "morte_robo", "robo": "morte_robo" } },
+  "equipar": { "padrao": "equipar", "armas": { "lamina_runica": "equipar_lamina", "espada_neon": "equipar_lamina", "katana_mono": "equipar_lamina", "sabre_runico": "equipar_lamina", "faca_plasma": "equipar_lamina" } },
+  "distancia_maxima": 28.0
+}

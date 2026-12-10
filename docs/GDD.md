@@ -54,6 +54,7 @@ Nomes, descrições, cores, modelos, densidades, alturas e os textos dos letreir
 | Zoom | roda do mouse | |
 | Soltar o cursor | Alt (segurar) | |
 | Interagir | E | |
+| Habilidades da raça | 1 a 4 | |
 | Pausa | Esc | |
 | Mostrar FPS | F3 | |
 
@@ -94,6 +95,64 @@ A cidade é neon e chuva, mas a magia é parte da infraestrutura: runas holográ
 - NPCs de magia (elfos, IAs holográficas e qualquer NPC com `"aura": "arcana"`) têm aura: círculo de runas pequeno no chão, glifos orbitando e motes de luz.
 - Abrir um diálogo (tecla E) conjura um círculo de runas no chão do NPC e um surto de partículas; ao fechar, o círculo some em fade.
 - Tudo é configurado em `assets/data/arcano.json` (densidades e cores por distrito, aura, aurora, alcance de culling).
+
+## Nível e XP
+
+Regras em `assets/data/progressao.json`; lógica em `src/backend/progression/` (testada em `tests/test_progression.cpp`). A campanha e as missões usam estas regras.
+
+**Curva.** XP para ir do nível n ao n+1 = `150 × n^1,5`, arredondado para múltiplo de 10. Nível máximo 30. O XP mostrado na barra é o do nível atual (zera a cada subida); a ficha mostra também o total.
+
+**Fontes de XP**
+
+| Fonte | Fórmula | Exemplo (nível 10) |
+|-------|---------|--------------------|
+| Abate de mob | `(20 + 8 × nível do mob) × multiplicador` | mob nível 10: 100 XP |
+| Missão principal | `300 + 60 × nível do jogador` | 900 XP |
+| Missão secundária | `120 + 25 × nível do jogador` | 370 XP |
+| Descobrir distrito | `150 + 10 × nível do jogador` (uma vez por distrito; o inicial não conta) | 250 XP |
+| Descobrir local | `40 + 4 × nível do jogador` | 80 XP |
+
+Multiplicador do abate pela diferença (mob − jogador): +10% por nível acima (teto 150%), −15% por nível abaixo (piso 10%), e 0 XP com 8 ou mais níveis abaixo (mob "cinza"). Combate e mobs chamam `Game::grantXp(data_.progressao.xpAbate(nivelMob, nivelJogador), nome)`.
+
+**A cada nível**
+- +8 de vida máxima e +5 de energia máxima, com vida e energia cheias na subida.
+- +1 ponto de atributo, distribuído na tela de personagem (tecla **C**, mouse no **+** ou teclas 1 a 6).
+- Ganho racial automático: a cada 2 níveis a raça ganha +1 no próximo atributo do seu ciclo (ex.: elfo magia, agilidade, intelecto...; anão vigor, tecnologia, força...).
+- Desbloqueios nos níveis 2, 4, 6, 8, 10, 12, 15, 18, 20 e 25 (habilidades, implementadas na issue de habilidades) e o título "Lenda de Ferro" no 30.
+
+**Tempo do nível 1 ao 30.** Ritmo médio assumido (em `progressao.json > viabilidade`): 2,5 abates por minuto de mobs do mesmo nível, uma missão secundária a cada 12 min e uma principal a cada 45 min. Total: **283.550 XP em cerca de 9.4 horas** de jogo. O teste `Levar do nível 1 ao máximo é viável` garante que fique entre 6 e 15 horas e que nenhum nível passe de 40 minutos.
+
+| Nível | XP do nível | XP acumulado | XP/min | Tempo no nível | Tempo acumulado |
+|-------|------------:|-------------:|-------:|---------------:|----------------:|
+| 1 → 2 | 150 | 150 | 90 | 2 min | 0.0 h |
+| 2 → 3 | 420 | 570 | 114 | 4 min | 0.1 h |
+| 3 → 4 | 780 | 1.350 | 137 | 6 min | 0.2 h |
+| 5 → 6 | 1.680 | 4.230 | 184 | 9 min | 0.5 h |
+| 8 → 9 | 3.390 | 12.600 | 254 | 13 min | 1.1 h |
+| 10 → 11 | 4.740 | 21.390 | 301 | 16 min | 1.6 h |
+| 12 → 13 | 6.240 | 33.100 | 348 | 18 min | 2.1 h |
+| 15 → 16 | 8.710 | 56.700 | 418 | 21 min | 3.1 h |
+| 18 → 19 | 11.460 | 88.270 | 488 | 23 min | 4.3 h |
+| 20 → 21 | 13.420 | 114.110 | 535 | 25 min | 5.1 h |
+| 22 → 23 | 15.480 | 144.030 | 582 | 27 min | 6.0 h |
+| 25 → 26 | 18.750 | 196.970 | 652 | 29 min | 7.4 h |
+| 27 → 28 | 21.040 | 237.900 | 699 | 30 min | 8.4 h |
+| 29 → 30 | 23.430 | 283.550 | 746 | 31 min | 9.4 h |
+
+**Interface.** Barra de XP no rodapé com o selo do nível, avisos "+XP" com o motivo, aviso grande de subida de nível (ganhos e desbloqueios) e a tela de personagem (C).
+
+![Subida de nível](prints/nivel_subida.png)
+![Tela de personagem](prints/ficha_personagem.png)
+
+**Save.** O save passa para a versão 2 com `progressao` (nível, XP, pontos livres, pontos distribuídos e ganho racial) e `descobertas`. Saves da versão 1 carregam no nível 1, sem perder nada.
+
+## Habilidades por raça
+
+Cada raça joga diferente: uma passiva sempre ligada e três ativas nas teclas 1 a 4, liberadas nos níveis 1, 3 e 6. Custo de energia, recarga, dano (que cresce 5% por nível), atordoamento, impulso, cura, bônus temporários (dano, redução de dano, velocidade, invulnerabilidade) e marca no alvo ficam em `assets/data/habilidades.json`. Destaques: elfo com Rajada Rúnica, anão com Armadura Reforçada, orc com Investida, androide com Análise de Alvo (alvo leva +30%), robô com Blindagem, IA holográfica com Fase de Luz (invulnerável por 2 s) e humano com Adaptação (+15% de XP).
+
+## Veículos
+
+O tráfego mistura magia e tecnologia: levitadores com núcleo rúnico, motos sintéticas, táxis autônomos guiados por IA holográfica, cargueiros industriais e viaturas de facção. Tipos, lore, velocidade, cor do neon, levitação, runas, rastro e quantidade por distrito ficam em `assets/data/veiculos.json`. Os veículos circulam só dentro do próprio distrito, na mão direita, com semáforo em todos os cruzamentos. Dirigir fica fora do escopo por enquanto.
 
 ## Escopo v0.1.0
 

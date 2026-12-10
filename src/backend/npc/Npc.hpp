@@ -57,6 +57,11 @@ struct NpcDef {
     std::string dialogo;        // id do diálogo
     std::string dialogoHostil;  // opcional: usado quando a atitude é hostil
     NpcBarks falas;
+
+    // [mobs] Mob do mundo aberto: sempre hostil ao jogador, sem conversa.
+    bool mob = false;
+    bool agressivo = true;       // false: só revida quando apanha
+    float raioAgressao = 0.0f;   // m; 0 = raio_agressao de combate.json
 };
 
 class NpcDatabase {
@@ -92,6 +97,10 @@ struct NpcState {
     bool olhandoJogador = false;
     bool jogadorPerto = false;
     Attitude atitude = Attitude::Neutro;  // atualizada a cada passo
+
+    // [combate] IA hostil: persegue e ataca o jogador; depois volta para a origem.
+    bool emCombate = false;
+    bool voltando = false;
 
     // Balão de fala
     std::string fala;

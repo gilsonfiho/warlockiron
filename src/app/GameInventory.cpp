@@ -1,0 +1,268 @@
+// [inventario] Inventário do jogador: kit inicial, save, tela (tecla I) e
+// bônus do equipamento na ficha. A lógica fica em backend/item.
+#include "Game.hpp"
+
+#include <algorithm>
+#include <cmath>
+
+#include "Convert.hpp"
+#include "rlgl.h"
+
+namespace warlock {
+
+EquipContext Game::equipContext() const {
+    EquipContext ctx;
+    if (const Entity* p = world_.player()) {
+        ctx.racaId = p->racaId;
+        if (const RaceDef* r = data_.racas.find(p->racaId)) ctx.atributos = effectiveAttributes(*r, p->progresso);
+        ctx.nivel = p->progresso.nivel;
+    }
+    return ctx;
+}
+
+void Game::newInventory(const std::string& raca) {
+    inventario_ = Inventory(&data_.itens);
+    inventario_.giveStarterKit(raca);
+    // Começa vestindo o que o kit trouxe.
+    const EquipContext ctx = equipContext();
+    for (int i = 0; i < inventario_.capacidade(); ++i) {
+        const ItemStack& st = inventario_.slot(i);
+        const ItemDef* d = st.empty() ? nullptr : data_.itens.find(st.id);
+        if (d && d->equipavel() && inventario_.equipped(d->slot).empty()) inventario_.equip(i, ctx);
+    }
+    applyEquipment(true);
+    syncGlossaryInventory();  // [glossario]
+}
+
+void Game::loadInventory(const Json& salvo) {
+    const Entity* p = world_.player();
+    if (salvo.is_null() || !p) {  // save antigo (versão 1): recebe o kit inicial
+        newInventory(p ? p->racaId : ultimaRaca_);
+        return;
+    }
+    inventario_ = Inventory(&data_.itens);
+    std::string err;
+    if (!inventario_.fromJson(salvo, &err)) {
+        TraceLog(LOG_WARNING, "%s", err.c_str());
+        newInventory(p->racaId);
+        return;
+    }
+    applyEquipment();
+    syncGlossaryInventory();  // [glossario]
+}
+
+void Game::applyEquipment(bool encher) {
+    Entity* p = world_.player();
+    const RaceDef* r = p ? data_.racas.find(p->racaId) : nullptr;
+    if (!r) return;
+    const DerivedStats base = computeStats(*r, p->progresso, data_.progressao);  // raça + nível
+    const ItemBonus b = inventario_.bonus();
+    p->stats.vidaMax = std::max(1.0f, base.vidaMax + b.vida);
+    p->stats.energiaMax = std::max(0.0f, base.energiaMax + b.energia);
+    p->stats.vida = encher ? p->stats.vidaMax : std::min(p->stats.vida, p->stats.vidaMax);
+    p->stats.energia = encher ? p->stats.energiaMax : std::min(p->stats.energia, p->stats.energiaMax);
+    p->velocidade = base.velocidade * std::max(0.5f, 1.0f + b.velocidade);
+    // [armas] a arma equipada vale no combate (dano, alcance, golpes) e aparece na mão
+    p->combate.bonusDano = b.dano;
+    p->combate.defesa = b.defesa;
+    const ItemStack& arma = inventario_.equipped(EquipSlot::Arma);
+    const ItemDef* d = arma.empty() ? nullptr : data_.itens.find(arma.id);
+    p->combate.arma = d ? d->armaCombate : std::string();
+    p->empunhada = d ? d->visual : WeaponVisual{};
+    p->vestes = inventario_.outfit();  // [roupas] roupas e armaduras aparecem no corpo
+    p->combate.comboSeq.clear();  // trocar de arma zera o combo em andamento
+    p->combate.comboTempo = 0.0f;
+}
+
+void Game::openInventory() {
+    if (flow_.handle(FlowEvent::Inventario)) {
+        glossarioAberto_ = false;  // [glossario]
+        syncGlossaryInventory();
+        inventarioUi_.enter();
+        sons_.confirm();
+    }
+}
+
+fe::ui::InventoryScreen::Context Game::inventoryContext() const {
+    fe::ui::InventoryScreen::Context c;
+    c.inv = &inventario_;
+    c.racas = &data_.racas;
+    c.quem = equipContext();
+    if (const Entity* p = world_.player()) c.nomeJogador = p->nome;
+    return c;
+}
+
+void Game::updateInventory(float dt) {
+    using Tipo = fe::ui::InventoryScreen::Action::Tipo;
+    if (glossarioAberto_) {  // [glossario]
+        using TipoG = fe::ui::GlossaryScreen::Action::Tipo;
+        const auto g = glossarioUi_.update(dt, {&glossario_, &data_}, &sons_);
+        if (g.tipo == TipoG::Inventario) {
+            glossarioAberto_ = false;
+            inventarioUi_.enter();
+            sons_.confirm();
+        } else if (g.tipo == TipoG::Fechar) {
+            glossarioAberto_ = false;
+            flow_.handle(FlowEvent::Inventario);
+            sons_.back();
+        }
+        return;
+    }
+    const auto acao = inventarioUi_.update(dt, inventoryContext(), &sons_);
+    auto nome = [&](const std::string& id) {
+        const ItemDef* d = data_.itens.find(id);
+        return d ? d->nome : id;
+    };
+    switch (acao.tipo) {
+    case Tipo::Nenhuma:
+        break;
+    case Tipo::Fechar:
+        flow_.handle(FlowEvent::Inventario);
+        sons_.back();
+        break;
+    case Tipo::Glossario:  // [glossario]
+        glossarioAberto_ = true;
+        glossarioUi_.enter();
+        sons_.confirm();
+        break;
+    case Tipo::Equipar: {
+        const std::string id = inventario_.slot(acao.espaco).id;
+        const EquipResult r = inventario_.equip(acao.espaco, equipContext());
+        const bool ok = r == EquipResult::Ok;
+        inventarioUi_.notify(ok ? nome(id) + " equipado" : describe(r), ok);
+        if (ok) {
+            applyEquipment();
+            sons_.confirm();
+        } else {
+            sons_.back();
+        }
+        break;
+    }
+    case Tipo::Desequipar: {
+        const std::string id = inventario_.equipped(acao.slot).id;
+        const bool ok = inventario_.unequip(acao.slot);
+        inventarioUi_.notify(ok ? nome(id) + " guardado na mochila" : describe(EquipResult::SemEspaco), ok);
+        if (ok) applyEquipment();
+        ok ? sons_.confirm() : sons_.back();
+        break;
+    }
+    case Tipo::Usar: {
+        const std::string id = inventario_.slot(acao.espaco).id;
+        ItemEffect ef;
+        Entity* p = world_.player();
+        if (p && inventario_.use(acao.espaco, &ef)) {
+            p->stats.vida = std::min(p->stats.vidaMax, p->stats.vida + ef.vida);
+            p->stats.energia = std::min(p->stats.energiaMax, p->stats.energia + ef.energia);
+            inventarioUi_.notify(nome(id) + " usado", true);
+            sons_.confirm();
+        }
+        break;
+    }
+    case Tipo::Descartar: {
+        const std::string id = inventario_.slot(acao.espaco).id;
+        if (inventario_.removeAt(acao.espaco, 1) > 0) {
+            inventarioUi_.notify(nome(id) + " descartado", true);
+            sons_.back();
+        }
+        break;
+    }
+    }
+}
+
+// [glossario] -----------------------------------------------------------------
+void Game::syncGlossaryInventory() {
+    for (int i = 0; i < inventario_.capacidade(); ++i) {
+        if (!inventario_.slot(i).empty()) glossario_.discoverItem(inventario_.slot(i).id);
+    }
+    for (int i = 0; i < kEquipSlots; ++i) {
+        const ItemStack& st = inventario_.equipped(static_cast<EquipSlot>(i));
+        if (!st.empty()) glossario_.discoverItem(st.id);
+    }
+}
+
+void Game::discoverMob(const std::string& id, const Vec3& pos) {
+    if (!glossario_.discoverMob(id)) return;
+    const MobDef* m = data_.mobs.find(id);
+    combatFx_.pushNotice(pos, "Novo no glossário", {m ? m->nome : id});
+}
+
+// Mob visto: vivo, a poucos metros do jogador. Varre 4 vezes por segundo.
+void Game::updateGlossaryDiscovery(float dt) {
+    glossarioVarredura_ -= dt;
+    if (glossarioVarredura_ > 0.0f) return;
+    glossarioVarredura_ = 0.25f;
+    const Entity* p = world_.player();
+    if (!p) return;
+    constexpr float kRaioVisto = 14.0f;
+    for (const MobInstance& mi : mobs_.instances()) {
+        if (glossario_.knowsMob(mi.mob)) continue;
+        const Entity* e = world_.get(mi.entity);
+        if (e && e->combate.vivo && distanceXZ(e->pos, p->pos) <= kRaioVisto) discoverMob(mi.mob, e->pos);
+    }
+}
+
+// [chao] ---------------------------------------------------------------------
+void Game::pickUpLoot() {
+    const GroundItem* g = chao_.find(alvoChao_);
+    if (!g) return;
+    const ItemDef* d = data_.itens.find(g->item);
+    const std::string nome = d ? d->nome : g->item;
+    const Vec3 pos = g->pos;
+    const uint32_t id = g->id;
+    const int qtd = g->qtd;
+    const std::string itemId = g->item;
+    const int coube = inventario_.add(g->item, qtd);
+    if (coube <= 0) {
+        combatFx_.pushNotice(pos, "Mochila cheia", {nome + " ficou no chão"});
+        sons_.back();
+        return;
+    }
+    chao_.take(id, coube);
+    std::string linha = std::to_string(coube) + "x " + nome;
+    if (coube < qtd) linha += " (o resto não coube)";
+    if (glossario_.discoverItem(itemId)) linha += " · novo no glossário";  // [glossario]
+    combatFx_.pushNotice(pos, "Item coletado", {linha});
+    audio_.play("saque");  // [audio]
+    alvoChao_ = 0;
+}
+
+void Game::drawGroundLoot() {
+    const float t = static_cast<float>(elapsed_);
+    for (const GroundItem& g : chao_.all()) {
+        const ItemDef* d = data_.itens.find(g.item);
+        if (!d) continue;
+        const Vector3 c = fe::toRl(g.pos);
+        const Vector3 cam = activeCamera().position;
+        if ((c.x - cam.x) * (c.x - cam.x) + (c.z - cam.z) * (c.z - cam.z) > distanciaDesenho_ * distanciaDesenho_) continue;
+        const Color rc = fe::ui::rarityColor(d->raridade);
+        const Color ic{d->cor[0], d->cor[1], d->cor[2], 255};
+        const float fase = static_cast<float>(g.id) * 1.7f;
+        const float flutua = 0.32f + 0.06f * std::sin(t * 2.2f + fase);
+        const float giro = t * 1.2f + fase;
+        const bool alvo = g.id == alvoChao_;
+        // Arma: o próprio modelo deitado; o resto: cristal de dados na cor do item.
+        if (!d->visual.modelo.empty()) {
+            characters_.drawProp(d->visual.modelo, Vector3{c.x, c.y + flutua, c.z}, giro);
+        } else {
+            const Vector3 meio{c.x, c.y + flutua, c.z};
+            const float r = 0.13f;
+            DrawCylinderEx(meio, Vector3{meio.x, meio.y + r * 1.3f, meio.z}, r, 0.0f, 4, ic);
+            DrawCylinderEx(meio, Vector3{meio.x, meio.y - r * 1.3f, meio.z}, r, 0.0f, 4, ColorBrightness(ic, -0.3f));
+        }
+        // Brilho da raridade: facho de luz, anel no chão e halo (aditivos).
+        BeginBlendMode(BLEND_ADDITIVE);
+        rlDisableDepthMask();
+        const float pulso = 0.75f + 0.25f * std::sin(t * 3.0f + fase);
+        const float forca = (alvo ? 1.0f : 0.6f) * pulso;
+        DrawCylinderEx(Vector3{c.x, c.y + 0.02f, c.z}, Vector3{c.x, c.y + 1.8f, c.z}, 0.09f, 0.0f, 10, Fade(rc, 0.35f * forca));
+        for (int k = 0; k < 3; ++k) {
+            DrawCircle3D(Vector3{c.x, c.y + 0.03f + 0.005f * static_cast<float>(k), c.z}, 0.35f + 0.08f * static_cast<float>(k),
+                         Vector3{1, 0, 0}, 90.0f, Fade(rc, (0.8f - 0.25f * static_cast<float>(k)) * forca));
+        }
+        DrawSphere(Vector3{c.x, c.y + flutua, c.z}, alvo ? 0.3f : 0.22f, Fade(rc, 0.12f * forca));
+        rlEnableDepthMask();
+        EndBlendMode();
+    }
+}
+
+} // namespace warlock

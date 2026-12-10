@@ -78,7 +78,8 @@ void Game::initInterface() {
     if (debugScreen_ == "criacao") {
         flow_.handle(FlowEvent::NovoJogo);
         enterCreation();
-    } else if (debugScreen_ == "jogo" || debugScreen_ == "pausa") {
+    } else if (debugScreen_ == "jogo" || debugScreen_ == "pausa" || debugScreen_ == "inventario" ||
+               debugScreen_ == "glossario") {
         startNewGame(kNomePadrao, debugRace_.empty() ? "humano" : debugRace_);
     } else if (debugScreen_ == "opcoes") {
         flow_.handle(FlowEvent::AbrirOpcoes);
@@ -99,6 +100,7 @@ void Game::shutdownInterface() {
 void Game::applySettings() {
     settings_.clamp();
     if (IsAudioDeviceReady()) SetMasterVolume(settings_.volume);
+    applyAudioVolumes();  // [audio] música, ambiente e efeitos
     camera_.settings().sensibilidadeMouse = 0.0025f * settings_.sensibilidade;
     const bool cheia = IsWindowState(FLAG_BORDERLESS_WINDOWED_MODE);
     if (cheia != settings_.telaCheia) {
@@ -143,6 +145,7 @@ void Game::enterCreation() {
 
 void Game::startNewGame(const std::string& nome, const std::string& raca) {
     characters_.setShader(env_.litShader());
+    montariasFx_.setShader(env_.litShader());  // [montarias]
     buildWorld(data_.cidade.mundo.seed);
     const Vec3 spawn = city_.spawnPoint();
     // Começa olhando para a rua mais próxima (não para a parede).
@@ -158,9 +161,12 @@ void Game::startNewGame(const std::string& nome, const std::string& raca) {
         }
     }
     spawnPlayer(nome, raca, spawn, yaw);
+    glossario_.clear();  // [glossario] antes do kit: os itens iniciais já entram
+    newInventory(raca);  // [inventario]
     ultimaRaca_ = raca;
     flags_.clear();
     hud_.reset();
+    resetProgressao({});  // [progressao]
     distritoAtual_.clear();
     if (flow_.current() != Screen::Jogo) {
         if (flow_.current() == Screen::MenuPrincipal) flow_.handle(FlowEvent::Continuar);
@@ -179,10 +185,14 @@ bool Game::continueGame() {
         return false;
     }
     characters_.setShader(env_.litShader());
+    montariasFx_.setShader(env_.litShader());  // [montarias]
     buildWorld(s->seedMundo);  // mesmo seed = mesma cidade
     applySave(world_, *s, &data_.faccoes);
     if (Entity* p = world_.player()) spawnPlayer(p->nome, p->racaId, p->pos, p->yaw);
-    if (Entity* p = world_.player()) {  // spawnPlayer recria: devolve vida/energia do save
+    if (Entity* p = world_.player()) {  // spawnPlayer recria: devolve nível, vida e energia do save
+        restoreProgress(*p, s->progresso, &data_);  // [progressao]
+        glossario_.fromJson(s->extra.value("glossario", Json::object()));  // [glossario]
+        loadInventory(s->inventario);  // [inventario] antes da vida: o equipamento muda a vida máxima
         if (s->vida > 0.0f) p->stats.vida = std::min(s->vida, p->stats.vidaMax);
         p->stats.energia = std::min(s->energia, p->stats.energiaMax);
     }
@@ -194,6 +204,7 @@ bool Game::continueGame() {
     }
     ultimaRaca_ = s->racaId;
     hud_.reset();
+    resetProgressao(s->descobertas);  // [progressao]
     distritoAtual_ = s->distritoAtual;
     flow_.handle(FlowEvent::Continuar);
     return true;
@@ -205,6 +216,9 @@ bool Game::saveGame(std::string* mensagem) {
     updateDistrict();
     s.distritoAtual = distritoAtual_;
     s.extra["flags"] = Json(std::vector<std::string>(flags_.begin(), flags_.end()));
+    s.inventario = inventario_.toJson();  // [inventario]
+    s.extra["glossario"] = glossario_.toJson();  // [glossario]
+    s.descobertas.assign(descobertas_.begin(), descobertas_.end());  // [progressao]
     std::string err;
     const bool ok = writeSave(savePath_, s, &err);
     if (!ok) TraceLog(LOG_WARNING, "save: %s", err.c_str());
@@ -213,6 +227,7 @@ bool Game::saveGame(std::string* mensagem) {
 }
 
 void Game::returnToMainMenu() {
+    resetDriving();  // [pilotar] (antes do autosave: o jogador desce do veículo)
     if (world_.player()) {
         saveGame(nullptr);  // autosave ao sair para o menu
         characters_.forget(world_.playerId());
@@ -249,9 +264,19 @@ void Game::handleEscape() {
         break;
     case Screen::CriacaoPersonagem:
         characters_.setShader(env_.litShader());
+        montariasFx_.setShader(env_.litShader());  // [montarias]
         flow_.handle(FlowEvent::Voltar);
         sons_.back();
         enterMainMenu();
+        break;
+    case Screen::Inventario:  // [inventario]
+        if (glossarioAberto_ && glossarioUi_.typing()) {  // [glossario] Esc só sai da busca
+            glossarioUi_.stopTyping();
+            break;
+        }
+        glossarioAberto_ = false;
+        flow_.handle(FlowEvent::Voltar);
+        sons_.back();
         break;
     case Screen::MenuPrincipal:
         break;
@@ -342,6 +367,11 @@ void Game::updateInterface(float dt) {
     case Screen::Jogo:
         updateDistrict();
         hud_.update(dt, hudInfo());
+        updateProgressao(dt);  // [progressao]
+        if (IsKeyPressed(KEY_I) && !conversa_.active() && !inspecting_ && !ficha_.isOpen()) openInventory();  // [inventario]
+        break;
+    case Screen::Inventario:  // [inventario]
+        updateInventory(dt);
         break;
     }
 
@@ -352,6 +382,31 @@ void Game::updateInterface(float dt) {
         flowChanges_ = flow_.changes();
     }
 
+    // [inventario] WARLOCK_DEBUG_SCREEN=inventario abre o inventário depois de um tempo.
+    if (!debugScreenDone_ && debugScreen_ == "inventario" && elapsed_ > debugShotTime_ * 0.4f &&
+        flow_.current() == Screen::Jogo) {
+        debugScreenDone_ = true;
+        openInventory();
+    }
+    // [glossario] WARLOCK_DEBUG_SCREEN=glossario abre o glossário; WARLOCK_DEBUG_GLOSSARIO=id,id
+    // marca mobs/itens como descobertos antes (para prints).
+    if (!debugScreenDone_ && debugScreen_ == "glossario" && elapsed_ > debugShotTime_ * 0.4f &&
+        flow_.current() == Screen::Jogo) {
+        debugScreenDone_ = true;
+        if (const char* ids = std::getenv("WARLOCK_DEBUG_GLOSSARIO")) {
+            std::string lista = ids;
+            for (size_t i = 0; i <= lista.size();) {
+                const size_t f = std::min(lista.find(',', i), lista.size());
+                const std::string id = lista.substr(i, f - i);
+                if (data_.mobs.find(id)) glossario_.discoverMob(id);
+                else glossario_.discoverItem(id);
+                i = f + 1;
+            }
+        }
+        openInventory();
+        glossarioAberto_ = true;
+        glossarioUi_.enter();
+    }
     // Depuração: WARLOCK_DEBUG_SCREEN=pausa abre a pausa depois de um tempo.
     if (!debugScreenDone_ && debugScreen_ == "pausa" && elapsed_ > debugShotTime_ * 0.6f &&
         flow_.current() == Screen::Jogo) {
@@ -411,6 +466,24 @@ ui::Hud::Info Game::hudInfo() const {
     const Entity* p = world_.player();
     if (!p) return in;
     in.nome = p->nome;
+    // [armas] as dicas mostram os golpes da arma empunhada (corte, tiro...)
+    {
+        const CombatDefs& c = data_.combate;
+        const WeaponDef* w = c.find(p->combate.arma);
+        const StrikeStyle* st = w ? c.findStyle(w->estilo) : nullptr;
+        const StrikeRules& r = st ? st->regras : c.golpesRegras;
+        auto nome = [&](const std::string& id, const char* padrao) {
+            const StrikeDef* s = c.findStrike(id);
+            if (!s) return std::string(padrao);
+            std::string n = s->nome;
+            for (char& ch : n) {
+                if (ch >= 'A' && ch <= 'Z') ch = static_cast<char>(ch - 'A' + 'a');
+            }
+            return n;
+        };
+        in.golpeLeve = nome(r.leve, "murro");
+        in.golpeForte = nome(r.forte, "chute");
+    }
     if (const RaceDef* r = data_.racas.find(p->racaId)) {
         in.raca = r->nome;
         in.corRaca = Color{r->cor[0], r->cor[1], r->cor[2], 255};
@@ -424,8 +497,44 @@ ui::Hud::Info Game::hudInfo() const {
         in.distritoNome = d->nome;
         in.corDistrito = districtColor(*d);
     }
-    if (alvoInteracao_ != kInvalidEntity && !conversa_.active()) {
+    if (conduzindo_.active()) {  // [pilotar] parado, lembra como sair
+        const Vehicle* v = traffic_.find(conduzindo_.id);
+        if (v && std::fabs(v->vel) < 1.0f) {
+            in.prompt = "Sair do veículo";
+            in.teclaPrompt = "F";
+        }
+    } else if (alvoVeiculo_ != 0 && alvoChao_ == 0 && alvoInteracao_ == kInvalidEntity) {
+        if (const Vehicle* v = traffic_.find(alvoVeiculo_)) {
+            in.prompt = "Dirigir " + traffic_.type(*v).nome;
+            in.teclaPrompt = "F";
+        }
+    } else if (const GroundItem* g = alvoChao_ ? chao_.find(alvoChao_) : nullptr) {  // [chao]
+        const ItemDef* d = data_.itens.find(g->item);
+        in.prompt = "Pegar " + (d ? d->nome : g->item) + (g->qtd > 1 ? " x" + std::to_string(g->qtd) : std::string());
+    } else if (alvoInteracao_ != kInvalidEntity && !conversa_.active()) {
         if (const Entity* n = world_.get(alvoInteracao_)) in.prompt = "Falar com " + n->nome;
+    }
+    // [habilidades] barra (teclas 1 a 4) e passiva
+    for (const AbilityDef* a : data_.habilidades.forRace(p->racaId)) {
+        const Color c{a->cor[0], a->cor[1], a->cor[2], 255};
+        if (a->tipo == AbilityKind::Passiva) {
+            if (a->nivel <= p->progresso.nivel) {
+                in.passiva += (in.passiva.empty() ? "" : ", ") + a->nome;
+                in.corPassiva = c;
+            }
+            continue;
+        }
+        if (static_cast<int>(in.habilidades.size()) >= data_.habilidades.regras().teclas) continue;
+        ui::Hud::Info::Habilidade h;
+        h.nome = a->nome;
+        h.cor = c;
+        h.nivel = a->nivel;
+        h.bloqueada = p->progresso.nivel < a->nivel;
+        h.recarga = AbilitySystem::cooldown(*p, a->id);
+        h.recargaTotal = a->recarga;
+        h.semEnergia = p->stats.energia < a->custo;
+        if (a->efeito.duracao > 0.0f) h.ativa = AbilitySystem::buffLeft(*p, a->id) / a->efeito.duracao;
+        in.habilidades.push_back(std::move(h));
     }
     in.mostrarFps = settings_.mostrarFps;
     in.minimapa = !hud_.minimap().empty();
@@ -459,7 +568,7 @@ void Game::drawInterface() {
             ui::drawGameTitle(fonts_, Vector2{120 * ui::uiScale(), ui::screenH() * 0.5f - 250 * ui::uiScale()},
                               104 * ui::uiScale(), elapsed_, 0.35f);
         }
-    } else if (flow_.simulationPaused()) {
+    } else if (flow_.simulationPaused() && atual != Screen::Inventario) {
         if (!blur_.hasCapture()) {
             blur_.beginCapture();
             drawCityScene();
@@ -468,8 +577,15 @@ void Game::drawInterface() {
         pause_.draw(fonts_, blur_, atual == Screen::Pausa);
     } else {
         drawCityScene();
-        if (!conversa_.active()) hud_.draw(fonts_, hudInfo());
+        if (!conversa_.active() && !ficha_.isOpen() && atual != Screen::Inventario) hud_.draw(fonts_, hudInfo());  // [progressao] ficha esconde o HUD
+        if (!conversa_.active() && !ficha_.isOpen() && atual != Screen::Inventario) xpHud_.draw(fonts_, xpHudInfo());  // [progressao]
         drawNpcUi();
+        ficha_.draw(fonts_, fichaInfo());  // [progressao]
+        if (atual == Screen::Inventario) {  // [inventario]
+            if (glossarioAberto_) glossarioUi_.draw(fonts_, {&glossario_, &data_});  // [glossario]
+            else inventarioUi_.draw(fonts_, inventoryContext());
+        }
+        combatFx_.draw(uiFont_, camera_.camera(), world_, npcs_, data_.combate.regras);  // [combate]
     }
     if (atual == Screen::Opcoes) options_.draw(fonts_);
     if (fade_ > 0.005f) {

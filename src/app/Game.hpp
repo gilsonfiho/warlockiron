@@ -36,10 +36,34 @@
 #include "npc/NpcOverlay.hpp"
 #include "npc/NpcSystem.hpp"
 // [npcs] fim
+// [progressao]
+#include "progression/Progression.hpp"
+#include "ui/Progressao.hpp"
+// [progressao] fim
+// [combate]
+#include "combat/CombatOverlay.hpp"
+#include "ability/AbilityFx.hpp"
+#include "traffic/Traffic.hpp"
+#include "traffic/TrafficRenderer.hpp"
+#include "mount/MountRenderer.hpp"
+#include "ability/AbilitySystem.hpp"
+#include "combat/CombatSystem.hpp"
+#include "mob/MobSystem.hpp"
+// [combate] fim
 // [arcano]
 #include "arcano/ArcanoDefs.hpp"
 #include "arcano/ArcanoRenderer.hpp"
 // [arcano] fim
+// [inventario]
+#include "item/GroundLoot.hpp"
+#include "item/Inventory.hpp"
+#include "ui/InventoryScreen.hpp"
+#include "glossary/Glossary.hpp"  // [glossario]
+#include "ui/GlossaryScreen.hpp"
+// [inventario] fim
+// [audio]
+#include "audio/AudioSystem.hpp"
+// [audio] fim
 
 namespace warlock {
 
@@ -70,6 +94,12 @@ private:
     void buildWorld(uint64_t seed);  // gera a cidade (se o seed mudou) e repõe NPCs
     void drawCityScene();
     const Camera3D& activeCamera() const;
+    // [audio] GameAudio.cpp
+    void initAudio();
+    void applyAudioVolumes();
+    void updateAudio(float dt);
+    void audioSwing(EntityId atacante);
+    void audioCombatEvent(const CombatEvent& ev);
 
     // [interface] telas, HUD, opções e save (GameInterface.cpp)
     void initInterface();
@@ -99,11 +129,57 @@ private:
     void drawNpcUi() const;
     void debugNpcs();  // WARLOCK_DEBUG_NPC / WARLOCK_DEBUG_DIALOGO (prints)
     // [npcs] fim
+    // [combate]
+    void handleCombatEvents();
+    void debugCombat();  // WARLOCK_DEBUG_COMBATE: leva o jogador a um hostil e golpeia (prints)
+    // [combate] fim
+    // [mobs]
+    void updateDriving(float dt, bool controla);  // [pilotar] F, comando e câmera (por frame)
+    void fixedDriving(float dt);                  // [pilotar] guia o veículo e leva o jogador
+    void enterVehicle(uint32_t id);
+    void exitVehicle();
+    void resetDriving();
+    void updateDrivingAudio();
+    void debugDriving();  // WARLOCK_DEBUG_DIRIGIR: entra no veículo mais perto e acelera (prints)
+    void initMobs();
+    void updateMobs(float dt);
+    void pickUpLoot();         // [chao] E perto de um item caído
+    void drawGroundLoot();     // [chao] itens no chão (modelo ou cristal, brilho da raridade)
+    // [mobs] fim
     // [arcano]
     void initArcano();
     void updateArcano(float dt);
     void writeBench() const;
     // [arcano] fim
+    // [montarias] (GameMontarias.cpp)
+    void updateMontarias(float dt, bool controla, MoveInput* in);
+    void drawMounted(const Entity& e);
+    void drawMountLineup();
+    // [montarias] fim
+    // [inventario] (GameInventory.cpp)
+    void newInventory(const std::string& raca);   // kit inicial, já equipado
+    void loadInventory(const Json& salvo);         // nulo (save v1) = kit inicial
+    void openInventory();
+    void updateInventory(float dt);
+    void applyEquipment(bool encher = false);      // bônus do equipamento na ficha (encher = vida/energia cheias)
+    EquipContext equipContext() const;
+    fe::ui::InventoryScreen::Context inventoryContext() const;
+    // [glossario] descobertas: itens da mochila/equipados e mobs vistos ou derrotados
+    void syncGlossaryInventory();
+    void discoverMob(const std::string& id, const Vec3& pos);
+    void updateGlossaryDiscovery(float dt);
+    // [inventario] fim
+    // [progressao] nível e XP (GameProgressao.cpp)
+public:
+    // Soma XP ao jogador (abate, missão, descoberta...) e avisa na tela.
+    // Combate/mobs: grantXp(data_.progressao.xpAbate(nivelMob, nivelJogador), "Nome do mob").
+    void grantXp(int64_t xp, const std::string& motivo);
+private:
+    void resetProgressao(const std::vector<std::string>& descobertas);
+    void updateProgressao(float dt);
+    fe::ui::XpHud::Info xpHudInfo() const;
+    fe::ui::CharacterSheet::Info fichaInfo() const;
+    // [progressao] fim
 
     std::string assetsDir_;
     Font uiFont_{};
@@ -143,8 +219,41 @@ private:
     fe::DialogueUI dialogueUi_;
     fe::NpcOverlay npcOverlay_;
     EntityId alvoInteracao_ = kInvalidEntity;
+    GroundLoot chao_;          // [chao] saque caído esperando o E
+    uint32_t alvoChao_ = 0;    // [chao] item ao alcance do jogador (0 = nenhum)
     float distanciaDesenho_ = 45.0f;  // m: personagens além disso não animam nem desenham
     // [npcs] fim
+    // [combate]
+    CombatSystem combat_;
+    fe::CombatOverlay combatFx_;
+    AbilitySystem habilidades_;   // [habilidades] habilidades de raça (teclas 1 a 4)
+    fe::AbilityFx habilidadeFx_;  // [habilidades] efeitos visuais
+    int habilidadePedida_ = -1;   // tecla lida no frame, aplicada no passo fixo
+    TrafficSystem traffic_;            // [veiculos] tráfego ambiente
+    // [pilotar] dirigir os veículos do tráfego (F entra/sai)
+    RideSeat conduzindo_;              // o que o jogador está pilotando
+    uint32_t alvoVeiculo_ = 0;         // veículo ao alcance do F (0 = nenhum)
+    RideControl comandoVeiculo_{};     // lido no frame, aplicado no passo fixo
+    bool trocaVeiculo_ = false;        // F pedido no frame
+    float batidaVeiculo_ = 0.0f;       // m/s perdidos em batidas desde o último som
+    float camDistSalva_ = 4.8f, camDistMaxSalva_ = 10.0f;
+    fe::TrafficRenderer trafficFx_;    // [veiculos]
+    bool golpePedido_ = false;  // clique lido no frame, golpe aplicado no passo fixo
+    AttackInput golpeEntrada_ = AttackInput::Leve;  // [golpes] leve (esquerdo) ou forte (direito)
+    float golpeBuffer_ = 0.0f;                      // [golpes] s que o clique antecipado ainda vale
+    // [combate] fim
+    // [montarias]
+    fe::MountRenderer montariasFx_;
+    std::string montariaEscolhida_;  // id em montarias.json (vazio = primeira liberada)
+    std::string debugMontaria_;      // WARLOCK_DEBUG_MONTARIA: monta essa ao entrar no jogo
+    float debugVoo_ = 0.0f;          // WARLOCK_DEBUG_VOO: altura inicial (m) da voadora
+    bool debugMontariaFeita_ = false;
+    bool debugLineup_ = false;       // WARLOCK_DEBUG_MONTARIAS: todas lado a lado (prints)
+    bool dicaMontaria_ = false;      // já mostrou a dica de teclas
+    // [montarias] fim
+    // [mobs]
+    MobSystem mobs_;
+    // [mobs] fim
     // [arcano]
     ArcanoDefs arcanoDefs_;
     fe::ArcanoRenderer arcano_;
@@ -155,6 +264,22 @@ private:
     double benchMax_ = 0.0;
     int benchFrames_ = 0;
     // [arcano] fim
+    // [inventario]
+    Inventory inventario_;
+    fe::ui::InventoryScreen inventarioUi_;
+    // [inventario] fim
+    // [glossario]
+    Glossary glossario_;
+    fe::ui::GlossaryScreen glossarioUi_;
+    bool glossarioAberto_ = false;
+    float glossarioVarredura_ = 0.0f;
+    // [glossario] fim
+    // [progressao]
+    fe::ui::XpHud xpHud_;
+    fe::ui::CharacterSheet ficha_;
+    std::set<std::string> descobertas_;  // distritos que já deram XP (vão para o save)
+    bool debugXpFeito_ = false;
+    // [progressao] fim
 
     // [interface]
     ScreenFlow flow_;
@@ -180,6 +305,14 @@ private:
     std::string debugScreen_;    // WARLOCK_DEBUG_SCREEN: menu, criacao, jogo, pausa, opcoes
     bool debugScreenDone_ = false;
     // [interface] fim
+    // [audio]
+    fe::AudioSystem audio_;
+    float passoDist_ = 0.9f;   // metros desde o último passo
+    float tempoNoAr_ = 0.0f;
+    bool conversaSom_ = false;
+    std::string armaSom_;      // arma do jogador no último quadro (som de equipar)
+    bool armaSomValida_ = false;
+    // [audio] fim
 };
 
 } // namespace warlock

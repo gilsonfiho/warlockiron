@@ -19,6 +19,9 @@ T readOr(const Json& j, const char* key, T fallback) {
 
 void GameSettings::clamp() {
     volume = clampf(volume, kVolumeMin, kVolumeMax);
+    volumeMusica = clampf(volumeMusica, kVolumeMin, kVolumeMax);
+    volumeAmbiente = clampf(volumeAmbiente, kVolumeMin, kVolumeMax);
+    volumeEfeitos = clampf(volumeEfeitos, kVolumeMin, kVolumeMax);
     sensibilidade = clampf(sensibilidade, kSensMin, kSensMax);
 }
 
@@ -26,6 +29,9 @@ Json settingsToJson(const GameSettings& s) {
     return Json{
         {"versao", s.versao},
         {"volume", s.volume},
+        {"volume_musica", s.volumeMusica},
+        {"volume_ambiente", s.volumeAmbiente},
+        {"volume_efeitos", s.volumeEfeitos},
         {"sensibilidade_mouse", s.sensibilidade},
         {"tela_cheia", s.telaCheia},
         {"mostrar_fps", s.mostrarFps},
@@ -36,6 +42,9 @@ GameSettings settingsFromJson(const Json& j) {
     GameSettings s;
     s.versao = readOr(j, "versao", s.versao);
     s.volume = readOr(j, "volume", s.volume);
+    s.volumeMusica = readOr(j, "volume_musica", s.volumeMusica);
+    s.volumeAmbiente = readOr(j, "volume_ambiente", s.volumeAmbiente);
+    s.volumeEfeitos = readOr(j, "volume_efeitos", s.volumeEfeitos);
     s.sensibilidade = readOr(j, "sensibilidade_mouse", s.sensibilidade);
     s.telaCheia = readOr(j, "tela_cheia", s.telaCheia);
     s.mostrarFps = readOr(j, "mostrar_fps", s.mostrarFps);

@@ -1,5 +1,48 @@
 # Changelog
 
+## [Não lançado]
+
+## [0.2.0] - 2026-12-10
+
+Combate, progressão, inventário, mobs, habilidades, veículos e montarias.
+
+### Adicionado
+- Dirigir os veículos do tráfego (#38): F entra e sai, W/S acelera, freia e dá ré, A/D vira, Espaço freio de mão, H buzina. Câmera de perseguição, colisão com prédios, veículos e pedestres, motor com tom pela velocidade, porta, buzina e batida. Resposta de cada tipo em `conducao` no `veiculos.json`; a física (`ride/Ride`) é genérica para as montarias.
+- Montarias (#39): Cavalo Baio, Raptor de Sela, Corcel Cibernético, Hipogrifo Dourado (asas de penas procedurais) e Dragão Rubro em `assets/data/montarias.json`, liberadas por nível. H monta e desmonta, N troca a montaria; Shift galopa; nas voadoras Espaço sobe, Ctrl desce e solto paira. Cavaleiro sentado com as pernas na sela, câmera mais alta e afastada; sem golpes montado. Modelos CC0 com créditos em `assets/CREDITS.md`.
+- Nível e XP: curva em `assets/data/progressao.json` (nível máximo 30), XP por abate escalado pela diferença de nível, missões e descoberta de distritos, ganho racial automático, pontos de atributo, barra de XP, aviso de subida de nível e tela de personagem (C). Nível e XP no save (versão 2, compatível com saves antigos).
+- Inventário e itens: 19 itens em `assets/data/itens.json` (armas, armaduras, implantes, consumíveis e materiais, com equipamentos exclusivos por raça), mochila com pilhas, limite de peso, equipamento por slot com requisitos de raça, atributo e nível, bônus na ficha e créditos.
+- Tela de inventário (tecla I) com mouse e teclado, tooltip do item e kit inicial por raça.
+- Save versão 3 com o inventário; saves anteriores continuam abrindo e recebem o kit inicial.
+- Combate corpo a corpo: vida, energia, dano, morte e renascimento no ponto seguro, com armas e resistências por raça em `assets/data` (#7).
+- IA hostil que persegue, ataca e volta para casa; barra de vida do alvo, números de dano e animações de golpe, dano e morte.
+- Mobs do mundo aberto: 9 criaturas e máquinas (3 por distrito, níveis 2 a 8) em `assets/data/mobs.json`, spawn por área com limite, respawn longe do jogador, XP e saque sorteado de `assets/data/drops.json`, selo de nível e barra de vida (#17).
+- Áudio (#11): trilha por distrito com transição suave e trilha própria no menu, chuva e zumbido da cidade em loop, passos pelo piso de cada distrito, sons de golpe, acerto por arma (lâmina, martelo, choque), chute, combo, morte, renascimento, diálogo, saque, nível e equipar. Mapa de sons em `assets/data/audio.json`, todos os arquivos CC0 com créditos em `assets/CREDITS.md`.
+- Opções com volume separado de música, ambiente e efeitos, além do volume geral. Sem dispositivo de áudio o jogo segue em silêncio.
+
+- Armas na mão: espada, katana, sabre, faca, martelo, machado, pistola e arco modelados em `tools/blender/criar_armas.py`, presos aos ossos da mão (o cabo passa por dentro do punho fechado) e com o braço na postura da arma ao andar e correr.
+- Mecânica da espada: corte (clique), corte pesado (direito), corte aéreo, combos corte duplo, dança da lâmina (corte giratório), investida e corte e estocada, com rastro luminoso da lâmina. Armas pesadas esmagam e rodopiam; pistola e arco atiram de longe com clarão e traço.
+- Estilos de golpe por arma em `assets/data/combate.json` (`estilos` e `armas[].estilo`); dicas do HUD mostram os golpes da arma na mão.
+- 43 itens (raridade lendária nova) e drops novos para todos os mobs, incluindo espadas (#19). Toda raça começa com a Espada Neon equipada e a arma da raça na mochila.
+
+- Saque no chão (#19): o que os mobs derrubam cai em volta do corpo com facho e anel na cor da raridade (armas aparecem deitadas, o resto como cristal); E pega o item mais perto e manda para a mochila, o que não couber fica no chão. Some depois de 3 minutos (`raio_coleta` e `duracao_chao` em `itens.json`).
+
+- Habilidades por raça (#21): 28 habilidades em `assets/data/habilidades.json` (uma passiva e três ativas por raça, liberadas nos níveis 1, 3 e 6), como Rajada Rúnica do elfo, Armadura Reforçada do anão, Investida do orc, Análise de Alvo do androide, Blindagem do robô, Fase de Luz da IA holográfica e Adaptação humana (+15% de XP). Barra no rodapé com as teclas 1 a 4, recarga e bônus ativo visíveis, e efeitos simples (anel de área, leque de cone, aura, bolha de invulnerabilidade e marca no alvo).
+- A subida de nível avisa as habilidades liberadas e a tela de personagem lista as da raça. Os desbloqueios de `progressao.json` viraram títulos.
+
+- Veículos e tráfego (#16): 8 tipos com lore em `assets/data/veiculos.json` (levitador rúnico, moto sintética, táxi autônomo, sedã corporativo, cargueiro industrial, picape de sucata, viatura do Conselho e planador silencioso do bosque). Cada distrito tem seu tráfego e seus tipos (centro movimentado, zona industrial de cargueiros, bosque quase vazio). Os veículos andam na mão direita, viram nos cruzamentos, param no semáforo, atrás de outro veículo e diante do jogador ou de NPCs, e empurram quem encosta. Neon sob o chassi, faróis, luz de freio, anel de runas nos que levitam e rastro de luz.
+
+- Glossário (#20): aba Glossário (tecla G) com bestiário e catálogo de itens descobertos, contador, filtro por categoria, busca por nome e progresso salvo no save.
+
+### Corrigido
+- O jogo podia fechar ao carregar os personagens (leitura fora da lista de animações em `CharacterRenderer::resolveClips`).
+- Equipar uma arma ou armadura não mudava nada no jogo: o dano e a defesa do item eram ignorados no combate e a arma não aparecia. Agora a arma equipada define dano, alcance e golpes, a defesa reduz o dano recebido e a arma aparece na mão.
+- Inventário: o clique direito descartava o item (que sumia em vez de ser equipado); agora clique esquerdo ou direito equipa/usa o item sob o mouse, mesmo sem mover o mouse antes, e descartar fica só no X/Delete.
+- Roupas e armaduras equipadas agora aparecem no personagem (#36).
+- Elfo, anão e orc agora entram no jogo iguais à prévia da criação: cabelo, orelhas, barba, presas, tiara e avental sumiam porque a raylib lia uma cor de vértice transparente nessas peças.
+
+### Alterado
+- Orelhas de elfo e orc esculpidas a partir da orelha real (sem a ponta geométrica) e rosto próprio por raça: elfo de mandíbula fina e nariz estreito, orc de mandíbula larga, arco da sobrancelha e nariz largo, anão de nariz grande.
+
 ## [0.1.0] - 2026-12-10
 
 Primeira versão jogável (MVP offline).

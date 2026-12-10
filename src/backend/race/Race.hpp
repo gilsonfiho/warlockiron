@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cstdint>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -37,6 +38,18 @@ struct RaceAnimNames {
     std::string correr;
     std::string pular;        // laço no ar
     std::string pularInicio;  // opcional: impulso, tocado uma vez ao sair do chão
+    std::string atacar;       // [combate] golpe corpo a corpo (uma vez)
+    std::string dano;         // [combate] reação ao ser atingido (uma vez)
+    std::string morrer;       // [combate] queda (para no último quadro)
+};
+
+// [combate] Valores de luta da raça (bloco "combate" em racas.json).
+struct RaceCombat {
+    std::string arma = "punhos";               // arma padrão (id em combate.json)
+    float dano = 1.0f;                         // multiplicador do dano causado
+    std::map<std::string, float> resistencias; // tipo de dano -> fração reduzida (negativo = fraqueza)
+
+    float resistencia(const std::string& tipo) const;
 };
 
 // Como o frontend desenha a raça. Só dados: o backend não desenha nada.
@@ -64,6 +77,7 @@ struct RaceDef {
     std::array<uint8_t, 3> cor{200, 200, 200};
     std::string modelo;       // caminho relativo a assets/ (opcional)
     RaceVisual visual;
+    RaceCombat combate;
 };
 
 struct DerivedStats {

@@ -5,7 +5,22 @@
 
 namespace warlock::fe::ui {
 namespace {
-const char* kRotulos[] = {"Volume geral", "Sensibilidade do mouse", "Tela cheia", "Mostrar FPS (F3)", "Voltar"};
+const char* kRotulos[] = {"Volume geral",           "Música",     "Ambiente",         "Efeitos",
+                          "Sensibilidade do mouse", "Tela cheia", "Mostrar FPS (F3)", "Voltar"};
+constexpr int kSens = 4;   // linha da sensibilidade (antes dela, volumes)
+constexpr int kTela = 5;
+constexpr int kFps = 6;
+constexpr int kVoltar = 7;
+
+// [audio] volumes editáveis, na ordem das linhas.
+float* volumeDa(GameSettings& s, int i) {
+    switch (i) {
+    case 0: return &s.volume;
+    case 1: return &s.volumeMusica;
+    case 2: return &s.volumeAmbiente;
+    default: return &s.volumeEfeitos;
+    }
+}
 float sensToFrac(float v) { return (v - GameSettings::kSensMin) / (GameSettings::kSensMax - GameSettings::kSensMin); }
 float fracToSens(float f) { return GameSettings::kSensMin + f * (GameSettings::kSensMax - GameSettings::kSensMin); }
 } // namespace
@@ -15,7 +30,7 @@ void OptionsMenu::enter(const GameSettings& atual) {
     sel_ = 0;
     tempo_ = 0.0f;
     for (float& h : hover_) h = 0.0f;
-    arrastando_[0] = arrastando_[1] = false;
+    for (bool& a : arrastando_) a = false;
     lastMouse_ = GetMousePosition();
 }
 
@@ -23,13 +38,13 @@ OptionsMenu::Layout OptionsMenu::layout() const {
     const float s = uiScale();
     Layout l;
     const float w = 780.0f * s;
-    const float h = 560.0f * s;
+    const float h = 700.0f * s;
     l.painel = Rectangle{(screenW() - w) * 0.5f, (screenH() - h) * 0.5f, w, h};
     const float y0 = l.painel.y + 120.0f * s;
     for (int i = 0; i < kLinhas; ++i) {
-        const float y = y0 + static_cast<float>(i) * 72.0f * s + (i == kLinhas - 1 ? 18.0f * s : 0.0f);
-        l.linhas[i] = Rectangle{l.painel.x + 40 * s, y, w - 80 * s, 58 * s};
-        l.controles[i] = Rectangle{l.painel.x + w * 0.52f, y + 22 * s, w * 0.48f - 110 * s, 14 * s};
+        const float y = y0 + static_cast<float>(i) * 60.0f * s + (i == kLinhas - 1 ? 14.0f * s : 0.0f);
+        l.linhas[i] = Rectangle{l.painel.x + 40 * s, y, w - 80 * s, 54 * s};
+        l.controles[i] = Rectangle{l.painel.x + w * 0.52f, y + 20 * s, w * 0.48f - 110 * s, 14 * s};
     }
     l.linhas[kLinhas - 1].width = 260 * s;
     l.linhas[kLinhas - 1].x = l.painel.x + (w - 260 * s) * 0.5f;
@@ -74,15 +89,15 @@ OptionsMenu::Result OptionsMenu::update(float dt, const UiSounds* sons) {
     }
 
     // Sliders (teclado e arraste).
-    if (sel_ == 0 && dir != 0) s_.volume += 0.05f * static_cast<float>(dir);
-    if (sel_ == 1 && dir != 0) s_.sensibilidade += 0.1f * static_cast<float>(dir);
+    if (sel_ < kSens && dir != 0) *volumeDa(s_, sel_) += 0.05f * static_cast<float>(dir);
+    if (sel_ == kSens && dir != 0) s_.sensibilidade += 0.1f * static_cast<float>(dir);
     s_.clamp();
-    s_.volume = sliderInput(l.controles[0], s_.volume, &arrastando_[0]);
-    s_.sensibilidade = fracToSens(sliderInput(l.controles[1], sensToFrac(s_.sensibilidade), &arrastando_[1]));
+    for (int i = 0; i < kSens; ++i) *volumeDa(s_, i) = sliderInput(l.controles[i], *volumeDa(s_, i), &arrastando_[i]);
+    s_.sensibilidade = fracToSens(sliderInput(l.controles[kSens], sensToFrac(s_.sensibilidade), &arrastando_[kSens]));
     // Toggles.
-    if ((enter || clique || dir != 0) && sel_ == 2) s_.telaCheia = !s_.telaCheia;
-    if ((enter || clique || dir != 0) && sel_ == 3) s_.mostrarFps = !s_.mostrarFps;
-    if ((enter || clique) && sel_ == 4) {
+    if ((enter || clique || dir != 0) && sel_ == kTela) s_.telaCheia = !s_.telaCheia;
+    if ((enter || clique || dir != 0) && sel_ == kFps) s_.mostrarFps = !s_.mostrarFps;
+    if ((enter || clique) && sel_ == kVoltar) {
         if (sons) sons->back();
         r = Result::Fechar;
     }
@@ -91,6 +106,9 @@ OptionsMenu::Result OptionsMenu::update(float dt, const UiSounds* sons) {
     for (int i = 0; i < kLinhas; ++i) hover_[i] = approach(hover_[i], i == sel_ ? 1.0f : 0.0f, 14.0f, dt);
 
     const bool mudou = std::fabs(antes.volume - s_.volume) > 1e-4f ||
+                       std::fabs(antes.volumeMusica - s_.volumeMusica) > 1e-4f ||
+                       std::fabs(antes.volumeAmbiente - s_.volumeAmbiente) > 1e-4f ||
+                       std::fabs(antes.volumeEfeitos - s_.volumeEfeitos) > 1e-4f ||
                        std::fabs(antes.sensibilidade - s_.sensibilidade) > 1e-4f ||
                        antes.telaCheia != s_.telaCheia || antes.mostrarFps != s_.mostrarFps;
     if (mudou && r == Result::Nada) {
@@ -130,14 +148,15 @@ void OptionsMenu::draw(const Fonts& fonts) const {
              withAlpha(lerpColor(cor::Texto, brighten(cor::Ciano, 0.5f), h), a));
 
         const Rectangle c = l.controles[i];
-        if (i <= 1) {
-            const float frac = i == 0 ? s_.volume : sensToFrac(s_.sensibilidade);
+        if (i <= kSens) {
+            GameSettings tmp = s_;
+            const float frac = i < kSens ? *volumeDa(tmp, i) : sensToFrac(s_.sensibilidade);
             drawSlider(c, frac, sel_ == i, cor::Ciano, a);
-            if (i == 0) std::snprintf(buf, sizeof(buf), "%d%%", static_cast<int>(std::lround(s_.volume * 100.0f)));
+            if (i < kSens) std::snprintf(buf, sizeof(buf), "%d%%", static_cast<int>(std::lround(frac * 100.0f)));
             else std::snprintf(buf, sizeof(buf), "%.1fx", static_cast<double>(s_.sensibilidade));
             text(fonts.negrito, buf, Vector2{c.x + c.width + 18 * s, r.y + 14 * s}, 24 * s, withAlpha(cor::Texto, a));
         } else {
-            const bool on = i == 2 ? s_.telaCheia : s_.mostrarFps;
+            const bool on = i == kTela ? s_.telaCheia : s_.mostrarFps;
             const Rectangle pill{c.x, r.y + 14 * s, 70 * s, 30 * s};
             DrawRectangleRounded(pill, 1.0f, 12, withAlpha(on ? cor::Ciano : Color{30, 34, 64, 255}, (on ? 0.35f : 0.9f) * a));
             DrawRectangleRoundedLinesEx(pill, 1.0f, 12, 1.5f * s, withAlpha(on ? cor::Ciano : cor::TextoFraco, a));
