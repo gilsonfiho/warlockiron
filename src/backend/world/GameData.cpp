@@ -77,6 +77,24 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
             if (errors) errors->push_back(err);
         }
     }
+    // [veiculos] tráfego: modelos e distritos precisam existir
+    err.clear();
+    if (!veiculos.loadFromFile(dataPath("veiculos.json"), &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
+    for (const VehicleType& t : veiculos.tipos()) {
+        if (!cidade.findModel(t.modelo)) {
+            ok = false;
+            if (errors) errors->push_back("veiculos.json: '" + t.id + "' com modelo inexistente: " + t.modelo);
+        }
+    }
+    for (const TrafficDistrict& d : veiculos.distritos()) {
+        if (!cidade.findDistrict(d.distrito)) {
+            ok = false;
+            if (errors) errors->push_back("veiculos.json: distrito inexistente: " + d.distrito);
+        }
+    }
     return ok;
 }
 

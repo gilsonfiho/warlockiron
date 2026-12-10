@@ -37,6 +37,9 @@ public:
     // Dentro de BeginMode3D, depois de env.beginFrame.
     void draw(const Camera3D& cam, Environment& env, float tempo);
     void drawColliders(const Camera3D& cam) const;
+    // [veiculos] Desenha um modelo do catálogo (carregado uma vez) com a
+    // transformação dada (escala e frente_yaw do catálogo já aplicadas aqui).
+    void drawModel(const std::string& id, Vector3 pos, float yaw, Environment& env, float emissivo = 0.0f);
 
     const Stats& stats() const { return stats_; }
 
@@ -86,6 +89,7 @@ private:
     void drawGlows(const Camera3D& cam, Environment& env, float tempo);
 
     std::string assetsDir_;
+    const CityDefs* defs_ = nullptr;  // [veiculos]
     std::map<std::string, ModelEntry> models_;
     std::map<std::string, Texture2D> textures_;
     std::map<std::string, SignTexture> signTextures_;

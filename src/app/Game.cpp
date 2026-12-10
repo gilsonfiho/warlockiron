@@ -149,6 +149,7 @@ void Game::update(float dt) {
         }
         combatFx_.update(dt);             // [combate] números de dano e flashes
         habilidadeFx_.update(dt, world_, data_.habilidades);  // [habilidades]
+        trafficFx_.update(dt, traffic_);  // [veiculos]
         env_.update(dt, activeCamera());  // [cidade] chuva em volta da câmera
         updateArcano(dt);                 // [arcano]
     }
@@ -188,6 +189,7 @@ void Game::fixedUpdate(float dt) {
     habilidades_.update(world_, dt);
     combat_.update(world_, dt);
     world_.update(dt);  // [jogabilidade]
+    traffic_.update(dt, &world_);  // [veiculos] depois da física: empurra quem encostou
     handleCombatEvents();  // [combate]
     updateMobs(dt);        // [mobs] corpos somem, vagas renascem, recompensas
     alvoInteracao_ = conversa_.active() ? kInvalidEntity : interacao_.findTarget(world_, npcs_);  // [npcs]
@@ -282,6 +284,8 @@ void Game::buildWorld(uint64_t seed) {
         initArcano();      // [arcano] runas, cristais e portais do seed atual
     }
     city_.applyTo(world_);
+    traffic_.build(city_, data_.cidade, data_.veiculos, seed);  // [veiculos]
+    trafficFx_.reset();
     inspecting_ = false;
     inspectView_ = camera_.camera();
     const Vec3 c = city_.spawnPoint();
@@ -319,6 +323,7 @@ void Game::drawCityScene() {
     for (const Entity& e : world_.entities()) {
         if (dentroDoRaio(e)) characters_.draw(e);  // [npcs] culling por distância
     }
+    trafficFx_.draw(cam, traffic_, cityRenderer_, env_, elapsed_);  // [veiculos]
     drawGroundLoot();  // [chao]
     if (flow_.inGame()) habilidadeFx_.draw(world_, data_.habilidades, elapsed_);  // [habilidades]
     arcano_.drawGlow(cam, env_, elapsed_);    // [arcano] runas, glifos, portais, partículas

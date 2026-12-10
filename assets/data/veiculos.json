@@ -1,0 +1,74 @@
+{
+  "// nota": "Veículos do tráfego ambiente (issue #16). tipos: modelo = id em modelos_cidade.json; velocidade em m/s; levitacao = altura do voo em m (0 = rodas no chão); neon = RGB da luz sob o chassi e do rastro; runico = anel de runas sob o veículo (núcleo rúnico); rastro = faixa de luz atrás; som = id futuro em audio.json. distritos: quantos veículos circulam em cada distrito e os tipos sorteados (cada veículo fica no seu distrito). regras: faixa = distância do centro da rua ao centro da faixa (mão direita); semáforo com verde, amarelo e todos vermelhos em s; distancia_seguranca = folga mínima até o veículo ou pedestre à frente.",
+  "regras": {
+    "faixa": 1.75,
+    "verde": 9.0,
+    "amarelo": 2.0,
+    "todos_vermelhos": 2.0,
+    "distancia_seguranca": 2.5,
+    "aceleracao": 4.0,
+    "frenagem": 10.0,
+    "chance_seguir_reto": 0.6
+  },
+  "tipos": [
+    {
+      "id": "levitador_runico", "nome": "Levitador Rúnico", "modelo": "car_sports_future",
+      "lore": "Carro de luxo sem rodas: um núcleo rúnico encantado na Forja Arcana o mantém a meio metro do asfalto. Status de executivo no Centro Neon.",
+      "velocidade": 11.0, "levitacao": 0.45, "neon": [150, 110, 255], "runico": true, "rastro": true, "som": "veiculo_levitador"
+    },
+    {
+      "id": "moto_sintetica", "nome": "Moto Sintética", "modelo": "moto_sport",
+      "lore": "Moto de fibra de carbono com pneus que regeneram sozinhos. Favorita dos entregadores e dos mensageiros da Horda da Ferrugem.",
+      "velocidade": 12.5, "levitacao": 0.0, "neon": [255, 60, 160], "runico": false, "rastro": true, "som": "veiculo_moto"
+    },
+    {
+      "id": "taxi_holografico", "nome": "Táxi Autônomo", "modelo": "car_taxi",
+      "lore": "Táxi sem motorista guiado por uma IA holográfica que conversa com o passageiro e cobra em créditos por quarteirão.",
+      "velocidade": 9.0, "levitacao": 0.0, "neon": [255, 210, 60], "runico": false, "rastro": false, "som": "veiculo_eletrico"
+    },
+    {
+      "id": "sedan_corporativo", "nome": "Sedã Corporativo", "modelo": "car_sedan",
+      "lore": "Sedã elétrico blindado das corporações, vidros escuros e assinatura de luz da empresa dona do carro.",
+      "velocidade": 9.5, "levitacao": 0.0, "neon": [60, 220, 255], "runico": false, "rastro": false, "som": "veiculo_eletrico"
+    },
+    {
+      "id": "cargueiro_industrial", "nome": "Cargueiro Industrial", "modelo": "car_van",
+      "lore": "Furgão de carga do Clã da Forja, reforçado para levar ligas e reatores entre as fundições da Zona Industrial.",
+      "velocidade": 7.0, "levitacao": 0.0, "neon": [255, 140, 40], "runico": false, "rastro": false, "som": "veiculo_carga"
+    },
+    {
+      "id": "picape_sucata", "nome": "Picape de Sucata", "modelo": "car_pickup",
+      "lore": "Picape remendada com peças de robôs desmontados; os mecânicos orcs juram que ela anda melhor assim.",
+      "velocidade": 8.0, "levitacao": 0.0, "neon": [200, 255, 80], "runico": false, "rastro": false, "som": "veiculo_carga"
+    },
+    {
+      "id": "viatura_conselho", "nome": "Viatura do Conselho", "modelo": "car_police",
+      "lore": "Patrulha da guarda do Conselho Neon, com sirene silenciosa e scanner de identidade no teto.",
+      "velocidade": 10.0, "levitacao": 0.0, "neon": [80, 120, 255], "runico": false, "rastro": true, "som": "veiculo_eletrico"
+    },
+    {
+      "id": "planador_bosque", "nome": "Planador Silencioso", "modelo": "car_compact",
+      "lore": "Carro compacto élfico que flutua sobre musgo de fibra óptica sem fazer barulho nem tocar as raízes.",
+      "velocidade": 6.5, "levitacao": 0.35, "neon": [110, 255, 170], "runico": true, "rastro": true, "som": "veiculo_levitador"
+    }
+  ],
+  "distritos": [
+    { "distrito": "centro_neon", "quantidade": 22, "tipos": [
+      { "tipo": "taxi_holografico", "peso": 1.6 },
+      { "tipo": "levitador_runico", "peso": 1.2 },
+      { "tipo": "sedan_corporativo", "peso": 1.0 },
+      { "tipo": "viatura_conselho", "peso": 0.5 },
+      { "tipo": "moto_sintetica", "peso": 0.6 }
+    ] },
+    { "distrito": "zona_industrial", "quantidade": 14, "tipos": [
+      { "tipo": "cargueiro_industrial", "peso": 1.6 },
+      { "tipo": "picape_sucata", "peso": 1.2 },
+      { "tipo": "moto_sintetica", "peso": 0.5 },
+      { "tipo": "viatura_conselho", "peso": 0.3 }
+    ] },
+    { "distrito": "bosque_sintetico", "quantidade": 5, "tipos": [
+      { "tipo": "planador_bosque", "peso": 1.5 },
+      { "tipo": "levitador_runico", "peso": 0.4 }
+    ] }
+  ]
+}
