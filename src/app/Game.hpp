@@ -40,6 +40,10 @@
 #include "progression/Progression.hpp"
 #include "ui/Progressao.hpp"
 // [progressao] fim
+// [combate]
+#include "combat/CombatOverlay.hpp"
+#include "combat/CombatSystem.hpp"
+// [combate] fim
 // [arcano]
 #include "arcano/ArcanoDefs.hpp"
 #include "arcano/ArcanoRenderer.hpp"
@@ -107,6 +111,10 @@ private:
     void drawNpcUi() const;
     void debugNpcs();  // WARLOCK_DEBUG_NPC / WARLOCK_DEBUG_DIALOGO (prints)
     // [npcs] fim
+    // [combate]
+    void handleCombatEvents();
+    void debugCombat();  // WARLOCK_DEBUG_COMBATE: leva o jogador a um hostil e golpeia (prints)
+    // [combate] fim
     // [arcano]
     void initArcano();
     void updateArcano(float dt);
@@ -173,6 +181,11 @@ private:
     EntityId alvoInteracao_ = kInvalidEntity;
     float distanciaDesenho_ = 45.0f;  // m: personagens além disso não animam nem desenham
     // [npcs] fim
+    // [combate]
+    CombatSystem combat_;
+    fe::CombatOverlay combatFx_;
+    bool golpePedido_ = false;  // clique lido no frame, golpe aplicado no passo fixo
+    // [combate] fim
     // [arcano]
     ArcanoDefs arcanoDefs_;
     fe::ArcanoRenderer arcano_;

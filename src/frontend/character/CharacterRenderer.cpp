@@ -19,6 +19,7 @@ constexpr float kFadeChao = 0.18f;
 constexpr float kFadeAr = 0.10f;
 constexpr float kFadeAterrissar = 0.12f;
 constexpr float kParadoLimite = 0.2f;  // m/s abaixo disso conta como parado
+constexpr float kRitmoAcao = 1.35f;    // [combate] golpe e reação tocam um pouco mais rápido
 
 // Shader holográfico: ciano translúcido, scanlines, borda (fresnel) e leve
 // cintilação. Desenhado com blending aditivo e sem escrever no depth buffer.
@@ -138,7 +139,8 @@ int CharacterRenderer::loadAsset(const std::string& path) {
 
 void CharacterRenderer::resolveClips(RaceVisualState& r, const RaceAnimNames& n) const {
     const ModelAsset& a = assets_[static_cast<size_t>(r.asset)];
-    const std::string* nomes[] = {&n.parado, &n.andar, &n.correr, &n.pularInicio, &n.pular};
+    const std::string* nomes[] = {&n.parado, &n.andar, &n.correr, &n.pularInicio, &n.pular,
+                                  &n.atacar, &n.dano, &n.morrer};
     for (int c = 0; c < static_cast<int>(Clip::Count); ++c) {
         if (nomes[c]->empty()) continue;
         for (int i = 0; i < a.animCount; ++i) {
@@ -175,6 +177,9 @@ void CharacterRenderer::ensureVariant(const Entity& e) {
         ual.correr = "Sprint_Loop";
         ual.pular = "Jump_Loop";
         ual.pularInicio = "Jump_Start";
+        ual.atacar = "Punch_Jab";
+        ual.dano = "Hit_Chest";
+        ual.morrer = "Death01";
         resolveClips(v, ual);
         computeNormalization(v, v.def);
     } else {
@@ -253,6 +258,11 @@ int CharacterRenderer::resolveClip(const RaceVisualState& r, Clip c) const {
     case Clip::Pular:
         if (idx(Clip::Pular) >= 0) return idx(Clip::Pular);
         return idx(Clip::Parado);
+    case Clip::Atacar:
+    case Clip::Dano:
+    case Clip::Morrer:
+        if (idx(c) >= 0) return idx(c);
+        return idx(Clip::Parado);
     default:
         return idx(Clip::Parado);
     }
@@ -277,7 +287,40 @@ void CharacterRenderer::update(const Entity& e, float dt) {
     const bool temInicio = r->clips[static_cast<int>(Clip::PularInicio)] >= 0;
     Clip alvo = s.clip;
     float fade = kFadeChao;
-    if (!e.noChao) {
+    bool reiniciar = false;
+
+    // [combate] morte, golpe e reação ao dano têm prioridade sobre a locomoção.
+    auto tem = [&](Clip c) { return r->clips[static_cast<int>(c)] >= 0; };
+    if (!s.combateIniciado) {
+        s.combateIniciado = true;
+        s.golpesVistos = e.combate.golpes;
+        s.danosVistos = e.combate.danos;
+    }
+    const bool novoGolpe = e.combate.golpes != s.golpesVistos;
+    const bool novoDano = e.combate.danos != s.danosVistos;
+    s.golpesVistos = e.combate.golpes;
+    s.danosVistos = e.combate.danos;
+    const bool emAcao = (s.clip == Clip::Atacar || s.clip == Clip::Dano) &&
+                        s.time < clipDuration(*r, s.clip) - kFadeChao * kRitmoAcao;
+    bool combate = true;
+    if (!e.combate.vivo) {
+        alvo = tem(Clip::Morrer) ? Clip::Morrer : Clip::Parado;
+        fade = 0.12f;
+    } else if (novoGolpe && tem(Clip::Atacar)) {
+        alvo = Clip::Atacar;
+        fade = 0.08f;
+        reiniciar = true;
+    } else if (novoDano && tem(Clip::Dano) && s.clip != Clip::Atacar) {
+        alvo = Clip::Dano;
+        fade = 0.08f;
+        reiniciar = true;
+    } else if (!emAcao) {
+        combate = false;
+    }
+
+    if (combate) {
+        // Morte, golpe ou reação em andamento: fica com o clipe escolhido acima.
+    } else if (!e.noChao) {
         if (!s.noAr) {
             alvo = temInicio ? Clip::PularInicio : Clip::Pular;
             fade = kFadeAr;
@@ -297,7 +340,7 @@ void CharacterRenderer::update(const Entity& e, float dt) {
     }
     s.noAr = !e.noChao;
 
-    if (alvo != s.clip) {
+    if (alvo != s.clip || reiniciar) {
         // Andar <-> correr mantém a fase do passo para não trocar de pé.
         float novoTempo = 0.0f;
         const bool locomocao = (s.clip == Clip::Andar || s.clip == Clip::Correr) &&
@@ -321,6 +364,8 @@ void CharacterRenderer::update(const Entity& e, float dt) {
         case Clip::Andar: return clampf(v / std::max(0.1f, e.velocidade), 0.45f, 1.6f);
         case Clip::Correr:
             return clampf(v / std::max(0.1f, e.velocidade * e.multCorrida), 0.6f, 1.4f);
+        case Clip::Atacar:
+        case Clip::Dano: return kRitmoAcao;
         default: return 1.0f;
         }
     };

@@ -7,6 +7,8 @@
 - Inventário e itens: 19 itens em `assets/data/itens.json` (armas, armaduras, implantes, consumíveis e materiais, com equipamentos exclusivos por raça), mochila com pilhas, limite de peso, equipamento por slot com requisitos de raça, atributo e nível, bônus na ficha e créditos.
 - Tela de inventário (tecla I) com mouse e teclado, tooltip do item e kit inicial por raça.
 - Save versão 3 com o inventário; saves anteriores continuam abrindo e recebem o kit inicial.
+- Combate corpo a corpo: vida, energia, dano, morte e renascimento no ponto seguro, com armas e resistências por raça em `assets/data` (#7).
+- IA hostil que persegue, ataca e volta para casa; barra de vida do alvo, números de dano e animações de golpe, dano e morte.
 
 ## [0.1.0] - 2026-12-10
 

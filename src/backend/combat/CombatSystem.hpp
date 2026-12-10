@@ -1,0 +1,75 @@
+#pragma once
+
+#include <functional>
+#include <vector>
+
+#include "combat/CombatDefs.hpp"
+#include "world/World.hpp"
+
+namespace warlock {
+
+enum class CombatEventType { Acerto, Morte, Renascer };
+
+// O que aconteceu num passo: o frontend usa para números de dano, barras e
+// sons; o gancho onKill usa as mortes (XP e saque, issue #18).
+struct CombatEvent {
+    CombatEventType tipo = CombatEventType::Acerto;
+    EntityId atacante = kInvalidEntity;
+    EntityId alvo = kInvalidEntity;
+    float dano = 0.0f;
+    Vec3 pos;  // onde o alvo estava
+};
+
+// Lógica de combate corpo a corpo. Não conhece raylib: recebe pedidos de
+// golpe (do jogador ou da IA) e altera vida, energia e estado das entidades
+// do World. Números vêm de combate.json e do bloco "combate" de racas.json.
+class CombatSystem {
+public:
+    // Ponto seguro onde o jogador renasce.
+    void setRespawnPoint(const Vec3& pos, float yaw = 0.0f) {
+        respawn_ = pos;
+        respawnYaw_ = yaw;
+    }
+    const Vec3& respawnPoint() const { return respawn_; }
+
+    // Regras: as de world.data()->combate, ou as padrão sem dados.
+    const CombatDefs& defs(const World& world) const;
+    const WeaponDef& weaponFor(const World& world, const Entity& e) const;
+
+    // Dano final de `atacante` em `alvo` com a arma dele (força, multiplicador
+    // da raça e resistência do alvo ao tipo de dano).
+    float computeDamage(const World& world, const Entity& atacante, const Entity& alvo) const;
+
+    // `atacante` pode ferir `alvo`? (vivo, não é ele mesmo, facção hostil).
+    bool canHarm(const World& world, const Entity& atacante, const Entity& alvo) const;
+    bool canAttack(const World& world, const Entity& e) const;  // vivo, sem recarga, com energia
+
+    // Desfere um golpe. `mira` (yaw) vira o atacante antes de procurar o alvo
+    // (o jogador mira com a câmera). Acerta o alvo válido mais próximo dentro do
+    // alcance e do cone, com linha de visão. Retorna o atingido, kInvalidEntity
+    // se errou, ou false em `golpeou` se nem chegou a golpear.
+    EntityId attack(World& world, EntityId atacante, const float* mira = nullptr, bool* golpeou = nullptr);
+
+    // Aplica dano direto (golpe, armadilha, queda...). Mata se zerar a vida.
+    void applyDamage(World& world, Entity& alvo, float dano, EntityId atacante);
+
+    // Recargas, regeneração e renascimento. Chamar no passo fixo, antes de World::update.
+    void update(World& world, float dt);
+
+    // Eventos acumulados desde a última chamada (o Game drena a cada passo).
+    std::vector<CombatEvent> takeEvents();
+    const std::vector<CombatEvent>& events() const { return eventos_; }
+
+    // Gancho para XP/saque (issue #18): chamado a cada morte.
+    std::function<void(const CombatEvent&)> onKill;
+
+private:
+    void kill(World& world, Entity& alvo, EntityId atacante);
+    void respawn(World& world, Entity& e);
+
+    Vec3 respawn_;
+    float respawnYaw_ = 0.0f;
+    std::vector<CombatEvent> eventos_;
+};
+
+} // namespace warlock

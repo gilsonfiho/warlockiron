@@ -36,7 +36,7 @@ public:
     bool loaded() const { return loaded_; }
 
 private:
-    enum class Clip { Parado, Andar, Correr, PularInicio, Pular, Count };
+    enum class Clip { Parado, Andar, Correr, PularInicio, Pular, Atacar, Dano, Morrer, Count };
 
     struct ModelAsset {
         std::string path;
@@ -50,7 +50,7 @@ private:
         std::string id;
         RaceDef def;  // cópia: usada para normalizar variantes de modelo
         int asset = -1;  // índice em assets_, -1 = procedural
-        int clips[static_cast<int>(Clip::Count)] = {-1, -1, -1, -1, -1};
+        int clips[static_cast<int>(Clip::Count)] = {-1, -1, -1, -1, -1, -1, -1, -1};
         float escalaY = 1.0f;
         float escalaXZ = 1.0f;
         float offsetY = 0.0f;  // eleva o modelo para os pés ficarem em y = 0
@@ -69,6 +69,10 @@ private:
         float blend = 1.0f;  // 0 = só o clipe anterior, 1 = só o atual
         float fade = 0.18f;  // duração da transição atual, s
         bool noAr = false;
+        // [combate] últimos contadores vistos (Entity::combate): golpe e dano tocam uma vez.
+        bool combateIniciado = false;
+        uint32_t golpesVistos = 0;
+        uint32_t danosVistos = 0;
     };
 
     // Pose de amostragem: clipe + tempo, misturada com a anterior.
@@ -88,7 +92,10 @@ private:
     int loadAsset(const std::string& path);                   // índice em assets_ ou -1
     void resolveClips(RaceVisualState& r, const RaceAnimNames& n) const;
     int resolveClip(const RaceVisualState& r, Clip c) const;
-    bool clipLoops(Clip c) const { return c != Clip::PularInicio && c != Clip::Pular; }
+    bool clipLoops(Clip c) const {
+        return c != Clip::PularInicio && c != Clip::Pular && c != Clip::Atacar && c != Clip::Dano &&
+               c != Clip::Morrer;
+    }
     float clipDuration(const RaceVisualState& r, Clip c) const;
     PoseRequest makePose(const RaceVisualState& r, const AnimState& s) const;
     void applyPose(const ModelAsset& a, const PoseRequest& p) const;

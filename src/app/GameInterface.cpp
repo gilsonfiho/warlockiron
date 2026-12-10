@@ -495,6 +495,7 @@ void Game::drawInterface() {
         drawNpcUi();
         ficha_.draw(fonts_, fichaInfo());  // [progressao]
         if (atual == Screen::Inventario) inventarioUi_.draw(fonts_, inventoryContext());  // [inventario]
+        combatFx_.draw(uiFont_, camera_.camera(), world_, npcs_, data_.combate.regras);  // [combate]
     }
     if (atual == Screen::Opcoes) options_.draw(fonts_);
     if (fade_ > 0.005f) {

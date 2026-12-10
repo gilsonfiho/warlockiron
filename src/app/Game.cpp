@@ -92,6 +92,7 @@ void Game::update(float dt) {
 
     if (jogando) {
         debugNpcs();
+        debugCombat();  // [combate]
         updateNpcs(dt);  // diálogo e tecla E (antes do input: pode travar o jogador)
 
         // [cidade] depuração: F2 mostra colisões, F4 alterna a câmera de inspeção
@@ -116,6 +117,9 @@ void Game::update(float dt) {
     camera_.setEnabled(controla);
     if (Entity* p = world_.player(); p && flow_.inGame()) {
         MoveInput in = controla ? playerInput_.poll(camera_.yaw()) : MoveInput{};
+        // [combate] clique esquerdo golpeia na direção da câmera; caído não faz nada.
+        if (!p->combate.vivo) in = MoveInput{};
+        else if (controla && playerInput_.attackPressed()) golpePedido_ = true;
         if (debugWalk_ && jogando) {
             in.direcao = directionFromYaw(camera_.yaw());
             in.correr = std::fmod(elapsed_, 4.0f) > 1.5f;
@@ -129,6 +133,7 @@ void Game::update(float dt) {
         for (const Entity& e : world_.entities()) {
             if (dentroDoRaio(e)) characters_.update(e, dt);  // [npcs] culling por distância
         }
+        combatFx_.update(dt);             // [combate] números de dano e flashes
         env_.update(dt, activeCamera());  // [cidade] chuva em volta da câmera
         updateArcano(dt);                 // [arcano]
     }
@@ -138,7 +143,17 @@ void Game::update(float dt) {
 void Game::fixedUpdate(float dt) {
     if (flow_.simulationPaused()) return;  // [interface] pausa congela o mundo
     npcs_.update(world_, dt);  // [npcs] IA no mesmo passo fixo, antes da física
+    // [combate] golpe do jogador, recargas e renascimento antes da física
+    if (golpePedido_) {
+        golpePedido_ = false;
+        if (const Entity* p = world_.player()) {
+            const float mira = camera_.yaw();
+            combat_.attack(world_, p->id, &mira);
+        }
+    }
+    combat_.update(world_, dt);
     world_.update(dt);  // [jogabilidade]
+    handleCombatEvents();  // [combate]
     alvoInteracao_ = conversa_.active() ? kInvalidEntity : interacao_.findTarget(world_, npcs_);  // [npcs]
 }
 
@@ -157,6 +172,7 @@ void Game::loadContent() {
     std::vector<std::string> erros;
     data_.loadAll(assetsDir_, &erros);
     world_.setData(&data_);
+    npcs_.setCombat(&combat_);  // [combate] NPCs hostis perseguem e atacam
     characters_.load(assetsDir_, data_.racas);
     // [cidade] iluminação compartilhada pela cidade e pelos personagens
     env_.load(data_.cidade.mundo.ambiente);
@@ -225,6 +241,11 @@ void Game::buildWorld(uint64_t seed) {
     const Vec3 c = city_.spawnPoint();
     inspectCam_.reset({c.x, 0.0f, c.z}, 95.0f);
     initNpcs();  // [npcs]
+    // [combate] renascimento no ponto de partida da cidade (área segura)
+    combat_.takeEvents();
+    combat_.setRespawnPoint(c, 0.0f);
+    combatFx_.reset();
+    golpePedido_ = false;
 }
 
 const Camera3D& Game::activeCamera() const {
@@ -272,7 +293,8 @@ void Game::updateNpcs(float dt) {
         if (!conversa_.active()) camera_.setEnabled(true);
         return;
     }
-    if (IsKeyPressed(KEY_E) && alvoInteracao_ != kInvalidEntity &&
+    const Entity* p = world_.player();
+    if (IsKeyPressed(KEY_E) && alvoInteracao_ != kInvalidEntity && p && p->combate.vivo &&
         conversa_.begin(world_, npcs_, dialogos_, alvoInteracao_, &data_.faccoes, &flags_)) {
         dialogueUi_.reset();
         camera_.setEnabled(false);  // mouse livre para escolher opções
@@ -326,6 +348,66 @@ void Game::debugNpcs() {
     }
 }
 // [npcs] fim
+
+// ---------------------------------------------------------------------------
+// [combate] Eventos do CombatSystem e depuração
+// ---------------------------------------------------------------------------
+void Game::handleCombatEvents() {
+    for (const CombatEvent& ev : combat_.takeEvents()) {
+        combatFx_.push(ev, world_);
+        if (ev.tipo == CombatEventType::Renascer && ev.alvo == world_.playerId()) {
+            if (const Entity* p = world_.player()) {
+                camera_.reset(*p);
+                camera_.setYawPitch(p->yaw, 0.32f);
+            }
+        }
+        // Brigando, a conversa acaba.
+        if (ev.tipo == CombatEventType::Acerto && conversa_.active() &&
+            (ev.alvo == world_.playerId() || ev.alvo == conversa_.npc())) {
+            conversa_.end(npcs_);
+            dialogueUi_.reset();
+            camera_.setEnabled(true);
+        }
+    }
+}
+
+// WARLOCK_DEBUG_COMBATE=1: põe o jogador diante do NPC hostil mais próximo e
+// golpeia sozinho (para prints junto com WARLOCK_DEBUG_SHOT).
+void Game::debugCombat() {
+    static const bool ligado = std::getenv("WARLOCK_DEBUG_COMBATE") != nullptr;
+    static bool posicionado = false;
+    if (!ligado || elapsed_ < 0.3f) return;
+    Entity* p = world_.player();
+    if (!p) return;
+    if (!posicionado) {
+        posicionado = true;
+        camera_.setEnabled(false);
+        const Entity* melhor = nullptr;
+        float melhorDist = 1e9f;
+        for (const Entity& e : world_.entities()) {
+            if (e.kind != EntityKind::Npc || !combat_.canHarm(world_, *p, e)) continue;
+            const float d = distanceXZ(e.pos, p->pos);
+            if (d < melhorDist) {
+                melhor = &e;
+                melhorDist = d;
+            }
+        }
+        if (!melhor) {
+            TraceLog(LOG_WARNING, "[combate] nenhum NPC hostil para a raça %s", p->racaId.c_str());
+            return;
+        }
+        p->pos = melhor->pos + Vec3{1.6f, 0.0f, -1.6f};
+        p->yaw = yawFromDirection(melhor->pos - p->pos);
+        camera_.reset(*p);
+        camera_.setYawPitch(p->yaw + 0.5f, 0.28f);
+        return;
+    }
+    if (p->combate.vivo && std::fmod(elapsed_, 0.75f) < GetFrameTime()) {
+        golpePedido_ = true;
+        camera_.setYawPitch(p->yaw + 0.5f, 0.28f);
+    }
+}
+// [combate] fim
 
 // ---------------------------------------------------------------------------
 // [arcano] Camada mágica: runas, glifos, cristais, portais, partículas, auras

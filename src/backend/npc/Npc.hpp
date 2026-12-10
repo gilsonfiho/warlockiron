@@ -93,6 +93,10 @@ struct NpcState {
     bool jogadorPerto = false;
     Attitude atitude = Attitude::Neutro;  // atualizada a cada passo
 
+    // [combate] IA hostil: persegue e ataca o jogador; depois volta para a origem.
+    bool emCombate = false;
+    bool voltando = false;
+
     // Balão de fala
     std::string fala;
     float falaTempo = 0.0f;

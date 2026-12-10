@@ -1,5 +1,5 @@
 {
-  "// nota": "Raças jogáveis. corpo: proporções relativas ao humano (1.0); altura em metros. cor: tom base RGB. modelo: .glb relativo a assets/ (altura normalizada por corpo.altura). visual: escala e largura extras, holografico. tinta: RGB que multiplica a cor do material. anim: nomes das animações no .glb. Os modelos de elfo, anão e orc já trazem as proporções no próprio mesh: visual.largura é o inverso de corpo.largura, para a largura final ficar em 1.0 (sem deformar).",
+  "// nota": "Raças jogáveis. corpo: proporções relativas ao humano (1.0); altura em metros. cor: tom base RGB. modelo: .glb relativo a assets/ (altura normalizada por corpo.altura). visual: escala e largura extras, holografico. tinta: RGB que multiplica a cor do material. anim: nomes das animações no .glb (atacar, dano e morrer são do combate). combate: arma padrão (id em combate.json), multiplicador de dano e resistências por tipo de dano (fração reduzida; negativo = fraqueza). Os modelos de elfo, anão e orc já trazem as proporções no próprio mesh: visual.largura é o inverso de corpo.largura, para a largura final ficar em 1.0 (sem deformar).",
   "racas": [
     {
       "id": "humano", "nome": "Humano", "sintetico": false,
@@ -9,7 +9,8 @@
       "vida_base": 100, "energia_base": 80, "velocidade": 4.2, "forca_pulo": 6.2,
       "faccao_padrao": "conselho_neon", "cor": [224, 172, 140],
       "modelo": "models/characters/human_base_male.glb",
-      "anim": { "parado": "Idle_Loop", "andar": "Walk_Loop", "correr": "Sprint_Loop", "pular": "Jump_Loop", "pular_inicio": "Jump_Start" }
+      "combate": { "arma": "punhos", "dano": 1.0, "resistencias": { "fisico": 0.0, "energia": 0.0, "arcano": 0.0 } },
+      "anim": { "parado": "Idle_Loop", "andar": "Walk_Loop", "correr": "Sprint_Loop", "pular": "Jump_Loop", "pular_inicio": "Jump_Start", "atacar": "Punch_Jab", "dano": "Hit_Chest", "morrer": "Death01" }
     },
     {
       "id": "elfo", "nome": "Elfo", "sintetico": false,
@@ -19,7 +20,8 @@
       "vida_base": 85, "energia_base": 100, "velocidade": 4.6, "forca_pulo": 7.0,
       "faccao_padrao": "circulo_elfico", "cor": [236, 214, 190],
       "modelo": "models/characters/elf_realistic.glb", "visual": { "largura": 1.1765 },
-      "anim": { "parado": "Idle_Loop", "andar": "Walk_Loop", "correr": "Sprint_Loop", "pular": "Jump_Loop", "pular_inicio": "Jump_Start" }
+      "combate": { "arma": "lamina_runica", "dano": 1.0, "resistencias": { "fisico": -0.1, "energia": 0.0, "arcano": 0.3 } },
+      "anim": { "parado": "Idle_Loop", "andar": "Walk_Loop", "correr": "Sprint_Loop", "pular": "Jump_Loop", "pular_inicio": "Jump_Start", "atacar": "Punch_Jab", "dano": "Hit_Chest", "morrer": "Death01" }
     },
     {
       "id": "anao", "nome": "Anão", "sintetico": false,
@@ -29,7 +31,8 @@
       "vida_base": 120, "energia_base": 80, "velocidade": 3.7, "forca_pulo": 5.4,
       "faccao_padrao": "cla_forja", "cor": [200, 150, 120],
       "modelo": "models/characters/dwarf_realistic.glb", "visual": { "largura": 0.7692 },
-      "anim": { "parado": "Idle_Loop", "andar": "Walk_Loop", "correr": "Sprint_Loop", "pular": "Jump_Loop", "pular_inicio": "Jump_Start" }
+      "combate": { "arma": "martelo_forja", "dano": 1.0, "resistencias": { "fisico": 0.25, "energia": 0.1, "arcano": -0.1 } },
+      "anim": { "parado": "Idle_Loop", "andar": "Walk_Loop", "correr": "Sprint_Loop", "pular": "Jump_Loop", "pular_inicio": "Jump_Start", "atacar": "Punch_Cross", "dano": "Hit_Chest", "morrer": "Death01" }
     },
     {
       "id": "orc", "nome": "Orc", "sintetico": false,
@@ -39,7 +42,8 @@
       "vida_base": 125, "energia_base": 70, "velocidade": 4.3, "forca_pulo": 6.0,
       "faccao_padrao": "horda_ferrugem", "cor": [110, 150, 90],
       "modelo": "models/characters/orc_realistic.glb", "visual": { "largura": 0.7407 },
-      "anim": { "parado": "Idle_Loop", "andar": "Walk_Loop", "correr": "Sprint_Loop", "pular": "Jump_Loop", "pular_inicio": "Jump_Start" }
+      "combate": { "arma": "garras_ferrugem", "dano": 1.1, "resistencias": { "fisico": 0.15, "energia": 0.0, "arcano": -0.15 } },
+      "anim": { "parado": "Idle_Loop", "andar": "Walk_Loop", "correr": "Sprint_Loop", "pular": "Jump_Loop", "pular_inicio": "Jump_Start", "atacar": "Punch_Cross", "dano": "Hit_Chest", "morrer": "Death01" }
     },
     {
       "id": "androide", "nome": "Androide", "sintetico": true,
@@ -49,7 +53,8 @@
       "vida_base": 105, "energia_base": 110, "velocidade": 4.4, "forca_pulo": 6.4,
       "faccao_padrao": "uniao_sintetica", "cor": [205, 215, 230],
       "modelo": "models/characters/android_robot.glb",
-      "anim": { "parado": "Idle", "andar": "Walking", "correr": "Running", "pular": "Jump" }
+      "combate": { "arma": "choque_servo", "dano": 1.0, "resistencias": { "fisico": 0.2, "energia": -0.3, "arcano": 0.0 } },
+      "anim": { "parado": "Idle", "andar": "Walking", "correr": "Running", "pular": "Jump", "atacar": "Punch", "morrer": "Death" }
     },
     {
       "id": "robo", "nome": "Robô", "sintetico": true,
@@ -59,7 +64,8 @@
       "vida_base": 140, "energia_base": 90, "velocidade": 3.5, "forca_pulo": 5.0,
       "faccao_padrao": "uniao_sintetica", "cor": [150, 155, 165],
       "modelo": "models/characters/robot_quadshell.glb", "visual": { "escala": 0.8, "largura": 0.75 },
-      "anim": { "parado": "Idle", "andar": "Walk", "correr": "Run", "pular": "Idle" }
+      "combate": { "arma": "punho_hidraulico", "dano": 1.0, "resistencias": { "fisico": 0.35, "energia": -0.35, "arcano": 0.1 } },
+      "anim": { "parado": "Idle", "andar": "Walk", "correr": "Run", "pular": "Idle", "atacar": "Attack", "dano": "Hit", "morrer": "TurnOff" }
     },
     {
       "id": "ia_holografica", "nome": "IA Holográfica", "sintetico": true,
@@ -69,7 +75,8 @@
       "vida_base": 70, "energia_base": 140, "velocidade": 4.8, "forca_pulo": 7.2,
       "faccao_padrao": "rede_ia", "cor": [80, 220, 255],
       "modelo": "models/characters/hologram_ai_female.glb", "visual": { "holografico": true },
-      "anim": { "parado": "Idle_Loop", "andar": "Walk_Loop", "correr": "Sprint_Loop", "pular": "Jump_Loop", "pular_inicio": "Jump_Start" }
+      "combate": { "arma": "pulso_holografico", "dano": 1.0, "resistencias": { "fisico": 0.4, "energia": -0.2, "arcano": -0.2 } },
+      "anim": { "parado": "Idle_Loop", "andar": "Walk_Loop", "correr": "Sprint_Loop", "pular": "Jump_Loop", "pular_inicio": "Jump_Start", "atacar": "Punch_Jab", "dano": "Hit_Chest", "morrer": "Death01" }
     }
   ]
 }

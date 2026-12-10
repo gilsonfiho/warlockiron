@@ -25,6 +25,11 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
         ok = false;
         if (errors) errors->push_back(err);
     }
+    err.clear();
+    if (!combate.loadFromFile(dataPath("combate.json"), &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
     // Cidade: distritos, catálogo de modelos e configuração do mundo.
     struct Arquivo {
         const char* nome;

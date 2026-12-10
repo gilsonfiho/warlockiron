@@ -84,6 +84,10 @@ float World::raycast(const Vec3& from, const Vec3& to) const {
 
 void World::setInput(EntityId id, const MoveInput& input) {
     if (Entity* e = get(id)) {
+        if (!e->combate.vivo) {  // [combate] morto não se mexe
+            e->input = MoveInput{};
+            return;
+        }
         const bool pular = e->input.pular || input.pular;  // não perde o pulo entre passos
         e->input = input;
         e->input.pular = pular;
@@ -100,8 +104,17 @@ void World::stepEntity(Entity& e, float dt) {
 
     // Direção desejada (limitada a módulo 1)
     Vec3 dir{e.input.direcao.x, 0.0f, e.input.direcao.z};
-    const float mag = lengthXZ(dir);
+    float mag = lengthXZ(dir);
     if (mag > 1.0f) dir = dir / mag;
+    // [combate] morto fica no chão; durante o golpe o corpo quase para.
+    if (!e.combate.vivo) {
+        dir = Vec3{};
+        mag = 0.0f;
+        e.input.pular = false;
+    } else if (e.combate.travaGolpe > 0.0f) {
+        dir = dir * (data_ ? data_->combate.regras.movimentoNoGolpe : 0.3f);
+        e.input.pular = false;
+    }
     const bool querMover = mag > 0.05f;
 
     // Corrida gasta energia; sem energia, volta a andar.
@@ -147,8 +160,8 @@ void World::stepEntity(Entity& e, float dt) {
 
     resolveCollisions(e);
 
-    // Vira o corpo na direção do movimento
-    if (querMover) {
+    // Vira o corpo na direção do movimento (o golpe mantém a mira)
+    if (querMover && e.combate.travaGolpe <= 0.0f) {
         const float alvoYaw = yawFromDirection(dir);
         const float d = angleDelta(e.yaw, alvoYaw);
         const float passo = p.velocidadeGiro * dt;
