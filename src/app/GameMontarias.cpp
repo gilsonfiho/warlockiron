@@ -113,7 +113,7 @@ void Game::drawMountLineup() {
         const float x = inicio + passo * static_cast<float>(i);
         const float z = 7.0f;
         const Vector3 pos{p->pos.x + x * c + z * s, 0.0f, p->pos.z - x * s + z * c};
-        montariasFx_.drawStatic(todas[i].id, pos, p->yaw + PI * 0.5f, elapsed_);
+        montariasFx_.drawStatic(todas[i].id, pos, p->yaw + PI * 0.5f, elapsed_, &env_);
     }
 }
 

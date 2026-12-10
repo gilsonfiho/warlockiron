@@ -61,6 +61,16 @@ bool MountDatabase::loadFromJson(const Json& root, std::string* err) {
             }
             if (j.contains("tinta")) m.tinta = rgb(j["tinta"], m.tinta);
             if (j.contains("brilho")) m.brilho = rgb(j["brilho"], m.brilho);
+            for (const Json& pj : j.value("pecas", Json::array())) {
+                MountPart pc;
+                pc.malha = pj.at("malha").get<std::string>();
+                if (pj.contains("cor")) {
+                    pc.temCor = true;
+                    pc.cor = rgb(pj["cor"], pc.cor);
+                }
+                pc.emissivo = std::clamp(pj.value("emissivo", 0.0f), 0.0f, 1.0f);
+                m.pecas.push_back(std::move(pc));
+            }
             if (std::any_of(out.begin(), out.end(), [&](const MountDef& o) { return o.id == m.id; })) {
                 if (err) *err = "montarias.json: id repetido: " + m.id;
                 return false;

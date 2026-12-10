@@ -2,6 +2,12 @@
 
 ## [Não lançado]
 
+### Corrigido
+- Carros estacionados no meio-fio agora são veículos de verdade: F entra e dá para dirigir (antes eram só cenário). Novos tipos Utilitário Blindado e Esportivo Cromado em `veiculos.json` para os modelos que só existiam estacionados.
+
+### Alterado
+- Montarias mais cyberpunk: `pecas` no `montarias.json` recolore peças do modelo e as faz brilhar (óptica nos olhos, implante na testa, filetes neon no arreio, cascos de liga, crista de reator no raptor, chifres incandescentes no dragão). Corcel Cibernético com corpo de liga e crina de fibra óptica; Cavalo Baio virou Cavalo Baio Biônico.
+
 ## [0.2.0] - 2026-12-10
 
 Combate, progressão, inventário, mobs, habilidades, veículos e montarias.

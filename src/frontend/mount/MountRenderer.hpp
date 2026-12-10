@@ -26,7 +26,7 @@ public:
     // Posição da sela no mundo (onde o quadril do cavaleiro fica).
     Vector3 seatPosition(const Entity& e) const;
     // Montaria parada no chão para prints/previews (sem entidade).
-    void drawStatic(const std::string& id, Vector3 pos, float yaw, float tempo) const;
+    void drawStatic(const std::string& id, Vector3 pos, float yaw, float tempo, Environment* env = nullptr) const;
 
 private:
     struct Asset {
@@ -35,6 +35,7 @@ private:
         ModelAnimation* anims = nullptr;
         int animCount = 0;
         std::vector<Shader> originais;
+        std::vector<std::string> nomes;  // por malha: "nó|malha|material" em minúsculas
     };
     struct Visual {
         const MountDef* def = nullptr;
@@ -43,6 +44,7 @@ private:
         float offsetY = 0.0f;
         Vector3 selaOsso{0, 0, 0};  // posição do osso da sela (m, montaria na origem)
         int parado = -1, andar = -1, correr = -1, voar = -1, voarRapido = -1;
+        std::vector<int> peca;      // por malha: índice em def->pecas (-1 = nenhuma)
     };
     struct Anim {
         int clip = -1;
@@ -59,7 +61,8 @@ private:
     void skin(const Asset& a) const;
     void measure(Visual& v);
     Matrix transform(const Visual& v, Vector3 pos, float yaw) const;
-    void drawVisual(const Visual& v, const Anim& s, Vector3 pos, float yaw, bool noAr, float velocidade) const;
+    void drawVisual(const Visual& v, const Anim& s, Vector3 pos, float yaw, bool noAr, float velocidade,
+                    Environment* env) const;
     void buildWing();
     void drawWings(const Visual& v, const Anim& s, Vector3 pos, float yaw, bool noAr) const;
 

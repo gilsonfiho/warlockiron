@@ -55,6 +55,16 @@
       "id": "planador_bosque", "nome": "Planador Silencioso", "modelo": "car_compact",
       "lore": "Carro compacto élfico que flutua sobre musgo de fibra óptica sem fazer barulho nem tocar as raízes.",
       "velocidade": 6.5, "levitacao": 0.35, "neon": [110, 255, 170], "runico": true, "rastro": true, "som": "veiculo_levitador", "conducao": { "velocidade_max": 15.0, "aceleracao": 6.0, "giro": 2.2, "atrito": 1.2 }
+    },
+    {
+      "id": "utilitario_blindado", "nome": "Utilitário Blindado", "modelo": "car_suv",
+      "lore": "SUV de chapa reforçada que os mercenários deixam estacionado na porta dos bares do Centro Neon, sempre com o motor de célula de fusão morno.",
+      "velocidade": 8.5, "levitacao": 0.0, "neon": [255, 80, 80], "runico": false, "rastro": false, "som": "veiculo_carga", "conducao": { "velocidade_max": 17.0, "aceleracao": 6.5, "giro": 1.6, "perda_batida": 0.5 }
+    },
+    {
+      "id": "esportivo_cromado", "nome": "Esportivo Cromado", "modelo": "car_sports",
+      "lore": "Esportivo antigo restaurado com injeção de nitro sintético. Os corredores clandestinos o deixam no meio-fio de propósito, como isca.",
+      "velocidade": 11.0, "levitacao": 0.0, "neon": [255, 230, 90], "runico": false, "rastro": true, "som": "veiculo_eletrico", "conducao": { "velocidade_max": 25.0, "aceleracao": 10.0, "giro": 2.0 }
     }
   ],
   "distritos": [
