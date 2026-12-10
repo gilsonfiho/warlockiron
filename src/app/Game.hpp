@@ -1,5 +1,6 @@
 #pragma once
 
+#include <set>
 #include <string>
 
 #include "raylib.h"
@@ -11,6 +12,14 @@
 #include "scene/TestScene.hpp"
 #include "world/GameData.hpp"
 #include "world/World.hpp"
+
+// [npcs]
+#include "dialogue/Dialogue.hpp"
+#include "npc/DialogueUI.hpp"
+#include "npc/Interaction.hpp"
+#include "npc/NpcOverlay.hpp"
+#include "npc/NpcSystem.hpp"
+// [npcs] fim
 
 namespace warlock {
 
@@ -38,6 +47,14 @@ private:
     void cyclePlayerRace();  // TEMPORÁRIO: tecla F1
     void drawGameplayHud() const;
 
+    // [npcs]
+    void initNpcs();
+    void updateNpcs(float dt);
+    bool dentroDoRaio(const Entity& e) const;  // culling por distância da câmera
+    void drawNpcUi() const;
+    void debugNpcs();  // WARLOCK_DEBUG_NPC / WARLOCK_DEBUG_DIALOGO (prints)
+    // [npcs] fim
+
     std::string assetsDir_;
     Font uiFont_{};
     bool ownsFont_ = false;
@@ -56,6 +73,19 @@ private:
     float debugShotTime_ = 4.0f;  // WARLOCK_DEBUG_SHOT_TIME (s)
     bool debugWalk_ = false;   // WARLOCK_DEBUG_WALK: anda sozinho (para prints)
     bool debugJump_ = false;
+
+    // [npcs]
+    NpcDatabase npcDb_;
+    DialogueRegistry dialogos_;
+    NpcSystem npcs_{1337};
+    InteractionSystem interacao_;
+    Conversation conversa_;
+    std::set<std::string> flags_;  // flags definidas pelos diálogos (vão para o save)
+    fe::DialogueUI dialogueUi_;
+    fe::NpcOverlay npcOverlay_;
+    EntityId alvoInteracao_ = kInvalidEntity;
+    float distanciaDesenho_ = 45.0f;  // m: personagens além disso não animam nem desenham
+    // [npcs] fim
 };
 
 } // namespace warlock

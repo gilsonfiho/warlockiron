@@ -1,0 +1,29 @@
+{
+  "id": "zarga_dente_de_aco",
+  "inicio": "abertura",
+  "entradas": [{ "no": "hostil", "condicoes": [{ "atitude": "hostil" }] }],
+  "nos": {
+    "abertura": {
+      "texto": "Lista VIP, implante de identificação ou dinheiro vivo. Sem um dos três, a boate fica só na vontade.",
+      "opcoes": [
+        { "texto": "Não quero entrar. Quem é o dono?", "proximo": "dono" },
+        { "texto": "Você trabalha pra quem paga mais?", "proximo": "contrato" },
+        { "texto": "Tudo bem, tô indo.", "proximo": "fim" }
+      ]
+    },
+    "dono": {
+      "texto": "Um engravatado do Conselho Neon. Paga em dia. É tudo que eu preciso saber, e tudo que você vai saber.",
+      "opcoes": [{ "texto": "Justo.", "proximo": "fim" }]
+    },
+    "contrato": {
+      "texto": "Eu trabalho pra quem paga primeiro. Contrato é contrato. Mas o contrato acaba à meia-noite.",
+      "opcoes": [
+        { "texto": "Guardo isso.", "acoes": [{ "definir_flag": "zarga_meia_noite" }], "proximo": "fim" }
+      ]
+    },
+    "hostil": {
+      "texto": "Você tem cara de encrenca e eu sou paga pra resolver encrenca. Dá meia-volta.",
+      "opcoes": [{ "texto": "Já dei.", "proximo": "fim" }]
+    }
+  }
+}

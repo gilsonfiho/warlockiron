@@ -46,6 +46,8 @@ Todo conteúdo fica em `assets/data/*.json` e é carregado pelo backend. Modelos
 | `entity/` | `Entity` e `MoveInput` (o mesmo comando serve para jogador e NPC) |
 | `world/` | `World` (entidades, física, colisão círculo x caixa, raycast), `GameData` |
 | `save/` | `SaveData`, gravação em JSON e reaplicação no mundo |
+| `npc/` | `NpcDatabase` (lê `npcs.json`), `NpcSystem` (IA: parado, vagando, patrulha, olhar para o jogador, desvio de colisão, falas curtas por atitude), `NpcSpawner` (posiciona com uma função `escolherPonto` injetada), `InteractionSystem` (NPC mais próximo à frente do jogador) e `Conversation` (liga a sessão de diálogo ao NPC) |
+| `dialogue/` | `DialogueRegistry` (lê e valida `dialogos/*.json`), condições, ações e `DialogueSession` |
 
 ## Módulos do frontend
 
@@ -54,6 +56,7 @@ Todo conteúdo fica em `assets/data/*.json` e é carregado pelo backend. Modelos
 | `character/` | `CharacterRenderer`: um `.glb` por raça, altura normalizada, tinta, shader holográfico, animação com crossfade e skinning na CPU (funciona com qualquer shader de iluminação via `setShader`); fallback procedural com cápsulas |
 | `camera/` | `ThirdPersonCamera`: órbita com mouse, zoom suave, amortecimento e anti-clipping com `World::raycast` |
 | `input/` | `PlayerInput` e `KeyBindings`: teclado/gamepad para `MoveInput` |
+| `npc/` | `DialogueUI` (caixa de diálogo neon com digitação e opções) e `NpcOverlay` (nome sobre a cabeça, balão de fala e prompt "[E] Falar com") |
 | `scene/` | `TestScene` (TEMPORÁRIA): chão, prédios com colliders e iluminação simples até a cidade chegar |
 
 ### Contrato do `CharacterRenderer`

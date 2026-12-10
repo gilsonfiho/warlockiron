@@ -1,0 +1,36 @@
+{
+  "id": "lanky_kl4nk",
+  "inicio": "abertura",
+  "entradas": [
+    { "no": "hostil", "condicoes": [{ "atitude": "hostil" }] },
+    { "no": "robo", "condicoes": [{ "raca_jogador": "robo" }] }
+  ],
+  "nos": {
+    "abertura": {
+      "texto": "BIP. Unidade K-L4NK, mas os humanos me chamam de Lanky. Isso é um apelido? Eu gosto de apelidos.",
+      "opcoes": [
+        { "texto": "É um apelido, sim.", "proximo": "apelido" },
+        { "texto": "O que você carrega?", "proximo": "carga" }
+      ]
+    },
+    "apelido": {
+      "texto": "BIP BIP! Registrando felicidade. Posso te dar um apelido também? Vou te chamar de... Amigo Um.",
+      "opcoes": [{ "texto": "Gostei, Lanky.", "acoes": [{ "ajustar_relacao": 5 }], "proximo": "fim" }]
+    },
+    "carga": {
+      "texto": "Barras de resfriamento para o reator 7. A engenheira Hilda diz que se eu atrasar, metade da cidade apaga. Sem pressão. BIP.",
+      "opcoes": [{ "texto": "Melhor não atrasar.", "proximo": "fim" }]
+    },
+    "robo": {
+      "texto": "BIP?! Outro modelo industrial com consciência! Qual seu número de série? Quer comparar torque?",
+      "opcoes": [
+        { "texto": "Meu torque é maior.", "proximo": "apelido" },
+        { "texto": "Depois, estou em serviço.", "proximo": "fim" }
+      ]
+    },
+    "hostil": {
+      "texto": "BIP. Protocolo de segurança: a União diz para não falar com o Conselho. Rota recalculada.",
+      "opcoes": [{ "texto": "Tudo bem, Lanky.", "proximo": "fim" }]
+    }
+  }
+}

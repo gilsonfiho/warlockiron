@@ -1,0 +1,33 @@
+{
+  "id": "faelan_runico",
+  "inicio": "abertura",
+  "entradas": [{ "no": "elfo", "condicoes": [{ "raca_jogador": "elfo" }] }],
+  "nos": {
+    "abertura": {
+      "texto": "Runas de proteção gravadas em silício! Contra vírus, maldições e cobrança de aluguel. Preço camarada.",
+      "opcoes": [
+        { "texto": "Uma runa contra maldição funciona mesmo?", "proximo": "funciona" },
+        { "texto": "Por que um elfo vende runas no Centro?", "proximo": "exilio" },
+        { "texto": "Não, obrigado.", "proximo": "fim" }
+      ]
+    },
+    "funciona": {
+      "texto": "Funciona do mesmo jeito que um antivírus: ninguém sabe ao certo, mas todo mundo dorme melhor.",
+      "opcoes": [{ "texto": "Justo.", "proximo": "fim" }]
+    },
+    "exilio": {
+      "texto": "O Círculo me expulsou por compilar feitiços em código aberto. Dizem que magia não se compartilha. Eu digo que magia trancada apodrece.",
+      "opcoes": [
+        { "texto": "Você tem razão.", "acoes": [{ "definir_flag": "simpatia_faelan" }], "proximo": "fim" },
+        { "texto": "Talvez o Círculo tenha motivos.", "proximo": "fim" }
+      ]
+    },
+    "elfo": {
+      "texto": "Irmão de folha, aqui no concreto? Para você, runa sai pela metade. Só não conte a Lethariel que me viu.",
+      "opcoes": [
+        { "texto": "Seu segredo está seguro.", "acoes": [{ "definir_flag": "simpatia_faelan" }], "proximo": "fim" },
+        { "texto": "Por que você saiu do Bosque?", "proximo": "exilio" }
+      ]
+    }
+  }
+}

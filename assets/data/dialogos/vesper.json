@@ -1,0 +1,30 @@
+{
+  "id": "vesper",
+  "inicio": "abertura",
+  "entradas": [{ "no": "hostil", "condicoes": [{ "atitude": "hostil" }] }],
+  "nos": {
+    "abertura": {
+      "texto": "Você veio perguntar algo. Mas será que já não sabe a resposta, {jogador}?",
+      "opcoes": [
+        { "texto": "O que é a Rede, afinal?", "proximo": "rede" },
+        { "texto": "Quem está levando os androides?", "condicoes": [{ "flag": "pista_androides" }], "proximo": "androides" },
+        { "texto": "Odeio enigmas.", "proximo": "fim" }
+      ]
+    },
+    "rede": {
+      "texto": "Somos o que sobra quando a cidade fala sozinha à noite. Cada câmera, cada letreiro, cada sussurro. Não é bonito?",
+      "opcoes": [
+        { "texto": "É assustador.", "proximo": "fim" },
+        { "texto": "É bonito.", "acoes": [{ "ajustar_relacao": 5 }], "proximo": "fim" }
+      ]
+    },
+    "androides": {
+      "texto": "Quem precisa de núcleos sintéticos em silêncio? Quem tem fornalha quente e dívidas maiores ainda? Pergunte à forja.",
+      "opcoes": [{ "texto": "Brokk...?", "acoes": [{ "definir_flag": "pista_forja" }], "proximo": "fim" }]
+    },
+    "hostil": {
+      "texto": "A Rede não responde a quem desliga servidores por diversão. Tente de novo em outro ciclo.",
+      "opcoes": [{ "texto": "...", "proximo": "fim" }]
+    }
+  }
+}
