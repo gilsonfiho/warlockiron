@@ -91,6 +91,22 @@ void main() {
 }
 )";
 
+// [roupas] Região do corpo de um osso: 0 = cabeça, 1 = torso (com os braços,
+// como uma jaqueta), 2 = pernas (da bacia aos pés), -1 = fora (mãos, raiz).
+// Vale para o esqueleto UAL, o do androide e o do robô quadrúpede.
+int boneRegion(const char* nome) {
+    std::string n = nome ? nome : "";
+    for (char& ch : n) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+    auto tem = [&](const char* s) { return n.find(s) != std::string::npos; };
+    if (n.rfind("head", 0) == 0 || n.rfind("neck", 0) == 0) return 0;
+    if (n == "pelvis" || n == "hips" || tem("thigh") || tem("calf") || tem("foot") || tem("ball") || tem("leg")) return 2;
+    if (tem("spine") || tem("clavicle") || tem("upperarm") || tem("lowerarm") || tem("shoulder") || n == "abdomen" ||
+        n == "torso" || n == "body") {
+        return 1;
+    }
+    return -1;
+}
+
 Color toColor(const std::array<uint8_t, 3>& c) { return Color{c[0], c[1], c[2], 255}; }
 
 Color withAlphaF(Color c, float a) {
@@ -373,7 +389,17 @@ void CharacterRenderer::unload() {
         UnloadModel(a.model);
         if (a.anims) UnloadModelAnimations(a.anims, a.animCount);
     }
+    for (ModelAsset& a : assets_) {  // [roupas]
+        for (OutfitShell& sh : a.vestes) {
+            for (ShellPart& p : sh.partes) UnloadMesh(p.malha);
+        }
+    }
     assets_.clear();
+    if (roupaMatOk_) {
+        roupaMat_.shader = roupaShaderPadrao_;  // o da cidade não é nosso
+        UnloadMaterial(roupaMat_);
+        roupaMatOk_ = false;
+    }
     for (WeaponAsset& w : weapons_) UnloadModel(w.model);  // [armas]
     weapons_.clear();
     rastros_.clear();
@@ -926,7 +952,7 @@ void CharacterRenderer::computeNormalization(RaceVisualState& r, const RaceDef& 
 }
 
 void CharacterRenderer::drawModel(const RaceVisualState& r, const PoseRequest& pose,
-                                  Vector3 pos, float yaw) const {
+                                  Vector3 pos, float yaw, const Outfit* vestes) const {
     const ModelAsset& a = assets_[static_cast<size_t>(r.asset)];
     applyPose(a, pose);
     skin(a);
@@ -950,9 +976,142 @@ void CharacterRenderer::drawModel(const RaceVisualState& r, const PoseRequest& p
         DrawMesh(a.model.meshes[i], mat, transform);
         mat.maps[MATERIAL_MAP_DIFFUSE].color = original;
     }
+    if (vestes && !vestes->empty()) drawOutfit(r, a, *vestes, transform);  // [roupas] sobre o corpo já deformado
     if (r.holografico && holoShader_.id > 0) {
         rlEnableDepthMask();
         EndBlendMode();
+    }
+}
+
+// [roupas] Monta a camada de uma região: escolhe os vértices com peso >= 0,5
+// nos ossos da região (na cabeça, só da altura dos olhos para cima: capacete
+// com o rosto livre) e os triângulos que têm os três. Bordas da região (peso
+// dividido com outra: gola, punhos, cintura), a faixa do visor e uma faixa no
+// peito ficam claras (neon); o resto, escuro. A cor vem do item ao desenhar.
+void CharacterRenderer::buildShell(const ModelAsset& a, int regiao) const {
+    OutfitShell& sh = a.vestes[regiao];
+    sh.pronto = true;
+    const Model& m = a.model;
+    if (m.boneCount <= 0) return;
+    std::vector<int> ossos(static_cast<size_t>(m.boneCount));
+    for (int b = 0; b < m.boneCount; ++b) ossos[static_cast<size_t>(b)] = boneRegion(m.bones[b].name);
+
+    float minY = FLT_MAX, maxY = -FLT_MAX;  // altura do corpo (espaço da malha)
+    float rMin = FLT_MAX, rMax = -FLT_MAX;  // altura da região
+    std::vector<std::vector<float>> pesos(static_cast<size_t>(m.meshCount));
+    for (int mi = 0; mi < m.meshCount; ++mi) {
+        const Mesh& mesh = m.meshes[mi];
+        if (!mesh.vertices) continue;
+        for (int v = 0; v < mesh.vertexCount; ++v) {
+            minY = std::min(minY, mesh.vertices[v * 3 + 1]);
+            maxY = std::max(maxY, mesh.vertices[v * 3 + 1]);
+        }
+        if (!mesh.boneIds || !mesh.boneWeights || !mesh.normals) continue;
+        std::vector<float>& p = pesos[static_cast<size_t>(mi)];
+        p.assign(static_cast<size_t>(mesh.vertexCount), 0.0f);
+        for (int v = 0; v < mesh.vertexCount; ++v) {
+            for (int j = 0; j < 4; ++j) {
+                const unsigned osso = mesh.boneIds[v * 4 + j];
+                if (osso < ossos.size() && ossos[osso] == regiao) p[static_cast<size_t>(v)] += mesh.boneWeights[v * 4 + j];
+            }
+            if (p[static_cast<size_t>(v)] >= 0.5f) {
+                rMin = std::min(rMin, mesh.vertices[v * 3 + 1]);
+                rMax = std::max(rMax, mesh.vertices[v * 3 + 1]);
+            }
+        }
+    }
+    if (maxY <= minY || rMax <= rMin) return;
+    static constexpr float kAfasta[kRegioesRoupa] = {0.02f, 0.011f, 0.009f};  // fração da altura do corpo
+    sh.afasta = (maxY - minY) * kAfasta[regiao];
+
+    for (int mi = 0; mi < m.meshCount; ++mi) {
+        const std::vector<float>& p = pesos[static_cast<size_t>(mi)];
+        if (p.empty()) continue;
+        const Mesh& mesh = m.meshes[mi];
+        auto fracao = [&](int v) { return (mesh.vertices[v * 3 + 1] - rMin) / (rMax - rMin); };
+        auto escolhido = [&](int v) { return p[static_cast<size_t>(v)] >= 0.5f && (regiao != 0 || fracao(v) >= 0.42f); };
+        const int tris = mesh.indices ? mesh.triangleCount : mesh.vertexCount / 3;
+        auto vert = [&](int t, int k) { return mesh.indices ? static_cast<int>(mesh.indices[t * 3 + k]) : t * 3 + k; };
+        std::vector<int> novo(static_cast<size_t>(mesh.vertexCount), -1);
+        ShellPart parte;
+        parte.mesh = mi;
+        std::vector<unsigned short> indices;
+        for (int t = 0; t < tris; ++t) {
+            const int v0 = vert(t, 0), v1 = vert(t, 1), v2 = vert(t, 2);
+            if (!escolhido(v0) || !escolhido(v1) || !escolhido(v2)) continue;
+            for (int v : {v0, v1, v2}) {
+                int& n = novo[static_cast<size_t>(v)];
+                if (n < 0) {
+                    n = static_cast<int>(parte.origem.size());
+                    parte.origem.push_back(v);
+                }
+                indices.push_back(static_cast<unsigned short>(n));
+            }
+        }
+        const int nv = static_cast<int>(parte.origem.size());
+        if (nv == 0 || nv > 65535) continue;
+        Mesh& out = parte.malha;
+        out.vertexCount = nv;
+        out.triangleCount = static_cast<int>(indices.size() / 3);
+        out.vertices = static_cast<float*>(MemAlloc(static_cast<unsigned>(nv * 3 * sizeof(float))));
+        out.normals = static_cast<float*>(MemAlloc(static_cast<unsigned>(nv * 3 * sizeof(float))));
+        out.texcoords = static_cast<float*>(MemAlloc(static_cast<unsigned>(nv * 2 * sizeof(float))));
+        out.colors = static_cast<unsigned char*>(MemAlloc(static_cast<unsigned>(nv * 4)));
+        out.indices = static_cast<unsigned short*>(MemAlloc(static_cast<unsigned>(indices.size() * sizeof(unsigned short))));
+        std::copy(indices.begin(), indices.end(), out.indices);
+        for (int i = 0; i < nv; ++i) {
+            const int v = parte.origem[static_cast<size_t>(i)];
+            for (int k = 0; k < 3; ++k) {
+                out.vertices[i * 3 + k] = mesh.vertices[v * 3 + k];
+                out.normals[i * 3 + k] = mesh.normals[v * 3 + k];
+            }
+            const float f = fracao(v);
+            const bool borda = p[static_cast<size_t>(v)] < 0.85f;
+            const bool faixa = (regiao == 0 && f < 0.5f) || (regiao == 1 && f > 0.6f && f < 0.66f);
+            const unsigned char c = (borda || faixa) ? 255 : 92;
+            out.colors[i * 4] = out.colors[i * 4 + 1] = out.colors[i * 4 + 2] = c;
+            out.colors[i * 4 + 3] = 255;
+        }
+        UploadMesh(&out, true);
+        sh.partes.push_back(std::move(parte));
+    }
+}
+
+// [roupas] Desenha o que está vestido sobre o corpo na pose já aplicada
+// (skin() acabou de deformar animVertices): cada vértice da camada segue o do
+// corpo, afastado pela normal.
+void CharacterRenderer::drawOutfit(const RaceVisualState& r, const ModelAsset& a, const Outfit& o,
+                                   const Matrix& transform) const {
+    if (!roupaMatOk_) {
+        roupaMat_ = LoadMaterialDefault();
+        roupaShaderPadrao_ = roupaMat_.shader;
+        roupaMatOk_ = true;
+    }
+    if (r.holografico && holoShader_.id > 0) roupaMat_.shader = holoShader_;
+    else if (hasSceneShader_) roupaMat_.shader = sceneShader_;
+    else roupaMat_.shader = roupaShaderPadrao_;
+    const WornPiece* pecas[kRegioesRoupa] = {&o.cabeca, &o.torso, &o.pernas};
+    for (int regiao = 0; regiao < kRegioesRoupa; ++regiao) {
+        if (pecas[regiao]->empty()) continue;
+        OutfitShell& sh = a.vestes[regiao];
+        if (!sh.pronto) buildShell(a, regiao);
+        roupaMat_.maps[MATERIAL_MAP_DIFFUSE].color = toColor(pecas[regiao]->cor);
+        for (ShellPart& parte : sh.partes) {
+            const Mesh& src = a.model.meshes[parte.mesh];
+            const float* pv = src.animVertices ? src.animVertices : src.vertices;
+            const float* pn = src.animNormals ? src.animNormals : src.normals;
+            Mesh& out = parte.malha;
+            for (int i = 0; i < out.vertexCount; ++i) {
+                const int v = parte.origem[static_cast<size_t>(i)];
+                for (int k = 0; k < 3; ++k) {
+                    out.normals[i * 3 + k] = pn[v * 3 + k];
+                    out.vertices[i * 3 + k] = pv[v * 3 + k] + pn[v * 3 + k] * sh.afasta;
+                }
+            }
+            rlUpdateVertexBuffer(out.vboId[0], out.vertices, out.vertexCount * 3 * static_cast<int>(sizeof(float)), 0);
+            rlUpdateVertexBuffer(out.vboId[2], out.normals, out.vertexCount * 3 * static_cast<int>(sizeof(float)), 0);
+            DrawMesh(out, roupaMat_, transform);
+        }
     }
 }
 
@@ -1148,7 +1307,7 @@ void CharacterRenderer::draw(const Entity& e) const {
     const Vector3 pos{e.pos.x, e.pos.y, e.pos.z};
     if (r->asset < 0 || r->clips[static_cast<int>(Clip::Parado)] < 0) {
         if (r->asset >= 0) {
-            drawModel(*r, PoseRequest{}, pos, e.yaw);
+            drawModel(*r, PoseRequest{}, pos, e.yaw, &e.vestes);
         } else {
             const float swing = clampf(e.velocidadeAtual / std::max(0.1f, e.velocidade), 0.0f, 1.0f);
             drawProcedural(*r, pos, e.yaw, s.time * 9.0f, e.noChao ? swing : 0.3f);
@@ -1156,7 +1315,7 @@ void CharacterRenderer::draw(const Entity& e) const {
         return;
     }
     const float yaw = e.yaw + giroChute(*r, s);  // [golpes] giro do chute giratório
-    drawModel(*r, makePose(*r, s), pos, yaw);
+    drawModel(*r, makePose(*r, s), pos, yaw, &e.vestes);
     if (s.armaModelo >= 0) drawWeapon(e, *r, s, pos, yaw);  // [armas] usa a pose que acabou de ser aplicada
 }
 

@@ -73,6 +73,8 @@ public:
     bool unequip(EquipSlot s);
     const ItemStack& equipped(EquipSlot s) const { return equipado_[static_cast<size_t>(s)]; }
     ItemBonus bonus() const;  // soma dos bônus de tudo que está equipado
+    // [roupas] O que está vestido em cabeça, torso e pernas (id e cor do item).
+    Outfit outfit() const;
 
     // Usa um consumível do espaço `slot` (gasta 1). false se não for consumível.
     bool use(int slot, ItemEffect* efeito);

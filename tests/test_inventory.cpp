@@ -266,3 +266,65 @@ TEST_CASE("Tela de inventário abre e fecha a partir do jogo") {
     f.handle(FlowEvent::Voltar);             // pausa
     CHECK_FALSE(f.handle(FlowEvent::Inventario));
 }
+
+// [roupas] #36: roupas e armaduras de itens.json vão para o slot certo, valem
+// nos bônus e aparecem nas vestes (o que o personagem desenha no corpo).
+TEST_CASE("Roupas e armaduras: equipar, vestir e desequipar") {
+    const ItemRegistry& reg = itensReais();
+    GameData data;
+    REQUIRE(data.loadAll(WARLOCK_TEST_ASSETS));
+    auto peca = [](const Outfit& o, EquipSlot s) -> const WornPiece* {
+        if (s == EquipSlot::Cabeca) return &o.cabeca;
+        if (s == EquipSlot::Torso) return &o.torso;
+        if (s == EquipSlot::Pernas) return &o.pernas;
+        return nullptr;
+    };
+    int testadas = 0;
+    for (const ItemDef& d : reg.all()) {
+        if (d.tipo != ItemType::Armadura) continue;
+        CAPTURE(d.id);
+        const Outfit vazio;
+        REQUIRE(peca(vazio, d.slot));  // toda armadura tem slot de corpo
+        for (const RaceDef& r : data.racas.all()) {
+            EquipContext ctx{r.id, r.atributos, 10};
+            ctx.atributos.magia = ctx.atributos.vigor = 20;  // isola a regra de raça
+            if (checkRequirements(d, ctx) != EquipResult::Ok) continue;
+            Inventory inv(&reg, 4, 100.0f);
+            REQUIRE(inv.add(d.id) == 1);
+            REQUIRE(inv.equip(0, ctx) == EquipResult::Ok);
+            CHECK(inv.equipped(d.slot).id == d.id);
+            CHECK(inv.slot(0).empty());
+            CHECK(inv.bonus().defesa == doctest::Approx(d.bonus.defesa));
+            const Outfit vestes = inv.outfit();
+            const WornPiece* w = peca(vestes, d.slot);
+            CHECK(w->item == d.id);
+            CHECK(w->cor == d.cor);
+            REQUIRE(inv.unequip(d.slot));
+            CHECK(inv.count(d.id) == 1);
+            CHECK(inv.outfit().empty());
+            CHECK(inv.bonus().empty());
+            ++testadas;
+        }
+    }
+    CHECK(testadas > 20);
+}
+
+TEST_CASE("Vestes: cabeça, torso e pernas juntos; trocar a peça troca a cor") {
+    const ItemRegistry& reg = itensReais();
+    EquipContext humano{"humano", {}, 10};
+    Inventory inv(&reg, 6, 100.0f);
+    for (const char* id : {"visor_hud", "jaqueta_kevlar", "calca_tatica", "capacete_neural"}) REQUIRE(inv.add(id) == 1);
+    REQUIRE(inv.equip(0, humano) == EquipResult::Ok);
+    REQUIRE(inv.equip(1, humano) == EquipResult::Ok);
+    REQUIRE(inv.equip(2, humano) == EquipResult::Ok);
+    Outfit o = inv.outfit();
+    CHECK(o.cabeca.item == "visor_hud");
+    CHECK(o.torso.item == "jaqueta_kevlar");
+    CHECK(o.pernas.item == "calca_tatica");
+    // Capacete no lugar do visor: o visor volta para a mochila.
+    REQUIRE(inv.equip(3, humano) == EquipResult::Ok);
+    o = inv.outfit();
+    CHECK(o.cabeca.item == "capacete_neural");
+    CHECK(o.cabeca.cor == reg.find("capacete_neural")->cor);
+    CHECK(inv.count("visor_hud") == 1);
+}
