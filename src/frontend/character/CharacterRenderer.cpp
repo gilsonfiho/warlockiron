@@ -587,7 +587,7 @@ void CharacterRenderer::applyKick(const ModelAsset& a, const PoseRequest& p) con
     // Curvas das fases (0..1): coxa erguida e perna esticada.
     const float sobe = smooth01(0.0f, 0.28f, u) * (1.0f - smooth01(0.72f, 1.0f, u));
     const float estica = smooth01(0.3f, 0.42f, u) * (1.0f - smooth01(0.55f, 0.7f, u));
-    const bool lateral = p.chute == 2;
+    const bool lateral = p.chute == 1 || p.chute == 2;  // chute normal e giratório: roundhouse
     const float coxaMax = (p.chute == 3 ? 80.0f : lateral ? 85.0f : 82.0f) * DEG2RAD;
     const float joelhoEngatilhado = 125.0f * DEG2RAD;  // dobra no chambre
     const float joelhoImpacto = 8.0f * DEG2RAD;        // quase reto, sem travar
@@ -627,7 +627,10 @@ void CharacterRenderer::applyKick(const ModelAsset& a, const PoseRequest& p) con
 
     // Giratório = roundhouse: a perna sobe pelo lado, quase horizontal, e o
     // quadril vira (giroChute) para a canela entrar de lado no alvo.
-    const Vector3 dir = lateral ? l.lado : l.frente;
+    // Chute normal: a perna entra na diagonal (entre o lado e a frente) e o
+    // quadril vira só 45°, então a canela chega de frente no alvo e o corpo
+    // fica meio de lado, como no roundhouse de muay thai.
+    const Vector3 dir = p.chute == 1 ? Vector3Normalize(Vector3Add(l.lado, l.frente)) : lateral ? l.lado : l.frente;
     // Tronco para trás (ou para longe da perna no giratório): o eixo leva "cima" para -dir.
     const Vector3 eixoTras = Vector3Normalize(Vector3CrossProduct(cima, Vector3Negate(dir)));
     // A pelve bascula para trás: o quadril do chute dobra menos (a malha não
@@ -650,6 +653,11 @@ void CharacterRenderer::applyKick(const ModelAsset& a, const PoseRequest& p) con
 }
 
 float CharacterRenderer::giroChute(const AnimState& s) const {
+    // Chute normal: só a virada de 45° do quadril, sem a volta.
+    if (s.chute == 1) {
+        const float u = s.chuteT / kChuteDur;
+        return 0.25f * PI * smooth01(0.15f, 0.4f, u) * (1.0f - smooth01(0.65f, 0.95f, u));
+    }
     if (s.chute != 2) return 0.0f;
     // Uma volta inteira no impulso e, no impacto, mais 90° de quadril virado
     // (o lado da perna de chute fica de frente para o alvo), desfeitos no retorno.
