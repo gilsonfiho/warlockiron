@@ -50,3 +50,11 @@ TEST_CASE("Save inexistente ou corrompido não derruba o jogo") {
     CHECK_FALSE(readSave("nao_existe_123.json", &err).has_value());
     CHECK_FALSE(err.empty());
 }
+
+TEST_CASE("Caminho fora de UTF-8 (página de código do Windows) não lança exceção") {
+    Json j;
+    std::string err;
+    // "Área" em Windows-1252: 0xC1 sozinho não é UTF-8 válido.
+    CHECK_FALSE(loadJsonFile(std::string("\xC1rea_que_nao_existe/x.json"), j, &err));
+    CHECK_FALSE(err.empty());
+}
