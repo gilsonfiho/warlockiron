@@ -176,11 +176,22 @@ int CharacterRenderer::loadAsset(const std::string& path) {
         l.coxa = findBone(m, {"thigh_r", "upperleg.r", "upperleg_r", "rightupleg"});
         l.canela = findBone(m, {"calf_r", "lowerleg.r", "lowerleg_r", "rightleg"});
         l.pe = findBone(m, {"foot_r", "foot.r", "rightfoot", "lowerleg.r_end"});
+        l.coxaE = findBone(m, {"thigh_l", "upperleg.l", "upperleg_l", "leftupleg"});
+        l.canelaE = findBone(m, {"calf_l", "lowerleg.l", "lowerleg_l", "leftleg"});
+        l.peE = findBone(m, {"foot_l", "foot.l", "leftfoot", "lowerleg.l_end"});
+        l.tronco = findBone(m, {"spine_01", "abdomen", "spine"});
+        l.bacia = findBone(m, {"pelvis", "hips"});
         const int ponta = findBone(m, {"ball_r", "foot.r_end", "righttoebase"});
         if (l.ok() && m.bindPose && ponta >= 0) {
             Vector3 f = Vector3Subtract(m.bindPose[ponta].translation, m.bindPose[l.pe].translation);
             f.y = 0.0f;
             if (Vector3Length(f) > 1e-4f) l.frente = Vector3Normalize(f);
+        }
+        if (l.ok() && l.esquerdaOk() && m.bindPose) {
+            Vector3 d = Vector3Subtract(m.bindPose[l.coxa].translation, m.bindPose[l.coxaE].translation);
+            d = Vector3Subtract(d, Vector3Scale(l.frente, Vector3DotProduct(d, l.frente)));
+            d.y = 0.0f;
+            if (Vector3Length(d) > 1e-4f) l.lado = Vector3Normalize(d);
         }
     }
     for (int i = 0; i < a.model.materialCount; ++i) {
@@ -438,7 +449,8 @@ void CharacterRenderer::update(const Entity& e, float dt) {
         // [golpes] chute: perna procedural por cima de parado (ou do pulo, na voadora)
         s.chute = anim == StrikeAnim::Voadora ? 3 : anim == StrikeAnim::ChuteGiratorio ? 2 : 1;
         s.chuteT = 0.0f;
-        alvo = !e.noChao ? Clip::Pular : Clip::Parado;
+        // Base: no ar, o pulo; no chão, a guarda do soco (quadro inicial, mãos altas).
+        alvo = !e.noChao ? Clip::Pular : tem(Clip::Atacar) ? Clip::Atacar : Clip::Parado;
         fade = 0.1f;
     } else if (novoGolpe && anim == StrikeAnim::Cross && tem(Clip::Atacar)) {
         alvo = Clip::Atacar2;
@@ -527,6 +539,7 @@ CharacterRenderer::PoseRequest CharacterRenderer::makePose(const RaceVisualState
     p.blend = s.blend;
     p.chute = s.chute;  // [golpes]
     p.chuteT = s.chuteT;
+    if (s.chute && s.clip == Clip::Atacar) p.timeA = 0.0f;  // guarda parada durante o chute
     if (s.blend < 1.0f) {
         p.animB = resolveClip(r, s.prevClip);
         p.timeB = s.prevTime;
@@ -555,38 +568,48 @@ void CharacterRenderer::samplePose(const ModelAnimation& anim, float time, bool 
     }
 }
 
-// [golpes] Chute procedural sobre a pose (espaço do modelo): a coxa sobe para a
-// frente, o joelho dobra (engatilha), estica no impacto e volta. Gira a subárvore
-// de cada osso em torno da junta, então o pé e os dedos acompanham.
+// [golpes] Chute procedural sobre a pose (espaço do modelo), seguindo as fases
+// do chute de artes marciais: engatilhar (coxa sobe com o joelho bem dobrado),
+// estender (a canela estala para a frente no impacto), recolher (volta a
+// engatilhar) e apoiar o pé. O tronco inclina para trás (ou para o lado no
+// giratório) para equilibrar. Cada segmento gira só no plano do movimento
+// (eixo fixo, sem torcer a perna), em torno da própria junta, levando junto
+// os ossos filhos.
 void CharacterRenderer::applyKick(const ModelAsset& a, const PoseRequest& p) const {
     const LegRig& l = a.perna;
     const Model& m = a.model;
     if (!l.ok() || poseA_.size() < static_cast<size_t>(m.boneCount)) return;
     const float dur = p.chute == 3 ? kVoadoraDur : p.chute == 2 ? kGiratorioDur : kChuteDur;
     const float u = clampf(p.chuteT / dur, 0.0f, 1.0f);
-    const float peso = smooth01(0.0f, 0.12f, u) * (1.0f - smooth01(0.8f, 1.0f, u));
+    const float peso = smooth01(0.0f, 0.1f, u) * (1.0f - smooth01(0.85f, 1.0f, u));
     if (peso <= 0.0f) return;
-    const float sobe = smooth01(0.0f, 0.3f, u) * (1.0f - smooth01(0.7f, 1.0f, u));
-    const float estica = smooth01(0.22f, 0.45f, u) * (1.0f - smooth01(0.62f, 0.88f, u));
-    const float alturaMax = p.chute == 3 ? 80.0f : p.chute == 2 ? 95.0f : 88.0f;  // graus a partir de "para baixo"
-    const float theta = sobe * alturaMax * DEG2RAD;
-    const float joelho = (1.0f - estica) * sobe * 115.0f * DEG2RAD;
+
+    // Curvas das fases (0..1): coxa erguida e perna esticada.
+    const float sobe = smooth01(0.0f, 0.28f, u) * (1.0f - smooth01(0.72f, 1.0f, u));
+    const float estica = smooth01(0.3f, 0.42f, u) * (1.0f - smooth01(0.55f, 0.7f, u));
+    const bool lateral = p.chute == 2;
+    const float coxaMax = (p.chute == 3 ? 80.0f : lateral ? 85.0f : 82.0f) * DEG2RAD;
+    const float joelhoEngatilhado = 125.0f * DEG2RAD;  // dobra no chambre
+    const float joelhoImpacto = 8.0f * DEG2RAD;        // quase reto, sem travar
+    const float coxa = sobe * coxaMax;
+    const float joelho = sobe * (joelhoEngatilhado + (joelhoImpacto - joelhoEngatilhado) * estica);
+    const float inclina = sobe * (p.chute == 3 ? 10.0f : lateral ? 14.0f : 5.0f) * DEG2RAD;
+    const float bascula = sobe * (lateral ? 12.0f : 15.0f) * DEG2RAD;  // pelve para trás (retroversão)
 
     const Vector3 baixo{0.0f, -1.0f, 0.0f};
-    const Vector3 f = l.frente;
-    auto dirAngulo = [&](float ang) {
-        return Vector3Normalize(Vector3Add(Vector3Scale(baixo, std::cos(ang)), Vector3Scale(f, std::sin(ang))));
-    };
+    const Vector3 cima{0.0f, 1.0f, 0.0f};
     auto descende = [&](int b, int raiz) {
         for (int k = b; k >= 0 && k < m.boneCount; k = m.bones[k].parent) {
             if (k == raiz) return true;
         }
         return false;
     };
-    auto girar = [&](int raiz, const Vector3& de, const Vector3& para) {
-        const Quaternion cheio = QuaternionFromVector3ToVector3(Vector3Normalize(de), para);
-        const Quaternion q = QuaternionSlerp(QuaternionIdentity(), cheio, peso);
-        const Vector3 pivo = poseA_[static_cast<size_t>(raiz)].translation;
+    auto pos = [&](int b) { return poseA_[static_cast<size_t>(b)].translation; };
+    // Gira a subárvore de `raiz` em torno da própria junta, no eixo dado.
+    auto girarEixo = [&](int raiz, const Vector3& eixo, float ang) {
+        if (std::fabs(ang) < 1e-5f) return;
+        const Quaternion q = QuaternionFromAxisAngle(eixo, ang);
+        const Vector3 pivo = pos(raiz);
         for (int b = 0; b < m.boneCount; ++b) {
             if (!descende(b, raiz)) continue;
             Transform& t = poseA_[static_cast<size_t>(b)];
@@ -594,16 +617,45 @@ void CharacterRenderer::applyKick(const ModelAsset& a, const PoseRequest& p) con
             t.rotation = QuaternionNormalize(QuaternionMultiply(q, t.rotation));
         }
     };
-    const Vector3 quadril = poseA_[static_cast<size_t>(l.coxa)].translation;
-    girar(l.coxa, Vector3Subtract(poseA_[static_cast<size_t>(l.canela)].translation, quadril), dirAngulo(theta));
-    const Vector3 joelhoPos = poseA_[static_cast<size_t>(l.canela)].translation;
-    girar(l.canela, Vector3Subtract(poseA_[static_cast<size_t>(l.pe)].translation, joelhoPos),
-          dirAngulo(theta - joelho));
+    // Leva o segmento raiz->filho ao ângulo `alvo` (a partir de "para baixo",
+    // positivo na direção `dir`), só no plano (baixo, dir), com o peso da fase.
+    auto segmento = [&](int raiz, int filho, const Vector3& dir, float alvo) {
+        const Vector3 d = Vector3Subtract(pos(filho), pos(raiz));
+        const float atual = std::atan2(Vector3DotProduct(d, dir), Vector3DotProduct(d, baixo));
+        girarEixo(raiz, Vector3Normalize(Vector3CrossProduct(baixo, dir)), (alvo - atual) * peso);
+    };
+
+    // Giratório = roundhouse: a perna sobe pelo lado, quase horizontal, e o
+    // quadril vira (giroChute) para a canela entrar de lado no alvo.
+    const Vector3 dir = lateral ? l.lado : l.frente;
+    // Tronco para trás (ou para longe da perna no giratório): o eixo leva "cima" para -dir.
+    const Vector3 eixoTras = Vector3Normalize(Vector3CrossProduct(cima, Vector3Negate(dir)));
+    // A pelve bascula para trás: o quadril do chute dobra menos (a malha não
+    // amassa) e a perna de apoio volta para a vertical, com o joelho destravado.
+    if (l.bacia >= 0) girarEixo(l.bacia, eixoTras, bascula * peso);
+    if (l.tronco >= 0) girarEixo(l.tronco, eixoTras, inclina * peso);
+    if (p.chute != 3 && l.esquerdaOk()) {
+        const float apoio = sobe * 12.0f * DEG2RAD;
+        segmento(l.coxaE, l.canelaE, l.frente, apoio * 0.5f);
+        segmento(l.canelaE, l.peE, l.frente, -apoio * 0.5f);
+    }
+    segmento(l.coxa, l.canela, dir, coxa);
+    segmento(l.canela, l.pe, dir, coxa - joelho);
+    // Voadora: a outra perna encolhe (joelho alto, pé junto da coxa).
+    if (p.chute == 3 && l.esquerdaOk()) {
+        const float encolhe = smooth01(0.0f, 0.25f, u) * (1.0f - smooth01(0.75f, 1.0f, u));
+        segmento(l.coxaE, l.canelaE, l.frente, encolhe * 55.0f * DEG2RAD);
+        segmento(l.canelaE, l.peE, l.frente, encolhe * (55.0f - 120.0f) * DEG2RAD);
+    }
 }
 
 float CharacterRenderer::giroChute(const AnimState& s) const {
     if (s.chute != 2) return 0.0f;
-    return 2.0f * PI * smooth01(0.0f, 0.6f, s.chuteT / kGiratorioDur);  // uma volta inteira
+    // Uma volta inteira no impulso e, no impacto, mais 90° de quadril virado
+    // (o lado da perna de chute fica de frente para o alvo), desfeitos no retorno.
+    const float u = s.chuteT / kGiratorioDur;
+    const float quadril = smooth01(0.15f, 0.4f, u) * (1.0f - smooth01(0.65f, 0.95f, u));
+    return 2.0f * PI * smooth01(0.0f, 0.4f, u) + 0.5f * PI * quadril;
 }
 
 void CharacterRenderer::applyPose(const ModelAsset& a, const PoseRequest& p) const {

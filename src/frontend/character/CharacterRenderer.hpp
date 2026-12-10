@@ -51,8 +51,15 @@ private:
         int coxa = -1;
         int canela = -1;
         int pe = -1;
+        int coxaE = -1;   // perna esquerda (voadora: encolhe)
+        int canelaE = -1;
+        int peE = -1;
+        int tronco = -1;  // primeiro osso da coluna (inclina para equilibrar)
+        int bacia = -1;   // pelve: bascula para trás e alivia a flexão do quadril
         Vector3 frente{0.0f, 0.0f, 1.0f};  // frente do modelo (do pé para a ponta), espaço do modelo
+        Vector3 lado{-1.0f, 0.0f, 0.0f};   // do quadril esquerdo para o direito
         bool ok() const { return coxa >= 0 && canela >= 0 && pe >= 0; }
+        bool esquerdaOk() const { return coxaE >= 0 && canelaE >= 0 && peE >= 0; }
     };
 
     struct ModelAsset {
