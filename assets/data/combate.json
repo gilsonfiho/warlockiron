@@ -1,5 +1,5 @@
 {
-  "// nota": "Combate corpo a corpo. armas: dano base, tipo (fisico | energia | arcano, casa com as resistências da raça em racas.json), alcance em metros entre os corpos, angulo do cone à frente (graus), recarga (s), custo_energia e trava_golpe (s com o movimento reduzido). Dano final = dano x (1 + (força - 5) x bonus_forca) x multiplicador da raça x (1 - resistência do alvo). regras: renascimento, regeneração e quem pode ser atacado. ia_hostil: distâncias da IA que persegue, ataca e volta para casa.",
+  "// nota": "Combate corpo a corpo. armas: dano base, tipo (fisico | energia | arcano, casa com as resistências da raça em racas.json), alcance em metros entre os corpos, angulo do cone à frente (graus), recarga (s), custo_energia e trava_golpe (s com o movimento reduzido). Dano final = dano x (1 + (força - 5) x bonus_forca) x multiplicador da raça x (1 - resistência do alvo). regras: renascimento, regeneração e quem pode ser atacado. ia_hostil: distâncias da IA que persegue, ataca e volta para casa. golpes: modificam a arma equipada (mult_dano, mult_recarga, mult_custo, mult_trava multiplicam; alcance_extra soma; angulo 0 = o da arma; atordoa = s em que o alvo fica sem golpear; impulso = m/s para a frente; anim = jab | cross | chute | chute_giratorio | voadora). golpes_regras: golpe do clique esquerdo (leve), do direito (forte) e do direito no ar (aereo); janela_combo = s depois da recarga para emendar; buffer_entrada = s que um clique antecipado fica guardado. combos: sequência de entradas (leve/forte) que vira um golpe especial.",
   "regras": {
     "tempo_renascer": 4.0,
     "tempo_renascer_npc": 25.0,
@@ -28,5 +28,21 @@
     { "id": "choque_servo", "nome": "Choque Servo", "tipo": "energia", "dano": 10, "alcance": 1.3, "angulo": 80, "recarga": 0.6, "custo_energia": 4, "trava_golpe": 0.3 },
     { "id": "punho_hidraulico", "nome": "Punho Hidráulico", "tipo": "fisico", "dano": 18, "alcance": 1.4, "angulo": 70, "recarga": 1.2, "custo_energia": 8, "trava_golpe": 0.5 },
     { "id": "pulso_holografico", "nome": "Pulso Holográfico", "tipo": "energia", "dano": 9, "alcance": 1.8, "angulo": 100, "recarga": 0.6, "custo_energia": 6, "trava_golpe": 0.3 }
+  ],
+  "golpes_regras": { "leve": "soco", "forte": "chute", "aereo": "voadora", "janela_combo": 0.6, "buffer_entrada": 0.3 },
+  "golpes": [
+    { "id": "soco", "nome": "Murro", "anim": "jab" },
+    { "id": "direto", "nome": "Direto", "anim": "cross", "mult_dano": 1.25, "mult_recarga": 0.9 },
+    { "id": "gancho", "nome": "Gancho", "anim": "cross", "mult_dano": 1.7, "mult_recarga": 1.25, "mult_custo": 1.5, "atordoa": 0.5, "impulso": 1.5 },
+    { "id": "chute", "nome": "Chute", "anim": "chute", "mult_dano": 1.7, "mult_recarga": 1.5, "mult_custo": 1.8, "mult_trava": 1.4, "alcance_extra": 0.35, "atordoa": 0.25, "impulso": 1.5 },
+    { "id": "chute_duplo", "nome": "Chute Duplo", "anim": "chute", "mult_dano": 2.0, "mult_recarga": 1.5, "mult_custo": 1.8, "mult_trava": 1.4, "alcance_extra": 0.45, "atordoa": 0.4, "impulso": 2.5 },
+    { "id": "chute_giratorio", "nome": "Chute Giratório", "anim": "chute_giratorio", "mult_dano": 2.6, "mult_recarga": 1.8, "mult_custo": 2.0, "mult_trava": 1.7, "alcance_extra": 0.45, "angulo": 200, "atordoa": 0.9 },
+    { "id": "voadora", "nome": "Voadora", "anim": "voadora", "mult_dano": 2.2, "mult_recarga": 1.6, "mult_custo": 2.2, "mult_trava": 1.2, "alcance_extra": 0.9, "angulo": 110, "atordoa": 0.7, "impulso": 7.0 }
+  ],
+  "combos": [
+    { "id": "um_dois", "nome": "Um-dois", "sequencia": ["leve", "leve"], "golpe": "direto" },
+    { "id": "tres_murros", "nome": "Murro, murro, gancho", "sequencia": ["leve", "leve", "leve"], "golpe": "gancho" },
+    { "id": "murro_murro_chute", "nome": "Murro, murro, chute giratório", "sequencia": ["leve", "leve", "forte"], "golpe": "chute_giratorio" },
+    { "id": "chute_duplo", "nome": "Chute duplo", "sequencia": ["forte", "forte"], "golpe": "chute_duplo" }
   ]
 }

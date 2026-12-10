@@ -118,8 +118,14 @@ void Game::update(float dt) {
     if (Entity* p = world_.player(); p && flow_.inGame()) {
         MoveInput in = controla ? playerInput_.poll(camera_.yaw()) : MoveInput{};
         // [combate] clique esquerdo golpeia na direção da câmera; caído não faz nada.
+        // [golpes] direito = golpe forte (chute; no ar, voadora). O clique fica
+        // guardado um instante para emendar combos sem esperar a recarga exata.
         if (!p->combate.vivo) in = MoveInput{};
-        else if (controla && playerInput_.attackPressed()) golpePedido_ = true;
+        else if (controla && (playerInput_.attackPressed() || playerInput_.heavyPressed())) {
+            golpePedido_ = true;
+            golpeEntrada_ = playerInput_.heavyPressed() ? AttackInput::Forte : AttackInput::Leve;
+            golpeBuffer_ = world_.data() ? world_.data()->combate.golpesRegras.bufferEntrada : 0.3f;
+        }
         if (debugWalk_ && jogando) {
             in.direcao = directionFromYaw(camera_.yaw());
             in.correr = std::fmod(elapsed_, 4.0f) > 1.5f;
@@ -145,11 +151,13 @@ void Game::fixedUpdate(float dt) {
     npcs_.update(world_, dt);  // [npcs] IA no mesmo passo fixo, antes da física
     // [combate] golpe do jogador, recargas e renascimento antes da física
     if (golpePedido_) {
-        golpePedido_ = false;
+        bool golpeou = false;
         if (const Entity* p = world_.player()) {
             const float mira = camera_.yaw();
-            combat_.attack(world_, p->id, &mira);
+            combat_.attack(world_, p->id, &mira, &golpeou, golpeEntrada_);
         }
+        golpeBuffer_ -= dt;
+        if (golpeou || golpeBuffer_ <= 0.0f) golpePedido_ = false;  // [golpes] buffer de entrada
     }
     combat_.update(world_, dt);
     world_.update(dt);  // [jogabilidade]
@@ -379,7 +387,7 @@ void Game::handleCombatEvents() {
     }
 }
 
-// WARLOCK_DEBUG_COMBATE=1: põe o jogador diante do NPC hostil mais próximo e
+// WARLOCK_DEBUG_COMBATE=1 (com WARLOCK_DEBUG_GOLPES, golpes fortes e combos): põe o jogador diante do NPC hostil mais próximo e
 // golpeia sozinho (para prints junto com WARLOCK_DEBUG_SHOT).
 void Game::debugCombat() {
     // [mobs] WARLOCK_DEBUG_MOB=<id> (ou 1 = qualquer mob) faz o mesmo com um mob.
@@ -415,6 +423,12 @@ void Game::debugCombat() {
     }
     if (p->combate.vivo && std::fmod(elapsed_, 0.75f) < GetFrameTime()) {
         golpePedido_ = true;
+        golpeBuffer_ = 0.3f;
+        // [golpes] WARLOCK_DEBUG_GOLPES=chute só chuta; =1 repete murro, murro, chute (giratório).
+        static const char* golpes = std::getenv("WARLOCK_DEBUG_GOLPES");
+        static int n = 0;
+        if (golpes) golpeEntrada_ = (std::string(golpes) == "chute" || n++ % 3 == 2) ? AttackInput::Forte
+                                                                                      : AttackInput::Leve;
         camera_.setYawPitch(p->yaw + 0.5f, 0.28f);
     }
 }

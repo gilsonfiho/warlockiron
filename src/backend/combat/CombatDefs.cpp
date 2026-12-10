@@ -58,6 +58,78 @@ bool CombatDefs::loadFromJson(const Json& root, std::string* err) {
             }
             d.armas.push_back(std::move(w));
         }
+        // [golpes] golpes, combos e quais saem de cada botão
+        if (root.contains("golpes_regras")) {
+            const Json& g = root["golpes_regras"];
+            StrikeRules& r = d.golpesRegras;
+            r.leve = g.value("leve", r.leve);
+            r.forte = g.value("forte", r.forte);
+            r.aereo = g.value("aereo", r.aereo);
+            r.janelaCombo = g.value("janela_combo", r.janelaCombo);
+            r.bufferEntrada = g.value("buffer_entrada", r.bufferEntrada);
+        }
+        if (root.contains("golpes")) {
+            for (const Json& j : root.at("golpes")) {
+                StrikeDef s;
+                s.id = j.at("id").get<std::string>();
+                s.nome = j.value("nome", s.id);
+                const std::string anim = j.value("anim", std::string("jab"));
+                if (anim == "jab") s.anim = StrikeAnim::Jab;
+                else if (anim == "cross") s.anim = StrikeAnim::Cross;
+                else if (anim == "chute") s.anim = StrikeAnim::Chute;
+                else if (anim == "chute_giratorio") s.anim = StrikeAnim::ChuteGiratorio;
+                else if (anim == "voadora") s.anim = StrikeAnim::Voadora;
+                else {
+                    if (err) *err = "combate.json: golpe '" + s.id + "' com anim desconhecida: " + anim;
+                    return false;
+                }
+                s.multDano = j.value("mult_dano", s.multDano);
+                s.multRecarga = j.value("mult_recarga", s.multRecarga);
+                s.multCusto = j.value("mult_custo", s.multCusto);
+                s.multTrava = j.value("mult_trava", s.multTrava);
+                s.alcanceExtra = j.value("alcance_extra", s.alcanceExtra);
+                s.angulo = j.value("angulo", s.angulo);
+                s.atordoa = j.value("atordoa", s.atordoa);
+                s.impulso = j.value("impulso", s.impulso);
+                if (s.multDano < 0.0f || s.multRecarga <= 0.0f || s.multCusto < 0.0f) {
+                    if (err) *err = "combate.json: golpe '" + s.id + "' com multiplicadores inválidos";
+                    return false;
+                }
+                if (d.findStrike(s.id)) {
+                    if (err) *err = "combate.json: golpe duplicado: " + s.id;
+                    return false;
+                }
+                d.golpes.push_back(std::move(s));
+            }
+        }
+        if (root.contains("combos")) {
+            for (const Json& j : root.at("combos")) {
+                ComboDef c;
+                c.id = j.at("id").get<std::string>();
+                c.nome = j.value("nome", c.id);
+                c.golpe = j.at("golpe").get<std::string>();
+                for (const Json& e : j.at("sequencia")) {
+                    const std::string t = e.get<std::string>();
+                    if (t == "leve") c.sequencia.push_back(AttackInput::Leve);
+                    else if (t == "forte") c.sequencia.push_back(AttackInput::Forte);
+                    else {
+                        if (err) *err = "combate.json: combo '" + c.id + "' com entrada inválida: " + t;
+                        return false;
+                    }
+                }
+                if (c.sequencia.size() < 2 || !d.findStrike(c.golpe)) {
+                    if (err) *err = "combate.json: combo '" + c.id + "' precisa de 2+ entradas e de um golpe existente";
+                    return false;
+                }
+                d.combos.push_back(std::move(c));
+            }
+        }
+        for (const std::string* id : {&d.golpesRegras.leve, &d.golpesRegras.forte, &d.golpesRegras.aereo}) {
+            if (!d.golpes.empty() && !d.findStrike(*id)) {
+                if (err) *err = "combate.json: golpes_regras aponta para golpe inexistente: " + *id;
+                return false;
+            }
+        }
         *this = std::move(d);
     } catch (const std::exception& e) {
         if (err) *err = std::string("combate.json inválido: ") + e.what();
@@ -69,6 +141,13 @@ bool CombatDefs::loadFromJson(const Json& root, std::string* err) {
 const WeaponDef* CombatDefs::find(const std::string& id) const {
     for (const auto& w : armas) {
         if (w.id == id) return &w;
+    }
+    return nullptr;
+}
+
+const StrikeDef* CombatDefs::findStrike(const std::string& id) const {
+    for (const auto& s : golpes) {
+        if (s.id == id) return &s;
     }
     return nullptr;
 }

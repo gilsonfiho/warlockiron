@@ -7,6 +7,7 @@
 #include "entity/Entity.hpp"
 #include "mob/Mob.hpp"
 #include "race/Race.hpp"
+#include "combat/CombatDefs.hpp"
 #include "raylib.h"
 
 namespace warlock::fe {
@@ -41,7 +42,18 @@ public:
     bool loaded() const { return loaded_; }
 
 private:
-    enum class Clip { Parado, Andar, Correr, PularInicio, Pular, Atacar, Dano, Morrer, Count };
+    // [golpes] Atacar2: segundo soco do combo (cruzado, ou jab se o atacar já for o cruzado).
+    enum class Clip { Parado, Andar, Correr, PularInicio, Pular, Atacar, Dano, Morrer, Atacar2, Count };
+
+    // [golpes] Ossos da perna direita para o chute procedural (os .glb não têm
+    // clipe de chute): -1 = o esqueleto não tem perna (robô quadrúpede etc.).
+    struct LegRig {
+        int coxa = -1;
+        int canela = -1;
+        int pe = -1;
+        Vector3 frente{0.0f, 0.0f, 1.0f};  // frente do modelo (do pé para a ponta), espaço do modelo
+        bool ok() const { return coxa >= 0 && canela >= 0 && pe >= 0; }
+    };
 
     struct ModelAsset {
         std::string path;
@@ -49,13 +61,14 @@ private:
         ModelAnimation* anims = nullptr;
         int animCount = 0;
         std::vector<Shader> originalShaders;
+        LegRig perna;  // [golpes]
     };
 
     struct RaceVisualState {
         std::string id;
         RaceDef def;  // cópia: usada para normalizar variantes de modelo
         int asset = -1;  // índice em assets_, -1 = procedural
-        int clips[static_cast<int>(Clip::Count)] = {-1, -1, -1, -1, -1, -1, -1, -1};
+        int clips[static_cast<int>(Clip::Count)] = {-1, -1, -1, -1, -1, -1, -1, -1, -1};
         float escalaY = 1.0f;
         float escalaXZ = 1.0f;
         float offsetY = 0.0f;  // eleva o modelo para os pés ficarem em y = 0
@@ -78,6 +91,9 @@ private:
         bool combateIniciado = false;
         uint32_t golpesVistos = 0;
         uint32_t danosVistos = 0;
+        // [golpes] chute procedural em andamento (0 = nenhum; 1 chute, 2 giratório, 3 voadora)
+        uint8_t chute = 0;
+        float chuteT = 0.0f;
     };
 
     // Pose de amostragem: clipe + tempo, misturada com a anterior.
@@ -89,6 +105,8 @@ private:
         float timeB = 0.0f;
         bool loopB = true;
         float blend = 1.0f;  // peso de A
+        uint8_t chute = 0;   // [golpes] chute procedural por cima da pose
+        float chuteT = 0.0f;
     };
 
     const RaceVisualState* findRace(const std::string& id) const;
@@ -100,12 +118,14 @@ private:
     int resolveClip(const RaceVisualState& r, Clip c) const;
     bool clipLoops(Clip c) const {
         return c != Clip::PularInicio && c != Clip::Pular && c != Clip::Atacar && c != Clip::Dano &&
-               c != Clip::Morrer;
+               c != Clip::Morrer && c != Clip::Atacar2;
     }
     float clipDuration(const RaceVisualState& r, Clip c) const;
     PoseRequest makePose(const RaceVisualState& r, const AnimState& s) const;
     void applyPose(const ModelAsset& a, const PoseRequest& p) const;
     void samplePose(const ModelAnimation& anim, float time, bool loop, std::vector<Transform>& out) const;
+    void applyKick(const ModelAsset& a, const PoseRequest& p) const;  // [golpes] perna sobre poseA_
+    float giroChute(const AnimState& s) const;                        // [golpes] rad extras de yaw
     void skin(const ModelAsset& a) const;
     void drawModel(const RaceVisualState& r, const PoseRequest& pose, Vector3 pos, float yaw) const;
     void drawProcedural(const RaceVisualState& r, Vector3 pos, float yaw, float walkPhase,

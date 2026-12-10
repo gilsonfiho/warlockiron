@@ -43,4 +43,9 @@ bool PlayerInput::attackPressed() const {
     return IsGamepadAvailable(keys_.gamepad) && IsGamepadButtonPressed(keys_.gamepad, keys_.padAtacar);
 }
 
+bool PlayerInput::heavyPressed() const {
+    if (IsMouseButtonPressed(keys_.golpeForte)) return true;
+    return IsGamepadAvailable(keys_.gamepad) && IsGamepadButtonPressed(keys_.gamepad, keys_.padGolpeForte);
+}
+
 } // namespace warlock::fe
