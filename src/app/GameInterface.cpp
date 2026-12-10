@@ -187,9 +187,11 @@ bool Game::continueGame() {
     characters_.setShader(env_.litShader());
     montariasFx_.setShader(env_.litShader());  // [montarias]
     buildWorld(s->seedMundo);  // mesmo seed = mesma cidade
+    // applySave já cria o jogador com nome, raça e facção do save. Antes o jogador era
+    // recriado de novo com referências ao antigo (já removido): raça vazia = humano sem roupa.
     applySave(world_, *s, &data_.faccoes);
-    if (Entity* p = world_.player()) spawnPlayer(p->nome, p->racaId, p->pos, p->yaw);
-    if (Entity* p = world_.player()) {  // spawnPlayer recria: devolve nível, vida e energia do save
+    setupPlayerCamera();
+    if (Entity* p = world_.player()) {  // nível, inventário, vida e energia do save
         restoreProgress(*p, s->progresso, &data_);  // [progressao]
         glossario_.fromJson(s->extra.value("glossario", Json::object()));  // [glossario]
         loadInventory(s->inventario);  // [inventario] antes da vida: o equipamento muda a vida máxima

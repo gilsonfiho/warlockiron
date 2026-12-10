@@ -2,7 +2,9 @@
 
 #include <filesystem>
 
+#include "item/Inventory.hpp"
 #include "save/SaveGame.hpp"
+#include "world/GameData.hpp"
 #include "world/World.hpp"
 
 using namespace warlock;
@@ -57,4 +59,66 @@ TEST_CASE("Caminho fora de UTF-8 (página de código do Windows) não lança exc
     // "Área" em Windows-1252: 0xC1 sozinho não é UTF-8 válido.
     CHECK_FALSE(loadJsonFile(std::string("\xC1rea_que_nao_existe/x.json"), j, &err));
     CHECK_FALSE(err.empty());
+}
+
+// Bug do Continuar: o personagem voltava como humano sem roupa. Ida e volta completa
+// para as raças com roupa e arma do kit inicial equipadas.
+TEST_CASE("Save ida e volta preserva raça, nível, roupa e arma equipadas") {
+    GameData data;
+    REQUIRE(data.loadAll(WARLOCK_TEST_ASSETS));
+    for (const char* raca : {"elfo", "anao", "orc"}) {
+        CAPTURE(raca);
+        World w(4242);
+        w.setData(&data);
+        const EntityId id = w.spawnCharacter("Teste", raca, EntityKind::Player, {30, 0, -18}, 0.7f);
+        Entity* p = w.get(id);
+        REQUIRE(p);
+        Progress prog;
+        prog.nivel = 3;
+        prog.xp = 55;
+        restoreProgress(*p, prog, &data);
+
+        Inventory inv(&data.itens);
+        inv.giveStarterKit(raca);
+        const EquipContext ctx{raca, {}, 3};
+        for (int i = 0; i < inv.capacidade(); ++i) {
+            const ItemDef* d = inv.slot(i).empty() ? nullptr : data.itens.find(inv.slot(i).id);
+            if (d && d->equipavel() && inv.equipped(d->slot).empty()) inv.equip(i, ctx);
+        }
+
+        SaveData s = captureSave(w, &data.faccoes);
+        s.inventario = inv.toJson();
+        s.extra["glossario"] = Json{{"x", 1}};
+        const std::string path =
+            (std::filesystem::temp_directory_path() / "warlock_test_save_raca.json").string();
+        std::string err;
+        REQUIRE_MESSAGE(writeSave(path, s, &err), err);
+        auto loaded = readSave(path, &err);
+        REQUIRE_MESSAGE(loaded.has_value(), err);
+        CHECK(loaded->racaId == raca);
+        CHECK(loaded->faccaoId == p->faccaoId);
+        CHECK(loaded->extra.contains("glossario"));
+
+        World w2(loaded->seedMundo);
+        w2.setData(&data);
+        applySave(w2, *loaded, nullptr);
+        const Entity* q = w2.player();
+        REQUIRE(q);
+        CHECK(q->racaId == raca);
+        CHECK(q->faccaoId == p->faccaoId);
+        CHECK(q->progresso.nivel == 3);
+        CHECK(q->progresso.xp == 55);
+        CHECK(q->pos.x == doctest::Approx(30.0f));
+        CHECK(q->altura == doctest::Approx(p->altura));
+
+        Inventory inv2(&data.itens);
+        REQUIRE_MESSAGE(inv2.fromJson(loaded->inventario, &err), err);
+        for (int k = 0; k < kEquipSlots; ++k) {
+            const auto slot = static_cast<EquipSlot>(k);
+            CHECK(inv2.equipped(slot).id == inv.equipped(slot).id);
+        }
+        CHECK(!inv2.equipped(EquipSlot::Arma).empty());
+        CHECK(inv2.outfit().empty() == inv.outfit().empty());
+        std::filesystem::remove(path);
+    }
 }
