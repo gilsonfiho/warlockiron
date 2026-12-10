@@ -587,7 +587,7 @@ void CharacterRenderer::applyKick(const ModelAsset& a, const PoseRequest& p) con
     // Curvas das fases (0..1): coxa erguida e perna esticada.
     const float sobe = smooth01(0.0f, 0.28f, u) * (1.0f - smooth01(0.72f, 1.0f, u));
     const float estica = smooth01(0.3f, 0.42f, u) * (1.0f - smooth01(0.55f, 0.7f, u));
-    const bool lateral = p.chute == 2;
+    const bool lateral = p.chute == 1 || p.chute == 2;  // chute normal e giratório: roundhouse
     const float coxaMax = (p.chute == 3 ? 80.0f : lateral ? 85.0f : 82.0f) * DEG2RAD;
     const float joelhoEngatilhado = 125.0f * DEG2RAD;  // dobra no chambre
     const float joelhoImpacto = 8.0f * DEG2RAD;        // quase reto, sem travar
@@ -650,6 +650,11 @@ void CharacterRenderer::applyKick(const ModelAsset& a, const PoseRequest& p) con
 }
 
 float CharacterRenderer::giroChute(const AnimState& s) const {
+    // Chute normal: só a virada de 90° do quadril do roundhouse, sem a volta.
+    if (s.chute == 1) {
+        const float u = s.chuteT / kChuteDur;
+        return 0.5f * PI * smooth01(0.15f, 0.4f, u) * (1.0f - smooth01(0.65f, 0.95f, u));
+    }
     if (s.chute != 2) return 0.0f;
     // Uma volta inteira no impulso e, no impacto, mais 90° de quadril virado
     // (o lado da perna de chute fica de frente para o alvo), desfeitos no retorno.
