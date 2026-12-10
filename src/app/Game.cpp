@@ -297,6 +297,7 @@ void Game::buildWorld(uint64_t seed) {
     world_.reset(seed);
     if (!cityBuilt_ || city_.seed != seed) {
         city_ = generateCity(seed, data_.cidade);
+        estacionados_ = TrafficSystem::takeParked(city_, data_.veiculos);  // [pilotar] viram veículos
         env_.setStaticLights(&city_.luzes);
         cityRenderer_.unload();
         cityRenderer_.load(assetsDir_, city_, data_.cidade, env_);
@@ -305,7 +306,8 @@ void Game::buildWorld(uint64_t seed) {
         initArcano();      // [arcano] runas, cristais e portais do seed atual
     }
     city_.applyTo(world_);
-    traffic_.build(city_, data_.cidade, data_.veiculos, seed);  // [veiculos]
+    traffic_.build(city_, data_.cidade, data_.veiculos, seed, estacionados_);  // [veiculos]
+    if (debugLineup_) traffic_.clear();  // [montarias] prints da fila sem carros na frente
     trafficFx_.reset();
     inspecting_ = false;
     inspectView_ = camera_.camera();

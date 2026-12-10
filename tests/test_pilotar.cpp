@@ -103,3 +103,32 @@ TEST_CASE("[pilotar] conducao de veiculos.json e controle do jogador no tráfego
     CHECK(t.find(id)->controle == VehicleControl::Estacionado);
     CHECK(t.find(id)->vel == doctest::Approx(0.0f));
 }
+
+TEST_CASE("[pilotar] carros estacionados da cidade viram veículos dirigíveis") {
+    const TrafficDefs& d = dadosPilotar().veiculos;
+    CityLayout c = generateCity(dadosPilotar().cidade.mundo.seed, dadosPilotar().cidade);
+    size_t carros = 0;
+    for (const Placement& p : c.instancias) carros += p.tipo == PlacementKind::Carro ? 1 : 0;
+    REQUIRE(carros > 0);
+    const std::vector<Placement> parados = TrafficSystem::takeParked(c, d);
+    CHECK(parados.size() == carros);  // todo modelo de carro estacionado tem um tipo de veículo
+    for (const Placement& p : c.instancias) CHECK(p.tipo != PlacementKind::Carro);
+    World w;
+    c.applyTo(w);
+    TrafficSystem t;
+    t.build(c, dadosPilotar().cidade, d, 5, parados);
+    const Placement& p = parados.front();
+    const Vehicle* v = t.nearest(p.pos, 0.5f);
+    REQUIRE(v);
+    CHECK(v->controle == VehicleControl::Estacionado);
+    CHECK(d.tipos()[static_cast<size_t>(v->tipo)].modelo == p.modelo);
+    // Fica parado sem jogador e anda quando ele assume.
+    const uint32_t id = v->id;
+    for (int i = 0; i < 60; ++i) t.update(1.0f / 60.0f, &w);
+    CHECK(lengthXZ(t.find(id)->pos - p.pos) < 1e-4f);
+    REQUIRE(t.takeControl(id));
+    RideControl rc;
+    rc.acelerar = 1.0f;
+    for (int i = 0; i < 60; ++i) t.drive(id, rc, 1.0f / 60.0f, w);
+    CHECK(t.find(id)->vel > 1.0f);
+}

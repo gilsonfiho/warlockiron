@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "city/CityDefs.hpp"
+#include "city/CityLayout.hpp"
 #include "core/Math.hpp"
 #include "core/Random.hpp"
 #include "data/Json.hpp"
@@ -96,7 +97,12 @@ struct Vehicle {
 // outros veículos e diante de pedestres; empurra quem encostar neles. Sem raylib.
 class TrafficSystem {
 public:
-    void build(const CityLayout& city, const CityDefs& cidade, const TrafficDefs& defs, uint64_t seed);
+    // [pilotar] estacionados: carros da cidade que viram veículos parados (dirigíveis com F).
+    void build(const CityLayout& city, const CityDefs& cidade, const TrafficDefs& defs, uint64_t seed,
+               const std::vector<Placement>& estacionados = {});
+    // [pilotar] Tira da cidade os carros estacionados (PlacementKind::Carro) cujo
+    // modelo é de algum tipo de veículo e os devolve, para build() os pôr na rua.
+    static std::vector<Placement> takeParked(CityLayout& city, const TrafficDefs& defs);
     void clear() { veiculos_.clear(); }
     void update(float dt, World* world = nullptr);
 

@@ -214,7 +214,30 @@ void TrafficSystem::place(Vehicle& v) const {
     }
 }
 
-void TrafficSystem::build(const CityLayout& city, const CityDefs& cidade, const TrafficDefs& defs, uint64_t seed) {
+namespace {
+const VehicleType* typeForModel(const TrafficDefs& defs, const std::string& modelo) {
+    for (const VehicleType& t : defs.tipos()) {
+        if (t.modelo == modelo) return &t;
+    }
+    return nullptr;
+}
+} // namespace
+
+std::vector<Placement> TrafficSystem::takeParked(CityLayout& city, const TrafficDefs& defs) {
+    std::vector<Placement> fora;
+    auto& inst = city.instancias;
+    inst.erase(std::remove_if(inst.begin(), inst.end(),
+                              [&](const Placement& p) {
+                                  if (p.tipo != PlacementKind::Carro || !typeForModel(defs, p.modelo)) return false;
+                                  fora.push_back(p);
+                                  return true;
+                              }),
+               inst.end());
+    return fora;
+}
+
+void TrafficSystem::build(const CityLayout& city, const CityDefs& cidade, const TrafficDefs& defs, uint64_t seed,
+                          const std::vector<Placement>& estacionados) {
     city_ = &city;
     defs_ = &defs;
     veiculos_.clear();
@@ -280,6 +303,25 @@ void TrafficSystem::build(const CityLayout& city, const CityDefs& cidade, const 
             v.vel = vt->velocidade * 0.5f;
             veiculos_.push_back(v);
         }
+    }
+    // [pilotar] Carros estacionados no meio-fio: parados até o jogador entrar.
+    for (const Placement& p : estacionados) {
+        const VehicleType* vt = typeForModel(defs, p.modelo);
+        if (!vt) continue;
+        Vehicle v;
+        v.id = proximoId++;
+        v.tipo = static_cast<int>(vt - defs.tipos().data());
+        v.distrito = std::max(0, p.distrito);
+        v.pos = p.pos;
+        v.yaw = p.yaw;
+        v.controle = VehicleControl::Estacionado;
+        if (const ModelDef* m = cidade.findModel(vt->modelo)) {
+            const Vec3 tam = m->tamanho();
+            v.meiaLargura = std::max(0.3f, tam.x * 0.5f);
+            v.meioComprimento = std::max(0.5f, tam.z * 0.5f);
+        }
+        v.p0 = v.p1 = v.p2 = v.pos;
+        veiculos_.push_back(v);
     }
 }
 

@@ -2,8 +2,11 @@
 
 #include <algorithm>
 #include <cfloat>
+#include <cctype>
 #include <cmath>
+#include <cstring>
 
+#include "data/Json.hpp"
 #include "raymath.h"
 #include "render/Environment.hpp"
 #include "rlgl.h"
@@ -40,6 +43,37 @@ Color rgbColor(const std::array<uint8_t, 3>& c, float a = 1.0f) {
 }
 } // namespace
 
+namespace {
+// Nomes das malhas na ordem em que a raylib 5.5 as carrega (nós com malha,
+// primitivas de cada uma): "nó|malha|material" em minúsculas.
+std::vector<std::string> glbMeshNames(const std::string& path) {
+    std::vector<std::string> out;
+    int tam = 0;
+    unsigned char* d = LoadFileData(path.c_str(), &tam);
+    if (!d) return out;
+    uint32_t len = 0;
+    if (tam > 20 && std::memcmp(d, "glTF", 4) == 0) std::memcpy(&len, d + 12, 4);
+    if (len > 0 && 20 + static_cast<int64_t>(len) <= tam) {
+        const Json j = Json::parse(d + 20, d + 20 + len, nullptr, false);
+        if (!j.is_discarded() && j.contains("nodes") && j.contains("meshes")) {
+            const Json& mats = j.value("materials", Json::array());
+            for (const Json& n : j["nodes"]) {
+                if (!n.contains("mesh")) continue;
+                const Json& m = j["meshes"][n["mesh"].get<size_t>()];
+                for (const Json& pr : m.value("primitives", Json::array())) {
+                    std::string nome = n.value("name", "") + "|" + m.value("name", "") + "|";
+                    if (pr.contains("material")) nome += mats[pr["material"].get<size_t>()].value("name", "");
+                    for (char& c : nome) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+                    out.push_back(std::move(nome));
+                }
+            }
+        }
+    }
+    UnloadFileData(d);
+    return out;
+}
+} // namespace
+
 int MountRenderer::loadAsset(const std::string& path) {
     for (size_t i = 0; i < assets_.size(); ++i) {
         if (assets_[i].path == path) return static_cast<int>(i);
@@ -53,6 +87,8 @@ int MountRenderer::loadAsset(const std::string& path) {
         return -1;
     }
     a.anims = LoadModelAnimations(path.c_str(), &a.animCount);
+    a.nomes = glbMeshNames(path);
+    if (static_cast<int>(a.nomes.size()) != a.model.meshCount) a.nomes.clear();  // ordem desconhecida
     for (int i = 0; i < a.model.materialCount; ++i) {
         a.originais.push_back(a.model.materials[i].shader);
         a.model.materials[i].maps[MATERIAL_MAP_DIFFUSE].color.a = 255;
@@ -106,6 +142,18 @@ void MountRenderer::load(const std::string& assetsDir, const MountDatabase& db) 
             if (v.voar < 0) v.voar = v.correr;
             if (v.voarRapido < 0) v.voarRapido = v.voar;
             measure(v);
+            // [montarias] implantes: a primeira peça cujo trecho aparece no nome vale
+            v.peca.assign(static_cast<size_t>(a.model.meshCount), -1);
+            for (size_t mi = 0; mi < a.nomes.size(); ++mi) {
+                for (size_t pi = 0; pi < m.pecas.size(); ++pi) {
+                    std::string trecho = m.pecas[pi].malha;
+                    for (char& c : trecho) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+                    if (!trecho.empty() && a.nomes[mi].find(trecho) != std::string::npos) {
+                        v.peca[mi] = static_cast<int>(pi);
+                        break;
+                    }
+                }
+            }
         } else {
             TraceLog(LOG_WARNING, "MONTARIA: modelo '%s' não encontrado (%s)", m.modelo.c_str(), m.id.c_str());
         }
@@ -293,7 +341,8 @@ void MountRenderer::update(const Entity& e, float dt) {
     s.bater += dt * bater;
 }
 
-void MountRenderer::drawVisual(const Visual& v, const Anim& s, Vector3 pos, float yaw, bool noAr, float velocidade) const {
+void MountRenderer::drawVisual(const Visual& v, const Anim& s, Vector3 pos, float yaw, bool noAr, float velocidade,
+                               Environment* env) const {
     (void)velocidade;
     const Asset& a = assets_[static_cast<size_t>(v.asset)];
     pose(a, s.clip, s.t, s.anterior, s.tAnterior, s.mistura);
@@ -305,8 +354,24 @@ void MountRenderer::drawVisual(const Visual& v, const Anim& s, Vector3 pos, floa
         Material& mat = a.model.materials[mi];
         mat.shader = temShader_ ? shader_ : a.originais[static_cast<size_t>(mi)];
         const Color original = mat.maps[MATERIAL_MAP_DIFFUSE].color;
-        mat.maps[MATERIAL_MAP_DIFFUSE].color = ColorTint(original, tinta);
+        const int pi = i < static_cast<int>(v.peca.size()) ? v.peca[static_cast<size_t>(i)] : -1;
+        const MountPart* pc = pi >= 0 ? &v.def->pecas[static_cast<size_t>(pi)] : nullptr;
+        if (pc && pc->temCor) {
+            // cor própria da peça (cromo, carbono, neon): ignora a textura de pintura
+            const Color c = rgbColor(pc->cor);
+            mat.maps[MATERIAL_MAP_DIFFUSE].color = ColorTint(Color{255, 255, 255, 255}, c);
+        } else {
+            mat.maps[MATERIAL_MAP_DIFFUSE].color = ColorTint(original, tinta);
+        }
+        const Texture2D tex = mat.maps[MATERIAL_MAP_DIFFUSE].texture;
+        if (pc && pc->temCor && tex.id > 0) {
+            // textura branca 1x1 da raylib: a cor da peça vale sozinha
+            mat.maps[MATERIAL_MAP_DIFFUSE].texture = Texture2D{rlGetTextureIdDefault(), 1, 1, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
+        }
+        if (env && pc) env->setEmissive(pc->emissivo);
         DrawMesh(a.model.meshes[i], mat, T);
+        if (env && pc) env->setEmissive(0.0f);
+        mat.maps[MATERIAL_MAP_DIFFUSE].texture = tex;
         mat.maps[MATERIAL_MAP_DIFFUSE].color = original;
     }
     if (v.def->asas) drawWings(v, s, pos, yaw, noAr);
@@ -321,7 +386,7 @@ void MountRenderer::draw(const Entity& e, Environment* env) const {
     if (auto st = estados_.find(e.id); st != estados_.end()) s = st->second;
     if (s.clip < 0) s.clip = v.parado >= 0 ? v.parado : v.andar;
     const Vector3 pos{e.pos.x, e.pos.y, e.pos.z};
-    drawVisual(v, s, pos, e.yaw, e.montaria.voando, e.velocidadeAtual);
+    drawVisual(v, s, pos, e.yaw, e.montaria.voando, e.velocidadeAtual, env);
     // brilho (neon ou runas) sob a montaria e luz dinâmica
     const auto& b = v.def->brilho;
     if (b[0] + b[1] + b[2] > 0) {
@@ -338,14 +403,14 @@ void MountRenderer::draw(const Entity& e, Environment* env) const {
     }
 }
 
-void MountRenderer::drawStatic(const std::string& id, Vector3 pos, float yaw, float tempo) const {
+void MountRenderer::drawStatic(const std::string& id, Vector3 pos, float yaw, float tempo, Environment* env) const {
     auto it = visuais_.find(id);
     if (it == visuais_.end() || it->second.asset < 0) return;
     const Visual& v = it->second;
     Anim s;
     s.clip = v.parado >= 0 ? v.parado : v.andar;
     s.t = v.parado >= 0 ? tempo : 0.0f;
-    drawVisual(v, s, pos, yaw, false, 0.0f);
+    drawVisual(v, s, pos, yaw, false, 0.0f, env);
 }
 
 Vector3 MountRenderer::seatPosition(const Entity& e) const {
