@@ -15,6 +15,9 @@ struct GameSettings {
 
     int versao = 1;
     float volume = 0.8f;        // volume geral, 0..1
+    float volumeMusica = 0.7f;   // [audio] categorias, 0..1 (multiplicam o geral)
+    float volumeAmbiente = 0.8f;
+    float volumeEfeitos = 0.9f;
     float sensibilidade = 1.0f; // multiplicador da sensibilidade do mouse
     bool telaCheia = false;
     bool mostrarFps = false;

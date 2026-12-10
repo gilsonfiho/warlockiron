@@ -53,6 +53,9 @@
 #include "item/Inventory.hpp"
 #include "ui/InventoryScreen.hpp"
 // [inventario] fim
+// [audio]
+#include "audio/AudioSystem.hpp"
+// [audio] fim
 
 namespace warlock {
 
@@ -83,6 +86,12 @@ private:
     void buildWorld(uint64_t seed);  // gera a cidade (se o seed mudou) e repõe NPCs
     void drawCityScene();
     const Camera3D& activeCamera() const;
+    // [audio] GameAudio.cpp
+    void initAudio();
+    void applyAudioVolumes();
+    void updateAudio(float dt);
+    void audioSwing(EntityId atacante);
+    void audioCombatEvent(const CombatEvent& ev);
 
     // [interface] telas, HUD, opções e save (GameInterface.cpp)
     void initInterface();
@@ -241,6 +250,14 @@ private:
     std::string debugScreen_;    // WARLOCK_DEBUG_SCREEN: menu, criacao, jogo, pausa, opcoes
     bool debugScreenDone_ = false;
     // [interface] fim
+    // [audio]
+    fe::AudioSystem audio_;
+    float passoDist_ = 0.9f;   // metros desde o último passo
+    float tempoNoAr_ = 0.0f;
+    bool conversaSom_ = false;
+    std::string armaSom_;      // arma do jogador no último quadro (som de equipar)
+    bool armaSomValida_ = false;
+    // [audio] fim
 };
 
 } // namespace warlock

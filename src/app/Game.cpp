@@ -41,10 +41,12 @@ Game::Game() {
     readDebugEnv();   // [jogabilidade]
     loadContent();    // [jogabilidade] [cidade] [npcs]
     initInterface();  // [interface] abre no menu principal (ou na tela de depuração)
+    initAudio();      // [audio]
 }
 
 Game::~Game() {
     // Recursos de GPU antes de fechar a janela.
+    audio_.unload();         // [audio]
     shutdownInterface();     // [interface]
     characters_.unload();    // [jogabilidade]
     arcano_.unload();        // [arcano]
@@ -143,6 +145,7 @@ void Game::update(float dt) {
         env_.update(dt, activeCamera());  // [cidade] chuva em volta da câmera
         updateArcano(dt);                 // [arcano]
     }
+    updateAudio(std::min(dt, 0.1f));  // [audio] trilha, ambiente, passos
     debugScreenshot();
 }
 
@@ -155,6 +158,7 @@ void Game::fixedUpdate(float dt) {
         if (const Entity* p = world_.player()) {
             const float mira = camera_.yaw();
             combat_.attack(world_, p->id, &mira, &golpeou, golpeEntrada_);
+            if (golpeou) audioSwing(p->id);  // [audio]
         }
         golpeBuffer_ -= dt;
         if (golpeou || golpeBuffer_ <= 0.0f) golpePedido_ = false;  // [golpes] buffer de entrada
@@ -304,7 +308,10 @@ void Game::initNpcs() {
 void Game::updateNpcs(float dt) {
     if (conversa_.active()) {
         const int escolha = dialogueUi_.update(conversa_.session(), uiFont_, dt);
-        if (escolha >= 0) conversa_.choose(static_cast<size_t>(escolha), npcs_);
+        if (escolha >= 0) {
+            audio_.play("dialogo_opcao");  // [audio]
+            conversa_.choose(static_cast<size_t>(escolha), npcs_);
+        }
         if (!conversa_.active()) camera_.setEnabled(true);
         return;
     }
@@ -370,6 +377,7 @@ void Game::debugNpcs() {
 void Game::handleCombatEvents() {
     for (const CombatEvent& ev : combat_.takeEvents()) {
         combatFx_.push(ev, world_);
+        audioCombatEvent(ev);       // [audio]
         mobs_.onDeath(world_, ev);  // [mobs] XP e saque
         if (ev.tipo == CombatEventType::Renascer && ev.alvo == world_.playerId()) {
             if (const Entity* p = world_.player()) {
@@ -461,6 +469,7 @@ void Game::updateMobs(float dt) {
             itens.push_back(linha);
         }
         combatFx_.pushReward(r.pos, r.nome, r.xp, itens);
+        if (!itens.empty()) audio_.play("saque");  // [audio]
     }
 }
 // [mobs] fim
