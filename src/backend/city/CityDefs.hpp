@@ -1,0 +1,134 @@
+#pragma once
+
+#include <cstdint>
+#include <map>
+#include <string>
+#include <vector>
+
+#include "core/Math.hpp"
+#include "data/Json.hpp"
+
+namespace warlock {
+
+// Cor RGB de 8 bits (lida de "#rrggbb" nos JSON).
+struct Rgb {
+    uint8_t r = 255;
+    uint8_t g = 255;
+    uint8_t b = 255;
+    bool operator==(const Rgb& o) const { return r == o.r && g == o.g && b == o.b; }
+};
+
+// Aceita "#rrggbb" ou "rrggbb". Devolve false se o texto for inválido.
+bool parseHexColor(const std::string& text, Rgb& out);
+
+// Um modelo do catálogo (assets/data/modelos_cidade.json).
+struct ModelDef {
+    std::string id;
+    std::string arquivo;      // relativo a assets/models
+    std::string categoria;    // predio, carro, poste, prop, industrial, arvore, planta, pedra
+    float escala = 1.0f;      // unidades do arquivo -> metros
+    Vec3 min;                 // caixa do .glb em unidades do arquivo
+    Vec3 max;
+    bool colisao = true;
+    bool temCaixaColisao = false;
+    Vec3 colisaoMin;          // caixa de colisão própria (unidades do arquivo)
+    Vec3 colisaoMax;
+    float frenteYaw = 0.0f;   // radianos: gira o modelo para a fachada olhar para +Z
+    std::vector<Vec3> luzes;  // pontos de luz (unidades do arquivo)
+
+    Vec3 tamanho(float escalaExtra = 1.0f) const { return (max - min) * (escala * escalaExtra); }
+};
+
+struct WeightedId {
+    std::string id;
+    float peso = 1.0f;
+};
+
+struct SignDefs {
+    float chance = 0.8f;
+    int maxPorPredio = 1;
+    float alturaMin = 3.0f;
+    float alturaMax = 10.0f;
+    std::vector<std::string> textos;
+};
+
+enum class LotStyle { Pequenos, Medios, Parque };
+
+// Distrito: identidade visual e regras de geração. Todo o texto vem do JSON.
+struct District {
+    std::string id;
+    std::string nome;
+    std::string descricao;
+    std::vector<Rgb> neon;
+    Rgb luzRua{255, 200, 150};
+    Rgb vegetacao{255, 255, 255};
+    std::string texQuarteirao = "square_concrete_pavers";
+    std::string texCalcada = "square_concrete_pavers";
+    LotStyle lotes = LotStyle::Pequenos;
+    float densidade = 0.9f;
+    float alturaMin = 6.0f;
+    float alturaMax = 40.0f;
+    std::vector<WeightedId> predios;
+    std::string poste;
+    float espacoPostes = 16.0f;
+    bool semaforos = false;
+    bool faixasPedestre = false;
+    std::vector<WeightedId> propsCalcada;
+    float densidadePropsCalcada = 0.5f;
+    std::vector<WeightedId> propsLote;
+    float densidadePropsLote = 0.5f;
+    std::vector<WeightedId> arvores;
+    std::vector<WeightedId> carros;
+    float chanceCarro = 0.3f;
+    SignDefs letreiros;
+};
+
+// Ambiente visual (lido pelo frontend, mas é dado puro).
+struct AmbienceDefs {
+    Rgb ceuTopo{4, 3, 13};
+    Rgb ceuHorizonte{27, 22, 56};
+    Rgb nevoa{26, 23, 51};
+    float densidadeNevoa = 0.0115f;
+    Rgb luzAmbiente{58, 74, 122};
+    float intensidadeAmbiente = 0.55f;
+    Rgb luzLua{143, 168, 255};
+    float intensidadeLua = 0.25f;
+    float chuva = 1.0f;
+    float molhado = 0.8f;
+};
+
+// Parâmetros da grade da cidade (assets/data/mundo.json).
+struct CityConfig {
+    uint64_t seed = 1337;
+    int quarteiroesX = 7;
+    int quarteiroesZ = 7;
+    float tamanhoQuarteirao = 48.0f;  // distância entre eixos de rua
+    float larguraRua = 12.0f;
+    float larguraCalcada = 4.0f;
+    float alturaCalcada = 0.15f;
+    float faixaEstacionamento = 2.5f;
+    std::vector<std::string> regioes{"zona_industrial", "centro_neon", "bosque_sintetico"};
+    std::vector<float> fracoes{0.3f, 0.4f, 0.3f};
+    float chanceBordaIrregular = 0.35f;
+    bool anelHorizonte = true;
+    AmbienceDefs ambiente;
+};
+
+// Tudo o que a cidade precisa dos JSON.
+struct CityDefs {
+    std::vector<District> distritos;
+    std::map<std::string, ModelDef> modelos;
+    CityConfig mundo;
+
+    const District* findDistrict(const std::string& id) const;
+    const ModelDef* findModel(const std::string& id) const;
+
+    bool loadDistricts(const std::string& path, std::string* err = nullptr);
+    bool loadModels(const std::string& path, std::string* err = nullptr);
+    bool loadWorld(const std::string& path, std::string* err = nullptr);
+    bool loadDistrictsJson(const Json& root, std::string* err = nullptr);
+    bool loadModelsJson(const Json& root, std::string* err = nullptr);
+    bool loadWorldJson(const Json& root, std::string* err = nullptr);
+};
+
+} // namespace warlock

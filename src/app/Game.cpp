@@ -1,14 +1,16 @@
 #include "Game.hpp"
 
 #include <cmath>
+#include <cstdio>
 #include <cstdlib>
 #include <string>
 #include <vector>
 
 #include "Assets.hpp"
 #include "Convert.hpp"
-#include "rlgl.h"
+#include "city/CityGenerator.hpp"
 #include "core/Version.hpp"
+#include "rlgl.h"
 
 #ifndef WARLOCK_SOURCE_ASSETS
 #define WARLOCK_SOURCE_ASSETS ""
@@ -20,38 +22,6 @@ constexpr int kWindowWidth = 1600;
 constexpr int kWindowHeight = 900;
 constexpr double kFixedStep = 1.0 / 60.0;
 
-// [npcs] TEMP: áreas por distrito na cena de teste até o merge com a cidade
-// (lá o ponto vem de CityLayout::randomWalkablePoint).
-struct AreaTeste {
-    const char* id;
-    Vec3 centro;
-    float meia;
-};
-constexpr AreaTeste kAreas[] = {
-    {"centro_neon", {0.0f, 0.0f, 8.0f}, 9.0f},
-    {"zona_industrial", {14.0f, 0.0f, -6.0f}, 8.0f},
-    {"bosque_sintetico", {-10.0f, 0.0f, -4.0f}, 8.0f},
-};
-
-// Ponto livre (longe dos colliders da cena de teste) dentro da área do distrito.
-Vec3 pontoTeste(const World& world, const std::string& distrito, Random& rng) {
-    const AreaTeste* area = &kAreas[0];
-    for (const auto& a : kAreas) {
-        if (distrito == a.id) area = &a;
-    }
-    Vec3 p = area->centro;
-    for (int tentativa = 0; tentativa < 40; ++tentativa) {
-        p = area->centro + Vec3{rng.range(-area->meia, area->meia), 0.0f, rng.range(-area->meia, area->meia)};
-        bool livre = true;
-        for (const AABB& c : world.colliders()) {
-            const AABB folga{c.min - Vec3{1.5f, 0.0f, 1.5f}, c.max + Vec3{1.5f, 0.0f, 1.5f}};
-            if (folga.containsXZ(p)) livre = false;
-        }
-        if (livre) break;
-    }
-    return p;
-}
-// [npcs] fim
 } // namespace
 
 Game::Game() {
@@ -70,9 +40,10 @@ Game::Game() {
 }
 
 Game::~Game() {
-    // [jogabilidade] recursos de GPU antes de fechar a janela
-    characters_.unload();
-    testScene_.unload();
+    // Recursos de GPU antes de fechar a janela.
+    characters_.unload();    // [jogabilidade]
+    cityRenderer_.unload();  // [cidade]
+    env_.unload();           // [cidade]
     if (ownsFont_) UnloadFont(uiFont_);
     CloseWindow();
 }
@@ -106,10 +77,21 @@ void Game::update(float dt) {
     debugNpcs();
     updateNpcs(dt);  // diálogo e tecla E (antes do input: pode travar o jogador)
 
+    // [cidade] depuração: F2 mostra colisões, F3 alterna a câmera de inspeção
+    if (IsKeyPressed(KEY_F2)) showColliders_ = !showColliders_;
+    if (IsKeyPressed(KEY_F3)) {
+        inspecting_ = !inspecting_;
+        inspectView_ = camera_.camera();
+        inspectCam_.reset(inspectView_.target, 95.0f);
+        camera_.setCursorLocked(!inspecting_);
+        camera_.setEnabled(!inspecting_);
+    }
+    if (inspecting_) inspectCam_.update(dt, inspectView_);
+
     // [jogabilidade] input -> MoveInput (antes do passo fixo), câmera e animação
     if (IsKeyPressed(KEY_F1)) cyclePlayerRace();
     if (Entity* p = world_.player()) {
-        MoveInput in = playerInput_.poll(camera_.yaw());
+        MoveInput in = inspecting_ ? MoveInput{} : playerInput_.poll(camera_.yaw());
         if (conversa_.active()) in = MoveInput{};  // [npcs] parado durante o diálogo
         if (debugWalk_) {
             in.direcao = directionFromYaw(camera_.yaw());
@@ -123,6 +105,8 @@ void Game::update(float dt) {
     for (const Entity& e : world_.entities()) {
         if (dentroDoRaio(e)) characters_.update(e, dt);  // [npcs] culling por distância
     }
+
+    env_.update(dt, activeCamera());  // [cidade] chuva em volta da câmera
 
     if (!debugShot_.empty() && elapsed_ > debugShotTime_) {
         // TakeScreenshot da raylib 5.5 erra o tamanho com escala de DPI no Windows.
@@ -147,13 +131,13 @@ void Game::startGameplay() {
     std::vector<std::string> erros;
     data_.loadAll(assetsDir_, &erros);
     for (const auto& e : erros) TraceLog(LOG_WARNING, "%s", e.c_str());
-    world_.reset(1337);
     world_.setData(&data_);
     characters_.load(assetsDir_, data_.racas);
 
+    loadCity();  // [cidade] reseta o mundo, registra colliders e limites
+
     const char* raca = std::getenv("WARLOCK_DEBUG_RACE");
-    world_.spawnCharacter("Viajante", raca ? raca : "humano", EntityKind::Player, Vec3{0, 0, 0});
-    buildTestScene();
+    world_.spawnCharacter("Viajante", raca ? raca : "humano", EntityKind::Player, city_.spawnPoint());
 
     if (const char* shot = std::getenv("WARLOCK_DEBUG_SHOT")) debugShot_ = shot;
     if (const char* t = std::getenv("WARLOCK_DEBUG_SHOT_TIME")) debugShotTime_ = static_cast<float>(std::atof(t));
@@ -169,19 +153,15 @@ void Game::startGameplay() {
         camera_.settings().distanciaInicial = static_cast<float>(std::atof(dist));
         camera_.resetZoom();
     }
-}
-
-// TEMPORÁRIO: cena de teste isolada até a cidade (feature/ambiente-cidade) chegar.
-void Game::buildTestScene() {
-    testScene_.build(assetsDir_, world_);
-    characters_.setShader(testScene_.shader());
-    // Fila com todas as raças, de frente para o jogador, para comparar modelos.
-    const auto& racas = data_.racas.all();
-    const float passo = 2.4f;
-    const float x0 = -passo * static_cast<float>(racas.size() - 1) * 0.5f;
-    for (size_t i = 0; i < racas.size(); ++i) {
-        world_.spawnCharacter(racas[i].nome, racas[i].id, EntityKind::Npc,
-                              Vec3{x0 + passo * static_cast<float>(i), 0.0f, 6.0f}, kPi);
+    // [cidade] WARLOCK_CAM="px,py,pz,tx,ty,tz" fixa uma câmera de inspeção (prints).
+    if (const char* cam = std::getenv("WARLOCK_CAM")) {
+        float v[6] = {};
+        if (std::sscanf(cam, "%f,%f,%f,%f,%f,%f", &v[0], &v[1], &v[2], &v[3], &v[4], &v[5]) == 6) {
+            inspecting_ = true;
+            inspectView_.fovy = 60.0f;
+            inspectView_.projection = CAMERA_PERSPECTIVE;
+            inspectCam_.fix(inspectView_, {v[0], v[1], v[2]}, {v[3], v[4], v[5]});
+        }
     }
 }
 
@@ -211,26 +191,72 @@ void Game::drawGameplayHud() const {
     DrawRectangle(16, 74, 220, 8, Color{30, 30, 50, 200});
     DrawRectangle(16, 74, static_cast<int>(220 * frac), 8, Color{255, 60, 200, 230});
     const char* ajuda = "WASD mover | Shift correr | Espaço pular | Mouse câmera | Roda zoom | "
-                        "Alt solta o cursor | F1 troca raça (teste)";
+                        "Alt solta o cursor | F1 troca raça (teste) | F3 câmera livre";
     fe::drawText(uiFont_, ajuda, 16, static_cast<float>(GetScreenHeight()) - 36, 20,
                  Color{200, 200, 220, 200});
 }
 
 void Game::draw() {
     BeginDrawing();
-    // [jogabilidade] cena 3D em terceira pessoa
-    ClearBackground(testScene_.skyColor());
-    BeginMode3D(camera_.camera());
-    testScene_.draw();
+    drawCityScene();     // [cidade] céu, cidade, personagens, chuva
+    if (!conversa_.active()) {
+        drawGameplayHud();   // [jogabilidade]
+        drawDistrictHud();   // [cidade]
+    }
+    drawNpcUi();         // [npcs]
+    DrawFPS(12, 12);
+    EndDrawing();
+}
+
+// [cidade] ------------------------------------------------------------------
+void Game::loadCity() {
+    const uint64_t seed = data_.cidade.mundo.seed;
+    world_.reset(seed);
+    city_ = generateCity(seed, data_.cidade);
+    city_.applyTo(world_);
+
+    env_.load(data_.cidade.mundo.ambiente);
+    env_.setStaticLights(&city_.luzes);
+    cityRenderer_.load(assetsDir_, city_, data_.cidade, env_);
+    characters_.setShader(env_.litShader());
+    rlSetClipPlanes(0.1, 2000.0);
+
+    inspectView_ = camera_.camera();
+    const Vec3 c = city_.spawnPoint();
+    inspectCam_.reset({c.x, 0.0f, c.z}, 95.0f);
+}
+
+const Camera3D& Game::activeCamera() const {
+    return inspecting_ ? inspectView_ : camera_.camera();
+}
+
+void Game::drawCityScene() {
+    const Camera3D& cam = activeCamera();
+    env_.drawSky(cam);
+    BeginMode3D(cam);
+    env_.beginFrame(cam, elapsed_);
+    cityRenderer_.draw(cam, env_, elapsed_);
+    env_.setEmissive(0.0f);
     for (const Entity& e : world_.entities()) {
         if (dentroDoRaio(e)) characters_.draw(e);  // [npcs] culling por distância
     }
+    if (showColliders_) cityRenderer_.drawColliders(cam);
+    env_.drawRain(cam);
     EndMode3D();
-    if (!conversa_.active()) drawGameplayHud();
-    drawNpcUi();  // [npcs]
+}
 
-    DrawFPS(12, 12);
-    EndDrawing();
+void Game::drawDistrictHud() const {
+    // Temporário: nome do distrito sob a câmera (canto superior direito).
+    const District* d = city_.districtAt(fe::fromRl(activeCamera().position));
+    if (!d) return;
+    const Color neon = d->neon.empty() ? Color{0, 230, 255, 255}
+                                       : Color{d->neon[0].r, d->neon[0].g, d->neon[0].b, 255};
+    const Vector2 ts = fe::measureText(uiFont_, d->nome.c_str(), 30);
+    const float x = static_cast<float>(GetScreenWidth()) - ts.x - 28.0f;
+    const float y = 14.0f;
+    DrawRectangleRounded({x - 10, y - 4, ts.x + 22, ts.y + 8}, 0.3f, 6, Color{8, 6, 20, 170});
+    DrawRectangle(static_cast<int>(x - 10), static_cast<int>(y - 4), 4, static_cast<int>(ts.y + 8), neon);
+    fe::drawText(uiFont_, d->nome.c_str(), x, y, 30, neon);
 }
 
 // ---------------------------------------------------------------------------
@@ -242,10 +268,9 @@ void Game::initNpcs() {
     std::string err;
     if (!npcDb_.loadFromFile(data_.dataPath("npcs.json"), &err)) erros.push_back(err);
     dialogos_.loadDirectory(data_.dataPath("dialogos"), &erros);
-    // Na integração com a cidade: [&](auto& d, Random& r) { return city.randomWalkablePoint(d, r); }
     Random rng(world_.seed() ^ 0x4E5043u);
     NpcSpawner::spawnAll(npcDb_, world_, npcs_,
-                         [this](const std::string& d, Random& r) { return pontoTeste(world_, d, r); },
+                         [this](const std::string& d, Random& r) { return city_.randomWalkablePoint(d, r); },
                          rng, &erros);
     for (const auto& e : erros) TraceLog(LOG_WARNING, "[npcs] %s", e.c_str());
 }

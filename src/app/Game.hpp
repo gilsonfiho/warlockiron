@@ -9,10 +9,14 @@
 #include "camera/ThirdPersonCamera.hpp"
 #include "character/CharacterRenderer.hpp"
 #include "input/PlayerInput.hpp"
-#include "scene/TestScene.hpp"
 #include "world/GameData.hpp"
 #include "world/World.hpp"
 
+// [cidade]
+#include "city/CityLayout.hpp"
+#include "city/CityRenderer.hpp"
+#include "city/InspectCamera.hpp"
+#include "render/Environment.hpp"
 // [npcs]
 #include "dialogue/Dialogue.hpp"
 #include "npc/DialogueUI.hpp"
@@ -43,10 +47,14 @@ private:
 
     // [jogabilidade]
     void startGameplay();
-    void buildTestScene();  // TEMPORÁRIO: remover quando a cidade chegar
     void cyclePlayerRace();  // TEMPORÁRIO: tecla F1
     void drawGameplayHud() const;
 
+    // [cidade]
+    void loadCity();
+    void drawCityScene();
+    void drawDistrictHud() const;
+    const Camera3D& activeCamera() const;
     // [npcs]
     void initNpcs();
     void updateNpcs(float dt);
@@ -68,12 +76,19 @@ private:
     fe::CharacterRenderer characters_;
     fe::ThirdPersonCamera camera_;
     fe::PlayerInput playerInput_;
-    fe::TestScene testScene_;  // TEMPORÁRIO
     std::string debugShot_;    // WARLOCK_DEBUG_SHOT: salva um print e fecha
     float debugShotTime_ = 4.0f;  // WARLOCK_DEBUG_SHOT_TIME (s)
     bool debugWalk_ = false;   // WARLOCK_DEBUG_WALK: anda sozinho (para prints)
     bool debugJump_ = false;
 
+    // [cidade]
+    CityLayout city_;
+    fe::Environment env_;
+    fe::CityRenderer cityRenderer_;
+    fe::InspectCamera inspectCam_;  // depuração: F3 (voo livre) ou WARLOCK_CAM
+    Camera3D inspectView_{};
+    bool inspecting_ = false;
+    bool showColliders_ = false;
     // [npcs]
     NpcDatabase npcDb_;
     DialogueRegistry dialogos_;
