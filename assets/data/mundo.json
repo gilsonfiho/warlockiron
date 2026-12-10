@@ -1,0 +1,28 @@
+{
+  "seed": 20261209,
+  "cidade": {
+    "quarteiroes_x": 7,
+    "quarteiroes_z": 7,
+    "tamanho_quarteirao": 48.0,
+    "largura_rua": 12.0,
+    "largura_calcada": 4.0,
+    "altura_calcada": 0.15,
+    "faixa_estacionamento": 2.5,
+    "regioes_oeste_para_leste": ["zona_industrial", "centro_neon", "bosque_sintetico"],
+    "fracoes_regioes": [0.3, 0.4, 0.3],
+    "chance_borda_irregular": 0.35,
+    "anel_horizonte": true
+  },
+  "ambiente": {
+    "ceu_topo": "#04030d",
+    "ceu_horizonte": "#1b1638",
+    "nevoa": "#1a1733",
+    "densidade_nevoa": 0.0115,
+    "luz_ambiente": "#3a4a7a",
+    "intensidade_ambiente": 0.55,
+    "luz_lua": "#8fa8ff",
+    "intensidade_lua": 0.25,
+    "chuva": 1.0,
+    "molhado": 0.8
+  }
+}

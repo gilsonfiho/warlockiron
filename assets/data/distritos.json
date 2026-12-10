@@ -1,0 +1,191 @@
+{
+  "_comentario": "Distritos da cidade. Tudo aqui é editável: nomes, cores neon (hex), modelos (ids de modelos_cidade.json), pesos, densidades e os textos dos letreiros.",
+  "distritos": [
+    {
+      "id": "centro_neon",
+      "nome": "Centro Neon",
+      "descricao": "Arranha-céus, comércio vinte e quatro horas e letreiros que nunca apagam. Todas as raças se cruzam nas calçadas molhadas.",
+      "paleta": {
+        "neon": ["#ff2bd6", "#00e5ff", "#ffd23f", "#a14bff", "#ff4d6d", "#3dff8b"],
+        "luz_rua": "#ffc49a",
+        "vegetacao": "#ffffff"
+      },
+      "chao": { "quarteirao": "square_concrete_pavers", "calcada": "square_concrete_pavers" },
+      "lotes": "pequenos",
+      "densidade": 0.95,
+      "altura": [8.0, 40.0],
+      "predios": [
+        { "modelo": "bld_skyscraper_a", "peso": 1.0 },
+        { "modelo": "bld_skyscraper_b", "peso": 1.4 },
+        { "modelo": "bld_skyscraper_c", "peso": 1.2 },
+        { "modelo": "bld_skyscraper_e", "peso": 1.2 },
+        { "modelo": "bld_commercial_h", "peso": 0.6 },
+        { "modelo": "bld_commercial_k", "peso": 0.6 },
+        { "modelo": "bld_downtown_large", "peso": 1.2 },
+        { "modelo": "bld_downtown_medium", "peso": 1.2 },
+        { "modelo": "bld_downtown_small", "peso": 1.0 }
+      ],
+      "poste": "prop_streetlight_double",
+      "espaco_postes": 16.0,
+      "semaforos": true,
+      "faixas_pedestre": true,
+      "props_calcada": [
+        { "modelo": "prop_bench", "peso": 1.0 },
+        { "modelo": "prop_fire_hydrant", "peso": 0.6 },
+        { "modelo": "prop_trash_bag", "peso": 0.8 },
+        { "modelo": "prop_bollard", "peso": 0.8 },
+        { "modelo": "prop_terminal", "peso": 0.5 },
+        { "modelo": "prop_dumpster", "peso": 0.3 }
+      ],
+      "densidade_props_calcada": 0.55,
+      "props_lote": [
+        { "modelo": "prop_ac_unit", "peso": 1.0 },
+        { "modelo": "prop_dumpster", "peso": 0.6 }
+      ],
+      "densidade_props_lote": 0.3,
+      "carros": [
+        { "modelo": "car_taxi", "peso": 1.5 },
+        { "modelo": "car_sedan", "peso": 1.0 },
+        { "modelo": "car_future", "peso": 1.2 },
+        { "modelo": "car_police", "peso": 0.4 },
+        { "modelo": "car_van", "peso": 0.5 }
+      ],
+      "chance_carro": 0.35,
+      "letreiros": {
+        "chance": 0.9,
+        "max_por_predio": 2,
+        "altura": [3.2, 14.0],
+        "textos": [
+          "Bar Ciberdrinque", "Noodles da Lua", "Hotel Órbita", "Clínica Implante Já",
+          "Karaokê Neon", "Café Pixel", "Loja de Runas", "Pastelaria Quântica",
+          "Cassino Arcano", "Boate Vértice", "Farmácia 24h", "Sushi Sintético",
+          "Banco Ferro & Cia", "Lan House Matrix", "Tatuagem Holo", "Ramen do Dragão",
+          "Bar do Elfo Bêbado", "Óculos Realidade+", "Feira Noturna", "Pensão Pixelada",
+          "Açaí Elétrico", "Cinema Nebulosa", "Joias Encantadas", "Chopp Gelado"
+        ]
+      }
+    },
+    {
+      "id": "zona_industrial",
+      "nome": "Zona Industrial",
+      "descricao": "Fábricas, docas e oficinas onde robôs e anões consertam o que a cidade quebra. Cheiro de óleo e faíscas de solda.",
+      "paleta": {
+        "neon": ["#ff8c1a", "#ffd23f", "#ff3b30", "#3dff8b"],
+        "luz_rua": "#ff9a3c",
+        "vegetacao": "#c8c0a0"
+      },
+      "chao": { "quarteirao": "concrete_panels", "calcada": "square_concrete_pavers" },
+      "lotes": "medios",
+      "densidade": 0.9,
+      "altura": [6.0, 20.0],
+      "predios": [
+        { "modelo": "bld_industrial_a", "peso": 1.4 },
+        { "modelo": "bld_industrial_f", "peso": 1.4 },
+        { "modelo": "bld_scifi_cargodepot", "peso": 1.0 },
+        { "modelo": "bld_scifi_module_a", "peso": 0.8 },
+        { "modelo": "bld_scifi_structure_tall", "peso": 0.6 }
+      ],
+      "poste": "prop_streetlight_curved",
+      "espaco_postes": 18.0,
+      "semaforos": false,
+      "faixas_pedestre": false,
+      "props_calcada": [
+        { "modelo": "prop_barrel", "peso": 1.0 },
+        { "modelo": "prop_cone", "peso": 0.8 },
+        { "modelo": "prop_barrier", "peso": 0.6 },
+        { "modelo": "prop_barrier_light", "peso": 0.5 },
+        { "modelo": "prop_dumpster", "peso": 0.5 },
+        { "modelo": "prop_trash_bag", "peso": 0.5 }
+      ],
+      "densidade_props_calcada": 0.45,
+      "props_lote": [
+        { "modelo": "prop_container_a", "peso": 1.4 },
+        { "modelo": "prop_container_b", "peso": 1.4 },
+        { "modelo": "prop_tank_large", "peso": 1.0 },
+        { "modelo": "prop_chimney_large", "peso": 0.6 },
+        { "modelo": "prop_water_tower", "peso": 0.5 },
+        { "modelo": "prop_pipes_column", "peso": 0.8 },
+        { "modelo": "prop_crate_large", "peso": 0.8 },
+        { "modelo": "prop_scifi_cargo_stack", "peso": 0.8 },
+        { "modelo": "prop_satellite_dish", "peso": 0.4 },
+        { "modelo": "prop_locker", "peso": 0.4 },
+        { "modelo": "prop_barrel", "peso": 0.8 }
+      ],
+      "densidade_props_lote": 0.85,
+      "carros": [
+        { "modelo": "car_truck", "peso": 1.5 },
+        { "modelo": "car_van", "peso": 1.2 },
+        { "modelo": "car_sedan", "peso": 0.4 }
+      ],
+      "chance_carro": 0.3,
+      "letreiros": {
+        "chance": 0.55,
+        "max_por_predio": 1,
+        "altura": [3.5, 9.0],
+        "textos": [
+          "Oficina Engrenagem", "Fundição Martelo", "Peças Usadas", "Sucata & Cia",
+          "Doca 7", "Reparo de Androides", "Bar da Graxa", "Turno da Noite",
+          "Forja dos Anões", "Armazém 42", "Óleo Fino", "Solda Rápida"
+        ]
+      }
+    },
+    {
+      "id": "bosque_sintetico",
+      "nome": "Bosque Sintético",
+      "descricao": "Parques de árvores enxertadas com fibra luminosa, cuidados pelos elfos. Postes bioluminescentes guiam as trilhas de pedra musgosa.",
+      "paleta": {
+        "neon": ["#3dffb0", "#00e5ff", "#b8ff3d", "#c77dff"],
+        "luz_rua": "#5affd8",
+        "vegetacao": "#9fe8d0"
+      },
+      "chao": { "quarteirao": "leafy_grass", "calcada": "mossy_cobblestone" },
+      "lotes": "parque",
+      "densidade": 0.35,
+      "altura": [5.0, 14.0],
+      "predios": [
+        { "modelo": "bld_scifi_structure_tall", "peso": 1.0 },
+        { "modelo": "bld_scifi_module_a", "peso": 1.0 }
+      ],
+      "poste": "prop_scifi_lights",
+      "espaco_postes": 12.0,
+      "semaforos": false,
+      "faixas_pedestre": false,
+      "props_calcada": [
+        { "modelo": "prop_bench", "peso": 1.0 },
+        { "modelo": "bush_flowers", "peso": 1.0 },
+        { "modelo": "fern", "peso": 0.8 },
+        { "modelo": "prop_floor_light", "peso": 0.5 }
+      ],
+      "densidade_props_calcada": 0.5,
+      "arvores": [
+        { "modelo": "tree_common_1", "peso": 1.0 },
+        { "modelo": "tree_common_3", "peso": 1.0 },
+        { "modelo": "tree_pine_2", "peso": 0.8 },
+        { "modelo": "tree_twisted_1", "peso": 0.25 }
+      ],
+      "props_lote": [
+        { "modelo": "bush_flowers", "peso": 1.0 },
+        { "modelo": "fern", "peso": 1.2 },
+        { "modelo": "grass_wispy", "peso": 1.0 },
+        { "modelo": "mushroom_shelf", "peso": 0.7 },
+        { "modelo": "rock_medium_1", "peso": 0.5 },
+        { "modelo": "rock_medium_2", "peso": 0.5 },
+        { "modelo": "prop_scifi_lights", "peso": 0.6 }
+      ],
+      "densidade_props_lote": 0.8,
+      "carros": [
+        { "modelo": "car_future", "peso": 1.0 }
+      ],
+      "chance_carro": 0.08,
+      "letreiros": {
+        "chance": 0.7,
+        "max_por_predio": 1,
+        "altura": [2.6, 6.0],
+        "textos": [
+          "Chá das Folhas", "Santuário Verde", "Jardim Luminoso", "Herbanário Élfico",
+          "Fonte da Lua", "Casa das Sementes", "Trilha Neon", "Musgo & Mel"
+        ]
+      }
+    }
+  ]
+}
