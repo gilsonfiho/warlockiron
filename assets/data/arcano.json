@@ -15,15 +15,15 @@
 
   "distritos": {
     "centro_neon": {
-      "runas_chao": { "cruzamento_chance": 0.55, "pracas": 2, "raio": [2.8, 4.2] },
+      "runas_chao": { "cruzamento_chance": 0.55, "pracas": 2, "raio": [3.6, 5.0] },
       "glifos": { "por_letreiro": 0.6, "por_predio": 0.12 },
-      "cristais": { "por_quarteirao": 0.5, "altura": [2.0, 4.2] },
+      "cristais": { "por_quarteirao": 0.4, "altura": [2.0, 4.2] },
       "portais": { "total": 2 },
       "particulas": { "vagalumes": 0.0, "poeira": 0.55 },
       "paleta": ["roxo", "dourado", "ciano", "magenta"]
     },
     "zona_industrial": {
-      "runas_chao": { "cruzamento_chance": 0.3, "pracas": 1, "raio": [2.8, 4.0] },
+      "runas_chao": { "cruzamento_chance": 0.3, "pracas": 1, "raio": [3.4, 4.8] },
       "glifos": { "por_letreiro": 0.3, "por_predio": 0.05 },
       "cristais": { "por_quarteirao": 0.25, "altura": [1.8, 3.6] },
       "portais": { "total": 1 },
@@ -31,9 +31,9 @@
       "paleta": ["roxo", "dourado", "roxo_profundo"]
     },
     "bosque_sintetico": {
-      "runas_chao": { "cruzamento_chance": 0.5, "pracas": 3, "raio": [2.8, 4.2] },
+      "runas_chao": { "cruzamento_chance": 0.5, "pracas": 3, "raio": [3.4, 5.0] },
       "glifos": { "por_letreiro": 0.4, "por_predio": 0.08 },
-      "cristais": { "por_quarteirao": 1.1, "altura": [1.6, 3.8] },
+      "cristais": { "por_quarteirao": 1.8, "altura": [1.6, 3.8] },
       "portais": { "total": 4 },
       "particulas": { "vagalumes": 1.0, "poeira": 0.9 },
       "paleta": ["roxo", "ciano", "verde_fada", "dourado"]

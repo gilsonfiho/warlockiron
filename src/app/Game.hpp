@@ -2,6 +2,7 @@
 
 #include <set>
 #include <string>
+#include <vector>
 
 #include "raylib.h"
 
@@ -24,6 +25,10 @@
 #include "npc/NpcOverlay.hpp"
 #include "npc/NpcSystem.hpp"
 // [npcs] fim
+// [arcano]
+#include "arcano/ArcanoDefs.hpp"
+#include "arcano/ArcanoRenderer.hpp"
+// [arcano] fim
 
 namespace warlock {
 
@@ -62,6 +67,11 @@ private:
     void drawNpcUi() const;
     void debugNpcs();  // WARLOCK_DEBUG_NPC / WARLOCK_DEBUG_DIALOGO (prints)
     // [npcs] fim
+    // [arcano]
+    void initArcano();
+    void updateArcano(float dt);
+    void writeBench() const;
+    // [arcano] fim
 
     std::string assetsDir_;
     Font uiFont_{};
@@ -101,6 +111,16 @@ private:
     EntityId alvoInteracao_ = kInvalidEntity;
     float distanciaDesenho_ = 45.0f;  // m: personagens além disso não animam nem desenham
     // [npcs] fim
+    // [arcano]
+    ArcanoDefs arcanoDefs_;
+    fe::ArcanoRenderer arcano_;
+    std::vector<fe::ArcanoRenderer::AuraSource> auraBuf_;
+    bool conversaArcana_ = false;   // houve círculo de runas para a conversa atual
+    bool bench_ = false;            // WARLOCK_DEBUG_BENCH: sem vsync, mede o tempo de frame
+    double benchSoma_ = 0.0;
+    double benchMax_ = 0.0;
+    int benchFrames_ = 0;
+    // [arcano] fim
 };
 
 } // namespace warlock

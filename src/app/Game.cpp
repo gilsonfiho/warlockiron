@@ -1,5 +1,6 @@
 #include "Game.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -25,10 +26,11 @@ constexpr double kFixedStep = 1.0 / 60.0;
 } // namespace
 
 Game::Game() {
-    SetConfigFlags(FLAG_MSAA_4X_HINT | FLAG_VSYNC_HINT | FLAG_WINDOW_RESIZABLE);
+    bench_ = std::getenv("WARLOCK_DEBUG_BENCH") != nullptr;  // [arcano] mede FPS sem vsync
+    SetConfigFlags(FLAG_MSAA_4X_HINT | (bench_ ? 0u : FLAG_VSYNC_HINT) | FLAG_WINDOW_RESIZABLE);
     const std::string title = std::string(kGameName) + " " + kVersion;
     InitWindow(kWindowWidth, kWindowHeight, title.c_str());
-    SetTargetFPS(60);
+    SetTargetFPS(bench_ ? 0 : 60);
     SetExitKey(KEY_NULL);
 
     assetsDir_ = fe::findAssetsDir(WARLOCK_SOURCE_ASSETS);
@@ -37,11 +39,13 @@ Game::Game() {
 
     startGameplay();  // [jogabilidade]
     initNpcs();       // [npcs]
+    initArcano();     // [arcano]
 }
 
 Game::~Game() {
     // Recursos de GPU antes de fechar a janela.
     characters_.unload();    // [jogabilidade]
+    arcano_.unload();        // [arcano]
     cityRenderer_.unload();  // [cidade]
     env_.unload();           // [cidade]
     if (ownsFont_) UnloadFont(uiFont_);
@@ -107,6 +111,7 @@ void Game::update(float dt) {
     }
 
     env_.update(dt, activeCamera());  // [cidade] chuva em volta da câmera
+    updateArcano(dt);                 // [arcano]
 
     if (!debugShot_.empty() && elapsed_ > debugShotTime_) {
         // TakeScreenshot da raylib 5.5 erra o tamanho com escala de DPI no Windows.
@@ -116,6 +121,7 @@ void Game::update(float dt) {
         Image img{px, w, h, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
         ExportImage(img, debugShot_.c_str());
         UnloadImage(img);
+        if (bench_) writeBench();  // [arcano]
         quit_ = true;
     }
 }
@@ -234,12 +240,15 @@ void Game::drawCityScene() {
     const Camera3D& cam = activeCamera();
     env_.drawSky(cam);
     BeginMode3D(cam);
+    arcano_.pushLights(env_, cam, elapsed_);  // [arcano] luzes de cristais e portais
     env_.beginFrame(cam, elapsed_);
     cityRenderer_.draw(cam, env_, elapsed_);
+    arcano_.drawSolid(cam, env_, elapsed_);   // [arcano]
     env_.setEmissive(0.0f);
     for (const Entity& e : world_.entities()) {
         if (dentroDoRaio(e)) characters_.draw(e);  // [npcs] culling por distância
     }
+    arcano_.drawGlow(cam, env_, elapsed_);    // [arcano] runas, glifos, portais, partículas
     if (showColliders_) cityRenderer_.drawColliders(cam);
     env_.drawRain(cam);
     EndMode3D();
@@ -338,5 +347,64 @@ void Game::debugNpcs() {
     }
 }
 // [npcs] fim
+
+// ---------------------------------------------------------------------------
+// [arcano] Camada mágica: runas, glifos, cristais, portais, partículas, auras
+// ---------------------------------------------------------------------------
+void Game::initArcano() {
+    std::string err;
+    if (!arcanoDefs_.loadFromFile(data_.dataPath("arcano.json"), &err)) {
+        TraceLog(LOG_WARNING, "[arcano] %s", err.c_str());
+    }
+    // WARLOCK_ARCANO=0 desliga tudo (para comparar o FPS antes/depois).
+    if (const char* a = std::getenv("WARLOCK_ARCANO"); a && std::string(a) == "0") arcanoDefs_.ativo = false;
+    env_.setAurora(arcanoDefs_.aurora, arcanoDefs_.ativo);
+    arcano_.load(city_, arcanoDefs_, city_.seed, env_);
+}
+
+void Game::updateArcano(float dt) {
+    if (bench_ && elapsed_ > 2.0f) {  // ignora o carregamento inicial
+        benchSoma_ += dt;
+        benchMax_ = std::max(benchMax_, static_cast<double>(dt));
+        ++benchFrames_;
+    }
+    if (!arcano_.loaded()) return;
+    // Auras: NPCs com "aura" no npcs.json ou de raça mágica (arcano.json).
+    auraBuf_.clear();
+    for (const NpcState& s : npcs_.npcs()) {
+        Rgb cor;
+        if (!arcanoDefs_.auraFor(s.def.raca, s.def.aura, cor)) continue;
+        const Entity* e = world_.get(s.entity);
+        if (!e) continue;
+        auraBuf_.push_back({fe::toRl(e->pos), Color{cor.r, cor.g, cor.b, 255}, e->altura});
+    }
+    arcano_.setAuras(auraBuf_);
+    // Abrir um diálogo conjura um círculo de runas e um surto de partículas.
+    if (conversa_.active() && !conversaArcana_) {
+        conversaArcana_ = true;
+        if (const Entity* n = world_.get(conversa_.npc())) {
+            const InteracaoArcanaDefs& i = arcanoDefs_.interacao;
+            Rgb cor = i.cor;
+            if (const NpcState* s = npcs_.find(conversa_.npc())) arcanoDefs_.auraFor(s->def.raca, s->def.aura, cor);
+            arcano_.beginCast(fe::toRl(n->pos), Color{cor.r, cor.g, cor.b, 255}, Color{i.cor2.r, i.cor2.g, i.cor2.b, 255});
+        }
+    } else if (!conversa_.active() && conversaArcana_) {
+        conversaArcana_ = false;
+        arcano_.endCast();
+    }
+    arcano_.update(dt, activeCamera(), elapsed_);
+}
+
+// WARLOCK_DEBUG_BENCH: grava <print>.txt com o tempo médio de frame.
+void Game::writeBench() const {
+    if (benchFrames_ <= 0 || debugShot_.empty()) return;
+    const double ms = benchSoma_ / benchFrames_ * 1000.0;
+    if (FILE* f = std::fopen((debugShot_ + ".txt").c_str(), "w")) {
+        std::fprintf(f, "arcano=%s frames=%d media_ms=%.3f fps=%.1f pior_frame_ms=%.2f\n",
+                     arcanoDefs_.ativo ? "on" : "off", benchFrames_, ms, 1000.0 / ms, benchMax_ * 1000.0);
+        std::fclose(f);
+    }
+}
+// [arcano] fim
 
 } // namespace warlock

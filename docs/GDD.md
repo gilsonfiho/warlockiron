@@ -75,6 +75,14 @@ Cada raça tem ao menos dois NPCs espalhados pelos três distritos (lista em `as
 - **Diálogo**: texto com efeito de digitação (E, Espaço, Enter ou clique pulam), opções numeradas (1-9, setas + Enter ou mouse) e Esc para sair. O cabeçalho mostra nome, raça e atitude. As opções podem depender da raça do jogador, da atitude e de flags, e podem mudar a relação entre facções ou definir flags (base para missões).
 - **Desempenho**: personagens a mais de 45 m da câmera não animam nem são desenhados (o skinning é na CPU).
 
+## Identidade: cyberpunk + magia
+
+A cidade é neon e chuva, mas a magia é parte da infraestrutura: runas holográficas giram no asfalto dos cruzamentos e das praças, glifos flutuam ao lado dos letreiros e nas fachadas, cristais pairam acima das calçadas e portais de vórtice (roxo, dourado e ciano) cortam a rua. O Bosque Sintético é o distrito mais mágico (mais cristais e portais, vagalumes arcanos); a Zona Industrial é a mais discreta. O céu tem tons de roxo profundo, faixa dourada no horizonte e uma aurora mágica sutil.
+
+- NPCs de magia (elfos, IAs holográficas e qualquer NPC com `"aura": "arcana"`) têm aura: círculo de runas pequeno no chão, glifos orbitando e motes de luz.
+- Abrir um diálogo (tecla E) conjura um círculo de runas no chão do NPC e um surto de partículas; ao fechar, o círculo some em fade.
+- Tudo é configurado em `assets/data/arcano.json` (densidades e cores por distrito, aura, aurora, alcance de culling).
+
 ## Escopo v0.1.0
 
 Cidade por seed com 3 distritos, personagem em terceira pessoa, NPCs de todas as raças com diálogo, criação de personagem, HUD, pausa, salvar e continuar.

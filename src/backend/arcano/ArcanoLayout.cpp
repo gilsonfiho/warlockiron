@@ -63,13 +63,18 @@ void addRunes(Ctx& c, Random& rng) {
         }
         if (blocos.empty()) continue;
         int feitas = 0;
-        for (int tent = 0; tent < 80 && feitas < a->pracas; ++tent) {
+        for (int tent = 0; tent < 400 && feitas < a->pracas; ++tent) {
             const Block& b = *blocos[static_cast<size_t>(rng.rangeInt(0, static_cast<int>(blocos.size()) - 1))];
-            const float raio = rng.range(a->raioMax, a->raioMax * 1.5f);
+            const float raio = rng.range(a->raioMin, a->raioMax * 1.2f);
             const RectXZ& in = b.interior;
             const Vec3 p{rng.range(in.x0 + raio, in.x1 - raio), 0.0f, rng.range(in.z0 + raio, in.z1 - raio)};
             if (in.width() < 2.0f * raio || in.depth() < 2.0f * raio) continue;
-            if (!c.city.isFree(p, raio + 0.4f)) continue;
+            if (!c.city.isFree(p, raio + 0.2f)) continue;
+            bool perto = false;
+            for (const RuneCircle& o : c.out.runas) {
+                perto = perto || distanceXZ(o.pos, p) < o.raio + raio + 1.0f;
+            }
+            if (perto) continue;
             RuneCircle rc;
             rc.raio = raio;
             rc.pos = {p.x, hCalcada + 0.05f, p.z};

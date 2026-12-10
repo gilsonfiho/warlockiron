@@ -71,6 +71,10 @@ Tudo é JSON em `assets/data` (copiado para o lado do executável a cada build; 
 
 Os IDs `centro_neon`, `zona_industrial` e `bosque_sintetico` são usados por outras partes do jogo; mude os nomes exibidos, não os IDs.
 
+## Camada arcana
+
+Runas, glifos, cristais, portais, partículas e aura de NPC ficam em `assets/data/arcano.json` (densidades e cores por distrito). Para dar aura a um NPC, acrescente `"aura": "arcana"` no `npcs.json` (elfos e IAs holográficas já têm). `WARLOCK_ARCANO=0` desliga a camada; `WARLOCK_DEBUG_BENCH=1` mede o tempo de frame sem vsync.
+
 ## Como adicionar NPCs e diálogos
 
 Nada de NPC ou fala fica no código: basta editar os JSON em `assets/data` e rodar o jogo de novo. Os testes (`ctest`) conferem que todo NPC tem diálogo e que nenhum diálogo aponta para nó inexistente; erros de carga aparecem no log com o nome do arquivo.

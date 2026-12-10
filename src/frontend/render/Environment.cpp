@@ -388,6 +388,63 @@ void Environment::drawSky(const Camera3D& cam) const {
     const int faixa = h / 3;
     DrawRectangleGradientV(0, hy - faixa, w, faixa, Color{hor.r, hor.g, hor.b, 0}, Color{70, 30, 90, 110});
     DrawRectangleGradientV(0, hy, w, faixa / 2, Color{70, 30, 90, 110}, Color{fogColor_.r, fogColor_.g, fogColor_.b, 0});
+    if (auroraOn_) drawAurora(cam, hy);
+}
+
+// [arcano] Cortinas de aurora ancoradas no azimute do mundo (acompanham a
+// câmera ao girar), com faixa dourada tênue no horizonte. Só retângulos em
+// degradê com blending aditivo: custo desprezível.
+void Environment::drawAurora(const Camera3D& cam, int hy) const {
+    const int w = GetScreenWidth();
+    const int h = GetScreenHeight();
+    const float aspecto = static_cast<float>(w) / static_cast<float>(std::max(1, h));
+    const float tanV = std::tan(cam.fovy * DEG2RAD * 0.5f);
+    const float tanH = tanV * aspecto;
+    const Vector3 fwd = Vector3Normalize(Vector3Subtract(cam.target, cam.position));
+    const float yaw = std::atan2(fwd.x, fwd.z);
+    const float t = time_ * aurora_.velocidade;
+    const std::vector<Rgb>& cores = aurora_.cores;
+    const float k = Clamp(aurora_.intensidade, 0.0f, 2.0f);
+
+    BeginBlendMode(BLEND_ADDITIVE);
+    if (aurora_.douradoHorizonte > 0.0f) {
+        const int fa = h / 7;
+        const unsigned char a = static_cast<unsigned char>(Clamp(aurora_.douradoHorizonte, 0.0f, 1.0f) * 70.0f);
+        DrawRectangleGradientV(0, hy - fa, w, fa, Color{255, 190, 90, 0}, Color{255, 190, 90, a});
+    }
+    constexpr int kColunas = 64;
+    const float cw = static_cast<float>(w) / static_cast<float>(kColunas);
+    for (int i = 0; i < kColunas; ++i) {
+        const float xc = (static_cast<float>(i) + 0.5f) * cw;
+        const float az = yaw + std::atan((xc / static_cast<float>(w) - 0.5f) * 2.0f * tanH);
+        const float n1 = 0.5f + 0.5f * std::sin(az * 3.1f + t);
+        const float n2 = 0.5f + 0.5f * std::sin(az * 7.3f - t * 1.7f + 1.3f);
+        const float n3 = 0.5f + 0.5f * std::sin(az * 1.9f + t * 0.6f + 4.0f);
+        const float cortina = Clamp((n1 * 0.65f + n2 * 0.35f - 0.35f) / 0.45f, 0.0f, 1.0f);
+        if (cortina < 0.03f) continue;
+        const float base = static_cast<float>(hy) - static_cast<float>(h) * (0.07f + 0.05f * n2);
+        const float topo = base - static_cast<float>(h) * (0.14f + 0.26f * cortina * (0.6f + 0.4f * n3));
+        // Cor entre as da lista, deslizando com n3.
+        const float f = n3 * static_cast<float>(cores.size() - 1);
+        const size_t i0 = std::min(static_cast<size_t>(f), cores.size() - 1);
+        const size_t i1 = std::min(i0 + 1, cores.size() - 1);
+        const float m = f - static_cast<float>(i0);
+        auto mixc = [m](unsigned char a, unsigned char b) {
+            return static_cast<unsigned char>(static_cast<float>(a) + (static_cast<float>(b) - static_cast<float>(a)) * m);
+        };
+        const unsigned char r = mixc(cores[i0].r, cores[i1].r);
+        const unsigned char g = mixc(cores[i0].g, cores[i1].g);
+        const unsigned char b = mixc(cores[i0].b, cores[i1].b);
+        const unsigned char a = static_cast<unsigned char>(Clamp(cortina * k * 85.0f, 0.0f, 200.0f));
+        const int x0 = static_cast<int>(static_cast<float>(i) * cw);
+        const int wi = static_cast<int>(cw) + 1;
+        DrawRectangleGradientV(x0, static_cast<int>(topo), wi, static_cast<int>(base - topo), Color{r, g, b, 0},
+                               Color{r, g, b, a});
+        // Base mais viva e curta: o "fio" brilhante da cortina.
+        DrawRectangleGradientV(x0, static_cast<int>(base) - h / 24, wi, h / 24, Color{r, g, b, 0},
+                               Color{r, g, b, static_cast<unsigned char>(a / 2)});
+    }
+    EndBlendMode();
 }
 
 void Environment::drawRain(const Camera3D& cam) const {
