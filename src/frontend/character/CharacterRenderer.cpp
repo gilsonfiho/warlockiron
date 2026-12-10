@@ -1,0 +1,597 @@
+#include "character/CharacterRenderer.hpp"
+
+#include <algorithm>
+#include <cfloat>
+#include <cmath>
+
+#include "raymath.h"
+#include "rlgl.h"
+
+namespace warlock::fe {
+namespace {
+
+// Igual ao MAX_MATERIAL_MAPS interno da raylib (config.h).
+constexpr int kMaxMaterialMaps = 12;
+
+// A raylib amostra as animações glTF a cada 17 ms.
+constexpr float kFrameTime = 0.017f;
+constexpr float kFadeChao = 0.18f;
+constexpr float kFadeAr = 0.10f;
+constexpr float kFadeAterrissar = 0.12f;
+constexpr float kParadoLimite = 0.2f;  // m/s abaixo disso conta como parado
+
+// Shader holográfico: ciano translúcido, scanlines, borda (fresnel) e leve
+// cintilação. Desenhado com blending aditivo e sem escrever no depth buffer.
+const char* kHoloVs = R"(#version 330
+in vec3 vertexPosition;
+in vec2 vertexTexCoord;
+in vec3 vertexNormal;
+uniform mat4 mvp;
+uniform mat4 matModel;
+uniform mat4 matNormal;
+uniform mat4 matView;
+out vec3 fragPos;
+out vec3 fragNormal;
+out vec2 fragTexCoord;
+out vec3 camPos;
+void main() {
+    fragPos = vec3(matModel * vec4(vertexPosition, 1.0));
+    fragNormal = normalize(vec3(matNormal * vec4(vertexNormal, 0.0)));
+    fragTexCoord = vertexTexCoord;
+    camPos = -(transpose(mat3(matView)) * matView[3].xyz);
+    gl_Position = mvp * vec4(vertexPosition, 1.0);
+}
+)";
+
+const char* kHoloFs = R"(#version 330
+in vec3 fragPos;
+in vec3 fragNormal;
+in vec2 fragTexCoord;
+in vec3 camPos;
+uniform sampler2D texture0;
+uniform vec4 colDiffuse;
+uniform float time;
+out vec4 finalColor;
+void main() {
+    vec3 n = normalize(fragNormal);
+    vec3 v = normalize(camPos - fragPos);
+    float fres = pow(1.0 - clamp(abs(dot(n, v)), 0.0, 1.0), 2.0);
+    float scan = 0.6 + 0.4 * sin(fragPos.y * 120.0 - time * 8.0);
+    float band = smoothstep(0.92, 1.0, fract(fragPos.y * 0.5 - time * 0.35));
+    float flicker = 0.88 + 0.12 * sin(time * 31.0) * sin(time * 7.3 + 1.7);
+    float lum = dot(texture(texture0, fragTexCoord).rgb, vec3(0.3, 0.59, 0.11));
+    vec3 cyan = vec3(0.20, 0.80, 1.00);
+    float a = (0.35 + 1.1 * fres + 0.35 * lum) * scan * flicker + band * 0.7;
+    finalColor = vec4(cyan * a * colDiffuse.rgb, 1.0);
+}
+)";
+
+Color toColor(const std::array<uint8_t, 3>& c) { return Color{c[0], c[1], c[2], 255}; }
+
+Transform lerpTransform(const Transform& a, const Transform& b, float t) {
+    Transform r;
+    r.translation = Vector3Lerp(a.translation, b.translation, t);
+    r.rotation = QuaternionSlerp(a.rotation, b.rotation, t);
+    r.scale = Vector3Lerp(a.scale, b.scale, t);
+    return r;
+}
+
+// Ponto local (x para a esquerda do personagem, y para cima, z para frente)
+// girado pelo yaw e somado à posição.
+Vector3 localToWorld(Vector3 pos, float yaw, Vector3 p) {
+    const float s = std::sin(yaw);
+    const float c = std::cos(yaw);
+    return Vector3{pos.x + p.x * c + p.z * s, pos.y + p.y, pos.z - p.x * s + p.z * c};
+}
+
+} // namespace
+
+CharacterRenderer::~CharacterRenderer() { unload(); }
+
+void CharacterRenderer::load(const std::string& assetsDir, const RaceRegistry& races) {
+    unload();
+    assetsDir_ = assetsDir;
+
+    holoShader_ = LoadShaderFromMemory(kHoloVs, kHoloFs);
+    holoTimeLoc_ = GetShaderLocation(holoShader_, "time");
+
+    for (const RaceDef& def : races.all()) {
+        RaceVisualState r;
+        r.id = def.id;
+        r.def = def;
+        r.corpo = def.corpo;
+        r.cor = toColor(def.cor);
+        r.tinta = def.visual.temTinta ? toColor(def.visual.tinta) : WHITE;
+        r.holografico = def.visual.holografico;
+
+        if (!def.modelo.empty()) r.asset = loadAsset(assetsDir_ + "/" + def.modelo);
+        if (r.asset >= 0) resolveClips(r, def.visual.anim);
+        computeNormalization(r, def);
+        TraceLog(LOG_INFO, "CHAR: %s modelo=%d escala=%.3f largura=%.3f clipes=%d,%d,%d,%d,%d", r.id.c_str(),
+                 r.asset, r.escalaY, r.escalaXZ, r.clips[0], r.clips[1], r.clips[2], r.clips[3], r.clips[4]);
+        races_.push_back(std::move(r));
+    }
+    loaded_ = true;
+}
+
+int CharacterRenderer::loadAsset(const std::string& path) {
+    auto it = std::find_if(assets_.begin(), assets_.end(),
+                           [&](const ModelAsset& a) { return a.path == path; });
+    if (it != assets_.end()) return static_cast<int>(it - assets_.begin());
+    if (!FileExists(path.c_str())) return -1;
+    ModelAsset a;
+    a.path = path;
+    a.model = LoadModel(path.c_str());
+    if (a.model.meshCount <= 0) {
+        UnloadModel(a.model);
+        return -1;
+    }
+    a.anims = LoadModelAnimations(path.c_str(), &a.animCount);
+    for (int i = 0; i < a.model.materialCount; ++i) {
+        a.originalShaders.push_back(a.model.materials[i].shader);
+        // Personagens são opacos; alguns .glb exportam alpha 0 na cor base.
+        a.model.materials[i].maps[MATERIAL_MAP_DIFFUSE].color.a = 255;
+    }
+    assets_.push_back(std::move(a));
+    return static_cast<int>(assets_.size()) - 1;
+}
+
+void CharacterRenderer::resolveClips(RaceVisualState& r, const RaceAnimNames& n) const {
+    const ModelAsset& a = assets_[static_cast<size_t>(r.asset)];
+    const std::string* nomes[] = {&n.parado, &n.andar, &n.correr, &n.pularInicio, &n.pular};
+    for (int c = 0; c < static_cast<int>(Clip::Count); ++c) {
+        if (nomes[c]->empty()) continue;
+        for (int i = 0; i < a.animCount; ++i) {
+            if (*nomes[c] == a.anims[i].name && a.anims[i].boneCount == a.model.boneCount &&
+                a.anims[i].frameCount > 0) {
+                r.clips[c] = i;
+                break;
+            }
+        }
+    }
+}
+
+// Variante de modelo por entidade (NPC com "modelo" no JSON): mesmo corpo da raça
+// (altura, velocidade), mas com o .glb próprio, animações UAL e sem tinta/largura extra.
+void CharacterRenderer::ensureVariant(const Entity& e) {
+    if (e.modelo.empty() || !loaded_) return;
+    const std::string key = e.racaId + "|" + e.modelo;
+    if (variants_.count(key)) return;
+    const RaceVisualState* base = findRace(e.racaId);
+    if (!base) return;
+    RaceVisualState v = *base;
+    v.id = key;
+    v.asset = loadAsset(assetsDir_ + "/" + e.modelo);
+    for (int& c : v.clips) c = -1;
+    v.def.corpo.largura = 1.0f;
+    v.def.visual.escala = 1.0f;
+    v.def.visual.largura = 1.0f;
+    v.def.visual.temTinta = false;
+    v.tinta = WHITE;
+    if (v.asset >= 0) {
+        RaceAnimNames ual;
+        ual.parado = "Idle_Loop";
+        ual.andar = "Walk_Loop";
+        ual.correr = "Sprint_Loop";
+        ual.pular = "Jump_Loop";
+        ual.pularInicio = "Jump_Start";
+        resolveClips(v, ual);
+        computeNormalization(v, v.def);
+    } else {
+        TraceLog(LOG_WARNING, "CHAR: modelo '%s' não encontrado; usando o da raça", e.modelo.c_str());
+        v = *base;
+        v.id = key;
+    }
+    TraceLog(LOG_INFO, "CHAR: variante %s modelo=%d escala=%.3f clipes=%d,%d,%d,%d,%d", key.c_str(), v.asset,
+             v.escalaY, v.clips[0], v.clips[1], v.clips[2], v.clips[3], v.clips[4]);
+    variants_.emplace(key, std::move(v));
+}
+
+const CharacterRenderer::RaceVisualState* CharacterRenderer::visualFor(const Entity& e) const {
+    if (!e.modelo.empty()) {
+        if (auto it = variants_.find(e.racaId + "|" + e.modelo); it != variants_.end()) return &it->second;
+    }
+    return findRace(e.racaId);
+}
+
+void CharacterRenderer::unload() {
+    for (ModelAsset& a : assets_) {
+        for (int i = 0; i < a.model.materialCount; ++i) {
+            if (i < static_cast<int>(a.originalShaders.size())) {
+                a.model.materials[i].shader = a.originalShaders[static_cast<size_t>(i)];
+            }
+            for (int m = 0; m < kMaxMaterialMaps; ++m) {
+                const Texture2D t = a.model.materials[i].maps[m].texture;
+                if (t.id > 0 && t.id != rlGetTextureIdDefault()) {
+                    // Texturas podem se repetir entre mapas: descarrega uma vez.
+                    for (int k = m + 1; k < kMaxMaterialMaps; ++k) {
+                        if (a.model.materials[i].maps[k].texture.id == t.id) {
+                            a.model.materials[i].maps[k].texture.id = 0;
+                        }
+                    }
+                    UnloadTexture(t);
+                }
+            }
+        }
+        UnloadModel(a.model);
+        if (a.anims) UnloadModelAnimations(a.anims, a.animCount);
+    }
+    assets_.clear();
+    races_.clear();
+    variants_.clear();
+    states_.clear();
+    if (holoShader_.id > 0) UnloadShader(holoShader_);
+    holoShader_ = Shader{};
+    hasSceneShader_ = false;
+    loaded_ = false;
+}
+
+void CharacterRenderer::setShader(Shader shader) {
+    sceneShader_ = shader;
+    hasSceneShader_ = shader.id > 0;
+}
+
+const CharacterRenderer::RaceVisualState* CharacterRenderer::findRace(const std::string& id) const {
+    for (const auto& r : races_) {
+        if (r.id == id) return &r;
+    }
+    return races_.empty() ? nullptr : &races_.front();
+}
+
+int CharacterRenderer::resolveClip(const RaceVisualState& r, Clip c) const {
+    auto idx = [&](Clip k) { return r.clips[static_cast<int>(k)]; };
+    switch (c) {
+    case Clip::Correr:
+        if (idx(Clip::Correr) >= 0) return idx(Clip::Correr);
+        [[fallthrough]];
+    case Clip::Andar:
+        if (idx(Clip::Andar) >= 0) return idx(Clip::Andar);
+        return idx(Clip::Parado);
+    case Clip::PularInicio:
+        if (idx(Clip::PularInicio) >= 0) return idx(Clip::PularInicio);
+        [[fallthrough]];
+    case Clip::Pular:
+        if (idx(Clip::Pular) >= 0) return idx(Clip::Pular);
+        return idx(Clip::Parado);
+    default:
+        return idx(Clip::Parado);
+    }
+}
+
+float CharacterRenderer::clipDuration(const RaceVisualState& r, Clip c) const {
+    const int i = resolveClip(r, c);
+    if (r.asset < 0 || i < 0) return 1.0f;
+    return static_cast<float>(assets_[static_cast<size_t>(r.asset)].anims[i].frameCount) * kFrameTime;
+}
+
+void CharacterRenderer::update(const Entity& e, float dt) {
+    ensureVariant(e);
+    const RaceVisualState* r = visualFor(e);
+    if (!r) return;
+    AnimState& s = states_[e.id];
+    if (s.racaId != r->id) {
+        s = AnimState{};
+        s.racaId = r->id;
+    }
+
+    const bool temInicio = r->clips[static_cast<int>(Clip::PularInicio)] >= 0;
+    Clip alvo = s.clip;
+    float fade = kFadeChao;
+    if (!e.noChao) {
+        if (!s.noAr) {
+            alvo = temInicio ? Clip::PularInicio : Clip::Pular;
+            fade = kFadeAr;
+        } else if (s.clip == Clip::PularInicio && s.time >= clipDuration(*r, Clip::PularInicio)) {
+            alvo = Clip::Pular;
+            fade = kFadeAr;
+        } else if (s.clip != Clip::PularInicio && s.clip != Clip::Pular) {
+            alvo = Clip::Pular;  // caiu de algum lugar
+        }
+    } else {
+        const float v = e.velocidadeAtual;
+        const float limiteCorrida = e.velocidade * (s.clip == Clip::Correr ? 1.05f : 1.15f);
+        if (v < kParadoLimite) alvo = Clip::Parado;
+        else if (e.correndo && v > limiteCorrida) alvo = Clip::Correr;
+        else alvo = Clip::Andar;
+        if (s.noAr) fade = kFadeAterrissar;
+    }
+    s.noAr = !e.noChao;
+
+    if (alvo != s.clip) {
+        // Andar <-> correr mantém a fase do passo para não trocar de pé.
+        float novoTempo = 0.0f;
+        const bool locomocao = (s.clip == Clip::Andar || s.clip == Clip::Correr) &&
+                               (alvo == Clip::Andar || alvo == Clip::Correr);
+        if (locomocao) {
+            const float fase = std::fmod(s.time / clipDuration(*r, s.clip), 1.0f);
+            novoTempo = fase * clipDuration(*r, alvo);
+        }
+        s.prevClip = s.clip;
+        s.prevTime = s.time;
+        s.clip = alvo;
+        s.time = novoTempo;
+        s.blend = 0.0f;
+        s.fade = fade;
+    }
+
+    // Velocidade da animação proporcional ao deslocamento (evita "patinar").
+    auto rate = [&](Clip c) {
+        const float v = e.velocidadeAtual;
+        switch (c) {
+        case Clip::Andar: return clampf(v / std::max(0.1f, e.velocidade), 0.45f, 1.6f);
+        case Clip::Correr:
+            return clampf(v / std::max(0.1f, e.velocidade * e.multCorrida), 0.6f, 1.4f);
+        default: return 1.0f;
+        }
+    };
+    s.time += dt * rate(s.clip);
+    if (s.blend < 1.0f) {
+        s.prevTime += dt * rate(s.prevClip);
+        s.blend = std::min(1.0f, s.blend + dt / std::max(0.01f, s.fade));
+    }
+}
+
+CharacterRenderer::PoseRequest CharacterRenderer::makePose(const RaceVisualState& r,
+                                                           const AnimState& s) const {
+    const bool temInicio = r.clips[static_cast<int>(Clip::PularInicio)] >= 0;
+    auto loops = [&](Clip c) { return clipLoops(c) || (c == Clip::Pular && temInicio); };
+    PoseRequest p;
+    p.animA = resolveClip(r, s.clip);
+    p.timeA = s.time;
+    p.loopA = loops(s.clip);
+    p.blend = s.blend;
+    if (s.blend < 1.0f) {
+        p.animB = resolveClip(r, s.prevClip);
+        p.timeB = s.prevTime;
+        p.loopB = loops(s.prevClip);
+    }
+    return p;
+}
+
+void CharacterRenderer::samplePose(const ModelAnimation& anim, float time, bool loop,
+                                   std::vector<Transform>& out) const {
+    const int n = anim.frameCount;
+    float f = time / kFrameTime;
+    if (loop) {
+        f = std::fmod(f, static_cast<float>(n));
+        if (f < 0.0f) f += static_cast<float>(n);
+    } else {
+        f = clampf(f, 0.0f, static_cast<float>(n - 1));
+    }
+    const int i0 = static_cast<int>(f);
+    const int i1 = loop ? (i0 + 1) % n : std::min(i0 + 1, n - 1);
+    const float t = f - static_cast<float>(i0);
+    out.resize(static_cast<size_t>(anim.boneCount));
+    for (int b = 0; b < anim.boneCount; ++b) {
+        out[static_cast<size_t>(b)] =
+            lerpTransform(anim.framePoses[i0][b], anim.framePoses[i1][b], t);
+    }
+}
+
+void CharacterRenderer::applyPose(const ModelAsset& a, const PoseRequest& p) const {
+    const Model& m = a.model;
+    if (m.boneCount <= 0 || p.animA < 0) return;
+    samplePose(a.anims[p.animA], p.timeA, p.loopA, poseA_);
+    if (p.animB >= 0 && p.blend < 1.0f) {
+        samplePose(a.anims[p.animB], p.timeB, p.loopB, poseB_);
+        for (size_t b = 0; b < poseA_.size(); ++b) {
+            poseA_[b] = lerpTransform(poseB_[b], poseA_[b], p.blend);
+        }
+    }
+
+    // Mesma conta de UpdateModelAnimationBones, sobre a pose misturada.
+    boneMatrices_.resize(static_cast<size_t>(m.boneCount));
+    for (int b = 0; b < m.boneCount; ++b) {
+        const Transform& bind = m.bindPose[b];
+        const Transform& out = poseA_[static_cast<size_t>(b)];
+        const Quaternion invRot = QuaternionInvert(bind.rotation);
+        const Vector3 invTrans = Vector3RotateByQuaternion(Vector3Negate(bind.translation), invRot);
+        const Vector3 invScale = Vector3Divide(Vector3One(), bind.scale);
+        const Vector3 boneTrans = Vector3Add(
+            Vector3RotateByQuaternion(Vector3Multiply(out.scale, invTrans), out.rotation),
+            out.translation);
+        const Quaternion boneRot = QuaternionMultiply(out.rotation, invRot);
+        const Vector3 boneScale = Vector3Multiply(out.scale, invScale);
+        boneMatrices_[static_cast<size_t>(b)] = MatrixMultiply(
+            MatrixMultiply(QuaternionToMatrix(boneRot),
+                           MatrixTranslate(boneTrans.x, boneTrans.y, boneTrans.z)),
+            MatrixScale(boneScale.x, boneScale.y, boneScale.z));
+    }
+}
+
+// Skinning na CPU: funciona com qualquer shader de iluminação (o da cidade não
+// precisa saber de ossos). Normais giram sem a translação do osso.
+void CharacterRenderer::skin(const ModelAsset& a) const {
+    if (boneMatrices_.empty()) return;
+    for (int mi = 0; mi < a.model.meshCount; ++mi) {
+        Mesh& mesh = a.model.meshes[mi];
+        if (!mesh.boneIds || !mesh.boneWeights || !mesh.animVertices) continue;
+        const int nv = mesh.vertexCount;
+        const size_t nb = boneMatrices_.size();
+        for (int v = 0; v < nv; ++v) {
+            const Vector3 base{mesh.vertices[v * 3], mesh.vertices[v * 3 + 1], mesh.vertices[v * 3 + 2]};
+            const Vector3 nrm = mesh.normals
+                ? Vector3{mesh.normals[v * 3], mesh.normals[v * 3 + 1], mesh.normals[v * 3 + 2]}
+                : Vector3{0, 1, 0};
+            Vector3 pv{0, 0, 0};
+            Vector3 pn{0, 0, 0};
+            float total = 0.0f;
+            for (int j = 0; j < 4; ++j) {
+                const float w = mesh.boneWeights[v * 4 + j];
+                const unsigned bone = mesh.boneIds[v * 4 + j];
+                if (w <= 0.0f || bone >= nb) continue;
+                const Matrix& bm = boneMatrices_[bone];
+                pv.x += (bm.m0 * base.x + bm.m4 * base.y + bm.m8 * base.z + bm.m12) * w;
+                pv.y += (bm.m1 * base.x + bm.m5 * base.y + bm.m9 * base.z + bm.m13) * w;
+                pv.z += (bm.m2 * base.x + bm.m6 * base.y + bm.m10 * base.z + bm.m14) * w;
+                pn.x += (bm.m0 * nrm.x + bm.m4 * nrm.y + bm.m8 * nrm.z) * w;
+                pn.y += (bm.m1 * nrm.x + bm.m5 * nrm.y + bm.m9 * nrm.z) * w;
+                pn.z += (bm.m2 * nrm.x + bm.m6 * nrm.y + bm.m10 * nrm.z) * w;
+                total += w;
+            }
+            if (total <= 0.0f) {
+                pv = base;
+                pn = nrm;
+            }
+            mesh.animVertices[v * 3] = pv.x;
+            mesh.animVertices[v * 3 + 1] = pv.y;
+            mesh.animVertices[v * 3 + 2] = pv.z;
+            if (mesh.animNormals) {
+                const Vector3 nn = Vector3Normalize(pn);
+                mesh.animNormals[v * 3] = nn.x;
+                mesh.animNormals[v * 3 + 1] = nn.y;
+                mesh.animNormals[v * 3 + 2] = nn.z;
+            }
+        }
+        rlUpdateVertexBuffer(mesh.vboId[0], mesh.animVertices, nv * 3 * static_cast<int>(sizeof(float)), 0);
+        if (mesh.animNormals) {
+            rlUpdateVertexBuffer(mesh.vboId[2], mesh.animNormals,
+                                 nv * 3 * static_cast<int>(sizeof(float)), 0);
+        }
+    }
+}
+
+void CharacterRenderer::computeNormalization(RaceVisualState& r, const RaceDef& def) const {
+    float minY = 0.0f;
+    float altura = 0.0f;
+    if (r.asset >= 0) {
+        const ModelAsset& a = assets_[static_cast<size_t>(r.asset)];
+        BoundingBox box = GetModelBoundingBox(a.model);
+        const int idle = r.clips[static_cast<int>(Clip::Parado)];
+        if (idle >= 0 && a.model.boneCount > 0) {
+            // Mede a pose parada já deformada (a pose de ligação pode ser T-pose).
+            PoseRequest p;
+            p.animA = idle;
+            applyPose(a, p);
+            skin(a);
+            box = BoundingBox{{FLT_MAX, FLT_MAX, FLT_MAX}, {-FLT_MAX, -FLT_MAX, -FLT_MAX}};
+            for (int mi = 0; mi < a.model.meshCount; ++mi) {
+                const Mesh& mesh = a.model.meshes[mi];
+                const float* src = mesh.animVertices ? mesh.animVertices : mesh.vertices;
+                for (int v = 0; v < mesh.vertexCount; ++v) {
+                    const Vector3 p3 = Vector3Transform(
+                        Vector3{src[v * 3], src[v * 3 + 1], src[v * 3 + 2]}, a.model.transform);
+                    box.min = Vector3Min(box.min, p3);
+                    box.max = Vector3Max(box.max, p3);
+                }
+            }
+        }
+        minY = box.min.y;
+        altura = box.max.y - box.min.y;
+    }
+    if (altura <= 0.01f) {
+        r.escalaY = r.escalaXZ = 1.0f;
+        r.offsetY = 0.0f;
+        return;
+    }
+    r.escalaY = def.corpo.altura / altura * def.visual.escala;
+    r.escalaXZ = r.escalaY * def.corpo.largura * def.visual.largura;
+    r.offsetY = -minY * r.escalaY;
+}
+
+void CharacterRenderer::drawModel(const RaceVisualState& r, const PoseRequest& pose,
+                                  Vector3 pos, float yaw) const {
+    const ModelAsset& a = assets_[static_cast<size_t>(r.asset)];
+    applyPose(a, pose);
+    skin(a);
+
+    const Matrix transform = MatrixMultiply(
+        a.model.transform,
+        MatrixMultiply(MatrixMultiply(MatrixScale(r.escalaXZ, r.escalaY, r.escalaXZ),
+                                      MatrixRotateY(yaw)),
+                       MatrixTranslate(pos.x, pos.y + r.offsetY, pos.z)));
+
+    if (r.holografico && holoShader_.id > 0) {
+        const float t = static_cast<float>(GetTime());
+        SetShaderValue(holoShader_, holoTimeLoc_, &t, SHADER_UNIFORM_FLOAT);
+        BeginBlendMode(BLEND_ADDITIVE);
+        rlDisableDepthMask();
+    }
+    for (int i = 0; i < a.model.meshCount; ++i) {
+        const int matIdx = a.model.meshMaterial ? a.model.meshMaterial[i] : 0;
+        Material& mat = a.model.materials[matIdx];
+        if (r.holografico && holoShader_.id > 0) mat.shader = holoShader_;
+        else if (hasSceneShader_) mat.shader = sceneShader_;
+        else mat.shader = a.originalShaders[static_cast<size_t>(matIdx)];
+        const Color original = mat.maps[MATERIAL_MAP_DIFFUSE].color;
+        mat.maps[MATERIAL_MAP_DIFFUSE].color = ColorTint(original, r.tinta);
+        DrawMesh(a.model.meshes[i], mat, transform);
+        mat.maps[MATERIAL_MAP_DIFFUSE].color = original;
+    }
+    if (r.holografico && holoShader_.id > 0) {
+        rlEnableDepthMask();
+        EndBlendMode();
+    }
+}
+
+void CharacterRenderer::drawProcedural(const RaceVisualState& r, Vector3 pos, float yaw,
+                                       float walkPhase, float swing) const {
+    const BodyProportions& c = r.corpo;
+    const float h = c.altura;
+    const float soma = 0.47f * c.pernas + 0.33f * c.tronco + 0.13f * c.cabeca;
+    const float k = h / std::max(0.1f, soma);
+    const float perna = 0.47f * c.pernas * k;
+    const float tronco = 0.33f * c.tronco * k;
+    const float cabeca = 0.13f * c.cabeca * k;
+    const float larg = 0.17f * h * c.largura;
+    const float raioMembro = 0.055f * h * c.largura;
+    const Color cor = ColorTint(r.cor, r.tinta);
+    const Color escura = ColorBrightness(cor, -0.35f);
+
+    const float s = std::sin(walkPhase) * swing;
+    auto W = [&](float x, float y, float z) { return localToWorld(pos, yaw, Vector3{x, y, z}); };
+    // Pernas
+    for (int lado = -1; lado <= 1; lado += 2) {
+        const float x = 0.45f * larg * static_cast<float>(lado);
+        const float passo = s * static_cast<float>(lado) * perna * 0.45f;
+        DrawCapsule(W(x, perna, 0), W(x, raioMembro, passo), raioMembro, 8, 4, escura);
+    }
+    // Tronco
+    DrawCapsule(W(0, perna + raioMembro, 0), W(0, perna + tronco - larg * 0.4f, 0), larg * 0.62f, 10, 6, cor);
+    // Braços
+    const float ombro = perna + tronco - larg * 0.45f;
+    const float braco = tronco * 1.05f * c.bracos;
+    for (int lado = -1; lado <= 1; lado += 2) {
+        const float x = (larg + raioMembro) * static_cast<float>(lado);
+        const float passo = -s * static_cast<float>(lado) * braco * 0.35f;
+        DrawCapsule(W(x, ombro, 0), W(x * 1.05f, ombro - braco, passo), raioMembro * 0.9f, 8, 4, cor);
+    }
+    // Cabeça
+    DrawSphere(W(0, perna + tronco + cabeca * 0.5f, 0), cabeca * 0.5f, ColorBrightness(cor, 0.1f));
+}
+
+void CharacterRenderer::draw(const Entity& e) const {
+    const RaceVisualState* r = visualFor(e);
+    if (!r) return;
+    AnimState s;
+    if (auto it = states_.find(e.id); it != states_.end() && it->second.racaId == r->id) {
+        s = it->second;
+    }
+    const Vector3 pos{e.pos.x, e.pos.y, e.pos.z};
+    if (r->asset < 0 || r->clips[static_cast<int>(Clip::Parado)] < 0) {
+        if (r->asset >= 0) {
+            drawModel(*r, PoseRequest{}, pos, e.yaw);
+        } else {
+            const float swing = clampf(e.velocidadeAtual / std::max(0.1f, e.velocidade), 0.0f, 1.0f);
+            drawProcedural(*r, pos, e.yaw, s.time * 9.0f, e.noChao ? swing : 0.3f);
+        }
+        return;
+    }
+    drawModel(*r, makePose(*r, s), pos, e.yaw);
+}
+
+void CharacterRenderer::drawPreview(const std::string& racaId, Vector3 pos, float yaw,
+                                    float time) const {
+    const RaceVisualState* r = findRace(racaId);
+    if (!r) return;
+    if (r->asset < 0) {
+        drawProcedural(*r, pos, yaw, 0.0f, 0.0f);
+        return;
+    }
+    PoseRequest p;
+    p.animA = resolveClip(*r, Clip::Parado);
+    p.timeA = time;
+    drawModel(*r, p, pos, yaw);
+}
+
+} // namespace warlock::fe

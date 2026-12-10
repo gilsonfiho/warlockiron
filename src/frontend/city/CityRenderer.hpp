@@ -1,0 +1,110 @@
+#pragma once
+
+#include <map>
+#include <string>
+#include <vector>
+
+#include "city/CityDefs.hpp"
+#include "city/CityLayout.hpp"
+#include "raylib.h"
+#include "render/Environment.hpp"
+
+namespace warlock::fe {
+
+// Desenha a cidade gerada pelo backend: chão (asfalto, calçadas, grama) em
+// malhas planas com UV repetido, faixas de rua, instâncias dos .glb (cada
+// modelo carregado uma vez) com culling por distância e frustum, letreiros
+// neon com texto em RenderTexture e halos/cones de luz na chuva.
+class CityRenderer {
+public:
+    struct Stats {
+        int instancias = 0;
+        int desenhadas = 0;
+        int letreiros = 0;
+        int letreirosDesenhados = 0;
+        int modelos = 0;
+    };
+
+    CityRenderer() = default;
+    ~CityRenderer();
+    CityRenderer(const CityRenderer&) = delete;
+    CityRenderer& operator=(const CityRenderer&) = delete;
+
+    void load(const std::string& assetsDir, const CityLayout& city, const CityDefs& defs,
+              Environment& env);
+    void unload();
+
+    // Dentro de BeginMode3D, depois de env.beginFrame.
+    void draw(const Camera3D& cam, Environment& env, float tempo);
+    void drawColliders(const Camera3D& cam) const;
+
+    const Stats& stats() const { return stats_; }
+
+private:
+    struct ModelEntry {
+        Model model{};
+        bool fallback = false;
+    };
+    struct Instance {
+        Model* model = nullptr;
+        Matrix transform{};
+        Vector3 centro{};
+        float raio = 1.0f;
+        float distMax = 200.0f;
+        Color tinta{255, 255, 255, 255};
+        float emissivo = 0.0f;
+    };
+    struct GroundLayer {
+        Mesh mesh{};
+        Material material{};
+        float wet = 0.0f;
+        bool ok = false;
+    };
+    struct SignInstance {
+        unsigned int textura = 0;
+        Vector3 cantos[4]{};   // TL, BL, BR, TR
+        Vector3 centro{};
+        Vector3 normal{};
+        float largura = 1.0f;
+        float altura = 1.0f;
+        Color cor{};
+        float fase = 0.0f;
+        float tremor = 0.0f;
+    };
+    struct SignTexture {
+        RenderTexture2D rt{};
+        float aspecto = 1.0f;  // largura / altura
+    };
+
+    Model* getModel(const std::string& id, const CityDefs& defs, Environment& env);
+    Texture2D getTexture(const std::string& nome);
+    void buildGround(const CityLayout& city, Environment& env);
+    void buildSigns(const CityLayout& city);
+    SignTexture& signTexture(const std::string& texto, bool vertical);
+    bool visible(const Camera3D& cam, const Vector3& c, float raio, float distMax) const;
+    void drawSigns(const Camera3D& cam, Environment& env, float tempo);
+    void drawGlows(const Camera3D& cam, Environment& env, float tempo);
+
+    std::string assetsDir_;
+    std::map<std::string, ModelEntry> models_;
+    std::map<std::string, Texture2D> textures_;
+    std::map<std::string, SignTexture> signTextures_;
+    std::vector<Instance> instances_;
+    std::vector<GroundLayer> ground_;
+    std::vector<SignInstance> signs_;
+    std::vector<AABB> colliders_;
+    const std::vector<CityLight>* lights_ = nullptr;
+    Font signFont_{};
+    bool ownsFont_ = false;
+    Texture2D haloTex_{};
+    Texture2D beamTex_{};
+    float molhado_ = 0.8f;
+    bool loaded_ = false;
+    Stats stats_;
+
+    // Frustum do frame atual.
+    Vector3 camPos_{}, camFwd_{}, camRight_{}, camUp_{};
+    float tanV_ = 1.0f, tanH_ = 1.0f;
+};
+
+} // namespace warlock::fe

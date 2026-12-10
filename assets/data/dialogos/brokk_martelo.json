@@ -1,0 +1,47 @@
+{
+  "id": "brokk_martelo",
+  "inicio": "abertura",
+  "entradas": [
+    { "no": "hostil", "condicoes": [{ "atitude": "hostil" }] },
+    { "no": "parente", "condicoes": [{ "raca_jogador": "anao" }] },
+    { "no": "amigo", "condicoes": [{ "atitude": "amigavel" }] }
+  ],
+  "nos": {
+    "abertura": {
+      "texto": "HAH! Mais um curioso na forja. Plasma a três mil graus, cuidado com a barba. Quer alguma coisa ou veio só suar?",
+      "opcoes": [
+        { "texto": "O que você forja aqui?", "proximo": "forja" },
+        { "texto": "Só passando.", "proximo": "fim" }
+      ]
+    },
+    "amigo": {
+      "texto": "Amigo do Clã é amigo da forja! Chegou na hora certa, acabei de temperar uma lâmina de plasma.",
+      "opcoes": [
+        { "texto": "Me conta da lâmina.", "proximo": "forja" },
+        { "texto": "Precisa de ajuda?", "condicoes": [{ "sem_flag": "ajudou_brokk" }], "proximo": "ajuda" }
+      ]
+    },
+    "parente": {
+      "texto": "Barba de respeito! Qual clã, primo? Não importa, todo anão é bem-vindo diante do fogo.",
+      "opcoes": [
+        { "texto": "Clã da Forja, como você.", "acoes": [{ "ajustar_relacao": 5 }], "proximo": "forja" },
+        { "texto": "Precisa de ajuda?", "condicoes": [{ "sem_flag": "ajudou_brokk" }], "proximo": "ajuda" }
+      ]
+    },
+    "forja": {
+      "texto": "Lâminas para os mercenários, eixos para os robôs, e de vez em quando um anel de casamento. O plasma não escolhe cliente.",
+      "opcoes": [{ "texto": "Bom saber.", "proximo": "fim" }]
+    },
+    "ajuda": {
+      "texto": "Os orcs da Horda pegaram meu compressor emprestado e nunca devolveram. Se trouxer de volta, te devo uma.",
+      "opcoes": [
+        { "texto": "Vou falar com eles.", "acoes": [{ "definir_flag": "ajudou_brokk" }, { "ajustar_relacao": 5 }], "proximo": "fim" },
+        { "texto": "Não me meto com a Horda.", "proximo": "fim" }
+      ]
+    },
+    "hostil": {
+      "texto": "Some da minha forja antes que eu use você para testar a bigorna.",
+      "opcoes": [{ "texto": "Calma, já vou.", "proximo": "fim" }]
+    }
+  }
+}

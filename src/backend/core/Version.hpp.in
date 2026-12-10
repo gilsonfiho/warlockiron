@@ -1,0 +1,11 @@
+#pragma once
+
+namespace warlock {
+
+constexpr const char* kGameName = "WarlockIron";
+constexpr const char* kVersion = "@PROJECT_VERSION@";
+constexpr int kVersionMajor = @PROJECT_VERSION_MAJOR@;
+constexpr int kVersionMinor = @PROJECT_VERSION_MINOR@;
+constexpr int kVersionPatch = @PROJECT_VERSION_PATCH@;
+
+} // namespace warlock

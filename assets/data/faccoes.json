@@ -1,0 +1,24 @@
+{
+  "// nota": "Relações simétricas de -100 (guerra) a 100 (aliança). Pares ausentes valem 0 (neutro).",
+  "faccoes": [
+    { "id": "conselho_neon", "nome": "Conselho Neon", "descricao": "Corporações que mandam no centro da metrópole." },
+    { "id": "circulo_elfico", "nome": "Círculo Élfico", "descricao": "Guardiões do Bosque Sintético." },
+    { "id": "cla_forja", "nome": "Clã da Forja", "descricao": "Engenheiros anões dos reatores e túneis." },
+    { "id": "horda_ferrugem", "nome": "Horda Ferrugem", "descricao": "Mercenários e mecânicos orcs." },
+    { "id": "uniao_sintetica", "nome": "União Sintética", "descricao": "Androides e robôs em busca de direitos." },
+    { "id": "rede_ia", "nome": "Rede", "descricao": "Coletivo de IAs holográficas." },
+    { "id": "cidadaos", "nome": "Cidadãos", "descricao": "Moradores comuns, sem bandeira." }
+  ],
+  "relacoes": [
+    { "a": "conselho_neon", "b": "uniao_sintetica", "valor": -40 },
+    { "a": "conselho_neon", "b": "horda_ferrugem", "valor": -20 },
+    { "a": "conselho_neon", "b": "cla_forja", "valor": 35 },
+    { "a": "circulo_elfico", "b": "cla_forja", "valor": -15 },
+    { "a": "circulo_elfico", "b": "rede_ia", "valor": 40 },
+    { "a": "circulo_elfico", "b": "horda_ferrugem", "valor": -35 },
+    { "a": "cla_forja", "b": "uniao_sintetica", "valor": 30 },
+    { "a": "horda_ferrugem", "b": "uniao_sintetica", "valor": 10 },
+    { "a": "uniao_sintetica", "b": "rede_ia", "valor": 60 },
+    { "a": "cidadaos", "b": "conselho_neon", "valor": 20 }
+  ]
+}

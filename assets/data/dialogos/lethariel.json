@@ -1,0 +1,48 @@
+{
+  "id": "lethariel",
+  "inicio": "abertura",
+  "entradas": [
+    { "no": "hostil", "condicoes": [{ "atitude": "hostil" }] },
+    { "no": "irmao", "condicoes": [{ "raca_jogador": "elfo" }] },
+    { "no": "anao", "condicoes": [{ "raca_jogador": "anao" }] }
+  ],
+  "nos": {
+    "abertura": {
+      "texto": "As árvores daqui são feitas de fibra óptica e memória. Cada folha guarda um nome. O que você procura no Bosque, {jogador}?",
+      "opcoes": [
+        { "texto": "Só estou de passagem.", "proximo": "passagem" },
+        { "texto": "Quero entender o Círculo Élfico.", "proximo": "circulo" }
+      ]
+    },
+    "passagem": {
+      "texto": "Então passe sem arrancar nada. Nem folha, nem cabo.",
+      "opcoes": [{ "texto": "Prometo.", "proximo": "fim" }]
+    },
+    "circulo": {
+      "texto": "Nós guardamos o que a cidade esquece. Magia antiga rodando em raízes de luz. Ajude o Bosque e o Círculo lembrará de você.",
+      "opcoes": [
+        { "texto": "Conte comigo.", "acoes": [{ "ajustar_relacao": 10 }, { "definir_flag": "aliado_bosque" }], "proximo": "fim" },
+        { "texto": "Talvez outro dia.", "proximo": "fim" }
+      ]
+    },
+    "irmao": {
+      "falante": "Lethariel",
+      "texto": "Sangue da folha! Faz tempo que um dos nossos não volta do concreto. As raízes cantaram seu nome antes de você chegar.",
+      "opcoes": [
+        { "texto": "É bom estar em casa.", "acoes": [{ "ajustar_relacao": 5 }], "proximo": "circulo" },
+        { "texto": "Não vim para ficar.", "proximo": "passagem" }
+      ]
+    },
+    "anao": {
+      "texto": "Um anão do Clã da Forja no Bosque. Deixe a picareta de plasma longe das raízes.",
+      "opcoes": [
+        { "texto": "Só vim conversar.", "proximo": "abertura" },
+        { "texto": "Minha picareta vai aonde eu for.", "acoes": [{ "ajustar_relacao": -5 }], "proximo": "fim" }
+      ]
+    },
+    "hostil": {
+      "texto": "Sua facção corta nossas árvores para alimentar fornalhas. Não tenho nada a dizer a você.",
+      "opcoes": [{ "texto": "Entendido.", "proximo": "fim" }]
+    }
+  }
+}

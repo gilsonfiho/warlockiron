@@ -1,0 +1,180 @@
+#include "world/World.hpp"
+
+#include <algorithm>
+#include <cmath>
+
+#include "world/Collision.hpp"
+
+namespace warlock {
+
+World::World(uint64_t seed) : seed_(seed), rng_(seed) {}
+
+void World::reset(uint64_t seed) {
+    seed_ = seed;
+    rng_.reseed(seed);
+    tempo_ = 0.0;
+    nextId_ = 1;
+    playerId_ = kInvalidEntity;
+    entities_.clear();
+    colliders_.clear();
+    hasBounds_ = false;
+}
+
+EntityId World::spawn(Entity e) {
+    e.id = nextId_++;
+    entities_.push_back(std::move(e));
+    return entities_.back().id;
+}
+
+EntityId World::spawnCharacter(const std::string& nome, const std::string& racaId,
+                               EntityKind kind, const Vec3& pos, float yaw,
+                               const std::string& faccaoId) {
+    Entity e;
+    e.kind = kind;
+    e.nome = nome;
+    e.racaId = racaId;
+    e.pos = pos;
+    e.yaw = yaw;
+    e.faccaoId = faccaoId;
+    const RaceDef* race = data_ ? data_->racas.find(racaId) : nullptr;
+    if (race) {
+        const DerivedStats s = computeStats(*race);
+        e.altura = race->corpo.altura;
+        e.escala = race->corpo.altura / 1.8f;
+        e.raio = s.raio;
+        e.velocidade = s.velocidade;
+        e.forcaPulo = s.forcaPulo;
+        e.stats.vidaMax = e.stats.vida = s.vidaMax;
+        e.stats.energiaMax = e.stats.energia = s.energiaMax;
+        if (e.faccaoId.empty()) e.faccaoId = race->faccaoPadrao;
+    }
+    const EntityId id = spawn(std::move(e));
+    if (kind == EntityKind::Player) playerId_ = id;
+    return id;
+}
+
+bool World::remove(EntityId id) {
+    const auto it = std::find_if(entities_.begin(), entities_.end(),
+                                 [id](const Entity& e) { return e.id == id; });
+    if (it == entities_.end()) return false;
+    entities_.erase(it);
+    if (id == playerId_) playerId_ = kInvalidEntity;
+    return true;
+}
+
+Entity* World::get(EntityId id) {
+    for (auto& e : entities_) {
+        if (e.id == id) return &e;
+    }
+    return nullptr;
+}
+
+const Entity* World::get(EntityId id) const {
+    for (const auto& e : entities_) {
+        if (e.id == id) return &e;
+    }
+    return nullptr;
+}
+
+float World::raycast(const Vec3& from, const Vec3& to) const {
+    float best = 2.0f;
+    for (const auto& c : colliders_) best = std::min(best, segmentAABB(from, to, c));
+    return best;
+}
+
+void World::setInput(EntityId id, const MoveInput& input) {
+    if (Entity* e = get(id)) {
+        const bool pular = e->input.pular || input.pular;  // não perde o pulo entre passos
+        e->input = input;
+        e->input.pular = pular;
+    }
+}
+
+void World::update(float dt) {
+    tempo_ += dt;
+    for (auto& e : entities_) stepEntity(e, dt);
+}
+
+void World::stepEntity(Entity& e, float dt) {
+    const PhysicsConfig& p = physics_;
+
+    // Direção desejada (limitada a módulo 1)
+    Vec3 dir{e.input.direcao.x, 0.0f, e.input.direcao.z};
+    const float mag = lengthXZ(dir);
+    if (mag > 1.0f) dir = dir / mag;
+    const bool querMover = mag > 0.05f;
+
+    // Corrida gasta energia; sem energia, volta a andar.
+    const bool podeCorrer = e.stats.energia > p.energiaMinimaCorrida;
+    e.correndo = e.input.correr && querMover && podeCorrer;
+    if (e.correndo) {
+        e.stats.energia = std::max(0.0f, e.stats.energia - p.custoEnergiaCorrida * dt);
+    } else {
+        e.stats.energia = std::min(e.stats.energiaMax, e.stats.energia + p.regenEnergia * dt);
+    }
+
+    const float vMax = e.velocidade * (e.correndo ? e.multCorrida : 1.0f);
+    const Vec3 alvo = dir * vMax;
+    Vec3 horiz{e.vel.x, 0.0f, e.vel.z};
+    // No chão, frear (alvo mais lento que a velocidade atual) usa a desaceleração.
+    const bool freando = lengthXZ(alvo) < lengthXZ(horiz);
+    const float accChao = freando ? p.desaceleracaoChao : p.aceleracaoChao;
+    const float acc = (e.noChao ? accChao : p.aceleracaoAr) * dt;
+    const Vec3 diff = alvo - horiz;
+    const float dl = lengthXZ(diff);
+    horiz = dl <= acc ? alvo : horiz + diff * (acc / dl);
+    e.vel.x = horiz.x;
+    e.vel.z = horiz.z;
+
+    // Pulo e gravidade
+    if (e.input.pular && e.noChao) {
+        e.vel.y = e.forcaPulo;
+        e.noChao = false;
+    }
+    e.input.pular = false;
+    e.vel.y += p.gravidade * dt;
+
+    e.pos += e.vel * dt;
+    if (e.pos.y <= 0.0f) {
+        e.pos.y = 0.0f;
+        if (e.vel.y < 0.0f) e.vel.y = 0.0f;
+        e.noChao = true;
+        e.tempoNoAr = 0.0f;
+    } else {
+        e.noChao = false;
+        e.tempoNoAr += dt;
+    }
+
+    resolveCollisions(e);
+
+    // Vira o corpo na direção do movimento
+    if (querMover) {
+        const float alvoYaw = yawFromDirection(dir);
+        const float d = angleDelta(e.yaw, alvoYaw);
+        const float passo = p.velocidadeGiro * dt;
+        e.yaw += std::fabs(d) <= passo ? d : (d > 0 ? passo : -passo);
+    }
+    e.velocidadeAtual = lengthXZ(e.vel);
+}
+
+void World::resolveCollisions(Entity& e) {
+    for (const auto& c : colliders_) {
+        // Só colide se o corpo estiver na faixa de altura da caixa.
+        if (e.pos.y >= c.max.y || e.pos.y + e.altura <= c.min.y) continue;
+        Vec3 n;
+        if (resolveCircleAABB(e.pos, e.raio, c, &n)) {
+            // Remove a componente da velocidade contra a parede (desliza).
+            const float vn = e.vel.x * n.x + e.vel.z * n.z;
+            if (vn < 0.0f) {
+                e.vel.x -= n.x * vn;
+                e.vel.z -= n.z * vn;
+            }
+        }
+    }
+    if (hasBounds_) {
+        e.pos.x = clampf(e.pos.x, bounds_.min.x + e.raio, bounds_.max.x - e.raio);
+        e.pos.z = clampf(e.pos.z, bounds_.min.z + e.raio, bounds_.max.z - e.raio);
+    }
+}
+
+} // namespace warlock

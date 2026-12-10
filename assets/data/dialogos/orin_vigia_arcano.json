@@ -1,0 +1,27 @@
+{
+  "id": "orin_vigia_arcano",
+  "inicio": "abertura",
+  "entradas": [{ "no": "hostil", "condicoes": [{ "atitude": "hostil" }] }],
+  "nos": {
+    "abertura": {
+      "texto": "Selos de proteção nos andares altos, runas nos elevadores. Alguém precisa conferir tudo isso toda noite, {jogador}. Esse alguém sou eu.",
+      "opcoes": [
+        { "texto": "Magia num prédio corporativo?", "proximo": "magia" },
+        { "texto": "Já viu algo estranho por aqui?", "proximo": "estranho" },
+        { "texto": "Boa ronda.", "proximo": "fim" }
+      ]
+    },
+    "magia": {
+      "texto": "O Conselho paga bem por feitiços que parecem firewall. No fim, é a mesma coisa: quem não tem permissão não passa.",
+      "opcoes": [{ "texto": "Faz sentido.", "acoes": [{ "ajustar_relacao": 3 }], "proximo": "fim" }]
+    },
+    "estranho": {
+      "texto": "Os selos vibram perto do Bosque, como se as raízes conversassem com a Rede. Não é problema meu. Ainda.",
+      "opcoes": [{ "texto": "Vou ficar atento.", "proximo": "fim" }]
+    },
+    "hostil": {
+      "texto": "Sua facção não tem acesso a esta área. Circule antes que eu acione o selo.",
+      "opcoes": [{ "texto": "Entendido.", "proximo": "fim" }]
+    }
+  }
+}

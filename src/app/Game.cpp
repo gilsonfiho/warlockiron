@@ -1,0 +1,382 @@
+#include "Game.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <string>
+#include <vector>
+
+#include "Assets.hpp"
+#include "Convert.hpp"
+#include "city/CityGenerator.hpp"
+#include "core/Version.hpp"
+#include "rlgl.h"
+
+#ifndef WARLOCK_SOURCE_ASSETS
+#define WARLOCK_SOURCE_ASSETS ""
+#endif
+
+namespace warlock {
+namespace {
+constexpr int kWindowWidth = 1600;
+constexpr int kWindowHeight = 900;
+constexpr double kFixedStep = 1.0 / 60.0;
+
+} // namespace
+
+Game::Game() {
+    bench_ = std::getenv("WARLOCK_DEBUG_BENCH") != nullptr;  // [arcano] mede FPS sem vsync
+    SetConfigFlags(FLAG_MSAA_4X_HINT | (bench_ ? 0u : FLAG_VSYNC_HINT) | FLAG_WINDOW_RESIZABLE);
+    const std::string title = std::string(kGameName) + " " + kVersion;
+    InitWindow(kWindowWidth, kWindowHeight, title.c_str());
+    SetTargetFPS(bench_ ? 0 : 60);
+    SetExitKey(KEY_NULL);
+    InitAudioDevice();  // [interface] sons da UI e volume geral
+
+    assetsDir_ = fe::findAssetsDir(WARLOCK_SOURCE_ASSETS);
+    uiFont_ = fe::loadUiFont(assetsDir_ + "/fonts/ui.ttf", 64);
+    ownsFont_ = uiFont_.texture.id != GetFontDefault().texture.id;
+
+    readDebugEnv();   // [jogabilidade]
+    loadContent();    // [jogabilidade] [cidade] [npcs]
+    initInterface();  // [interface] abre no menu principal (ou na tela de depuração)
+}
+
+Game::~Game() {
+    // Recursos de GPU antes de fechar a janela.
+    shutdownInterface();     // [interface]
+    characters_.unload();    // [jogabilidade]
+    arcano_.unload();        // [arcano]
+    cityRenderer_.unload();  // [cidade]
+    env_.unload();           // [cidade]
+    if (ownsFont_) UnloadFont(uiFont_);
+    if (IsAudioDeviceReady()) CloseAudioDevice();
+    CloseWindow();
+}
+
+int Game::run() {
+    while (!WindowShouldClose() && !quit_ && !flow_.quitRequested()) {
+        const float dt = GetFrameTime();
+        update(dt);
+
+        accumulator_ += dt;
+        if (accumulator_ > 0.25) accumulator_ = 0.25; // evita espiral após travadas
+        while (accumulator_ >= kFixedStep) {
+            fixedUpdate(static_cast<float>(kFixedStep));
+            accumulator_ -= kFixedStep;
+        }
+
+        draw();
+    }
+    // [interface] autosave ao fechar a janela no meio do jogo
+    if (flow_.inGame() && world_.player() && debugShot_.empty()) saveGame(nullptr);
+    return 0;
+}
+
+void Game::update(float dt) {
+    elapsed_ += std::min(dt, 0.1f);  // o primeiro quadro (carregamento) não conta como tempo de tela
+    // [interface] Esc: fecha o diálogo, senão navega entre as telas (jogo <-> pausa...)
+    if (IsKeyPressed(KEY_ESCAPE)) {
+        if (conversa_.active()) {
+            conversa_.end(npcs_);
+            dialogueUi_.reset();
+        } else {
+            handleEscape();
+        }
+    }
+    updateInterface(std::min(dt, 0.1f));  // [interface] menus, HUD e ações das telas
+    const bool jogando = flow_.gameplayActive();
+
+    if (jogando) {
+        debugNpcs();
+        updateNpcs(dt);  // diálogo e tecla E (antes do input: pode travar o jogador)
+
+        // [cidade] depuração: F2 mostra colisões, F4 alterna a câmera de inspeção
+        if (IsKeyPressed(KEY_F2)) showColliders_ = !showColliders_;
+        if (IsKeyPressed(KEY_F4)) {
+            inspecting_ = !inspecting_;
+            inspectView_ = camera_.camera();
+            inspectCam_.reset(inspectView_.target, 95.0f);
+        }
+        if (inspecting_) inspectCam_.update(dt, inspectView_);
+    }
+
+    // [jogabilidade] input -> MoveInput (antes do passo fixo), câmera e animação.
+    // [interface] menus, pausa e diálogo bloqueiam o movimento e soltam o cursor.
+    const bool controla = jogando && !conversa_.active() && !inspecting_;
+    camera_.setCursorLocked(jogando && !inspecting_ && !conversa_.active());
+    camera_.setEnabled(controla);
+    if (Entity* p = world_.player(); p && flow_.inGame()) {
+        MoveInput in = controla ? playerInput_.poll(camera_.yaw()) : MoveInput{};
+        if (debugWalk_ && jogando) {
+            in.direcao = directionFromYaw(camera_.yaw());
+            in.correr = std::fmod(elapsed_, 4.0f) > 1.5f;
+            if (debugJump_) in.pular = in.pular || std::fmod(elapsed_, 1.9f) < dt;
+            camera_.setYawPitch(camera_.yaw() + dt * 0.25f, camera_.pitch());
+        }
+        world_.setInput(p->id, in);
+        if (!flow_.simulationPaused()) camera_.update(dt, *p, world_);
+    }
+    if (!flow_.simulationPaused()) {
+        for (const Entity& e : world_.entities()) {
+            if (dentroDoRaio(e)) characters_.update(e, dt);  // [npcs] culling por distância
+        }
+        env_.update(dt, activeCamera());  // [cidade] chuva em volta da câmera
+        updateArcano(dt);                 // [arcano]
+    }
+    debugScreenshot();
+}
+
+void Game::fixedUpdate(float dt) {
+    if (flow_.simulationPaused()) return;  // [interface] pausa congela o mundo
+    npcs_.update(world_, dt);  // [npcs] IA no mesmo passo fixo, antes da física
+    world_.update(dt);  // [jogabilidade]
+    alvoInteracao_ = conversa_.active() ? kInvalidEntity : interacao_.findTarget(world_, npcs_);  // [npcs]
+}
+
+// [jogabilidade] ------------------------------------------------------------
+void Game::readDebugEnv() {
+    if (const char* raca = std::getenv("WARLOCK_DEBUG_RACE")) debugRace_ = raca;
+    if (const char* shot = std::getenv("WARLOCK_DEBUG_SHOT")) debugShot_ = shot;
+    if (const char* t = std::getenv("WARLOCK_DEBUG_SHOT_TIME")) debugShotTime_ = static_cast<float>(std::atof(t));
+    if (const char* walk = std::getenv("WARLOCK_DEBUG_WALK")) {
+        debugWalk_ = true;
+        debugJump_ = std::string(walk) == "2";  // 2 = anda e pula
+    }
+}
+
+void Game::loadContent() {
+    std::vector<std::string> erros;
+    data_.loadAll(assetsDir_, &erros);
+    world_.setData(&data_);
+    characters_.load(assetsDir_, data_.racas);
+    // [cidade] iluminação compartilhada pela cidade e pelos personagens
+    env_.load(data_.cidade.mundo.ambiente);
+    characters_.setShader(env_.litShader());
+    rlSetClipPlanes(0.1, 2000.0);
+    // [npcs] banco de NPCs e diálogos
+    std::string err;
+    if (!npcDb_.loadFromFile(data_.dataPath("npcs.json"), &err)) erros.push_back(err);
+    dialogos_.loadDirectory(data_.dataPath("dialogos"), &erros);
+    for (const auto& e : erros) TraceLog(LOG_WARNING, "%s", e.c_str());
+}
+
+void Game::spawnPlayer(const std::string& nome, const std::string& raca, const Vec3& pos, float yaw) {
+    if (const Entity* old = world_.player()) {
+        characters_.forget(old->id);
+        world_.remove(old->id);
+    }
+    world_.spawnCharacter(nome, raca, EntityKind::Player, pos, yaw);
+    Entity* p = world_.player();
+    if (!p) return;
+    camera_.reset(*p);
+    camera_.setYawPitch(p->yaw, 0.32f);
+    if (const char* yawEnv = std::getenv("WARLOCK_DEBUG_YAW")) {
+        camera_.setYawPitch(static_cast<float>(std::atof(yawEnv)), 0.25f);
+    }
+    if (const char* dist = std::getenv("WARLOCK_DEBUG_DIST")) {
+        camera_.settings().distanciaInicial = static_cast<float>(std::atof(dist));
+    }
+    camera_.resetZoom();
+    // [cidade] WARLOCK_CAM="px,py,pz,tx,ty,tz" fixa uma câmera de inspeção (prints).
+    if (const char* cam = std::getenv("WARLOCK_CAM")) {
+        float v[6] = {};
+        if (std::sscanf(cam, "%f,%f,%f,%f,%f,%f", &v[0], &v[1], &v[2], &v[3], &v[4], &v[5]) == 6) {
+            inspecting_ = true;
+            inspectView_.fovy = 60.0f;
+            inspectView_.projection = CAMERA_PERSPECTIVE;
+            inspectCam_.fix(inspectView_, {v[0], v[1], v[2]}, {v[3], v[4], v[5]});
+        }
+    }
+}
+
+void Game::draw() {
+    BeginDrawing();
+    drawInterface();  // [interface] escolhe o que desenhar conforme a tela (cena, HUD, menus)
+    EndDrawing();
+}
+
+// [cidade] ------------------------------------------------------------------
+void Game::buildWorld(uint64_t seed) {
+    conversa_.end(npcs_);
+    dialogueUi_.reset();
+    for (const Entity& e : world_.entities()) characters_.forget(e.id);
+    world_.reset(seed);
+    if (!cityBuilt_ || city_.seed != seed) {
+        city_ = generateCity(seed, data_.cidade);
+        env_.setStaticLights(&city_.luzes);
+        cityRenderer_.unload();
+        cityRenderer_.load(assetsDir_, city_, data_.cidade, env_);
+        cityBuilt_ = true;
+        rebuildMinimap();  // [interface]
+        initArcano();      // [arcano] runas, cristais e portais do seed atual
+    }
+    city_.applyTo(world_);
+    inspecting_ = false;
+    inspectView_ = camera_.camera();
+    const Vec3 c = city_.spawnPoint();
+    inspectCam_.reset({c.x, 0.0f, c.z}, 95.0f);
+    initNpcs();  // [npcs]
+}
+
+const Camera3D& Game::activeCamera() const {
+    if (!flow_.inGame()) return menuCam_;  // [interface] órbita do menu
+    return inspecting_ ? inspectView_ : camera_.camera();
+}
+
+void Game::drawCityScene() {
+    const Camera3D& cam = activeCamera();
+    env_.drawSky(cam);
+    BeginMode3D(cam);
+    arcano_.pushLights(env_, cam, elapsed_);  // [arcano] luzes de cristais e portais
+    env_.beginFrame(cam, elapsed_);
+    cityRenderer_.draw(cam, env_, elapsed_);
+    arcano_.drawSolid(cam, env_, elapsed_);   // [arcano]
+    env_.setEmissive(0.0f);
+    for (const Entity& e : world_.entities()) {
+        if (dentroDoRaio(e)) characters_.draw(e);  // [npcs] culling por distância
+    }
+    arcano_.drawGlow(cam, env_, elapsed_);    // [arcano] runas, glifos, portais, partículas
+    if (showColliders_) cityRenderer_.drawColliders(cam);
+    env_.drawRain(cam);
+    EndMode3D();
+}
+
+// ---------------------------------------------------------------------------
+// [npcs] NPCs, interação e diálogo
+// ---------------------------------------------------------------------------
+
+void Game::initNpcs() {
+    std::vector<std::string> erros;
+    npcs_.clear();
+    alvoInteracao_ = kInvalidEntity;
+    Random rng(world_.seed() ^ 0x4E5043u);
+    NpcSpawner::spawnAll(npcDb_, world_, npcs_,
+                         [this](const std::string& d, Random& r) { return city_.randomWalkablePoint(d, r); },
+                         rng, &erros);
+    for (const auto& e : erros) TraceLog(LOG_WARNING, "[npcs] %s", e.c_str());
+}
+
+void Game::updateNpcs(float dt) {
+    if (conversa_.active()) {
+        const int escolha = dialogueUi_.update(conversa_.session(), uiFont_, dt);
+        if (escolha >= 0) conversa_.choose(static_cast<size_t>(escolha), npcs_);
+        if (!conversa_.active()) camera_.setEnabled(true);
+        return;
+    }
+    if (IsKeyPressed(KEY_E) && alvoInteracao_ != kInvalidEntity &&
+        conversa_.begin(world_, npcs_, dialogos_, alvoInteracao_, &data_.faccoes, &flags_)) {
+        dialogueUi_.reset();
+        camera_.setEnabled(false);  // mouse livre para escolher opções
+    }
+}
+
+bool Game::dentroDoRaio(const Entity& e) const {
+    const Vector3 c = activeCamera().position;
+    const float dx = e.pos.x - c.x;
+    const float dz = e.pos.z - c.z;
+    return dx * dx + dz * dz <= distanciaDesenho_ * distanciaDesenho_;
+}
+
+void Game::drawNpcUi() const {
+    const Camera3D& cam = camera_.camera();
+    npcOverlay_.drawNames(uiFont_, cam, world_, npcs_, alvoInteracao_);
+    // [interface] o prompt "[E] Falar com" fica no HUD (Hud::Info::prompt).
+    if (conversa_.active()) {
+        fe::DialogueUI::Header h;
+        if (const NpcState* s = npcs_.find(conversa_.npc())) h.atitude = s->atitude;
+        if (const RaceDef* r = data_.racas.find(conversa_.racaNpc())) {
+            h.racaNpc = r->nome;
+            h.corRaca = Color{r->cor[0], r->cor[1], r->cor[2], 255};
+        }
+        dialogueUi_.draw(conversa_.session(), uiFont_, h);
+    }
+}
+
+// Depuração (para prints junto com WARLOCK_DEBUG_SHOT): WARLOCK_DEBUG_NPC=<id>
+// põe o jogador diante do NPC e WARLOCK_DEBUG_DIALOGO=1 abre a conversa.
+void Game::debugNpcs() {
+    static const char* id = std::getenv("WARLOCK_DEBUG_NPC");
+    static bool feito = false;
+    if (!id || feito || elapsed_ < 0.3f) return;
+    feito = true;
+    camera_.setEnabled(false);  // mouse parado não mexe no enquadramento do print
+    for (NpcState& s : npcs_.npcs()) {
+        if (s.def.id != id) continue;
+        Entity* n = world_.get(s.entity);
+        Entity* p = world_.player();
+        if (!n || !p) return;
+        p->pos = n->pos + Vec3{1.3f, 0.0f, -1.6f};
+        p->yaw = yawFromDirection(n->pos - p->pos);
+        camera_.reset(*p);
+        camera_.setYawPitch(p->yaw + 0.45f, 0.3f);  // de lado: os dois aparecem
+        if (std::getenv("WARLOCK_DEBUG_DIALOGO") &&
+            conversa_.begin(world_, npcs_, dialogos_, s.entity, &data_.faccoes, &flags_)) {
+            dialogueUi_.reset();
+        }
+        return;
+    }
+}
+// [npcs] fim
+
+// ---------------------------------------------------------------------------
+// [arcano] Camada mágica: runas, glifos, cristais, portais, partículas, auras
+// ---------------------------------------------------------------------------
+void Game::initArcano() {
+    std::string err;
+    if (!arcanoDefs_.loadFromFile(data_.dataPath("arcano.json"), &err)) {
+        TraceLog(LOG_WARNING, "[arcano] %s", err.c_str());
+    }
+    // WARLOCK_ARCANO=0 desliga tudo (para comparar o FPS antes/depois).
+    if (const char* a = std::getenv("WARLOCK_ARCANO"); a && std::string(a) == "0") arcanoDefs_.ativo = false;
+    env_.setAurora(arcanoDefs_.aurora, arcanoDefs_.ativo);
+    arcano_.load(city_, arcanoDefs_, city_.seed, env_);
+}
+
+void Game::updateArcano(float dt) {
+    if (bench_ && elapsed_ > 2.0f) {  // ignora o carregamento inicial
+        benchSoma_ += dt;
+        benchMax_ = std::max(benchMax_, static_cast<double>(dt));
+        ++benchFrames_;
+    }
+    if (!arcano_.loaded()) return;
+    // Auras: NPCs com "aura" no npcs.json ou de raça mágica (arcano.json).
+    auraBuf_.clear();
+    for (const NpcState& s : npcs_.npcs()) {
+        Rgb cor;
+        if (!arcanoDefs_.auraFor(s.def.raca, s.def.aura, cor)) continue;
+        const Entity* e = world_.get(s.entity);
+        if (!e) continue;
+        auraBuf_.push_back({fe::toRl(e->pos), Color{cor.r, cor.g, cor.b, 255}, e->altura});
+    }
+    arcano_.setAuras(auraBuf_);
+    // Abrir um diálogo conjura um círculo de runas e um surto de partículas.
+    if (conversa_.active() && !conversaArcana_) {
+        conversaArcana_ = true;
+        if (const Entity* n = world_.get(conversa_.npc())) {
+            const InteracaoArcanaDefs& i = arcanoDefs_.interacao;
+            Rgb cor = i.cor;
+            if (const NpcState* s = npcs_.find(conversa_.npc())) arcanoDefs_.auraFor(s->def.raca, s->def.aura, cor);
+            arcano_.beginCast(fe::toRl(n->pos), Color{cor.r, cor.g, cor.b, 255}, Color{i.cor2.r, i.cor2.g, i.cor2.b, 255});
+        }
+    } else if (!conversa_.active() && conversaArcana_) {
+        conversaArcana_ = false;
+        arcano_.endCast();
+    }
+    arcano_.update(dt, activeCamera(), elapsed_);
+}
+
+// WARLOCK_DEBUG_BENCH: grava <print>.txt com o tempo médio de frame.
+void Game::writeBench() const {
+    if (benchFrames_ <= 0 || debugShot_.empty()) return;
+    const double ms = benchSoma_ / benchFrames_ * 1000.0;
+    if (FILE* f = std::fopen((debugShot_ + ".txt").c_str(), "w")) {
+        std::fprintf(f, "arcano=%s frames=%d media_ms=%.3f fps=%.1f pior_frame_ms=%.2f\n",
+                     arcanoDefs_.ativo ? "on" : "off", benchFrames_, ms, 1000.0 / ms, benchMax_ * 1000.0);
+        std::fclose(f);
+    }
+}
+// [arcano] fim
+
+} // namespace warlock

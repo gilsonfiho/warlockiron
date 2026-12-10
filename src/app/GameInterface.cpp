@@ -1,0 +1,493 @@
+// [interface] Telas (menu, criação, pausa, opções), HUD, opções e save.
+// Fica num arquivo próprio para o Game.cpp continuar pequeno.
+#include "Game.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <cstdlib>
+#include <ctime>
+#include <string>
+
+#include "Convert.hpp"
+#include "core/Version.hpp"
+#include "player/PlayerName.hpp"
+#include "rlgl.h"
+#include "save/SaveGame.hpp"
+#include "save/SavePaths.hpp"
+
+namespace warlock {
+namespace ui = fe::ui;
+
+namespace {
+Color rgb(const Rgb& c, unsigned char a = 255) { return Color{c.r, c.g, c.b, a}; }
+
+Color districtColor(const District& d) {
+    return d.neon.empty() ? ui::cor::Ciano : rgb(d.neon.front());
+}
+
+std::string horaAgora() {
+    const std::time_t t = std::time(nullptr);
+    std::tm tm{};
+#if defined(_WIN32)
+    localtime_s(&tm, &t);
+#else
+    localtime_r(&t, &tm);
+#endif
+    char buf[16];
+    std::strftime(buf, sizeof(buf), "%H:%M", &tm);
+    return buf;
+}
+
+// "2026-12-09T14:32:10" -> "09/12 14:32"
+std::string dataCurta(const std::string& iso) {
+    if (iso.size() < 16) return iso;
+    return iso.substr(8, 2) + "/" + iso.substr(5, 2) + " " + iso.substr(11, 5);
+}
+} // namespace
+
+// --- Ciclo de vida -------------------------------------------------------------
+void Game::initInterface() {
+    // Save e opções: %APPDATA%/WarlockIron (Windows) ou ~/.local/share/warlockiron,
+    // com <exe>/saves como reserva. WARLOCK_SAVE_DIR força outra pasta (testes, prints).
+    const std::string reserva = std::string(GetApplicationDirectory()) + "saves";
+    if (const char* dir = std::getenv("WARLOCK_SAVE_DIR")) dataDir_ = resolveDataDir(dir, reserva);
+    else dataDir_ = resolveDataDir(userDataDir(), reserva);
+    savePath_ = savePathIn(dataDir_);
+    configPath_ = configPathIn(dataDir_);
+    TraceLog(LOG_INFO, "Save e opções em: %s", dataDir_.c_str());
+
+    loadSettings(configPath_, settings_);
+    applySettings();
+    fonts_.load(assetsDir_);
+    sons_.load();
+    creation_.load();
+    blur_.load();
+
+    // O menu já mostra a cidade (mesmo seed de um jogo novo).
+    buildWorld(data_.cidade.mundo.seed);
+    menuOrbit_ = 0.6f;
+    updateMenuCamera(0.0f);
+
+    if (const char* tela = std::getenv("WARLOCK_DEBUG_SCREEN")) debugScreen_ = tela;
+    if (!debugRace_.empty()) ultimaRaca_ = debugRace_;
+    const bool depuracaoDeJogo = std::getenv("WARLOCK_DEBUG_NPC") || std::getenv("WARLOCK_DEBUG_WALK") ||
+                                 std::getenv("WARLOCK_CAM") || std::getenv("WARLOCK_DEBUG_RACE");
+    if (debugScreen_.empty() && depuracaoDeJogo) debugScreen_ = "jogo";
+
+    enterMainMenu();
+    if (debugScreen_ == "criacao") {
+        flow_.handle(FlowEvent::NovoJogo);
+        enterCreation();
+    } else if (debugScreen_ == "jogo" || debugScreen_ == "pausa") {
+        startNewGame(kNomePadrao, debugRace_.empty() ? "humano" : debugRace_);
+    } else if (debugScreen_ == "opcoes") {
+        flow_.handle(FlowEvent::AbrirOpcoes);
+        options_.enter(settings_);
+    }
+    flowChanges_ = flow_.changes();
+    ultimaBase_ = flow_.base();
+    fade_ = 1.0f;
+}
+
+void Game::shutdownInterface() {
+    creation_.unload();
+    blur_.unload();
+    sons_.unload();
+    fonts_.unload();
+}
+
+void Game::applySettings() {
+    settings_.clamp();
+    if (IsAudioDeviceReady()) SetMasterVolume(settings_.volume);
+    camera_.settings().sensibilidadeMouse = 0.0025f * settings_.sensibilidade;
+    const bool cheia = IsWindowState(FLAG_BORDERLESS_WINDOWED_MODE);
+    if (cheia != settings_.telaCheia) {
+        ToggleBorderlessWindowed();
+        blur_.invalidate();
+    }
+}
+
+void Game::storeSettings() {
+    std::string err;
+    if (!saveSettings(configPath_, settings_, &err)) TraceLog(LOG_WARNING, "opções: %s", err.c_str());
+}
+
+// --- Navegação ---------------------------------------------------------------------
+std::string Game::saveSummary(bool* existe) const {
+    *existe = saveExists(savePath_);
+    if (!*existe) return {};
+    const auto s = readSave(savePath_);
+    if (!s) {
+        *existe = false;
+        return "Save corrompido";
+    }
+    const RaceDef* r = data_.racas.find(s->racaId);
+    std::string info = s->nomeJogador + "  ·  " + (r ? r->nome : s->racaId);
+    if (const District* d = data_.cidade.findDistrict(s->distritoAtual)) {
+        info += "  ·  " + d->nome;
+    }
+    if (!s->dataHora.empty()) info += "  ·  " + dataCurta(s->dataHora);
+    return info;
+}
+
+void Game::enterMainMenu() {
+    bool existe = false;
+    const std::string info = saveSummary(&existe);
+    mainMenu_.enter(existe, info);
+    camera_.setCursorLocked(false);
+}
+
+void Game::enterCreation() {
+    creation_.enter(data_, characters_, kNomePadrao, ultimaRaca_);
+}
+
+void Game::startNewGame(const std::string& nome, const std::string& raca) {
+    characters_.setShader(env_.litShader());
+    buildWorld(data_.cidade.mundo.seed);
+    const Vec3 spawn = city_.spawnPoint();
+    // Começa olhando para a rua mais próxima (não para a parede).
+    float yaw = 0.0f;
+    float melhor = 1e9f;
+    for (const Street& r : city_.ruas) {
+        const Vec3 c = r.rolamento.center();
+        const Vec3 alvo = r.aoLongoDeX ? Vec3{spawn.x, 0.0f, c.z} : Vec3{c.x, 0.0f, spawn.z};
+        const float d = distanceXZ(alvo, spawn);
+        if (d > 0.5f && d < melhor && r.area.contains(alvo)) {
+            melhor = d;
+            yaw = yawFromDirection(alvo - spawn);
+        }
+    }
+    spawnPlayer(nome, raca, spawn, yaw);
+    ultimaRaca_ = raca;
+    flags_.clear();
+    hud_.reset();
+    distritoAtual_.clear();
+    if (flow_.current() != Screen::Jogo) {
+        if (flow_.current() == Screen::MenuPrincipal) flow_.handle(FlowEvent::Continuar);
+        else flow_.handle(FlowEvent::Comecar);
+    }
+    // Começar já é um bom ponto de save: o Continuar passa a funcionar.
+    if (debugShot_.empty()) saveGame(nullptr);
+}
+
+bool Game::continueGame() {
+    std::string err;
+    const auto s = readSave(savePath_, &err);
+    if (!s || !data_.racas.find(s->racaId)) {
+        TraceLog(LOG_WARNING, "save: %s", err.c_str());
+        enterMainMenu();
+        return false;
+    }
+    characters_.setShader(env_.litShader());
+    buildWorld(s->seedMundo);  // mesmo seed = mesma cidade
+    applySave(world_, *s, &data_.faccoes);
+    if (Entity* p = world_.player()) spawnPlayer(p->nome, p->racaId, p->pos, p->yaw);
+    if (Entity* p = world_.player()) {  // spawnPlayer recria: devolve vida/energia do save
+        if (s->vida > 0.0f) p->stats.vida = std::min(s->vida, p->stats.vidaMax);
+        p->stats.energia = std::min(s->energia, p->stats.energiaMax);
+    }
+    flags_.clear();
+    if (s->extra.contains("flags") && s->extra["flags"].is_array()) {
+        for (const auto& f : s->extra["flags"]) {
+            if (f.is_string()) flags_.insert(f.get<std::string>());
+        }
+    }
+    ultimaRaca_ = s->racaId;
+    hud_.reset();
+    distritoAtual_ = s->distritoAtual;
+    flow_.handle(FlowEvent::Continuar);
+    return true;
+}
+
+bool Game::saveGame(std::string* mensagem) {
+    if (!world_.player()) return false;
+    SaveData s = captureSave(world_, &data_.faccoes);
+    updateDistrict();
+    s.distritoAtual = distritoAtual_;
+    s.extra["flags"] = Json(std::vector<std::string>(flags_.begin(), flags_.end()));
+    std::string err;
+    const bool ok = writeSave(savePath_, s, &err);
+    if (!ok) TraceLog(LOG_WARNING, "save: %s", err.c_str());
+    if (mensagem) *mensagem = ok ? "Jogo salvo às " + horaAgora() : "Não foi possível salvar: " + err;
+    return ok;
+}
+
+void Game::returnToMainMenu() {
+    if (world_.player()) {
+        saveGame(nullptr);  // autosave ao sair para o menu
+        characters_.forget(world_.playerId());
+        world_.remove(world_.playerId());
+    }
+    conversa_.end(npcs_);
+    inspecting_ = false;
+    flow_.handle(FlowEvent::MenuPrincipal);
+    enterMainMenu();
+}
+
+void Game::openPause() {
+    if (flow_.handle(FlowEvent::Voltar)) {
+        pause_.enter();
+        blur_.invalidate();  // captura o quadro congelado no próximo draw
+    }
+}
+
+void Game::handleEscape() {
+    switch (flow_.current()) {
+    case Screen::Jogo:
+        openPause();
+        break;
+    case Screen::Pausa:
+        flow_.handle(FlowEvent::Voltar);
+        sons_.back();
+        break;
+    case Screen::Opcoes:
+        storeSettings();
+        flow_.handle(FlowEvent::Voltar);
+        sons_.back();
+        if (flow_.current() == Screen::Pausa) pause_.enter();
+        if (flow_.current() == Screen::MenuPrincipal) enterMainMenu();
+        break;
+    case Screen::CriacaoPersonagem:
+        characters_.setShader(env_.litShader());
+        flow_.handle(FlowEvent::Voltar);
+        sons_.back();
+        enterMainMenu();
+        break;
+    case Screen::MenuPrincipal:
+        break;
+    }
+}
+
+// --- Frame -----------------------------------------------------------------------
+void Game::updateInterface(float dt) {
+    if (IsKeyPressed(KEY_F3)) {
+        settings_.mostrarFps = !settings_.mostrarFps;
+        storeSettings();
+    }
+    fade_ = ui::approach(fade_, 0.0f, 5.0f, dt);
+
+    switch (flow_.current()) {
+    case Screen::MenuPrincipal: {
+        updateMenuCamera(dt);
+        switch (mainMenu_.update(dt, &sons_)) {
+        case ui::MainMenu::Action::NovoJogo:
+            flow_.handle(FlowEvent::NovoJogo);
+            enterCreation();
+            break;
+        case ui::MainMenu::Action::Continuar:
+            continueGame();
+            break;
+        case ui::MainMenu::Action::Opcoes:
+            flow_.handle(FlowEvent::AbrirOpcoes);
+            options_.enter(settings_);
+            break;
+        case ui::MainMenu::Action::Sair:
+            flow_.handle(FlowEvent::Sair);
+            break;
+        case ui::MainMenu::Action::Nenhuma:
+            break;
+        }
+        break;
+    }
+    case Screen::CriacaoPersonagem:
+        switch (creation_.update(dt, data_, &sons_)) {
+        case ui::CharacterCreation::Action::Voltar:
+            handleEscape();
+            break;
+        case ui::CharacterCreation::Action::Comecar:
+            startNewGame(creation_.nome(), creation_.racaId());
+            break;
+        case ui::CharacterCreation::Action::Nenhuma:
+            break;
+        }
+        break;
+    case Screen::Opcoes: {
+        if (!flow_.inGame()) updateMenuCamera(dt);
+        const auto r = options_.update(dt, &sons_);
+        if (r == ui::OptionsMenu::Result::Alterou) {
+            settings_ = options_.settings();
+            applySettings();
+        } else if (r == ui::OptionsMenu::Result::Fechar) {
+            handleEscape();
+        }
+        break;
+    }
+    case Screen::Pausa: {
+        switch (pause_.update(dt, &sons_)) {
+        case ui::PauseMenu::Action::Continuar:
+            flow_.handle(FlowEvent::Voltar);
+            break;
+        case ui::PauseMenu::Action::Salvar: {
+            std::string msg;
+            const bool ok = saveGame(&msg);
+            pause_.notifySaved(ok, msg);
+            break;
+        }
+        case ui::PauseMenu::Action::Opcoes:
+            flow_.handle(FlowEvent::AbrirOpcoes);
+            options_.enter(settings_);
+            break;
+        case ui::PauseMenu::Action::MenuPrincipal:
+            returnToMainMenu();
+            break;
+        case ui::PauseMenu::Action::Sair:
+            saveGame(nullptr);
+            flow_.handle(FlowEvent::Sair);
+            break;
+        case ui::PauseMenu::Action::Nenhuma:
+            break;
+        }
+        break;
+    }
+    case Screen::Jogo:
+        updateDistrict();
+        hud_.update(dt, hudInfo());
+        break;
+    }
+
+    if (flow_.changes() != flowChanges_) {
+        // Escurece e clareia ao trocar de tela "de base"; janelas por cima não piscam.
+        if (flow_.base() != ultimaBase_) fade_ = std::max(fade_, 0.85f);
+        ultimaBase_ = flow_.base();
+        flowChanges_ = flow_.changes();
+    }
+
+    // Depuração: WARLOCK_DEBUG_SCREEN=pausa abre a pausa depois de um tempo.
+    if (!debugScreenDone_ && debugScreen_ == "pausa" && elapsed_ > debugShotTime_ * 0.6f &&
+        flow_.current() == Screen::Jogo) {
+        debugScreenDone_ = true;
+        openPause();
+        std::string msg;
+        saveGame(&msg);
+        pause_.notifySaved(true, msg);
+    }
+}
+
+void Game::updateMenuCamera(float dt) {
+    // Câmera lenta orbitando o centro da cidade, alta o bastante para ver os letreiros.
+    menuOrbit_ += dt * 0.045f;
+    const Vec3 c = city_.spawnPoint();
+    const float raio = 46.0f;
+    menuCam_.target = Vector3{c.x, 9.0f + 2.0f * std::sin(menuOrbit_ * 0.7f), c.z};
+    menuCam_.position = Vector3{c.x + std::sin(menuOrbit_) * raio, 17.0f, c.z + std::cos(menuOrbit_) * raio};
+    menuCam_.up = Vector3{0, 1, 0};
+    menuCam_.fovy = 55.0f;
+    menuCam_.projection = CAMERA_PERSPECTIVE;
+}
+
+void Game::updateDistrict() {
+    const Entity* p = world_.player();
+    if (!p) return;
+    if (const District* d = city_.districtAt(p->pos)) distritoAtual_ = d->id;
+}
+
+void Game::rebuildMinimap() {
+    ui::Minimap& m = hud_.minimap();
+    m.clear();
+    for (const Street& r : city_.ruas) {
+        m.addShape({r.area.x0, r.area.z0, r.area.x1, r.area.z1, Color{28, 30, 48, 235}});
+    }
+    for (const RectXZ& r : city_.cruzamentos) m.addShape({r.x0, r.z0, r.x1, r.z1, Color{34, 36, 58, 235}});
+    for (const Block& b : city_.quarteiroes) {
+        const District* d = b.distrito >= 0 && b.distrito < static_cast<int>(city_.distritos.size())
+                                ? &city_.distritos[static_cast<size_t>(b.distrito)]
+                                : nullptr;
+        const Color c = d ? districtColor(*d) : ui::cor::Ciano;
+        m.addShape({b.calcada.x0, b.calcada.z0, b.calcada.x1, b.calcada.z1, ui::withAlpha(c, 0.22f)});
+    }
+    for (const Placement& pl : city_.instancias) {
+        if (pl.tipo != PlacementKind::Predio) continue;
+        const AABB& a = pl.colide ? pl.colisao : pl.caixa;
+        const District* d = pl.distrito >= 0 && pl.distrito < static_cast<int>(city_.distritos.size())
+                                ? &city_.distritos[static_cast<size_t>(pl.distrito)]
+                                : nullptr;
+        const Color c = d ? districtColor(*d) : ui::cor::Ciano;
+        m.addShape({a.min.x, a.min.z, a.max.x, a.max.z, ui::lerpColor(Color{40, 44, 78, 255}, c, 0.35f)});
+    }
+}
+
+ui::Hud::Info Game::hudInfo() const {
+    ui::Hud::Info in;
+    const Entity* p = world_.player();
+    if (!p) return in;
+    in.nome = p->nome;
+    if (const RaceDef* r = data_.racas.find(p->racaId)) {
+        in.raca = r->nome;
+        in.corRaca = Color{r->cor[0], r->cor[1], r->cor[2], 255};
+    }
+    in.vida = p->stats.vida;
+    in.vidaMax = p->stats.vidaMax;
+    in.energia = p->stats.energia;
+    in.energiaMax = p->stats.energiaMax;
+    if (const District* d = city_.districtAt(p->pos)) {
+        in.distritoId = d->id;
+        in.distritoNome = d->nome;
+        in.corDistrito = districtColor(*d);
+    }
+    if (alvoInteracao_ != kInvalidEntity && !conversa_.active()) {
+        if (const Entity* n = world_.get(alvoInteracao_)) in.prompt = "Falar com " + n->nome;
+    }
+    in.mostrarFps = settings_.mostrarFps;
+    in.minimapa = !hud_.minimap().empty();
+    in.px = p->pos.x;
+    in.pz = p->pos.z;
+    in.playerYaw = p->yaw;
+    in.cameraYaw = camera_.yaw();
+    for (const NpcState& s : npcs_.npcs()) {
+        const Entity* e = world_.get(s.entity);
+        if (!e) continue;
+        const bool alvo = s.entity == alvoInteracao_;
+        in.pontos.push_back({e->pos.x, e->pos.z, alvo ? Color{255, 255, 255, 255} : ui::cor::Magenta, alvo ? 1.6f : 1.0f});
+    }
+    return in;
+}
+
+void Game::drawInterface() {
+    const Screen atual = flow_.current();
+    const Screen base = flow_.base();
+    const std::string versao = std::string(kGameName) + " " + kVersion;
+    ClearBackground(ui::cor::Fundo);
+
+    if (base == Screen::CriacaoPersonagem) {
+        creation_.draw(fonts_, data_, characters_);
+    } else if (base == Screen::MenuPrincipal) {
+        drawCityScene();
+        if (atual == Screen::MenuPrincipal) {
+            mainMenu_.draw(fonts_, versao);
+        } else {
+            ui::drawVignette(0.92f);
+            ui::drawGameTitle(fonts_, Vector2{120 * ui::uiScale(), ui::screenH() * 0.5f - 250 * ui::uiScale()},
+                              104 * ui::uiScale(), elapsed_, 0.35f);
+        }
+    } else if (flow_.simulationPaused()) {
+        if (!blur_.hasCapture()) {
+            blur_.beginCapture();
+            drawCityScene();
+            blur_.endCapture();
+        }
+        pause_.draw(fonts_, blur_, atual == Screen::Pausa);
+    } else {
+        drawCityScene();
+        if (!conversa_.active()) hud_.draw(fonts_, hudInfo());
+        drawNpcUi();
+    }
+    if (atual == Screen::Opcoes) options_.draw(fonts_);
+    if (fade_ > 0.005f) {
+        DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), ui::withAlpha(ui::cor::Fundo, fade_));
+    }
+}
+
+void Game::debugScreenshot() {
+    if (debugShot_.empty() || elapsed_ <= debugShotTime_) return;
+    // TakeScreenshot da raylib 5.5 erra o tamanho com escala de DPI no Windows.
+    const int w = GetRenderWidth();
+    const int h = GetRenderHeight();
+    unsigned char* px = rlReadScreenPixels(w, h);
+    Image img{px, w, h, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
+    ExportImage(img, debugShot_.c_str());
+    UnloadImage(img);
+    if (bench_) writeBench();  // [arcano]
+    quit_ = true;
+}
+
+} // namespace warlock
