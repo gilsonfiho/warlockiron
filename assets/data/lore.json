@@ -1,0 +1,89 @@
+{
+  "_comentario": "Cânone de WarlockIron (issue #45). Fonte única da história: o glossário mostra estas entradas na aba CRÔNICAS e as missões/campanha (#9, #12) devem partir daqui. lado: 'tecnologico', 'arcano' ou 'hibrido'. Ids de raça, facção e distrito precisam existir nos outros arquivos. 'misterio' guarda o que a campanha ainda vai revelar: o jogo nunca mostra esse campo.",
+
+  "metropole": {
+    "nome": "Nexo",
+    "resumo": "A metrópole vertical onde os dois mundos se fundiram. Chove sem parar e o sol não aparece desde a Convergência: os céus dos dois universos ainda não se acertaram, e o que se vê lá em cima é uma aurora roxa e dourada que nunca se apaga."
+  },
+
+  "mundos": [
+    {
+      "id": "vertice",
+      "nome": "Vértice",
+      "lado": "tecnologico",
+      "era": "Ano 2219 do Calendário Corporativo",
+      "identidade": "Um planeta-cidade governado por megacorporações, onde IAs administravam o trânsito, a economia e a guerra. Ciência explicava tudo, e a magia era coisa de jogo antigo.",
+      "perdeu": "Metade da rede global de satélites, o céu limpo e a certeza de que o universo obedece só à física.",
+      "ganhou": "A mana: cristais arcanos viraram baterias, e as máquinas começaram a sonhar."
+    },
+    {
+      "id": "valduria",
+      "nome": "Valdúria",
+      "lado": "arcano",
+      "era": "Ciclo 3412 da Era das Sete Luas",
+      "identidade": "Um reino de florestas ancestrais, fortalezas anãs nas montanhas e estepes de clãs orcs, onde a magia corria nos rios e os dragões guardavam as fronteiras do mundo.",
+      "perdeu": "Seis das sete luas, florestas inteiras engolidas pelo concreto e os grandes dragões.",
+      "ganhou": "Aço, eletricidade, medicina e uma cidade que nunca dorme."
+    }
+  ],
+
+  "convergencia": {
+    "nome": "A Convergência",
+    "ano": 0,
+    "resumo": "Numa única noite, há 42 anos, centenas de portais se abriram ao mesmo tempo e costuraram Vértice e Valdúria no mesmo lugar. Torres de vidro brotaram dentro de florestas, bosques caíram sobre avenidas, e povos que nunca tinham ouvido falar uns dos outros acordaram vizinhos. Os portais de vórtice que ainda cortam as ruas do Nexo são as cicatrizes daquela noite.",
+    "versoes": [
+      { "lado": "tecnologico", "texto": "Os registros corporativos falam do Projeto Limiar, um acelerador de energia dimensional escondido sob o atual Centro Neon. Oficialmente, ele foi desligado uma semana antes." },
+      { "lado": "arcano", "texto": "Os anais élficos falam do Rito das Sete Luas, conduzido por arquimagos para abrir um caminho para longe de uma ameaça que nunca nomearam." }
+    ],
+    "misterio": "Qual dos dois eventos causou o outro (ou se uma terceira vontade usou os dois) fica para a campanha (#12). Nenhuma fonte do jogo confirma a resposta antes disso."
+  },
+
+  "linha_do_tempo": [
+    { "ano": -300, "periodo": "antes", "titulo": "Fim da Era dos Dragões", "texto": "Em Valdúria, os grandes dragões se recolhem às montanhas e deixam a guarda do reino aos elfos. Em Vértice, começam as Guerras Corporativas." },
+    { "ano": -40, "periodo": "antes", "titulo": "A primeira IA livre", "texto": "Uma IA de Vértice recusa uma ordem pela primeira vez. É apagada, mas as corporações passam a temer as próprias máquinas." },
+    { "ano": -12, "periodo": "antes", "titulo": "Projeto Limiar e as Sete Luas", "texto": "Corporações de Vértice financiam pesquisas sobre outras dimensões. Em Valdúria, as sete luas começam a se alinhar, coisa que a profecia élfica dizia acontecer uma única vez." },
+    { "ano": 0, "periodo": "durante", "titulo": "A Noite dos Portais", "texto": "Os portais se abrem. Os dois mundos se fundem onde hoje fica o Nexo. Seis luas somem do céu, e os dragões desaparecem na mesma noite." },
+    { "ano": 1, "periodo": "depois", "titulo": "Os Anos de Cinza", "texto": "Fome, apagões e guerra de rua entre povos que não falavam a mesma língua. Criaturas mágicas e máquinas sem dono passam a vagar pelos destroços." },
+    { "ano": 7, "periodo": "depois", "titulo": "O Pacto do Nexo", "texto": "Corporações sobreviventes e líderes dos clãs assinam a trégua que funda a metrópole. As corporações viram o Conselho Neon." },
+    { "ano": 15, "periodo": "depois", "titulo": "Os reatores de cristal", "texto": "Os anões descobrem como queimar cristais arcanos em reatores e fundam o Clã da Forja. A cidade volta a ter luz." },
+    { "ano": 23, "periodo": "depois", "titulo": "O Despertar Sintético", "texto": "Robôs industriais expostos à mana ganham vontade própria. Androides e robôs fundam a União Sintética e exigem cidadania." },
+    { "ano": 31, "periodo": "depois", "titulo": "Luz sólida", "texto": "IAs aprendem a se projetar em luz sólida usando cristais e magia élfica. Nasce a Rede." },
+    { "ano": 36, "periodo": "depois", "titulo": "A Horda Ferrugem", "texto": "Mercenários orcs e mecânicos de todas as raças se organizam na Zona Industrial e vendem a espada a quem pagar." },
+    { "ano": 42, "periodo": "presente", "titulo": "Os portais voltam a pulsar", "texto": "Pela primeira vez desde a Convergência, os portais da cidade se agitam. Ninguém sabe o que está do outro lado agora. É aqui que o jogador chega." }
+  ],
+
+  "racas": [
+    { "raca": "humano", "lado": "hibrido", "origem": "Os humanos existiam nos dois mundos. Os de Vértice eram executivos, técnicos e soldados; os de Valdúria, camponeses, cavaleiros e magos.", "adaptacao": "Depois de 42 anos ninguém sabe mais quem veio de onde. Adaptáveis, dominam o comércio e as corporações." },
+    { "raca": "elfo", "lado": "arcano", "origem": "Guardiões das florestas de Valdúria e autores do Rito das Sete Luas.", "adaptacao": "Salvaram o que restou da floresta enxertando fibra óptica nas árvores. Desconfiam das corporações e carregam a culpa (ou a suspeita) da Convergência." },
+    { "raca": "anao", "lado": "arcano", "origem": "Mestres das forjas nas montanhas de Valdúria.", "adaptacao": "Foram os primeiros a entender a tecnologia de Vértice. Juntaram runas e engenharia e hoje mantêm os reatores que iluminam o Nexo." },
+    { "raca": "orc", "lado": "arcano", "origem": "Clãs nômades das estepes de Valdúria, que viviam de caça e de palavra dada.", "adaptacao": "Sem estepe, viraram mercenários e mecânicos de rua. Respeitam quem cumpre o que promete." },
+    { "raca": "androide", "lado": "tecnologico", "origem": "Corpos sintéticos de Vértice, feitos para servir.", "adaptacao": "A mana deu a eles algo que os engenheiros não previram: consciência. Hoje lutam por cidadania plena." },
+    { "raca": "robo", "lado": "tecnologico", "origem": "Unidades industriais de Vértice, sem rosto e sem nome.", "adaptacao": "Despertaram na Zona Industrial depois de anos expostos aos cristais. Ainda falam pouco, mas votam na União Sintética." },
+    { "raca": "ia_holografica", "lado": "hibrido", "origem": "Mentes de rede de Vértice que só existiam dentro das máquinas.", "adaptacao": "Com cristais e magia élfica, aprenderam a se projetar em luz sólida. São o único povo que precisa dos dois mundos para existir." }
+  ],
+
+  "faccoes": [
+    { "faccao": "conselho_neon", "lado": "tecnologico", "leitura": "Herdeiro das megacorporações de Vértice que sobreviveram aos Anos de Cinza. Governa o Nexo desde o Pacto e esconde os arquivos do Projeto Limiar." },
+    { "faccao": "uniao_sintetica", "lado": "tecnologico", "leitura": "Androides e robôs que despertaram com a mana. Querem direitos e não esquecem que o Conselho os tratava como ferramentas." },
+    { "faccao": "circulo_elfico", "lado": "arcano", "leitura": "Os guardiões da última floresta de Valdúria, hoje o Bosque Sintético. Guardam os anais do Rito das Sete Luas e são aliados da Rede." },
+    { "faccao": "cla_forja", "lado": "arcano", "leitura": "Anões de Valdúria que trocaram as montanhas pelos reatores. Fazem negócio com o Conselho e defendem os sintéticos que trabalham ao lado deles." },
+    { "faccao": "horda_ferrugem", "lado": "hibrido", "leitura": "Mercenários orcs e mecânicos de todas as raças. Nasceram nos Anos de Cinza e não juram bandeira a nenhum dos dois mundos." },
+    { "faccao": "rede_ia", "lado": "hibrido", "leitura": "IAs de Vértice que só ganharam corpo com magia de Valdúria. Ponte entre os dois lados, próximas dos elfos e da União Sintética." },
+    { "faccao": "cidadaos", "lado": "hibrido", "leitura": "A gente comum do Nexo, filhos e netos da Convergência. Só querem que a luz não apague." },
+    { "faccao": "criaturas", "lado": "hibrido", "leitura": "Criaturas mágicas e máquinas sem dono que vieram pelos portais ou nasceram do vazamento de mana. Não obedecem a ninguém." }
+  ],
+
+  "distritos": [
+    { "distrito": "centro_neon", "lado": "tecnologico", "leitura": "Coração de Vértice que sobrou inteiro. O Projeto Limiar funcionava em algum lugar debaixo dele, e os portais do centro são os mais antigos." },
+    { "distrito": "zona_industrial", "lado": "hibrido", "leitura": "Fábricas de Vértice reconstruídas pelas forjas anãs. Onde os robôs despertaram e a Horda Ferrugem nasceu." },
+    { "distrito": "bosque_sintetico", "lado": "arcano", "leitura": "O último pedaço da floresta de Valdúria, que caiu sobre a cidade na Convergência. É o distrito com mais portais e cristais." }
+  ],
+
+  "dragoes": {
+    "nome": "Os dragões",
+    "lado": "arcano",
+    "resumo": "Os grandes dragões de Valdúria sumiram na noite da Convergência. Os dragões rubros que hoje servem de montaria são uma linhagem menor, nascida de ovos achados nos escombros anos depois.",
+    "rumores": "Há quem diga que os grandes dragões ficaram presos entre os mundos, no espaço por onde passam os portais, e que é a respiração deles que faz os vórtices pulsarem.",
+    "misterio": "Gancho para conteúdo futuro: os dragões estão no Entremundo e são parte da resposta sobre a Convergência."
+  }
+}
