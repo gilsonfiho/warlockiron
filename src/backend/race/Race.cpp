@@ -58,6 +58,26 @@ bool RaceRegistry::loadFromJson(const Json& root, std::string* err) {
             if (j.contains("cor") && j["cor"].is_array() && j["cor"].size() >= 3) {
                 for (int i = 0; i < 3; ++i) r.cor[i] = static_cast<uint8_t>(j["cor"][i].get<int>());
             }
+            if (j.contains("visual")) {
+                const Json& v = j["visual"];
+                r.visual.escala = v.value("escala", r.visual.escala);
+                r.visual.largura = v.value("largura", r.visual.largura);
+                r.visual.holografico = v.value("holografico", false);
+            }
+            if (j.contains("tinta") && j["tinta"].is_array() && j["tinta"].size() >= 3) {
+                r.visual.temTinta = true;
+                for (int i = 0; i < 3; ++i) {
+                    r.visual.tinta[i] = static_cast<uint8_t>(j["tinta"][i].get<int>());
+                }
+            }
+            if (j.contains("anim")) {
+                const Json& a = j["anim"];
+                r.visual.anim.parado = a.value("parado", "");
+                r.visual.anim.andar = a.value("andar", "");
+                r.visual.anim.correr = a.value("correr", "");
+                r.visual.anim.pular = a.value("pular", "");
+                r.visual.anim.pularInicio = a.value("pular_inicio", "");
+            }
             if (std::any_of(loaded.begin(), loaded.end(),
                             [&](const RaceDef& o) { return o.id == r.id; })) {
                 if (err) *err = "raça duplicada: " + r.id;

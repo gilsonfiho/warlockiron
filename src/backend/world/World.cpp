@@ -115,8 +115,11 @@ void World::stepEntity(Entity& e, float dt) {
 
     const float vMax = e.velocidade * (e.correndo ? e.multCorrida : 1.0f);
     const Vec3 alvo = dir * vMax;
-    const float acc = (e.noChao ? p.aceleracaoChao : p.aceleracaoAr) * dt;
     Vec3 horiz{e.vel.x, 0.0f, e.vel.z};
+    // No chão, frear (alvo mais lento que a velocidade atual) usa a desaceleração.
+    const bool freando = lengthXZ(alvo) < lengthXZ(horiz);
+    const float accChao = freando ? p.desaceleracaoChao : p.aceleracaoChao;
+    const float acc = (e.noChao ? accChao : p.aceleracaoAr) * dt;
     const Vec3 diff = alvo - horiz;
     const float dl = lengthXZ(diff);
     horiz = dl <= acc ? alvo : horiz + diff * (acc / dl);

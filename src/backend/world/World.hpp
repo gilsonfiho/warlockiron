@@ -12,10 +12,11 @@
 namespace warlock {
 
 struct PhysicsConfig {
-    float gravidade = -20.0f;
-    float aceleracaoChao = 30.0f;
-    float aceleracaoAr = 8.0f;
-    float velocidadeGiro = 12.0f;       // rad/s
+    float gravidade = -22.0f;           // pulo humano ~0.85 m, ~0.55 s no ar
+    float aceleracaoChao = 24.0f;       // ~0.2 s para atingir a velocidade de caminhada
+    float desaceleracaoChao = 32.0f;    // para um pouco mais rápido do que arranca
+    float aceleracaoAr = 7.0f;          // pouco controle no ar
+    float velocidadeGiro = 10.0f;       // rad/s (meia volta em ~0.3 s)
     float custoEnergiaCorrida = 12.0f;  // por segundo
     float regenEnergia = 8.0f;          // por segundo
     float energiaMinimaCorrida = 5.0f;
