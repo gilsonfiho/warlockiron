@@ -44,6 +44,22 @@ struct WeaponVisual {
     bool empty() const { return modelo.empty(); }
 };
 
+// [roupas] Peça vestida (cabeça, torso ou pernas): o frontend desenha uma
+// camada sobre o corpo, na região dos ossos do slot, com a cor do item.
+struct WornPiece {
+    std::string item;  // id do item equipado (vazio = nada vestido)
+    std::array<uint8_t, 3> cor{255, 255, 255};
+    bool empty() const { return item.empty(); }
+    bool operator==(const WornPiece& o) const { return item == o.item && cor == o.cor; }
+};
+
+struct Outfit {
+    WornPiece cabeca;
+    WornPiece torso;
+    WornPiece pernas;
+    bool empty() const { return cabeca.empty() && torso.empty() && pernas.empty(); }
+};
+
 // Estado de combate (vida e energia ficam em Stats). Os contadores só sobem:
 // o frontend compara com o último valor visto para tocar golpe e reação.
 struct CombatState {
@@ -125,6 +141,7 @@ struct Entity {
     Progress progresso;  // nível e XP (jogador; mobs usam só o nível)
     CombatState combate;
     WeaponVisual empunhada;
+    Outfit vestes;  // [roupas] roupas e armaduras desenhadas no corpo
     AbilityState habilidades;  // [habilidades]  // [armas] arma desenhada na mão (vazio = mãos livres)
 
     // [mobs] mob do mundo aberto (id em mobs.json); o nível dele fica em progresso.nivel.

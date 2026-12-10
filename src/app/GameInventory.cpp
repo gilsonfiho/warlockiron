@@ -67,6 +67,7 @@ void Game::applyEquipment(bool encher) {
     const ItemDef* d = arma.empty() ? nullptr : data_.itens.find(arma.id);
     p->combate.arma = d ? d->armaCombate : std::string();
     p->empunhada = d ? d->visual : WeaponVisual{};
+    p->vestes = inventario_.outfit();  // [roupas] roupas e armaduras aparecem no corpo
     p->combate.comboSeq.clear();  // trocar de arma zera o combo em andamento
     p->combate.comboTempo = 0.0f;
 }

@@ -89,6 +89,22 @@ private:
         bool esquerdaOk() const { return coxaE >= 0 && canelaE >= 0 && peE >= 0; }
     };
 
+    // [roupas] Camada de roupa/armadura: triângulos do corpo na região dos ossos
+    // de um slot (cabeça, torso, pernas), afastados pela normal a cada quadro e
+    // pintados com a cor do item (faixas neon nas bordas). Serve para qualquer
+    // modelo, sem malha própria por item.
+    struct ShellPart {
+        int mesh = -1;
+        std::vector<int> origem;  // vértice do corpo para cada vértice da camada
+        Mesh malha{};
+    };
+    struct OutfitShell {
+        bool pronto = false;
+        float afasta = 0.0f;  // afastamento pela normal, em unidades da malha
+        std::vector<ShellPart> partes;
+    };
+    static constexpr int kRegioesRoupa = 3;  // 0 = cabeça, 1 = torso, 2 = pernas
+
     struct ModelAsset {
         std::string path;
         Model model{};
@@ -97,6 +113,7 @@ private:
         std::vector<Shader> originalShaders;
         LegRig perna;  // [golpes]
         HandRig maos[2];  // [armas] 0 = direita, 1 = esquerda
+        mutable OutfitShell vestes[kRegioesRoupa];  // [roupas] montadas na primeira vez que são vestidas
     };
 
     struct RaceVisualState {
@@ -190,7 +207,10 @@ private:
     Matrix bodyTransform(const RaceVisualState& r, const ModelAsset& a, Vector3 pos, float yaw) const;
     void drawWeapon(const Entity& e, const RaceVisualState& r, const AnimState& s, Vector3 pos, float yaw) const;
     void skin(const ModelAsset& a) const;
-    void drawModel(const RaceVisualState& r, const PoseRequest& pose, Vector3 pos, float yaw) const;
+    void drawModel(const RaceVisualState& r, const PoseRequest& pose, Vector3 pos, float yaw,
+                   const Outfit* vestes = nullptr) const;
+    void buildShell(const ModelAsset& a, int regiao) const;  // [roupas]
+    void drawOutfit(const RaceVisualState& r, const ModelAsset& a, const Outfit& o, const Matrix& transform) const;
     void drawProcedural(const RaceVisualState& r, Vector3 pos, float yaw, float walkPhase,
                         float swing) const;
     void computeNormalization(RaceVisualState& r, const RaceDef& def) const;
@@ -208,6 +228,10 @@ private:
     Shader holoShader_{};
     int holoTimeLoc_ = -1;
     bool loaded_ = false;
+
+    mutable Material roupaMat_{};  // [roupas] material das camadas (sem textura)
+    mutable Shader roupaShaderPadrao_{};
+    mutable bool roupaMatOk_ = false;
 
     mutable std::vector<Transform> poseA_;
     mutable std::vector<Transform> poseB_;

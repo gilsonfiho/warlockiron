@@ -204,6 +204,23 @@ ItemBonus Inventory::bonus() const {
     return b;
 }
 
+Outfit Inventory::outfit() const {
+    auto peca = [&](EquipSlot es) {
+        WornPiece w;
+        const ItemStack& s = equipped(es);
+        if (const ItemDef* d = s.empty() ? nullptr : def(s.id)) {
+            w.item = d->id;
+            w.cor = d->cor;
+        }
+        return w;
+    };
+    Outfit o;
+    o.cabeca = peca(EquipSlot::Cabeca);
+    o.torso = peca(EquipSlot::Torso);
+    o.pernas = peca(EquipSlot::Pernas);
+    return o;
+}
+
 bool Inventory::use(int slot, ItemEffect* efeito) {
     const ItemStack& s = this->slot(slot);
     if (s.empty()) return false;
