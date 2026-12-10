@@ -297,16 +297,17 @@ void Game::debugCapture() {
     static bool posicionado = false;
     if (!posicionado && elapsed_ > 0.3f) {
         posicionado = true;
+        camera_.setEnabled(false);  // mouse parado não mexe no enquadramento do print
         if (const char* id = std::getenv("WARLOCK_SHOT_NPC")) {
             for (NpcState& s : npcs_.npcs()) {
                 if (s.def.id != id) continue;
                 Entity* n = world_.get(s.entity);
                 Entity* p = world_.player();
                 if (!n || !p) break;
-                p->pos = n->pos + Vec3{0.6f, 0.0f, -2.0f};
+                p->pos = n->pos + Vec3{1.3f, 0.0f, -1.6f};
                 p->yaw = yawFromDirection(n->pos - p->pos);
-                camera_.setYawPitch(p->yaw, 0.3f);
                 camera_.reset(*p);
+                camera_.setYawPitch(p->yaw + 0.45f, 0.3f);  // de lado: os dois aparecem
                 if (std::getenv("WARLOCK_SHOT_DIALOGO") &&
                     conversa_.begin(world_, npcs_, dialogos_, s.entity, &data_.faccoes, &flags_)) {
                     dialogueUi_.reset();
