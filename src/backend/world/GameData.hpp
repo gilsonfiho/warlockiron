@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "city/CityDefs.hpp"
+#include "combat/CombatDefs.hpp"
 #include "faction/Faction.hpp"
 #include "race/Race.hpp"
 
@@ -16,6 +17,7 @@ struct GameData {
     RaceRegistry racas;
     FactionSystem faccoes;
     CityDefs cidade;  // distritos.json, modelos_cidade.json e mundo.json
+    CombatDefs combate;  // combate.json: armas, regras e IA hostil
 
     // Carrega tudo de <assetsDir>/data. Erros não fatais vão para warnings.
     bool loadAll(const std::string& assetsDirPath, std::vector<std::string>* errors = nullptr);

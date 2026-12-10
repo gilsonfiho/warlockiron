@@ -1,0 +1,32 @@
+{
+  "// nota": "Combate corpo a corpo. armas: dano base, tipo (fisico | energia | arcano, casa com as resistências da raça em racas.json), alcance em metros entre os corpos, angulo do cone à frente (graus), recarga (s), custo_energia e trava_golpe (s com o movimento reduzido). Dano final = dano x (1 + (força - 5) x bonus_forca) x multiplicador da raça x (1 - resistência do alvo). regras: renascimento, regeneração e quem pode ser atacado. ia_hostil: distâncias da IA que persegue, ataca e volta para casa.",
+  "regras": {
+    "tempo_renascer": 4.0,
+    "tempo_renascer_npc": 25.0,
+    "vida_ao_renascer": 1.0,
+    "dano_minimo": 1,
+    "bonus_forca": 0.04,
+    "resistencia_max": 0.75,
+    "fraqueza_max": -0.5,
+    "espera_regen": 6.0,
+    "regen_vida": 2.5,
+    "movimento_no_golpe": 0.3,
+    "atacar_neutros": false
+  },
+  "ia_hostil": {
+    "raio_agressao": 9.0,
+    "raio_desistir": 22.0,
+    "raio_perder": 16.0,
+    "correr": true,
+    "curar_ao_voltar": true
+  },
+  "armas": [
+    { "id": "punhos", "nome": "Punhos", "tipo": "fisico", "dano": 9, "alcance": 1.1, "angulo": 80, "recarga": 0.55, "custo_energia": 3, "trava_golpe": 0.3 },
+    { "id": "lamina_runica", "nome": "Lâmina Rúnica", "tipo": "arcano", "dano": 11, "alcance": 1.5, "angulo": 90, "recarga": 0.7, "custo_energia": 5, "trava_golpe": 0.35 },
+    { "id": "martelo_forja", "nome": "Martelo de Forja", "tipo": "fisico", "dano": 16, "alcance": 1.3, "angulo": 70, "recarga": 1.0, "custo_energia": 7, "trava_golpe": 0.45 },
+    { "id": "garras_ferrugem", "nome": "Garras de Ferrugem", "tipo": "fisico", "dano": 12, "alcance": 1.2, "angulo": 90, "recarga": 0.7, "custo_energia": 5, "trava_golpe": 0.35 },
+    { "id": "choque_servo", "nome": "Choque Servo", "tipo": "energia", "dano": 10, "alcance": 1.3, "angulo": 80, "recarga": 0.6, "custo_energia": 4, "trava_golpe": 0.3 },
+    { "id": "punho_hidraulico", "nome": "Punho Hidráulico", "tipo": "fisico", "dano": 18, "alcance": 1.4, "angulo": 70, "recarga": 1.2, "custo_energia": 8, "trava_golpe": 0.5 },
+    { "id": "pulso_holografico", "nome": "Pulso Holográfico", "tipo": "energia", "dano": 9, "alcance": 1.8, "angulo": 100, "recarga": 0.6, "custo_energia": 6, "trava_golpe": 0.3 }
+  ]
+}

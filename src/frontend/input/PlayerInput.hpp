@@ -18,6 +18,7 @@ struct KeyBindings {
     int correr = KEY_LEFT_SHIFT;
     int correrAlt = KEY_RIGHT_SHIFT;
     int pular = KEY_SPACE;
+    int atacar = MOUSE_BUTTON_LEFT;  // [combate] golpe corpo a corpo
 
     // Gamepad (opcional)
     int gamepad = 0;
@@ -25,6 +26,7 @@ struct KeyBindings {
     int padPular = GAMEPAD_BUTTON_RIGHT_FACE_DOWN;  // A / X
     int padCorrer = GAMEPAD_BUTTON_LEFT_THUMB;      // clicar o analógico esquerdo
     int padCorrerAlt = GAMEPAD_BUTTON_LEFT_TRIGGER_1;
+    int padAtacar = GAMEPAD_BUTTON_RIGHT_FACE_LEFT;  // X / quadrado
 };
 
 // Converte teclado/gamepad em MoveInput (direção no mundo XZ relativa ao yaw
@@ -35,6 +37,7 @@ public:
     const KeyBindings& bindings() const { return keys_; }
 
     MoveInput poll(float cameraYaw) const;
+    bool attackPressed() const;  // [combate] clique esquerdo ou botão do gamepad
 
 private:
     KeyBindings keys_;

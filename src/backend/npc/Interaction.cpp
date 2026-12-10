@@ -14,7 +14,7 @@ EntityId InteractionSystem::findTarget(const World& world, const NpcSystem& npcs
     float melhorDist = 1e9f;
     for (const NpcState& s : npcs.npcs()) {
         const Entity* e = world.get(s.entity);
-        if (!e) continue;
+        if (!e || !e->combate.vivo || s.emCombate) continue;  // [combate] não conversa no meio da briga
         const Vec3 delta{e->pos.x - p->pos.x, 0.0f, e->pos.z - p->pos.z};
         const float dist = std::max(0.0f, lengthXZ(delta) - e->raio);
         if (dist > alcance || dist >= melhorDist) continue;

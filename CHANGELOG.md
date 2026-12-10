@@ -1,5 +1,11 @@
 # Changelog
 
+## [Não lançado]
+
+### Adicionado
+- Combate corpo a corpo: vida, energia, dano, morte e renascimento no ponto seguro, com armas e resistências por raça em `assets/data` (#7).
+- IA hostil que persegue, ataca e volta para casa; barra de vida do alvo, números de dano e animações de golpe, dano e morte.
+
 ## [0.1.0] - 2026-12-10
 
 Primeira versão jogável (MVP offline).

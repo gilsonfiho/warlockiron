@@ -470,6 +470,7 @@ void Game::drawInterface() {
         drawCityScene();
         if (!conversa_.active()) hud_.draw(fonts_, hudInfo());
         drawNpcUi();
+        combatFx_.draw(uiFont_, camera_.camera(), world_, npcs_, data_.combate.regras);  // [combate]
     }
     if (atual == Screen::Opcoes) options_.draw(fonts_);
     if (fade_ > 0.005f) {

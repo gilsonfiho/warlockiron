@@ -27,6 +27,24 @@ struct Stats {
     float energiaMax = 100.0f;
 };
 
+// Estado de combate (vida e energia ficam em Stats). Os contadores só sobem:
+// o frontend compara com o último valor visto para tocar golpe e reação.
+struct CombatState {
+    bool vivo = true;
+    std::string arma;            // id em combate.json; vazio = arma padrão da raça
+    float recarga = 0.0f;        // s até poder golpear de novo
+    float travaGolpe = 0.0f;     // s em que o golpe segura o movimento
+    float tempoMorto = 0.0f;     // s desde a morte
+    float desdeDano = 1e9f;      // s desde o último dano recebido
+    float ultimoDano = 0.0f;     // valor do último dano recebido
+    EntityId ultimoAgressor = kInvalidEntity;
+    uint32_t golpes = 0;         // golpes desferidos
+    uint32_t danos = 0;          // golpes recebidos
+    uint32_t renascimentos = 0;
+    bool temCasa = false;        // NPC: renasce em `casa`
+    Vec3 casa;
+};
+
 struct Entity {
     EntityId id = kInvalidEntity;
     EntityKind kind = EntityKind::Npc;
@@ -56,6 +74,7 @@ struct Entity {
     float tempoNoAr = 0.0f;
 
     Stats stats;
+    CombatState combate;
 };
 
 } // namespace warlock

@@ -38,4 +38,9 @@ MoveInput PlayerInput::poll(float cameraYaw) const {
     return in;
 }
 
+bool PlayerInput::attackPressed() const {
+    if (IsMouseButtonPressed(keys_.atacar)) return true;
+    return IsGamepadAvailable(keys_.gamepad) && IsGamepadButtonPressed(keys_.gamepad, keys_.padAtacar);
+}
+
 } // namespace warlock::fe
