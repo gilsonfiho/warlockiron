@@ -18,6 +18,8 @@
 - Estilos de golpe por arma em `assets/data/combate.json` (`estilos` e `armas[].estilo`); dicas do HUD mostram os golpes da arma na mão.
 - 43 itens (raridade lendária nova) e drops novos para todos os mobs, incluindo espadas (#19). Toda raça começa com a Espada Neon equipada e a arma da raça na mochila.
 
+- Saque no chão (#19): o que os mobs derrubam cai em volta do corpo com facho e anel na cor da raridade (armas aparecem deitadas, o resto como cristal); E pega o item mais perto e manda para a mochila, o que não couber fica no chão. Some depois de 3 minutos (`raio_coleta` e `duracao_chao` em `itens.json`).
+
 ### Corrigido
 - Equipar uma arma ou armadura não mudava nada no jogo: o dano e a defesa do item eram ignorados no combate e a arma não aparecia. Agora a arma equipada define dano, alcance e golpes, a defesa reduz o dano recebido e a arma aparece na mão.
 - Inventário: o clique direito descartava o item (que sumia em vez de ser equipado); agora clique esquerdo ou direito equipa/usa o item sob o mouse, mesmo sem mover o mouse antes, e descartar fica só no X/Delete.

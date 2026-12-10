@@ -1,9 +1,11 @@
 {
-  "// nota": "Itens do jogo. tipo: arma, armadura, implante, acessorio, consumivel, material. slot (só equipáveis): arma, cabeca, torso, pernas, implante, acessorio. raridade: comum, incomum, raro, epico, lendario. peso em kg, valor em créditos, pilha = máximo por espaço (equipamento é sempre 1). requisitos: racas (vazio = todas), nivel e atributos mínimos. bonus vale enquanto equipado (velocidade é fração: 0.05 = +5%). efeito é aplicado ao usar um consumível. cor: tom do ícone na interface. combate (só armas): id da arma em combate.json (dano base, alcance e estilo de golpes). visual (só armas): modelo .glb da arma (relativo a assets/), mao (direita | esquerda), postura (clipe do personagem segurando a arma, só o braço) e golpe (clipe tocado nos golpes da arma).",
+  "// nota": "Itens do jogo. tipo: arma, armadura, implante, acessorio, consumivel, material. slot (só equipáveis): arma, cabeca, torso, pernas, implante, acessorio. raridade: comum, incomum, raro, epico, lendario. peso em kg, valor em créditos, pilha = máximo por espaço (equipamento é sempre 1). requisitos: racas (vazio = todas), nivel e atributos mínimos. bonus vale enquanto equipado (velocidade é fração: 0.05 = +5%). efeito é aplicado ao usar um consumível. cor: tom do ícone na interface. raio_coleta (m) e duracao_chao (s): o saque dos mobs cai no chão e é pego com E dentro do raio; some depois da duração (0 = nunca). combate (só armas): id da arma em combate.json (dano base, alcance e estilo de golpes). visual (só armas): modelo .glb da arma (relativo a assets/), mao (direita | esquerda), postura (clipe do personagem segurando a arma, só o braço) e golpe (clipe tocado nos golpes da arma).",
   "inventario": {
     "capacidade": 24,
     "peso_max": 45,
     "moeda_inicial": 150,
+    "raio_coleta": 1.6,
+    "duracao_chao": 180,
     "kit_inicial": {
       "padrao": [ { "item": "espada_neon", "qtd": 1 }, { "item": "nanomedkit", "qtd": 3 }, { "item": "celula_energia", "qtd": 2 }, { "item": "visor_hud", "qtd": 1 } ],
       "humano": [ { "item": "pistola_neon", "qtd": 1 }, { "item": "jaqueta_kevlar", "qtd": 1 } ],

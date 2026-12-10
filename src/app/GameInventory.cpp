@@ -3,6 +3,10 @@
 #include "Game.hpp"
 
 #include <algorithm>
+#include <cmath>
+
+#include "Convert.hpp"
+#include "rlgl.h"
 
 namespace warlock {
 
@@ -138,6 +142,68 @@ void Game::updateInventory(float dt) {
         }
         break;
     }
+    }
+}
+
+// [chao] ---------------------------------------------------------------------
+void Game::pickUpLoot() {
+    const GroundItem* g = chao_.find(alvoChao_);
+    if (!g) return;
+    const ItemDef* d = data_.itens.find(g->item);
+    const std::string nome = d ? d->nome : g->item;
+    const Vec3 pos = g->pos;
+    const uint32_t id = g->id;
+    const int qtd = g->qtd;
+    const int coube = inventario_.add(g->item, qtd);
+    if (coube <= 0) {
+        combatFx_.pushNotice(pos, "Mochila cheia", {nome + " ficou no chão"});
+        sons_.back();
+        return;
+    }
+    chao_.take(id, coube);
+    std::string linha = std::to_string(coube) + "x " + nome;
+    if (coube < qtd) linha += " (o resto não coube)";
+    combatFx_.pushNotice(pos, "Item coletado", {linha});
+    audio_.play("saque");  // [audio]
+    alvoChao_ = 0;
+}
+
+void Game::drawGroundLoot() {
+    const float t = static_cast<float>(elapsed_);
+    for (const GroundItem& g : chao_.all()) {
+        const ItemDef* d = data_.itens.find(g.item);
+        if (!d) continue;
+        const Vector3 c = fe::toRl(g.pos);
+        const Vector3 cam = activeCamera().position;
+        if ((c.x - cam.x) * (c.x - cam.x) + (c.z - cam.z) * (c.z - cam.z) > distanciaDesenho_ * distanciaDesenho_) continue;
+        const Color rc = fe::ui::rarityColor(d->raridade);
+        const Color ic{d->cor[0], d->cor[1], d->cor[2], 255};
+        const float fase = static_cast<float>(g.id) * 1.7f;
+        const float flutua = 0.32f + 0.06f * std::sin(t * 2.2f + fase);
+        const float giro = t * 1.2f + fase;
+        const bool alvo = g.id == alvoChao_;
+        // Arma: o próprio modelo deitado; o resto: cristal de dados na cor do item.
+        if (!d->visual.modelo.empty()) {
+            characters_.drawProp(d->visual.modelo, Vector3{c.x, c.y + flutua, c.z}, giro);
+        } else {
+            const Vector3 meio{c.x, c.y + flutua, c.z};
+            const float r = 0.13f;
+            DrawCylinderEx(meio, Vector3{meio.x, meio.y + r * 1.3f, meio.z}, r, 0.0f, 4, ic);
+            DrawCylinderEx(meio, Vector3{meio.x, meio.y - r * 1.3f, meio.z}, r, 0.0f, 4, ColorBrightness(ic, -0.3f));
+        }
+        // Brilho da raridade: facho de luz, anel no chão e halo (aditivos).
+        BeginBlendMode(BLEND_ADDITIVE);
+        rlDisableDepthMask();
+        const float pulso = 0.75f + 0.25f * std::sin(t * 3.0f + fase);
+        const float forca = (alvo ? 1.0f : 0.6f) * pulso;
+        DrawCylinderEx(Vector3{c.x, c.y + 0.02f, c.z}, Vector3{c.x, c.y + 1.8f, c.z}, 0.09f, 0.0f, 10, Fade(rc, 0.35f * forca));
+        for (int k = 0; k < 3; ++k) {
+            DrawCircle3D(Vector3{c.x, c.y + 0.03f + 0.005f * static_cast<float>(k), c.z}, 0.35f + 0.08f * static_cast<float>(k),
+                         Vector3{1, 0, 0}, 90.0f, Fade(rc, (0.8f - 0.25f * static_cast<float>(k)) * forca));
+        }
+        DrawSphere(Vector3{c.x, c.y + flutua, c.z}, alvo ? 0.3f : 0.22f, Fade(rc, 0.12f * forca));
+        rlEnableDepthMask();
+        EndBlendMode();
     }
 }
 
