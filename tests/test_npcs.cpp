@@ -273,7 +273,7 @@ TEST_CASE("Conversa trava o NPC e aplica o diálogo hostil") {
     REQUIRE(db.loadFromFile(kAssets + "/data/npcs.json"));
     const EntityId sete = npcs.spawn(w, *db.find("s7_sete"), {0, 0, 2});
     w.spawnCharacter("Rook", "humano", EntityKind::Player, {}, 0.0f, "conselho_neon");
-    npcs.update(w, 1.0f / 60.0f);
+    // Sem passo da IA antes: a conversa calcula a atitude na hora.
 
     FactionSystem fac = gd.faccoes;  // cópia: não suja os outros testes
     std::set<std::string> flags;

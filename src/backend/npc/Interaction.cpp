@@ -32,6 +32,8 @@ bool Conversation::begin(World& world, NpcSystem& npcs, const DialogueRegistry& 
     const Entity* e = world.get(npc);
     const Entity* p = world.player();
     if (!s || !e || !p) return false;
+    // Atitude na hora (pode ter mudado desde o último passo da IA).
+    if (faccoes) s->atitude = faccoes->attitude(e->faccaoId, p->faccaoId);
     const DialogueDef* def = dialogos.find(NpcSystem::dialogueIdFor(*s));
     if (!def) return false;
 
