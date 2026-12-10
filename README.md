@@ -38,6 +38,25 @@ ctest --test-dir build/windows -C Release
 
 O executável fica em `build/windows/Release/warlockiron.exe` (Linux: `build/linux/warlockiron`), com a pasta `assets/` copiada ao lado. Para distribuir, gere o zip com `tools\build.ps1 -Package`.
 
+## Controles
+
+| Ação | Teclado e mouse | Gamepad |
+|------|-----------------|---------|
+| Mover (relativo à câmera) | W A S D ou setas | analógico esquerdo |
+| Correr (gasta energia) | Shift | clicar o analógico esquerdo ou LB |
+| Pular | Espaço | A |
+| Girar a câmera | mouse (cursor travado) | analógico direito |
+| Zoom | roda do mouse | |
+| Soltar o cursor | segurar Alt | |
+| Trocar a raça do jogador (teste, temporário) | F1 | |
+| Sair | Esc | |
+
+As teclas ficam centralizadas em `KeyBindings` (`src/frontend/input/PlayerInput.hpp`).
+
+## Variáveis de depuração
+
+Úteis para gerar prints sem interação: `WARLOCK_DEBUG_SHOT=arquivo.png` salva um print e fecha (`WARLOCK_DEBUG_SHOT_TIME` em segundos, padrão 4), `WARLOCK_DEBUG_RACE=<id>` escolhe a raça inicial, `WARLOCK_DEBUG_WALK=1` anda e corre sozinho (`2` também pula), `WARLOCK_DEBUG_YAW` e `WARLOCK_DEBUG_DIST` posicionam a câmera.
+
 ## Estrutura de pastas
 
 ```

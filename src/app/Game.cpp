@@ -7,8 +7,8 @@
 
 #include "Assets.hpp"
 #include "Convert.hpp"
-#include "core/Version.hpp"
 #include "rlgl.h"
+#include "core/Version.hpp"
 
 #ifndef WARLOCK_SOURCE_ASSETS
 #define WARLOCK_SOURCE_ASSETS ""
@@ -20,28 +20,36 @@ constexpr int kWindowWidth = 1600;
 constexpr int kWindowHeight = 900;
 constexpr double kFixedStep = 1.0 / 60.0;
 
-// [npcs] TEMP: áreas planas de teste por distrito até o merge com a cidade
+// [npcs] TEMP: áreas por distrito na cena de teste até o merge com a cidade
 // (lá o ponto vem de CityLayout::randomWalkablePoint).
 struct AreaTeste {
     const char* id;
     Vec3 centro;
     float meia;
-    Color cor;
 };
 constexpr AreaTeste kAreas[] = {
-    {"centro_neon", {0.0f, 0.0f, 0.0f}, 10.0f, Color{255, 46, 196, 255}},
-    {"zona_industrial", {26.0f, 0.0f, 0.0f}, 10.0f, Color{255, 150, 40, 255}},
-    {"bosque_sintetico", {-26.0f, 0.0f, 0.0f}, 10.0f, Color{60, 255, 150, 255}},
+    {"centro_neon", {0.0f, 0.0f, 8.0f}, 9.0f},
+    {"zona_industrial", {14.0f, 0.0f, -6.0f}, 8.0f},
+    {"bosque_sintetico", {-10.0f, 0.0f, -4.0f}, 8.0f},
 };
 
-Vec3 pontoTeste(const std::string& distrito, Random& rng) {
+// Ponto livre (longe dos colliders da cena de teste) dentro da área do distrito.
+Vec3 pontoTeste(const World& world, const std::string& distrito, Random& rng) {
+    const AreaTeste* area = &kAreas[0];
     for (const auto& a : kAreas) {
-        if (distrito == a.id) {
-            const float m = a.meia - 3.0f;
-            return a.centro + Vec3{rng.range(-m, m), 0.0f, rng.range(-m, m)};
-        }
+        if (distrito == a.id) area = &a;
     }
-    return {rng.range(-5.0f, 5.0f), 0.0f, rng.range(-5.0f, 5.0f)};
+    Vec3 p = area->centro;
+    for (int tentativa = 0; tentativa < 40; ++tentativa) {
+        p = area->centro + Vec3{rng.range(-area->meia, area->meia), 0.0f, rng.range(-area->meia, area->meia)};
+        bool livre = true;
+        for (const AABB& c : world.colliders()) {
+            const AABB folga{c.min - Vec3{1.5f, 0.0f, 1.5f}, c.max + Vec3{1.5f, 0.0f, 1.5f}};
+            if (folga.containsXZ(p)) livre = false;
+        }
+        if (livre) break;
+    }
+    return p;
 }
 // [npcs] fim
 } // namespace
@@ -57,10 +65,14 @@ Game::Game() {
     uiFont_ = fe::loadUiFont(assetsDir_ + "/fonts/ui.ttf", 64);
     ownsFont_ = uiFont_.texture.id != GetFontDefault().texture.id;
 
-    initNpcs();  // [npcs]
+    startGameplay();  // [jogabilidade]
+    initNpcs();       // [npcs]
 }
 
 Game::~Game() {
+    // [jogabilidade] recursos de GPU antes de fechar a janela
+    characters_.unload();
+    testScene_.unload();
     if (ownsFont_) UnloadFont(uiFont_);
     CloseWindow();
 }
@@ -91,34 +103,132 @@ void Game::update(float dt) {
     } else if (IsKeyPressed(KEY_ESCAPE)) {
         quit_ = true;
     }
-    updateNpcs(dt);
+    updateNpcs(dt);  // diálogo e tecla E (antes do input: pode travar o jogador)
+
+    // [jogabilidade] input -> MoveInput (antes do passo fixo), câmera e animação
+    if (IsKeyPressed(KEY_F1)) cyclePlayerRace();
+    if (Entity* p = world_.player()) {
+        MoveInput in = playerInput_.poll(camera_.yaw());
+        if (conversa_.active()) in = MoveInput{};  // [npcs] parado durante o diálogo
+        if (debugWalk_) {
+            in.direcao = directionFromYaw(camera_.yaw());
+            in.correr = std::fmod(elapsed_, 4.0f) > 1.5f;
+            if (debugJump_) in.pular = in.pular || std::fmod(elapsed_, 1.9f) < dt;
+            camera_.setYawPitch(camera_.yaw() + dt * 0.25f, camera_.pitch());
+        }
+        world_.setInput(p->id, in);
+        camera_.update(dt, *p, world_);
+    }
+    for (const Entity& e : world_.entities()) {
+        if (dentroDoRaio(e)) characters_.update(e, dt);  // [npcs] culling por distância
+    }
+
+    if (!debugShot_.empty() && elapsed_ > debugShotTime_) {
+        // TakeScreenshot da raylib 5.5 erra o tamanho com escala de DPI no Windows.
+        const int w = GetRenderWidth();
+        const int h = GetRenderHeight();
+        unsigned char* px = rlReadScreenPixels(w, h);
+        Image img{px, w, h, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
+        ExportImage(img, debugShot_.c_str());
+        UnloadImage(img);
+        quit_ = true;
+    }
 }
 
 void Game::fixedUpdate(float dt) {
-    // [npcs] jogador travado durante o diálogo; IA no mesmo passo fixo
-    world_.setInput(world_.playerId(), conversa_.active() ? MoveInput{} : inputJogador_);
-    inputJogador_.pular = false;
-    npcs_.update(world_, dt);
-    world_.update(dt);
-    alvoInteracao_ = conversa_.active() ? kInvalidEntity : interacao_.findTarget(world_, npcs_);
-    // [npcs] fim
+    npcs_.update(world_, dt);  // [npcs] IA no mesmo passo fixo, antes da física
+    world_.update(dt);  // [jogabilidade]
+    alvoInteracao_ = conversa_.active() ? kInvalidEntity : interacao_.findTarget(world_, npcs_);  // [npcs]
+}
+
+// [jogabilidade] ------------------------------------------------------------
+void Game::startGameplay() {
+    std::vector<std::string> erros;
+    data_.loadAll(assetsDir_, &erros);
+    for (const auto& e : erros) TraceLog(LOG_WARNING, "%s", e.c_str());
+    world_.reset(1337);
+    world_.setData(&data_);
+    characters_.load(assetsDir_, data_.racas);
+
+    const char* raca = std::getenv("WARLOCK_DEBUG_RACE");
+    world_.spawnCharacter("Viajante", raca ? raca : "humano", EntityKind::Player, Vec3{0, 0, 0});
+    buildTestScene();
+
+    if (const char* shot = std::getenv("WARLOCK_DEBUG_SHOT")) debugShot_ = shot;
+    if (const char* t = std::getenv("WARLOCK_DEBUG_SHOT_TIME")) debugShotTime_ = static_cast<float>(std::atof(t));
+    if (const char* walk = std::getenv("WARLOCK_DEBUG_WALK")) {
+        debugWalk_ = true;
+        debugJump_ = std::string(walk) == "2";  // 2 = anda e pula
+    }
+    camera_.reset(*world_.player());
+    if (const char* yaw = std::getenv("WARLOCK_DEBUG_YAW")) {
+        camera_.setYawPitch(static_cast<float>(std::atof(yaw)), 0.25f);
+    }
+    if (const char* dist = std::getenv("WARLOCK_DEBUG_DIST")) {
+        camera_.settings().distanciaInicial = static_cast<float>(std::atof(dist));
+        camera_.resetZoom();
+    }
+}
+
+// TEMPORÁRIO: cena de teste isolada até a cidade (feature/ambiente-cidade) chegar.
+void Game::buildTestScene() {
+    testScene_.build(assetsDir_, world_);
+    characters_.setShader(testScene_.shader());
+    // Fila com todas as raças, de frente para o jogador, para comparar modelos.
+    const auto& racas = data_.racas.all();
+    const float passo = 2.4f;
+    const float x0 = -passo * static_cast<float>(racas.size() - 1) * 0.5f;
+    for (size_t i = 0; i < racas.size(); ++i) {
+        world_.spawnCharacter(racas[i].nome, racas[i].id, EntityKind::Npc,
+                              Vec3{x0 + passo * static_cast<float>(i), 0.0f, 6.0f}, kPi);
+    }
+}
+
+// TEMPORÁRIO: F1 troca a raça do jogador entre as 7 para testar os modelos.
+void Game::cyclePlayerRace() {
+    Entity* p = world_.player();
+    const auto& racas = data_.racas.all();
+    if (!p || racas.empty()) return;
+    size_t i = 0;
+    while (i < racas.size() && racas[i].id != p->racaId) ++i;
+    const RaceDef& r = racas[(i + 1) % racas.size()];
+    const Vec3 pos = p->pos;
+    const float yaw = p->yaw;
+    world_.remove(p->id);
+    characters_.forget(p->id);
+    world_.spawnCharacter("Viajante", r.id, EntityKind::Player, pos, yaw);
+}
+
+void Game::drawGameplayHud() const {
+    const Entity* p = world_.player();
+    if (!p) return;
+    const RaceDef* r = data_.racas.find(p->racaId);
+    const std::string linha = std::string(p->nome) + " | " + (r ? r->nome : p->racaId);
+    fe::drawText(uiFont_, linha.c_str(), 16, 40, 26, Color{0, 230, 255, 255});
+    // Barra de energia (corrida)
+    const float frac = p->stats.energiaMax > 0 ? p->stats.energia / p->stats.energiaMax : 0.0f;
+    DrawRectangle(16, 74, 220, 8, Color{30, 30, 50, 200});
+    DrawRectangle(16, 74, static_cast<int>(220 * frac), 8, Color{255, 60, 200, 230});
+    const char* ajuda = "WASD mover | Shift correr | Espaço pular | Mouse câmera | Roda zoom | "
+                        "Alt solta o cursor | F1 troca raça (teste)";
+    fe::drawText(uiFont_, ajuda, 16, static_cast<float>(GetScreenHeight()) - 36, 20,
+                 Color{200, 200, 220, 200});
 }
 
 void Game::draw() {
     BeginDrawing();
-    ClearBackground(Color{8, 6, 20, 255});
-
-    // [npcs]
-    BeginMode3D(camera_);
-    drawNpcScene();
+    // [jogabilidade] cena 3D em terceira pessoa
+    ClearBackground(testScene_.skyColor());
+    BeginMode3D(camera_.camera());
+    testScene_.draw();
+    for (const Entity& e : world_.entities()) {
+        if (dentroDoRaio(e)) characters_.draw(e);  // [npcs] culling por distância
+    }
     EndMode3D();
-    drawNpcUi();
-    // [npcs] fim
+    if (!conversa_.active()) drawGameplayHud();
+    drawNpcUi();  // [npcs]
 
-    const char* title = "WarlockIron";
-    fe::drawText(uiFont_, title, 20.0f, 14.0f, 34.0f, Color{255, 46, 196, 255});
-    DrawFPS(GetScreenWidth() - 90, 12);
-
+    DrawFPS(12, 12);
     debugCapture();  // [npcs]
     EndDrawing();
 }
@@ -129,25 +239,14 @@ void Game::draw() {
 
 void Game::initNpcs() {
     std::vector<std::string> erros;
-    data_.loadAll(assetsDir_, &erros);
-    world_.setData(&data_);
     std::string err;
     if (!npcDb_.loadFromFile(data_.dataPath("npcs.json"), &err)) erros.push_back(err);
     dialogos_.loadDirectory(data_.dataPath("dialogos"), &erros);
-
-    // [npcs] TEMP: chão plano de teste e jogador simples até as features de
-    // cidade e jogabilidade entrarem.
-    world_.setBounds(AABB{{-38.0f, 0.0f, -14.0f}, {38.0f, 50.0f, 14.0f}});
-    const char* raca = std::getenv("WARLOCK_RACA");
-    world_.spawnCharacter("Rook", raca ? raca : "humano", EntityKind::Player, {0.0f, 0.0f, -8.0f});
-    camera_.up = Vector3{0.0f, 1.0f, 0.0f};
-    camera_.fovy = 55.0f;
-    camera_.projection = CAMERA_PERSPECTIVE;
-    // [npcs] fim TEMP
-
     // Na integração com a cidade: [&](auto& d, Random& r) { return city.randomWalkablePoint(d, r); }
     Random rng(world_.seed() ^ 0x4E5043u);
-    NpcSpawner::spawnAll(npcDb_, world_, npcs_, pontoTeste, rng, &erros);
+    NpcSpawner::spawnAll(npcDb_, world_, npcs_,
+                         [this](const std::string& d, Random& r) { return pontoTeste(world_, d, r); },
+                         rng, &erros);
     for (const auto& e : erros) TraceLog(LOG_WARNING, "[npcs] %s", e.c_str());
 }
 
@@ -155,69 +254,28 @@ void Game::updateNpcs(float dt) {
     if (conversa_.active()) {
         const int escolha = dialogueUi_.update(conversa_.session(), uiFont_, dt);
         if (escolha >= 0) conversa_.choose(static_cast<size_t>(escolha), npcs_);
-        inputJogador_ = MoveInput{};
-    } else {
-        // [npcs] TEMP: WASD provisório (a feature de jogabilidade substitui)
-        Vec3 dir;
-        if (IsKeyDown(KEY_W)) dir.z += 1.0f;
-        if (IsKeyDown(KEY_S)) dir.z -= 1.0f;
-        if (IsKeyDown(KEY_A)) dir.x += 1.0f;
-        if (IsKeyDown(KEY_D)) dir.x -= 1.0f;
-        inputJogador_.direcao = normalizeXZ(dir);
-        inputJogador_.correr = IsKeyDown(KEY_LEFT_SHIFT);
-        inputJogador_.pular = inputJogador_.pular || IsKeyPressed(KEY_SPACE);
-        // [npcs] fim TEMP
-
-        if (IsKeyPressed(KEY_E) && alvoInteracao_ != kInvalidEntity &&
-            conversa_.begin(world_, npcs_, dialogos_, alvoInteracao_, &data_.faccoes, &flags_)) {
-            dialogueUi_.reset();
-        }
+        if (!conversa_.active()) camera_.setEnabled(true);
+        return;
     }
-
-    // [npcs] TEMP: câmera seguindo o jogador por trás
-    if (const Entity* p = world_.player()) {
-        const Vector3 alvo = fe::toRl(p->pos + Vec3{0.0f, 1.3f, 0.0f});
-        const Vector3 pos = fe::toRl(p->pos + Vec3{0.0f, 4.2f, -7.5f});
-        const float k = 1.0f - std::exp(-8.0f * dt);
-        camera_.target = Vector3{camera_.target.x + (alvo.x - camera_.target.x) * k,
-                                 camera_.target.y + (alvo.y - camera_.target.y) * k,
-                                 camera_.target.z + (alvo.z - camera_.target.z) * k};
-        camera_.position = Vector3{camera_.position.x + (pos.x - camera_.position.x) * k,
-                                   camera_.position.y + (pos.y - camera_.position.y) * k,
-                                   camera_.position.z + (pos.z - camera_.position.z) * k};
+    if (IsKeyPressed(KEY_E) && alvoInteracao_ != kInvalidEntity &&
+        conversa_.begin(world_, npcs_, dialogos_, alvoInteracao_, &data_.faccoes, &flags_)) {
+        dialogueUi_.reset();
+        camera_.setEnabled(false);  // mouse livre para escolher opções
     }
 }
 
-void Game::drawNpcScene() const {
-    // [npcs] TEMP: chão de teste (a feature de cidade substitui)
-    DrawPlane(Vector3{0.0f, -0.02f, 0.0f}, Vector2{80.0f, 32.0f}, Color{12, 12, 26, 255});
-    for (const auto& a : kAreas) {
-        const Color piso{static_cast<unsigned char>(a.cor.r / 9), static_cast<unsigned char>(a.cor.g / 9),
-                         static_cast<unsigned char>(a.cor.b / 9), 255};
-        DrawPlane(fe::toRl(a.centro + Vec3{0.0f, -0.01f, 0.0f}), Vector2{a.meia * 2, a.meia * 2}, piso);
-        const Color linha{a.cor.r, a.cor.g, a.cor.b, 40};
-        for (float t = -a.meia; t <= a.meia + 0.01f; t += 2.0f) {
-            DrawLine3D(fe::toRl(a.centro + Vec3{t, 0.0f, -a.meia}), fe::toRl(a.centro + Vec3{t, 0.0f, a.meia}), linha);
-            DrawLine3D(fe::toRl(a.centro + Vec3{-a.meia, 0.0f, t}), fe::toRl(a.centro + Vec3{a.meia, 0.0f, t}), linha);
-        }
-        for (float sx : {-1.0f, 1.0f}) {
-            for (float sz : {-1.0f, 1.0f}) {
-                const Vector3 b = fe::toRl(a.centro + Vec3{sx * a.meia, 0.0f, sz * a.meia});
-                DrawCylinder(b, 0.12f, 0.12f, 4.0f, 8, a.cor);
-                DrawCylinder(b, 0.35f, 0.35f, 4.0f, 8, Color{a.cor.r, a.cor.g, a.cor.b, 35});
-            }
-        }
-    }
-
-    // [npcs] TEMP: trocar por CharacterRenderer::draw
-    for (const Entity& e : world_.entities()) fe::drawCharacterPlaceholder(e, data_.racas, elapsed_);
-    // [npcs] fim TEMP
+bool Game::dentroDoRaio(const Entity& e) const {
+    const Vector3 c = camera_.camera().position;
+    const float dx = e.pos.x - c.x;
+    const float dz = e.pos.z - c.z;
+    return dx * dx + dz * dz <= distanciaDesenho_ * distanciaDesenho_;
 }
 
 void Game::drawNpcUi() const {
-    npcOverlay_.drawNames(uiFont_, camera_, world_, npcs_, alvoInteracao_);
+    const Camera3D& cam = camera_.camera();
+    npcOverlay_.drawNames(uiFont_, cam, world_, npcs_, alvoInteracao_);
     if (!conversa_.active() && alvoInteracao_ != kInvalidEntity) {
-        npcOverlay_.drawPrompt(uiFont_, camera_, world_, alvoInteracao_);
+        npcOverlay_.drawPrompt(uiFont_, cam, world_, alvoInteracao_);
     }
     if (conversa_.active()) {
         fe::DialogueUI::Header h;
@@ -227,10 +285,6 @@ void Game::drawNpcUi() const {
             h.corRaca = Color{r->cor[0], r->cor[1], r->cor[2], 255};
         }
         dialogueUi_.draw(conversa_.session(), uiFont_, h);
-    } else {
-        // [npcs] TEMP: ajuda de controles do protótipo
-        fe::drawText(uiFont_, "WASD mover   Shift correr   Espaço pular   E falar   Esc sair", 20.0f,
-                     static_cast<float>(GetScreenHeight()) - 36.0f, 20.0f, Color{150, 160, 190, 200});
     }
 }
 
@@ -251,11 +305,12 @@ void Game::debugCapture() {
                 if (!n || !p) break;
                 p->pos = n->pos + Vec3{0.6f, 0.0f, -2.0f};
                 p->yaw = yawFromDirection(n->pos - p->pos);
-                camera_.position = fe::toRl(p->pos + Vec3{0.0f, 4.2f, -7.5f});
-                camera_.target = fe::toRl(p->pos + Vec3{0.0f, 1.3f, 0.0f});
+                camera_.setYawPitch(p->yaw, 0.3f);
+                camera_.reset(*p);
                 if (std::getenv("WARLOCK_SHOT_DIALOGO") &&
                     conversa_.begin(world_, npcs_, dialogos_, s.entity, &data_.faccoes, &flags_)) {
                     dialogueUi_.reset();
+                    camera_.setEnabled(false);
                 }
                 break;
             }

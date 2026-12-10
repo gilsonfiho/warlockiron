@@ -5,13 +5,20 @@
 
 #include "raylib.h"
 
+// [jogabilidade]
+#include "camera/ThirdPersonCamera.hpp"
+#include "character/CharacterRenderer.hpp"
+#include "input/PlayerInput.hpp"
+#include "scene/TestScene.hpp"
+#include "world/GameData.hpp"
+#include "world/World.hpp"
+
 // [npcs]
 #include "dialogue/Dialogue.hpp"
 #include "npc/DialogueUI.hpp"
 #include "npc/Interaction.hpp"
 #include "npc/NpcOverlay.hpp"
 #include "npc/NpcSystem.hpp"
-#include "world/World.hpp"
 // [npcs] fim
 
 namespace warlock {
@@ -34,10 +41,16 @@ private:
     void fixedUpdate(float dt);
     void draw();
 
+    // [jogabilidade]
+    void startGameplay();
+    void buildTestScene();  // TEMPORÁRIO: remover quando a cidade chegar
+    void cyclePlayerRace();  // TEMPORÁRIO: tecla F1
+    void drawGameplayHud() const;
+
     // [npcs]
     void initNpcs();
     void updateNpcs(float dt);
-    void drawNpcScene() const;
+    bool dentroDoRaio(const Entity& e) const;  // culling por distância da câmera
     void drawNpcUi() const;
     void debugCapture();  // capturas automáticas (variáveis WARLOCK_SHOT*)
     // [npcs] fim
@@ -49,9 +62,19 @@ private:
     float elapsed_ = 0.0f;
     bool quit_ = false;
 
-    // [npcs]
+    // [jogabilidade]
     GameData data_;
-    World world_{1337};
+    World world_;
+    fe::CharacterRenderer characters_;
+    fe::ThirdPersonCamera camera_;
+    fe::PlayerInput playerInput_;
+    fe::TestScene testScene_;  // TEMPORÁRIO
+    std::string debugShot_;    // WARLOCK_DEBUG_SHOT: salva um print e fecha
+    float debugShotTime_ = 4.0f;  // WARLOCK_DEBUG_SHOT_TIME (s)
+    bool debugWalk_ = false;   // WARLOCK_DEBUG_WALK: anda sozinho (para prints)
+    bool debugJump_ = false;
+
+    // [npcs]
     NpcDatabase npcDb_;
     DialogueRegistry dialogos_;
     NpcSystem npcs_{1337};
@@ -61,8 +84,7 @@ private:
     fe::DialogueUI dialogueUi_;
     fe::NpcOverlay npcOverlay_;
     EntityId alvoInteracao_ = kInvalidEntity;
-    MoveInput inputJogador_;  // [npcs] TEMP: controle provisório do jogador
-    Camera3D camera_{};       // [npcs] TEMP: câmera provisória
+    float distanciaDesenho_ = 45.0f;  // m: personagens além disso não animam nem desenham
     // [npcs] fim
 };
 

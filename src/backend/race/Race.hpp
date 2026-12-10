@@ -30,6 +30,25 @@ struct BodyProportions {
     float pernas = 1.0f;
 };
 
+// Nomes das animações do modelo da raça (procuradas pelo nome no .glb).
+struct RaceAnimNames {
+    std::string parado;
+    std::string andar;
+    std::string correr;
+    std::string pular;        // laço no ar
+    std::string pularInicio;  // opcional: impulso, tocado uma vez ao sair do chão
+};
+
+// Como o frontend desenha a raça. Só dados: o backend não desenha nada.
+struct RaceVisual {
+    float escala = 1.0f;     // multiplicador sobre a altura normalizada (corpo.altura)
+    float largura = 1.0f;    // multiplicador extra em X/Z, além de corpo.largura
+    bool temTinta = false;
+    std::array<uint8_t, 3> tinta{255, 255, 255};  // multiplica a cor do material
+    bool holografico = false;
+    RaceAnimNames anim;
+};
+
 struct RaceDef {
     std::string id;
     std::string nome;
@@ -44,6 +63,7 @@ struct RaceDef {
     std::string faccaoPadrao;
     std::array<uint8_t, 3> cor{200, 200, 200};
     std::string modelo;       // caminho relativo a assets/ (opcional)
+    RaceVisual visual;
 };
 
 struct DerivedStats {
