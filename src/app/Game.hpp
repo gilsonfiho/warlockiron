@@ -40,6 +40,10 @@
 #include "arcano/ArcanoDefs.hpp"
 #include "arcano/ArcanoRenderer.hpp"
 // [arcano] fim
+// [inventario]
+#include "item/Inventory.hpp"
+#include "ui/InventoryScreen.hpp"
+// [inventario] fim
 
 namespace warlock {
 
@@ -104,6 +108,15 @@ private:
     void updateArcano(float dt);
     void writeBench() const;
     // [arcano] fim
+    // [inventario] (GameInventory.cpp)
+    void newInventory(const std::string& raca);   // kit inicial, já equipado
+    void loadInventory(const Json& salvo);         // nulo (save v1) = kit inicial
+    void openInventory();
+    void updateInventory(float dt);
+    void applyEquipment();                         // bônus do equipamento na ficha
+    EquipContext equipContext() const;
+    fe::ui::InventoryScreen::Context inventoryContext() const;
+    // [inventario] fim
 
     std::string assetsDir_;
     Font uiFont_{};
@@ -155,6 +168,10 @@ private:
     double benchMax_ = 0.0;
     int benchFrames_ = 0;
     // [arcano] fim
+    // [inventario]
+    Inventory inventario_;
+    fe::ui::InventoryScreen inventarioUi_;
+    // [inventario] fim
 
     // [interface]
     ScreenFlow flow_;
