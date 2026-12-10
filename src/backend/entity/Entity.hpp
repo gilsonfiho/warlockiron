@@ -33,6 +33,7 @@ struct Entity {
     std::string nome;
     std::string racaId;
     std::string faccaoId;
+    std::string modelo;      // opcional: .glb (relativo a assets/) que substitui o modelo da raça
 
     // Física (pos = ponto no chão, entre os pés)
     Vec3 pos;

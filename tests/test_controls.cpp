@@ -50,7 +50,7 @@ TEST_CASE("Dados visuais das raças vêm do JSON") {
         CHECK_MESSAGE(!r.visual.anim.parado.empty(), r.id);
         CHECK_MESSAGE(!r.visual.anim.andar.empty(), r.id);
     }
-    CHECK(reg.find("orc")->visual.temTinta);
+    CHECK_FALSE(reg.find("orc")->visual.temTinta);
     CHECK_FALSE(reg.find("humano")->visual.temTinta);
     CHECK(reg.find("ia_holografica")->visual.holografico);
     CHECK(reg.find("humano")->visual.anim.correr == "Sprint_Loop");

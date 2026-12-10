@@ -30,6 +30,7 @@ struct NpcDef {
     std::string id;
     std::string nome;
     std::string raca;
+    std::string modelo;      // opcional: .glb que substitui o modelo da raça (relativo a assets/)
     std::string faccao;      // vazio = facção padrão da raça
     std::string distrito;    // centro_neon | zona_industrial | bosque_sintetico
     std::string descricao;   // personalidade (para quem escreve o roteiro)

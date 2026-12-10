@@ -86,6 +86,8 @@ Nada de NPC ou fala fica no código: basta editar os JSON em `assets/data` e rod
 
 ### 1. O NPC (`assets/data/npcs.json`)
 
+Campo opcional `"modelo": "models/characters/<arquivo>.glb"` troca o modelo da raça só para esse NPC (esqueleto Quaternius UAL).
+
 ```json
 {
   "id": "brokk_martelo",

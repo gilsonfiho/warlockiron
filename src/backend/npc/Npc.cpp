@@ -43,6 +43,7 @@ NpcDef parseNpc(const Json& j) {
     d.id = j.at("id").get<std::string>();
     d.nome = j.at("nome").get<std::string>();
     d.raca = j.at("raca").get<std::string>();
+    d.modelo = j.value("modelo", "");
     d.faccao = j.value("faccao", "");
     d.distrito = j.value("distrito", "");
     d.descricao = j.value("descricao", "");

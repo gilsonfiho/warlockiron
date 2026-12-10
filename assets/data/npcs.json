@@ -1,5 +1,5 @@
 {
-  "// nota": "NPCs da cidade. Formato documentado no README (Como adicionar NPCs e diálogos). comportamento: parado | vagando | patrulha. Sem 'posicao', o NPC nasce num ponto livre do distrito. Pontos de patrulha são relativos ao ponto de nascimento.",
+  "// nota": "NPCs da cidade. Formato documentado no README (Como adicionar NPCs e diálogos). comportamento: parado | vagando | patrulha. Sem 'posicao', o NPC nasce num ponto livre do distrito. Pontos de patrulha são relativos ao ponto de nascimento. modelo (opcional): .glb relativo a assets/ que substitui o modelo da raça (esqueleto Quaternius UAL).",
   "npcs": [
     {
       "id": "kael_voss", "nome": "Kael Voss", "raca": "humano", "faccao": "conselho_neon",
@@ -18,7 +18,7 @@
       "falas": { "neutro": "Você tem cara de quem viu alguma coisa.", "amigavel": "Ô, {jogador}! Pista nova?" }
     },
     {
-      "id": "lethariel", "nome": "Lethariel", "raca": "elfo", "faccao": "circulo_elfico",
+      "id": "lethariel", "nome": "Lethariel", "raca": "elfo", "modelo": "models/characters/mage_elf_sorceress.glb", "faccao": "circulo_elfico",
       "distrito": "bosque_sintetico", "comportamento": "patrulha",
       "descricao": "Guardiã do Bosque Sintético. Desconfia de quem chega com cheiro de óleo.",
       "parametros": { "pontos": [[0, 0, 0], [6, 0, 0], [6, 0, 6], [0, 0, 6]], "modo": "loop", "espera": [1.5, 3], "ritmo": 0.4 },
@@ -26,7 +26,7 @@
       "falas": { "amigavel": "As raízes cantam quando você passa.", "neutro": "Pise leve. As raízes ouvem.", "hostil": "Fora do bosque, forasteiro." }
     },
     {
-      "id": "faelan_runico", "nome": "Faelan Rúnico", "raca": "elfo", "faccao": "circulo_elfico",
+      "id": "faelan_runico", "nome": "Faelan Rúnico", "raca": "elfo", "modelo": "models/characters/druid_elf.glb", "faccao": "circulo_elfico",
       "distrito": "centro_neon", "comportamento": "vagando",
       "descricao": "Elfo exilado que vende runas gravadas em chips. Poeta, trapaceiro e meio nostálgico.",
       "parametros": { "raio": 5, "espera": [2, 4], "ritmo": 0.5 },
@@ -107,12 +107,20 @@
       "falas": { "amigavel": "Olá, {jogador}! Precisa de rota?", "neutro": "Bem-vindo ao Centro Neon!" }
     },
     {
-      "id": "vesper", "nome": "Vesper", "raca": "ia_holografica", "faccao": "rede_ia",
+      "id": "vesper", "nome": "Vesper", "raca": "ia_holografica", "modelo": "models/characters/technomage.glb", "faccao": "rede_ia",
       "distrito": "bosque_sintetico", "comportamento": "parado",
       "descricao": "Oráculo da Rede escondido entre as árvores. Responde perguntas com outras perguntas.",
       "parametros": { "distancia_olhar": 4 },
       "dialogo": "vesper",
       "falas": { "neutro": "Eu já sabia que você viria.", "amigavel": "A Rede sorri para você." }
+    },
+    {
+      "id": "orin_vigia_arcano", "nome": "Orin Vigia-Arcano", "raca": "humano", "modelo": "models/characters/arcane_warden.glb", "faccao": "conselho_neon",
+      "distrito": "centro_neon", "comportamento": "patrulha",
+      "descricao": "Mago-guarda contratado pelo Conselho para vigiar as runas dos arranha-céus. Formal, cansado e sempre de olho no relógio.",
+      "parametros": { "pontos": [[0, 0, 0], [7, 0, 0], [7, 0, 5]], "modo": "vai_e_volta", "espera": [2, 4], "ritmo": 0.45 },
+      "dialogo": "orin_vigia_arcano",
+      "falas": { "neutro": "Runas em ordem. Por enquanto.", "amigavel": "Boa noite, {jogador}. Tudo calmo.", "hostil": "Circule. Ou eu aciono o selo." }
     }
   ]
 }

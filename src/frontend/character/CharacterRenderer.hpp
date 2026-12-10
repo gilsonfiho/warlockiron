@@ -14,6 +14,8 @@ namespace warlock::fe {
 // altura normalizada por corpo.altura, tinta por raça, animação
 // parado/andar/correr/pular com transição suave e velocidade proporcional ao
 // deslocamento. O estado de animação fica guardado por EntityId.
+// Uma entidade com Entity::modelo usa esse .glb no lugar do modelo da raça
+// (carregado sob demanda, uma vez, com as animações UAL e a altura da raça).
 // Sem o .glb, desenha um corpo procedural com as proporções da raça.
 class CharacterRenderer {
 public:
@@ -46,6 +48,7 @@ private:
 
     struct RaceVisualState {
         std::string id;
+        RaceDef def;  // cópia: usada para normalizar variantes de modelo
         int asset = -1;  // índice em assets_, -1 = procedural
         int clips[static_cast<int>(Clip::Count)] = {-1, -1, -1, -1, -1};
         float escalaY = 1.0f;
@@ -80,6 +83,10 @@ private:
     };
 
     const RaceVisualState* findRace(const std::string& id) const;
+    const RaceVisualState* visualFor(const Entity& e) const;  // raça ou variante por modelo
+    void ensureVariant(const Entity& e);
+    int loadAsset(const std::string& path);                   // índice em assets_ ou -1
+    void resolveClips(RaceVisualState& r, const RaceAnimNames& n) const;
     int resolveClip(const RaceVisualState& r, Clip c) const;
     bool clipLoops(Clip c) const { return c != Clip::PularInicio && c != Clip::Pular; }
     float clipDuration(const RaceVisualState& r, Clip c) const;
@@ -94,6 +101,8 @@ private:
 
     std::vector<ModelAsset> assets_;
     std::vector<RaceVisualState> races_;
+    std::unordered_map<std::string, RaceVisualState> variants_;  // "raca|modelo"
+    std::string assetsDir_;
     std::unordered_map<EntityId, AnimState> states_;
     Shader sceneShader_{};
     bool hasSceneShader_ = false;

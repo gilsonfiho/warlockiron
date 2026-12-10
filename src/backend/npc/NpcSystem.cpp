@@ -14,6 +14,9 @@ void turnTowards(Entity& e, float alvoYaw, float giro, float dt) {
 EntityId NpcSystem::spawn(World& world, const NpcDef& def, const Vec3& origem) {
     const EntityId id = world.spawnCharacter(def.nome, def.raca, EntityKind::Npc, origem,
                                              def.yaw, def.faccao);
+    if (!def.modelo.empty()) {
+        if (Entity* e = world.get(id)) e->modelo = def.modelo;
+    }
     NpcState s;
     s.entity = id;
     s.def = def;

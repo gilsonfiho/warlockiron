@@ -45,10 +45,13 @@
       "densidade_props_lote": 0.3,
       "carros": [
         { "modelo": "car_taxi", "peso": 1.5 },
+        { "modelo": "car_police", "peso": 0.9 },
         { "modelo": "car_sedan", "peso": 1.0 },
-        { "modelo": "car_future", "peso": 1.2 },
-        { "modelo": "car_police", "peso": 0.4 },
-        { "modelo": "car_van", "peso": 0.5 }
+        { "modelo": "car_compact", "peso": 0.8 },
+        { "modelo": "car_suv", "peso": 0.7 },
+        { "modelo": "car_sports", "peso": 0.5 },
+        { "modelo": "car_sports_future", "peso": 1.0 },
+        { "modelo": "moto_sport", "peso": 0.6 }
       ],
       "chance_carro": 0.35,
       "letreiros": {
@@ -113,9 +116,11 @@
       ],
       "densidade_props_lote": 0.85,
       "carros": [
-        { "modelo": "car_truck", "peso": 1.5 },
-        { "modelo": "car_van", "peso": 1.2 },
-        { "modelo": "car_sedan", "peso": 0.4 }
+        { "modelo": "car_pickup", "peso": 1.5 },
+        { "modelo": "car_van", "peso": 1.4 },
+        { "modelo": "car_suv", "peso": 0.5 },
+        { "modelo": "car_compact", "peso": 0.3 },
+        { "modelo": "moto_sport", "peso": 0.3 }
       ],
       "chance_carro": 0.3,
       "letreiros": {
@@ -174,7 +179,8 @@
       ],
       "densidade_props_lote": 0.8,
       "carros": [
-        { "modelo": "car_future", "peso": 1.0 }
+        { "modelo": "car_sports_future", "peso": 1.0 },
+        { "modelo": "moto_sport", "peso": 0.4 }
       ],
       "chance_carro": 0.08,
       "letreiros": {
