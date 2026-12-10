@@ -8,6 +8,7 @@
 #include "core/Math.hpp"
 #include "core/Random.hpp"
 #include "data/Json.hpp"
+#include "ride/Ride.hpp"
 
 namespace warlock {
 
@@ -26,6 +27,7 @@ struct VehicleType {
     bool runico = false;     // anel de runas sob o veículo
     bool rastro = false;     // faixa de luz atrás
     std::string som;
+    RideParams conducao;     // [pilotar] como responde quando o jogador dirige
 };
 
 struct TrafficDistrict {
@@ -55,14 +57,19 @@ public:
     const std::vector<VehicleType>& tipos() const { return tipos_; }
     const std::vector<TrafficDistrict>& distritos() const { return distritos_; }
     const VehicleType* find(const std::string& id) const;
+    float alcanceEntrar() const { return alcanceEntrar_; }  // [pilotar] m até a lataria
 
 private:
     TrafficRules regras_;
+    float alcanceEntrar_ = 1.6f;
     std::vector<VehicleType> tipos_;
     std::vector<TrafficDistrict> distritos_;
 };
 
 enum class TrafficLight : uint8_t { Verde, Amarelo, Vermelho };
+
+// [pilotar] Quem guia o veículo: a IA do tráfego, o jogador ou ninguém (estacionado).
+enum class VehicleControl : uint8_t { Ia, Jogador, Estacionado };
 
 // Um veículo em movimento. Anda pela grade de ruas: reta até o próximo
 // cruzamento, curva (Bézier) dentro do cruzamento e assim por diante.
@@ -76,6 +83,7 @@ struct Vehicle {
     float meiaLargura = 1.0f;
     float meioComprimento = 2.3f;
     bool freando = false;  // luz de freio
+    VehicleControl controle = VehicleControl::Ia;  // [pilotar]
     // Trajeto: nó de destino (i, j), direção (0 +X, 1 +Z, 2 -X, 3 -Z)
     int ni = 0, nj = 0, dir = 0;
     bool naCurva = false;
@@ -96,6 +104,17 @@ public:
     std::vector<Vehicle>& vehicles() { return veiculos_; }
     const TrafficDefs* defs() const { return defs_; }
     const VehicleType& type(const Vehicle& v) const { return defs_->tipos()[static_cast<size_t>(v.tipo)]; }
+
+    // [pilotar] Veículo pelo id, o mais perto de p (até alcance da lataria) e o
+    // controle do jogador: assumir, guiar um passo e largar (fica estacionado).
+    Vehicle* find(uint32_t id);
+    const Vehicle* find(uint32_t id) const;
+    const Vehicle* nearest(const Vec3& p, float alcance) const;
+    bool takeControl(uint32_t id);
+    void park(uint32_t id);
+    // Guia o veículo do jogador; devolve a velocidade perdida em batidas.
+    float drive(uint32_t id, const RideControl& c, float dt, const World& world);
+    RideBody body(const Vehicle& v) const;
 
     // Sinal do cruzamento (i, j) para quem anda no eixo X (ou Z).
     TrafficLight light(int i, int j, bool eixoX) const;

@@ -221,6 +221,7 @@ bool Game::saveGame(std::string* mensagem) {
 }
 
 void Game::returnToMainMenu() {
+    resetDriving();  // [pilotar] (antes do autosave: o jogador desce do veículo)
     if (world_.player()) {
         saveGame(nullptr);  // autosave ao sair para o menu
         characters_.forget(world_.playerId());
@@ -465,7 +466,18 @@ ui::Hud::Info Game::hudInfo() const {
         in.distritoNome = d->nome;
         in.corDistrito = districtColor(*d);
     }
-    if (const GroundItem* g = alvoChao_ ? chao_.find(alvoChao_) : nullptr) {  // [chao]
+    if (conduzindo_.active()) {  // [pilotar] parado, lembra como sair
+        const Vehicle* v = traffic_.find(conduzindo_.id);
+        if (v && std::fabs(v->vel) < 1.0f) {
+            in.prompt = "Sair do veículo";
+            in.teclaPrompt = "F";
+        }
+    } else if (alvoVeiculo_ != 0 && alvoChao_ == 0 && alvoInteracao_ == kInvalidEntity) {
+        if (const Vehicle* v = traffic_.find(alvoVeiculo_)) {
+            in.prompt = "Dirigir " + traffic_.type(*v).nome;
+            in.teclaPrompt = "F";
+        }
+    } else if (const GroundItem* g = alvoChao_ ? chao_.find(alvoChao_) : nullptr) {  // [chao]
         const ItemDef* d = data_.itens.find(g->item);
         in.prompt = "Pegar " + (d ? d->nome : g->item) + (g->qtd > 1 ? " x" + std::to_string(g->qtd) : std::string());
     } else if (alvoInteracao_ != kInvalidEntity && !conversa_.active()) {

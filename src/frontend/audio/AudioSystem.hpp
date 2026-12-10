@@ -40,6 +40,9 @@ public:
     void play(const std::string& id, float ganho = 1.0f);
     void playAt(const std::string& id, Vector3 pos, float ganho = 1.0f);
 
+    // [pilotar] Um som contínuo (motor): repete enquanto for pedido a cada frame,
+    // com ganho e tom ajustáveis. id "" para.
+    void setLoop(const std::string& id, float ganho = 1.0f, float tom = 1.0f);
     const AudioDefs& defs() const { return defs_; }
 
 private:
@@ -71,6 +74,7 @@ private:
     std::string distrito_;
     bool ambienteLigado_ = false;
     std::map<std::string, Sfx> efeitos_;
+    std::string loopId_;  // [pilotar]
     Vector3 ouvinte_{};
     Vector3 frente_{0, 0, 1};
     std::mt19937 rng_{0xA0D10u};
