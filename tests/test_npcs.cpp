@@ -1,0 +1,291 @@
+#include <doctest/doctest.h>
+
+#include <cmath>
+#include <set>
+
+#include "npc/Interaction.hpp"
+#include "npc/NpcSystem.hpp"
+
+using namespace warlock;
+
+namespace {
+const std::string kAssets = WARLOCK_TEST_ASSETS;
+
+GameData& data() {
+    static GameData d;
+    static bool loaded = d.loadAll(kAssets);
+    (void)loaded;
+    return d;
+}
+
+void step(World& w, NpcSystem& npcs, float seconds) {
+    const int n = static_cast<int>(seconds * 60.0f);
+    for (int i = 0; i < n; ++i) {
+        npcs.update(w, 1.0f / 60.0f);
+        w.update(1.0f / 60.0f);
+    }
+}
+
+NpcDef baseDef(const std::string& id, NpcBehavior b) {
+    NpcDef d;
+    d.id = id;
+    d.nome = id;
+    d.raca = "humano";
+    d.faccao = "cidadaos";
+    d.comportamento = b;
+    d.esperaMin = d.esperaMax = 0.2f;
+    return d;
+}
+} // namespace
+
+TEST_CASE("Patrulha chega a todos os waypoints em loop") {
+    World w(7);
+    w.setData(&data());
+    NpcSystem npcs(1);
+    NpcDef d = baseDef("guarda", NpcBehavior::Patrulha);
+    d.patrulha = {{0, 0, 0}, {5, 0, 0}, {5, 0, 5}};
+    d.olharJogador = false;
+    const Vec3 origem{10, 0, 10};
+    const EntityId id = npcs.spawn(w, d, origem);
+
+    std::set<int> visitados;
+    int voltas = 0;
+    int ultimo = 0;
+    for (int i = 0; i < 60 * 30; ++i) {
+        npcs.update(w, 1.0f / 60.0f);
+        w.update(1.0f / 60.0f);
+        const NpcState* s = npcs.find(id);
+        if (s->waypoint != ultimo) {
+            // Ao trocar de waypoint, o NPC está em cima do anterior.
+            const Vec3 alvo = origem + d.patrulha[static_cast<size_t>(ultimo)];
+            CHECK(distanceXZ(w.get(id)->pos, alvo) < 0.8f);
+            visitados.insert(ultimo);
+            if (s->waypoint == 0) ++voltas;
+            ultimo = s->waypoint;
+        }
+    }
+    CHECK(visitados.size() == 3);
+    CHECK(voltas >= 1);
+    CHECK(npcs.find(id)->pontosDescartados == 0);
+}
+
+TEST_CASE("Patrulha vai-e-volta inverte o sentido nas pontas") {
+    World w(7);
+    w.setData(&data());
+    NpcSystem npcs(1);
+    NpcDef d = baseDef("vigia", NpcBehavior::Patrulha);
+    d.patrulha = {{0, 0, 0}, {4, 0, 0}, {8, 0, 0}};
+    d.patrulhaVaiEVolta = true;
+    d.olharJogador = false;
+    const EntityId id = npcs.spawn(w, d, {});
+    std::vector<int> ordem{0};
+    for (int i = 0; i < 60 * 25 && ordem.size() < 6; ++i) {
+        npcs.update(w, 1.0f / 60.0f);
+        w.update(1.0f / 60.0f);
+        const int wp = npcs.find(id)->waypoint;
+        if (wp != ordem.back()) ordem.push_back(wp);
+    }
+    CHECK(ordem == std::vector<int>{0, 1, 2, 1, 0, 1});
+}
+
+TEST_CASE("Vagar respeita o raio em volta da origem") {
+    World w(3);
+    w.setData(&data());
+    NpcSystem npcs(99);
+    NpcDef d = baseDef("andarilho", NpcBehavior::Vagando);
+    d.raioVagar = 4.0f;
+    d.ritmo = 1.0f;
+    const Vec3 origem{-20, 0, 5};
+    const EntityId id = npcs.spawn(w, d, origem);
+    float maxDist = 0.0f;
+    std::set<std::pair<int, int>> celulas;  // confere que ele anda de verdade
+    for (int i = 0; i < 60 * 40; ++i) {
+        npcs.update(w, 1.0f / 60.0f);
+        w.update(1.0f / 60.0f);
+        const Vec3 p = w.get(id)->pos;
+        maxDist = std::max(maxDist, distanceXZ(p, origem));
+        celulas.insert({static_cast<int>(std::floor(p.x)), static_cast<int>(std::floor(p.z))});
+        const NpcState* s = npcs.find(id);
+        if (s->temAlvo) CHECK(distanceXZ(s->alvo, origem) <= d.raioVagar + 1e-3f);
+    }
+    CHECK(maxDist <= d.raioVagar + 0.5f);
+    CHECK(maxDist > 1.0f);
+    CHECK(celulas.size() > 5);
+}
+
+TEST_CASE("Vagando preso numa parede desiste do ponto") {
+    World w(3);
+    w.setData(&data());
+    NpcSystem npcs(5);
+    NpcDef d = baseDef("teimoso", NpcBehavior::Vagando);
+    d.raioVagar = 6.0f;
+    const EntityId id = npcs.spawn(w, d, {});
+    // Força um alvo atrás de uma parede (como se a cidade tivesse mudado).
+    w.addCollider(AABB{{-10, 0, 1}, {10, 5, 2}});
+    NpcState* s = npcs.find(id);
+    s->espera = 0.0f;
+    s->alvo = {0, 0, 4};
+    s->temAlvo = true;
+    step(w, npcs, 3.0f);
+    CHECK(npcs.find(id)->pontosDescartados >= 1);
+    CHECK(w.get(id)->pos.z < 1.0f);
+}
+
+TEST_CASE("NPC parado vira suavemente para o jogador e volta depois") {
+    World w(1);
+    w.setData(&data());
+    NpcSystem npcs(1);
+    NpcDef d = baseDef("vendedor", NpcBehavior::Parado);
+    d.distanciaOlhar = 4.0f;
+    d.yaw = 0.0f;  // olhando para +Z
+    const EntityId npc = npcs.spawn(w, d, {});
+    const EntityId pl = w.spawnCharacter("Rook", "humano", EntityKind::Player, {3, 0, 0});
+
+    npcs.update(w, 1.0f / 60.0f);
+    const float yaw1 = w.get(npc)->yaw;
+    CHECK(yaw1 > 0.0f);           // começou a virar...
+    CHECK(yaw1 < kPi / 2 - 0.1f); // ...mas não de uma vez
+    step(w, npcs, 1.0f);
+    CHECK(w.get(npc)->yaw == doctest::Approx(kPi / 2).epsilon(0.01));
+    CHECK(npcs.find(npc)->olhandoJogador);
+    CHECK(distanceXZ(w.get(npc)->pos, {}) < 0.01f);  // virar não é andar
+
+    w.get(pl)->pos = {30, 0, 0};
+    step(w, npcs, 2.0f);
+    CHECK(std::fabs(angleDelta(w.get(npc)->yaw, 0.0f)) < 0.05f);
+    CHECK_FALSE(npcs.find(npc)->olhandoJogador);
+}
+
+TEST_CASE("Olhar para o jogador interrompe a patrulha; hostil ignora e só resmunga") {
+    World w(1);
+    w.setData(&data());
+    NpcSystem npcs(1);
+    NpcDef amigo = baseDef("amigo", NpcBehavior::Patrulha);
+    amigo.faccao = "cla_forja";  // amigável com conselho_neon
+    amigo.patrulha = {{0, 0, 0}, {0, 0, 10}};
+    amigo.falas.amigavel = "Olá, {jogador}!";
+    amigo.falas.hostil = "Some.";
+    NpcDef rival = amigo;
+    rival.id = rival.nome = "rival";
+    rival.faccao = "uniao_sintetica";  // hostil com conselho_neon
+    const EntityId a = npcs.spawn(w, amigo, {0, 0, 0});
+    const EntityId r = npcs.spawn(w, rival, {6, 0, 0});
+    w.spawnCharacter("Rook", "humano", EntityKind::Player, {3, 0, 1}, 0.0f, "conselho_neon");
+
+    step(w, npcs, 2.0f);
+    const NpcState* sa = npcs.find(a);
+    const NpcState* sr = npcs.find(r);
+    CHECK(sa->atitude == Attitude::Amigavel);
+    CHECK(sr->atitude == Attitude::Hostil);
+    CHECK(sa->olhandoJogador);
+    CHECK_FALSE(sr->olhandoJogador);
+    CHECK(sa->fala == "Olá, Rook!");
+    CHECK(sr->fala == "Some.");
+    CHECK(w.get(a)->pos.z < 0.5f);  // parou para olhar
+    CHECK(w.get(r)->pos.z > 2.0f);  // rival seguiu a ronda
+}
+
+TEST_CASE("Em diálogo o NPC para e encara o jogador, mesmo hostil") {
+    World w(1);
+    w.setData(&data());
+    NpcSystem npcs(1);
+    NpcDef d = baseDef("andarilho", NpcBehavior::Vagando);
+    d.faccao = "uniao_sintetica";
+    const EntityId npc = npcs.spawn(w, d, {});
+    w.spawnCharacter("Rook", "humano", EntityKind::Player, {0, 0, -2}, 0.0f, "conselho_neon");
+    npcs.setInDialogue(npc, true);
+    step(w, npcs, 1.5f);
+    CHECK(w.get(npc)->velocidadeAtual < 0.05f);
+    CHECK(std::fabs(angleDelta(w.get(npc)->yaw, kPi)) < 0.05f);
+    CHECK(NpcSystem::dialogueIdFor(*npcs.find(npc)) == d.dialogo);
+}
+
+TEST_CASE("Spawner usa posição fixa ou o ponto do distrito") {
+    World w(1);
+    w.setData(&data());
+    NpcSystem npcs(1);
+    NpcDatabase db;
+    REQUIRE(db.loadFromJson(Json::parse(R"({"npcs":[
+        {"id":"a","nome":"A","raca":"orc","distrito":"zona_industrial"},
+        {"id":"b","nome":"B","raca":"elfo","distrito":"bosque_sintetico","posicao":[1,0,2]},
+        {"id":"c","nome":"C","raca":"dragao","distrito":"centro_neon"}
+    ]})")));
+    std::vector<std::string> pedidos, avisos;
+    Random rng(4);
+    const auto ids = NpcSpawner::spawnAll(db, w, npcs,
+        [&](const std::string& distrito, Random&) {
+            pedidos.push_back(distrito);
+            return Vec3{50, 0, 50};
+        }, rng, &avisos);
+    REQUIRE(ids.size() == 2);
+    CHECK(pedidos == std::vector<std::string>{"zona_industrial"});
+    CHECK(w.get(ids[0])->pos == Vec3{50, 0, 50});
+    CHECK(w.get(ids[0])->faccaoId == "horda_ferrugem");  // padrão da raça
+    CHECK(w.get(ids[1])->pos == Vec3{1, 0, 2});
+    CHECK(avisos.size() == 1);
+}
+
+TEST_CASE("Spawn de todos os NPCs do jogo") {
+    World w(1);
+    w.setData(&data());
+    NpcSystem npcs(1);
+    NpcDatabase db;
+    REQUIRE(db.loadFromFile(kAssets + "/data/npcs.json"));
+    Random rng(1);
+    const auto ids = NpcSpawner::spawnAll(db, w, npcs,
+        [](const std::string&, Random& r) { return Vec3{r.range(-5, 5), 0, r.range(-5, 5)}; },
+        rng);
+    CHECK(ids.size() == db.size());
+    step(w, npcs, 5.0f);  // sem jogador: IA roda sem travar
+    for (EntityId id : ids) CHECK(w.get(id)->pos.y == doctest::Approx(0.0f));
+}
+
+TEST_CASE("Interação escolhe o NPC mais próximo à frente do jogador") {
+    World w(1);
+    w.setData(&data());
+    NpcSystem npcs(1);
+    NpcDef d = baseDef("x", NpcBehavior::Parado);
+    const EntityId longe = npcs.spawn(w, d, {0, 0, 2.6f});
+    const EntityId perto = npcs.spawn(w, d, {0.5f, 0, 1.6f});
+    const EntityId atras = npcs.spawn(w, d, {0, 0, -1.4f});
+    const EntityId fora = npcs.spawn(w, d, {0, 0, 6.0f});
+    (void)fora;
+    const EntityId pl = w.spawnCharacter("Rook", "humano", EntityKind::Player, {}, 0.0f);
+
+    InteractionSystem inter;
+    CHECK(inter.findTarget(w, npcs) == perto);
+    w.get(perto)->pos = {0, 0, 20};
+    CHECK(inter.findTarget(w, npcs) == longe);
+    w.get(longe)->pos = {0, 0, 20};
+    CHECK(inter.findTarget(w, npcs) == kInvalidEntity);  // o de trás não conta
+    w.get(pl)->yaw = kPi;                                 // vira para trás
+    CHECK(inter.findTarget(w, npcs) == atras);
+}
+
+TEST_CASE("Conversa trava o NPC e aplica o diálogo hostil") {
+    World w(1);
+    w.setData(&data());
+    GameData& gd = data();
+    NpcSystem npcs(1);
+    DialogueRegistry reg;
+    REQUIRE(reg.loadDirectory(kAssets + "/data/dialogos"));
+    NpcDatabase db;
+    REQUIRE(db.loadFromFile(kAssets + "/data/npcs.json"));
+    const EntityId sete = npcs.spawn(w, *db.find("s7_sete"), {0, 0, 2});
+    w.spawnCharacter("Rook", "humano", EntityKind::Player, {}, 0.0f, "conselho_neon");
+    npcs.update(w, 1.0f / 60.0f);
+
+    FactionSystem fac = gd.faccoes;  // cópia: não suja os outros testes
+    std::set<std::string> flags;
+    Conversation conv;
+    REQUIRE(conv.begin(w, npcs, reg, sete, &fac, &flags));
+    CHECK(npcs.find(sete)->emDialogo);
+    CHECK(conv.session().def()->id == "s7_sete_hostil");
+    const int antes = fac.relation("uniao_sintetica", "conselho_neon");
+    REQUIRE(conv.choose(0, npcs));  // "Eu não sou como eles."
+    REQUIRE(conv.choose(0, npcs));  // "Feito."
+    CHECK_FALSE(conv.active());
+    CHECK_FALSE(npcs.find(sete)->emDialogo);
+    CHECK(fac.relation("uniao_sintetica", "conselho_neon") == antes + 15);
+    CHECK(flags.count("panfleto_sete") == 1);
+}
