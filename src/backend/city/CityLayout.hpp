@@ -67,6 +67,7 @@ struct CityLight {
     float intensidade = 1.0f;
     float tremor = 0.0f;
     float fase = 0.0f;
+    bool poste = false;      // luz de poste (o frontend desenha o cone na chuva)
 };
 
 struct Street {

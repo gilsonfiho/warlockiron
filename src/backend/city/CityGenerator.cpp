@@ -261,6 +261,7 @@ int CityGenerator::place(const std::string& modelo, PlacementKind tipo, const Ve
             luz.intensidade = poste ? 1.0f : 0.8f;
             luz.fase = rng_.range(0.0f, 2.0f * kPi);
             luz.tremor = rng_.chance(0.06f) ? rng_.range(0.3f, 0.8f) : 0.0f;
+            luz.poste = poste;
             layout_.luzes.push_back(luz);
         }
     }

@@ -1,0 +1,403 @@
+#include "render/Environment.hpp"
+
+#include <algorithm>
+#include <cmath>
+
+#include "raymath.h"
+#include "rlgl.h"
+
+namespace warlock::fe {
+namespace {
+
+// ---------------------------------------------------------------------------
+// Shader iluminado (GLSL 330)
+// ---------------------------------------------------------------------------
+const char* kLitVs = R"(#version 330
+in vec3 vertexPosition;
+in vec2 vertexTexCoord;
+in vec3 vertexNormal;
+in vec4 vertexColor;
+uniform mat4 mvp;
+uniform mat4 matModel;
+uniform mat4 matNormal;
+out vec3 fragPosition;
+out vec2 fragTexCoord;
+out vec4 fragColor;
+out vec3 fragNormal;
+void main() {
+    fragPosition = vec3(matModel * vec4(vertexPosition, 1.0));
+    fragTexCoord = vertexTexCoord;
+    fragColor = vertexColor;
+    fragNormal = normalize(vec3(matNormal * vec4(vertexNormal, 0.0)));
+    gl_Position = mvp * vec4(vertexPosition, 1.0);
+}
+)";
+
+const char* kLitFs = R"(#version 330
+#define MAX_LIGHTS 16
+in vec3 fragPosition;
+in vec2 fragTexCoord;
+in vec4 fragColor;
+in vec3 fragNormal;
+uniform sampler2D texture0;
+uniform vec4 colDiffuse;
+uniform vec3 viewPos;
+uniform vec3 ambientColor;
+uniform vec3 moonDir;
+uniform vec3 moonColor;
+uniform vec3 fogColor;
+uniform float fogDensity;
+uniform vec3 skyTop;
+uniform vec3 skyHorizon;
+uniform int lightCount;
+uniform vec4 lightPosR[MAX_LIGHTS];
+uniform vec4 lightColI[MAX_LIGHTS];
+uniform float emissive;
+uniform float wet;
+uniform float time;
+out vec4 finalColor;
+
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+
+void main() {
+    vec4 tex = texture(texture0, fragTexCoord) * colDiffuse * fragColor;
+    if (tex.a < 0.1) discard;
+    vec3 albedo = tex.rgb;
+    vec3 N = normalize(fragNormal);
+    if (!gl_FrontFacing) N = -N;
+    vec3 toEye = viewPos - fragPosition;
+    float dist = length(toEye);
+    vec3 V = toEye / max(dist, 0.0001);
+
+    // Chão molhado: poças com ruído e normal levemente perturbada pela chuva.
+    float wetMask = 0.0;
+    if (wet > 0.0) {
+        float puddle = hash(floor(fragPosition.xz * 0.35));
+        float fine = hash(floor(fragPosition.xz * 2.0) + floor(time * 6.0));
+        wetMask = wet * mix(0.55, 1.0, step(0.45, puddle));
+        N = normalize(N + vec3(fine - 0.5, 0.0, hash(fragPosition.zx * 3.1 + time) - 0.5) * 0.04 * wet);
+        albedo *= mix(1.0, 0.55, wetMask);
+    }
+
+    float hemi = 0.5 + 0.5 * N.y;
+    vec3 light = ambientColor * mix(0.35, 1.0, hemi);
+    light += moonColor * max(dot(N, -moonDir), 0.0);
+
+    float shininess = mix(24.0, 220.0, wetMask);
+    float specStrength = mix(0.15, 2.2, wetMask);
+    vec3 spec = vec3(0.0);
+    vec3 R = reflect(-V, N);
+    for (int i = 0; i < MAX_LIGHTS; ++i) {
+        if (i >= lightCount) break;
+        vec3 L = lightPosR[i].xyz - fragPosition;
+        float d = length(L);
+        float r = lightPosR[i].w;
+        if (d > r) continue;
+        L /= d;
+        float att = 1.0 - d / r;
+        att = att * att * lightColI[i].w;
+        float ndl = max((dot(N, L) + 0.15) / 1.15, 0.0);
+        light += lightColI[i].rgb * ndl * att;
+        vec3 H = normalize(L + V);
+        spec += lightColI[i].rgb * pow(max(dot(N, H), 0.0), shininess) * specStrength * att;
+        // Reflexo alongado das luzes no asfalto molhado.
+        if (wetMask > 0.0) {
+            vec2 a = normalize(R.xz + vec2(1e-4));
+            vec2 b = normalize(L.xz + vec2(1e-4));
+            float streak = pow(max(dot(a, b), 0.0), 160.0);
+            spec += lightColI[i].rgb * streak * wetMask * att * 1.6;
+        }
+    }
+
+    vec3 color = albedo * light + spec + albedo * emissive;
+
+    // Reflexo do céu (fresnel) no chão molhado.
+    if (wetMask > 0.0) {
+        float fres = pow(1.0 - max(dot(N, V), 0.0), 4.0);
+        vec3 sky = mix(skyHorizon, skyTop, clamp(R.y, 0.0, 1.0));
+        color += sky * fres * wetMask * 1.5;
+    }
+
+    // Curva de exposição suave para luzes fortes.
+    color = color / (1.0 + max(color - 1.0, 0.0) * 0.5);
+
+    // Névoa exponencial quadrática, mais fraca no alto (silhuetas dos prédios).
+    float fog = 1.0 - exp(-pow(dist * fogDensity, 2.0));
+    fog *= mix(1.0, 0.72, clamp(fragPosition.y / 90.0, 0.0, 1.0));
+    color = mix(color, fogColor, clamp(fog, 0.0, 1.0));
+    finalColor = vec4(color, tex.a);
+}
+)";
+
+// ---------------------------------------------------------------------------
+// Shader emissivo (letreiros, halos de luz): sem iluminação, com névoa.
+// Os vértices já vêm em coordenadas do mundo (desenho em lote da rlgl).
+// ---------------------------------------------------------------------------
+const char* kGlowVs = R"(#version 330
+in vec3 vertexPosition;
+in vec2 vertexTexCoord;
+in vec4 vertexColor;
+uniform mat4 mvp;
+out vec3 fragPosition;
+out vec2 fragTexCoord;
+out vec4 fragColor;
+void main() {
+    fragPosition = vertexPosition;
+    fragTexCoord = vertexTexCoord;
+    fragColor = vertexColor;
+    gl_Position = mvp * vec4(vertexPosition, 1.0);
+}
+)";
+
+const char* kGlowFs = R"(#version 330
+in vec3 fragPosition;
+in vec2 fragTexCoord;
+in vec4 fragColor;
+uniform sampler2D texture0;
+uniform vec4 colDiffuse;
+uniform vec3 viewPos;
+uniform vec3 fogColor;
+uniform float fogDensity;
+uniform float boost;
+uniform float additive;
+out vec4 finalColor;
+void main() {
+    vec4 t = texture(texture0, fragTexCoord) * fragColor * colDiffuse;
+    vec3 c = t.rgb * boost;
+    float peak = max(max(c.r, c.g), c.b);
+    c += vec3(max(peak - 1.0, 0.0) * 0.45);
+    float d = length(viewPos - fragPosition);
+    float fog = clamp(1.0 - exp(-pow(d * fogDensity * 0.7, 2.0)), 0.0, 1.0);
+    if (additive > 0.5) {
+        finalColor = vec4(c * (1.0 - fog), t.a);
+    } else {
+        finalColor = vec4(mix(c, fogColor, fog * 0.85), t.a);
+    }
+}
+)";
+
+Vector3 rgbToVec(const Rgb& c, float k = 1.0f) {
+    return {static_cast<float>(c.r) / 255.0f * k, static_cast<float>(c.g) / 255.0f * k,
+            static_cast<float>(c.b) / 255.0f * k};
+}
+
+Color toColor(const Rgb& c) { return Color{c.r, c.g, c.b, 255}; }
+
+float hash1(float n) {
+    const float s = std::sin(n * 12.9898f) * 43758.5453f;
+    return s - std::floor(s);
+}
+
+constexpr int kRainDrops = 2600;
+constexpr float kRainRadius = 22.0f;
+constexpr float kRainHeight = 18.0f;
+
+} // namespace
+
+Environment::~Environment() { unload(); }
+
+void Environment::load(const AmbienceDefs& ambiente) {
+    unload();
+    amb_ = ambiente;
+    fogColor_ = toColor(ambiente.nevoa);
+    fogDensity_ = ambiente.densidadeNevoa;
+
+    lit_ = LoadShaderFromMemory(kLitVs, kLitFs);
+    glow_ = LoadShaderFromMemory(kGlowVs, kGlowFs);
+    loaded_ = true;
+
+    locViewPos_ = GetShaderLocation(lit_, "viewPos");
+    locLightCount_ = GetShaderLocation(lit_, "lightCount");
+    locLightPos_ = GetShaderLocation(lit_, "lightPosR");
+    locLightCol_ = GetShaderLocation(lit_, "lightColI");
+    locEmissive_ = GetShaderLocation(lit_, "emissive");
+    locWet_ = GetShaderLocation(lit_, "wet");
+    locTime_ = GetShaderLocation(lit_, "time");
+    glowViewPos_ = GetShaderLocation(glow_, "viewPos");
+
+    const Vector3 amb = rgbToVec(ambiente.luzAmbiente, ambiente.intensidadeAmbiente);
+    const Vector3 lua = rgbToVec(ambiente.luzLua, ambiente.intensidadeLua);
+    const Vector3 moonDir = Vector3Normalize(Vector3{0.35f, -0.8f, 0.45f});
+    const Vector3 fog = rgbToVec(ambiente.nevoa);
+    const Vector3 top = rgbToVec(ambiente.ceuTopo);
+    const Vector3 hor = rgbToVec(ambiente.ceuHorizonte);
+    SetShaderValue(lit_, GetShaderLocation(lit_, "ambientColor"), &amb, SHADER_UNIFORM_VEC3);
+    SetShaderValue(lit_, GetShaderLocation(lit_, "moonColor"), &lua, SHADER_UNIFORM_VEC3);
+    SetShaderValue(lit_, GetShaderLocation(lit_, "moonDir"), &moonDir, SHADER_UNIFORM_VEC3);
+    SetShaderValue(lit_, GetShaderLocation(lit_, "fogColor"), &fog, SHADER_UNIFORM_VEC3);
+    SetShaderValue(lit_, GetShaderLocation(lit_, "fogDensity"), &fogDensity_, SHADER_UNIFORM_FLOAT);
+    SetShaderValue(lit_, GetShaderLocation(lit_, "skyTop"), &top, SHADER_UNIFORM_VEC3);
+    SetShaderValue(lit_, GetShaderLocation(lit_, "skyHorizon"), &hor, SHADER_UNIFORM_VEC3);
+    setEmissive(0.0f);
+    setWet(0.0f);
+
+    SetShaderValue(glow_, GetShaderLocation(glow_, "fogColor"), &fog, SHADER_UNIFORM_VEC3);
+    SetShaderValue(glow_, GetShaderLocation(glow_, "fogDensity"), &fogDensity_, SHADER_UNIFORM_FLOAT);
+    const float boost = 1.6f;
+    const float additive = 0.0f;
+    SetShaderValue(glow_, GetShaderLocation(glow_, "boost"), &boost, SHADER_UNIFORM_FLOAT);
+    SetShaderValue(glow_, GetShaderLocation(glow_, "additive"), &additive, SHADER_UNIFORM_FLOAT);
+
+    // Gotas de chuva espalhadas num cilindro em volta da câmera.
+    drops_.clear();
+    const int n = static_cast<int>(static_cast<float>(kRainDrops) * std::max(0.0f, ambiente.chuva));
+    for (int i = 0; i < n; ++i) {
+        Drop d;
+        d.pos = {static_cast<float>(GetRandomValue(-1000, 1000)) / 1000.0f * kRainRadius,
+                 static_cast<float>(GetRandomValue(0, 1000)) / 1000.0f * kRainHeight,
+                 static_cast<float>(GetRandomValue(-1000, 1000)) / 1000.0f * kRainRadius};
+        d.vel = 17.0f + static_cast<float>(GetRandomValue(0, 1000)) / 1000.0f * 7.0f;
+        drops_.push_back(d);
+    }
+}
+
+void Environment::unload() {
+    if (!loaded_) return;
+    UnloadShader(lit_);
+    UnloadShader(glow_);
+    lit_ = Shader{};
+    glow_ = Shader{};
+    loaded_ = false;
+}
+
+void Environment::apply(Model& model) const {
+    if (!loaded_) return;
+    for (int i = 0; i < model.materialCount; ++i) model.materials[i].shader = lit_;
+}
+
+void Environment::pushDynamicLight(Vector3 pos, Color cor, float raio, float intensidade) {
+    dynamic_.push_back({pos,
+                        {static_cast<float>(cor.r) / 255.0f, static_cast<float>(cor.g) / 255.0f,
+                         static_cast<float>(cor.b) / 255.0f},
+                        raio, intensidade, 0.0f});
+}
+
+float Environment::flickerAt(float tempo, float fase, float tremor) {
+    float k = 0.9f + 0.1f * std::sin(tempo * 2.3f + fase);
+    if (tremor > 0.0f) {
+        const float slot = std::floor(tempo * 11.0f + fase * 5.0f);
+        if (hash1(slot + fase * 31.0f) < tremor * 0.3f) k *= 0.12f;
+    }
+    return k;
+}
+
+void Environment::update(float dt, const Camera3D& cam) {
+    time_ += dt;
+    // Gotas em coordenadas do mundo, recicladas num cilindro em volta da câmera.
+    rainCenter_ = cam.position;
+    const float wind = 2.5f;
+    const float r2 = 2.0f * kRainRadius;
+    for (Drop& d : drops_) {
+        d.pos.y -= d.vel * dt;
+        d.pos.x += wind * dt;
+        if (d.pos.y < cam.position.y - kRainHeight * 0.5f) d.pos.y += kRainHeight;
+        if (d.pos.y > cam.position.y + kRainHeight * 0.5f) d.pos.y -= kRainHeight;
+        while (d.pos.x < cam.position.x - kRainRadius) d.pos.x += r2;
+        while (d.pos.x > cam.position.x + kRainRadius) d.pos.x -= r2;
+        while (d.pos.z < cam.position.z - kRainRadius) d.pos.z += r2;
+        while (d.pos.z > cam.position.z + kRainRadius) d.pos.z -= r2;
+    }
+}
+
+void Environment::setEmissive(float e) {
+    if (!loaded_ || e == emissive_) return;
+    emissive_ = e;
+    SetShaderValue(lit_, locEmissive_, &e, SHADER_UNIFORM_FLOAT);
+}
+
+void Environment::setWet(float w) {
+    if (!loaded_ || w == wet_) return;
+    wet_ = w;
+    SetShaderValue(lit_, locWet_, &w, SHADER_UNIFORM_FLOAT);
+}
+
+void Environment::beginFrame(const Camera3D& cam, float tempo) {
+    if (!loaded_) return;
+    time_ = tempo;
+    const Vector3 fwd = Vector3Normalize(Vector3Subtract(cam.target, cam.position));
+    const Vector3 foco = Vector3Add(cam.position, Vector3Scale(fwd, 10.0f));
+
+    scratch_.clear();
+    if (staticLights_) {
+        for (const CityLight& l : *staticLights_) {
+            const Vector3 p{l.pos.x, l.pos.y, l.pos.z};
+            const float d = Vector3Distance(p, foco) - l.raio * 0.5f;
+            if (d > 90.0f) continue;
+            const float k = flickerAt(tempo, l.fase, l.tremor);
+            scratch_.push_back({p, rgbToVec(l.cor), l.raio, l.intensidade * k, d});
+        }
+    }
+    for (ActiveLight a : dynamic_) {
+        a.dist = Vector3Distance(a.pos, foco) - a.raio;  // dinâmicas têm prioridade
+        scratch_.push_back(a);
+    }
+    dynamic_.clear();
+
+    const size_t n = std::min<size_t>(scratch_.size(), kMaxLights + 1);
+    std::partial_sort(scratch_.begin(), scratch_.begin() + static_cast<std::ptrdiff_t>(n), scratch_.end(),
+                      [](const ActiveLight& a, const ActiveLight& b) { return a.dist < b.dist; });
+    // Some suavemente perto do limite para não "estalar" quando a lista muda.
+    const float corte = scratch_.size() > kMaxLights ? scratch_[kMaxLights].dist : 1e9f;
+    const float faixa = 8.0f;
+
+    float pos[kMaxLights * 4] = {};
+    float col[kMaxLights * 4] = {};
+    const int count = static_cast<int>(std::min<size_t>(scratch_.size(), kMaxLights));
+    for (int i = 0; i < count; ++i) {
+        const ActiveLight& a = scratch_[static_cast<size_t>(i)];
+        const float fade = Clamp((corte - a.dist) / faixa, 0.0f, 1.0f);
+        pos[i * 4 + 0] = a.pos.x;
+        pos[i * 4 + 1] = a.pos.y;
+        pos[i * 4 + 2] = a.pos.z;
+        pos[i * 4 + 3] = a.raio;
+        col[i * 4 + 0] = a.cor.x;
+        col[i * 4 + 1] = a.cor.y;
+        col[i * 4 + 2] = a.cor.z;
+        col[i * 4 + 3] = a.intensidade * fade;
+    }
+    SetShaderValue(lit_, locViewPos_, &cam.position, SHADER_UNIFORM_VEC3);
+    SetShaderValue(lit_, locLightCount_, &count, SHADER_UNIFORM_INT);
+    SetShaderValueV(lit_, locLightPos_, pos, SHADER_UNIFORM_VEC4, kMaxLights);
+    SetShaderValueV(lit_, locLightCol_, col, SHADER_UNIFORM_VEC4, kMaxLights);
+    SetShaderValue(lit_, locTime_, &tempo, SHADER_UNIFORM_FLOAT);
+    SetShaderValue(glow_, glowViewPos_, &cam.position, SHADER_UNIFORM_VEC3);
+}
+
+void Environment::drawSky(const Camera3D& cam) const {
+    const int w = GetScreenWidth();
+    const int h = GetScreenHeight();
+    Vector3 fwd = Vector3Subtract(cam.target, cam.position);
+    fwd.y = 0.0f;
+    if (Vector3Length(fwd) < 1e-4f) fwd = {0, 0, 1};
+    fwd = Vector3Normalize(fwd);
+    const Vector2 horizonte = GetWorldToScreen(Vector3Add(cam.position, Vector3Scale(fwd, 2000.0f)), cam);
+    const int hy = static_cast<int>(Clamp(horizonte.y, -static_cast<float>(h), 2.0f * static_cast<float>(h)));
+
+    const Color top = toColor(amb_.ceuTopo);
+    const Color hor = toColor(amb_.ceuHorizonte);
+    ClearBackground(fogColor_);
+    if (hy > 0) DrawRectangleGradientV(0, 0, w, hy, top, hor);
+    // Brilho da cidade refletido nas nuvens baixas.
+    const int faixa = h / 3;
+    DrawRectangleGradientV(0, hy - faixa, w, faixa, Color{hor.r, hor.g, hor.b, 0}, Color{70, 30, 90, 110});
+    DrawRectangleGradientV(0, hy, w, faixa / 2, Color{70, 30, 90, 110}, Color{fogColor_.r, fogColor_.g, fogColor_.b, 0});
+}
+
+void Environment::drawRain(const Camera3D& cam) const {
+    if (drops_.empty()) return;
+    const float comprimento = 0.55f;
+    rlBegin(RL_LINES);
+    for (const Drop& d : drops_) {
+        const Vector3& p = d.pos;
+        if (p.y < 0.0f) continue;
+        const float perto = 1.0f - Clamp(Vector3Distance(p, cam.position) / kRainRadius, 0.0f, 1.0f);
+        const unsigned char a = static_cast<unsigned char>(40.0f + 90.0f * perto);
+        rlColor4ub(170, 190, 230, a);
+        rlVertex3f(p.x, p.y, p.z);
+        rlColor4ub(170, 190, 230, 0);
+        rlVertex3f(p.x - 0.07f, p.y + comprimento, p.z);
+    }
+    rlEnd();
+}
+
+} // namespace warlock::fe
