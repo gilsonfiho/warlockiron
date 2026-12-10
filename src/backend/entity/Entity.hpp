@@ -4,6 +4,7 @@
 #include <string>
 
 #include "core/Math.hpp"
+#include "progression/Progression.hpp"
 
 namespace warlock {
 
@@ -56,6 +57,7 @@ struct Entity {
     float tempoNoAr = 0.0f;
 
     Stats stats;
+    Progress progresso;  // nível e XP (jogador; mobs usam só o nível)
 };
 
 } // namespace warlock
