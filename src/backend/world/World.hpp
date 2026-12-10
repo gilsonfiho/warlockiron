@@ -1,0 +1,90 @@
+#pragma once
+
+#include <cstdint>
+#include <string>
+#include <vector>
+
+#include "core/Math.hpp"
+#include "core/Random.hpp"
+#include "entity/Entity.hpp"
+#include "world/GameData.hpp"
+
+namespace warlock {
+
+struct PhysicsConfig {
+    float gravidade = -20.0f;
+    float aceleracaoChao = 30.0f;
+    float aceleracaoAr = 8.0f;
+    float velocidadeGiro = 12.0f;       // rad/s
+    float custoEnergiaCorrida = 12.0f;  // por segundo
+    float regenEnergia = 8.0f;          // por segundo
+    float energiaMinimaCorrida = 5.0f;
+};
+
+// Estado da simulação. Não conhece raylib: recebe comandos (MoveInput) e
+// avança com passo fixo. É a parte que vira servidor no multiplayer.
+class World {
+public:
+    explicit World(uint64_t seed = 1337);
+
+    void setData(const GameData* data) { data_ = data; }
+    const GameData* data() const { return data_; }
+
+    uint64_t seed() const { return seed_; }
+    Random& rng() { return rng_; }
+    double tempo() const { return tempo_; }
+
+    // Entidades -----------------------------------------------------------
+    EntityId spawn(Entity e);
+    // Cria um personagem a partir da raça (ficha, tamanho e facção padrão).
+    EntityId spawnCharacter(const std::string& nome, const std::string& racaId,
+                            EntityKind kind, const Vec3& pos, float yaw = 0.0f,
+                            const std::string& faccaoId = "");
+    bool remove(EntityId id);
+    Entity* get(EntityId id);
+    const Entity* get(EntityId id) const;
+    std::vector<Entity>& entities() { return entities_; }
+    const std::vector<Entity>& entities() const { return entities_; }
+
+    EntityId playerId() const { return playerId_; }
+    void setPlayerId(EntityId id) { playerId_ = id; }
+    Entity* player() { return get(playerId_); }
+    const Entity* player() const { return get(playerId_); }
+
+    // Colisão -------------------------------------------------------------
+    void addCollider(const AABB& box) { colliders_.push_back(box); }
+    void clearColliders() { colliders_.clear(); }
+    const std::vector<AABB>& colliders() const { return colliders_; }
+    void setBounds(const AABB& b) { bounds_ = b; hasBounds_ = true; }
+    const AABB& bounds() const { return bounds_; }
+
+    // Primeiro contato do segmento com algum collider (t em [0,1]) ou > 1.
+    float raycast(const Vec3& from, const Vec3& to) const;
+
+    // Simulação -----------------------------------------------------------
+    void setInput(EntityId id, const MoveInput& input);
+    void update(float dt);
+
+    PhysicsConfig& physics() { return physics_; }
+
+    // Limpa entidades e colliders (troca de mapa ou carregar save).
+    void reset(uint64_t seed);
+
+private:
+    void stepEntity(Entity& e, float dt);
+    void resolveCollisions(Entity& e);
+
+    const GameData* data_ = nullptr;
+    uint64_t seed_;
+    Random rng_;
+    double tempo_ = 0.0;
+    EntityId nextId_ = 1;
+    EntityId playerId_ = kInvalidEntity;
+    std::vector<Entity> entities_;
+    std::vector<AABB> colliders_;
+    AABB bounds_{};
+    bool hasBounds_ = false;
+    PhysicsConfig physics_;
+};
+
+} // namespace warlock
