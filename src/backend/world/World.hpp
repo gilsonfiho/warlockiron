@@ -73,6 +73,7 @@ public:
 
 private:
     void stepEntity(Entity& e, float dt);
+    void stepMounted(Entity& e, const MountDef& m, float dt);  // [montarias]
     void resolveCollisions(Entity& e);
 
     const GameData* data_ = nullptr;

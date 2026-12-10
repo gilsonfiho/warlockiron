@@ -40,7 +40,12 @@ public:
     float yaw() const { return yaw_; }  // para onde a câmera olha no plano XZ
     float pitch() const { return pitch_; }
     void setYawPitch(float yaw, float pitch);
-    void resetZoom();  // volta para settings().distanciaInicial
+    void resetZoom();
+    // [montarias] foco mais alto e distância extra enquanto montado (0, 0 = a pé)
+    void setMountOffset(float altura, float distancia) {
+        pedidoAltura_ = altura;
+        pedidoDistancia_ = distancia;
+    }  // volta para settings().distanciaInicial
 
     // Trava/libera o cursor (menus devem liberar).
     void setCursorLocked(bool locked);
@@ -60,6 +65,8 @@ private:
     float distanciaZoom_ = 4.8f;   // suavizada
     float distanciaAtual_ = 4.8f;  // após anti-clipping
     Vector3 foco_{};
+    float extraAltura_ = 0.0f;  // [montarias]
+    float pedidoAltura_ = 0.0f, pedidoDistancia_ = 0.0f;    // [montarias]
     bool locked_ = false;
     bool wantLocked_ = true;
     bool enabled_ = true;

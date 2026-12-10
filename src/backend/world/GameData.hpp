@@ -9,6 +9,7 @@
 #include "faction/Faction.hpp"
 #include "item/Item.hpp"
 #include "mob/Mob.hpp"
+#include "mount/Mount.hpp"
 #include "progression/Progression.hpp"
 #include "race/Race.hpp"
 #include "traffic/Traffic.hpp"
@@ -28,7 +29,8 @@ struct GameData {
     MobDatabase mobs;    // mobs.json: mobs, níveis e áreas de spawn
     DropDatabase drops;  // drops.json: tabelas de saque
     AbilityDatabase habilidades;  // [habilidades] habilidades.json
-    TrafficDefs veiculos;  // [veiculos] veiculos.json: tráfego ambiente
+    TrafficDefs veiculos;
+    MountDatabase montarias;  // [montarias] montarias.json  // [veiculos] veiculos.json: tráfego ambiente
 
     // Carrega tudo de <assetsDir>/data. Erros não fatais vão para warnings.
     bool loadAll(const std::string& assetsDirPath, std::vector<std::string>* errors = nullptr);

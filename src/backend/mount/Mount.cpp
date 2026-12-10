@@ -1,0 +1,118 @@
+#include "mount/Mount.hpp"
+
+#include <algorithm>
+
+#include "entity/Entity.hpp"
+#include "world/World.hpp"
+
+namespace warlock {
+namespace {
+std::array<uint8_t, 3> rgb(const Json& j, std::array<uint8_t, 3> padrao) {
+    if (!j.is_array() || j.size() != 3) return padrao;
+    std::array<uint8_t, 3> c{};
+    for (size_t i = 0; i < 3; ++i) c[i] = static_cast<uint8_t>(std::clamp(j[i].get<int>(), 0, 255));
+    return c;
+}
+} // namespace
+
+bool MountDatabase::loadFromFile(const std::string& path, std::string* err) {
+    Json root;
+    if (!loadJsonFile(path, root, err)) return false;
+    return loadFromJson(root, err);
+}
+
+bool MountDatabase::loadFromJson(const Json& root, std::string* err) {
+    std::vector<MountDef> out;
+    try {
+        for (const Json& j : root.at("montarias")) {
+            MountDef m;
+            m.id = j.at("id").get<std::string>();
+            m.nome = j.value("nome", m.id);
+            m.lore = j.value("lore", "");
+            m.modelo = j.value("modelo", "");
+            m.nivel = j.value("nivel", m.nivel);
+            m.voa = j.value("voa", m.voa);
+            m.velocidade = j.value("velocidade", m.velocidade);
+            m.multCorrida = j.value("mult_corrida", m.multCorrida);
+            m.velocidadeVoo = j.value("velocidade_voo", m.velocidadeVoo);
+            m.subida = j.value("subida", m.subida);
+            m.altitudeMax = j.value("altitude_max", m.altitudeMax);
+            m.aceleracao = j.value("aceleracao", m.aceleracao);
+            m.pulo = j.value("pulo", m.pulo);
+            m.raio = j.value("raio", m.raio);
+            m.comprimento = j.value("comprimento", m.comprimento);
+            m.pairar = j.value("pairar", m.pairar);
+            m.ritmo = j.value("ritmo", m.ritmo);
+            m.asas = j.value("asas", m.asas);
+            m.ossoSela = j.value("osso_sela", "");
+            if (j.contains("sela") && j["sela"].is_array() && j["sela"].size() == 3) {
+                m.sela = Vec3{j["sela"][0].get<float>(), j["sela"][1].get<float>(), j["sela"][2].get<float>()};
+            }
+            if (j.contains("rotacao") && j["rotacao"].is_array() && j["rotacao"].size() == 3) {
+                m.rotacao = Vec3{j["rotacao"][0].get<float>(), j["rotacao"][1].get<float>(), j["rotacao"][2].get<float>()};
+            }
+            if (j.contains("anim")) {
+                const Json& a = j["anim"];
+                m.anim.parado = a.value("parado", "");
+                m.anim.andar = a.value("andar", "");
+                m.anim.correr = a.value("correr", "");
+                m.anim.voar = a.value("voar", "");
+                m.anim.voarRapido = a.value("voar_rapido", "");
+            }
+            if (j.contains("tinta")) m.tinta = rgb(j["tinta"], m.tinta);
+            if (j.contains("brilho")) m.brilho = rgb(j["brilho"], m.brilho);
+            if (std::any_of(out.begin(), out.end(), [&](const MountDef& o) { return o.id == m.id; })) {
+                if (err) *err = "montarias.json: id repetido: " + m.id;
+                return false;
+            }
+            out.push_back(std::move(m));
+        }
+    } catch (const std::exception& ex) {
+        if (err) *err = std::string("montarias.json: ") + ex.what();
+        return false;
+    }
+    mounts_ = std::move(out);
+    return true;
+}
+
+const MountDef* MountDatabase::find(const std::string& id) const {
+    for (const MountDef& m : mounts_) {
+        if (m.id == id) return &m;
+    }
+    return nullptr;
+}
+
+std::vector<const MountDef*> MountDatabase::unlocked(int nivel) const {
+    std::vector<const MountDef*> v;
+    for (const MountDef& m : mounts_) {
+        if (m.nivel <= nivel) v.push_back(&m);
+    }
+    return v;
+}
+
+MountResult mountUp(World& world, Entity& e, const MountDef& m) {
+    (void)world;
+    if (!e.combate.vivo) return MountResult::Morto;
+    if (!e.montaria.id.empty()) return MountResult::JaMontado;
+    if (e.progresso.nivel < m.nivel) return MountResult::Bloqueada;
+    if (!e.noChao) return MountResult::NoAr;
+    e.montaria.id = m.id;
+    e.montaria.raioAPe = e.raio;
+    e.raio = m.raio;
+    e.montaria.voando = false;
+    e.vel = Vec3{};
+    return MountResult::Ok;
+}
+
+MountResult dismount(World& world, Entity& e, bool forcar) {
+    (void)world;
+    if (e.montaria.id.empty()) return MountResult::NaoMontado;
+    if (!forcar && e.pos.y > 0.6f) return MountResult::NoAr;  // pouse antes
+    e.montaria.id.clear();
+    e.montaria.voando = false;
+    e.raio = e.montaria.raioAPe;
+    e.vel.x = e.vel.z = 0.0f;
+    return MountResult::Ok;
+}
+
+} // namespace warlock

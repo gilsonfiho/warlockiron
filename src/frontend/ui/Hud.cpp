@@ -175,7 +175,7 @@ void Hud::draw(const Fonts& fonts, const Info& in) const {
                                withAlpha(cor::Fundo, 0.6f * ajudaA), withAlpha(cor::Fundo, 0.0f));
         const char* pares[][2] = {{"WASD", "mover"}, {"Shift", "correr"}, {"Espaço", "pular"},
                                   {"Clique", in.golpeLeve.c_str()}, {"Direito", in.golpeForte.c_str()}, {"1-4", "habilidades"},
-                                  {"E", "interagir"}, {"I", "inventário"}, {"C", "personagem"}, {"Alt", "soltar cursor"},
+                                  {"E", "interagir"}, {"H", "montaria"}, {"I", "inventário"}, {"C", "personagem"}, {"Alt", "soltar cursor"},
                                   {"Esc", "pausa"}, {"F3", "FPS"}};
         for (const auto& p : pares) x += keyHint(fonts.texto, p[0], p[1], Vector2{x, y}, t, ajudaA) + 20 * s;
     }

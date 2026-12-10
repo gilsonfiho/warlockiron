@@ -15,7 +15,7 @@ ThirdPersonCamera::ThirdPersonCamera() {
 }
 
 Vector3 ThirdPersonCamera::focusPoint(const Entity& alvo) const {
-    return Vector3{alvo.pos.x, alvo.pos.y + alvo.altura * settings_.alturaOmbro, alvo.pos.z};
+    return Vector3{alvo.pos.x, alvo.pos.y + alvo.altura * settings_.alturaOmbro + extraAltura_, alvo.pos.z};
 }
 
 void ThirdPersonCamera::setYawPitch(float yaw, float pitch) {
@@ -86,7 +86,9 @@ void ThirdPersonCamera::update(float dt, const Entity& alvo, const World& world)
     foco_.z += (alvoFoco.z - foco_.z) * kxz;
     foco_.y += (alvoFoco.y - foco_.y) * ky;
 
-    distanciaZoom_ += (distanciaAlvo_ - distanciaZoom_) * smoothFactor(s.suavidadeZoom, dt);
+    // [montarias] montado: foco mais alto e câmera mais longe (suave)
+    extraAltura_ += (pedidoAltura_ - extraAltura_) * smoothFactor(4.0f, dt);
+    distanciaZoom_ += (distanciaAlvo_ + pedidoDistancia_ - distanciaZoom_) * smoothFactor(s.suavidadeZoom, dt);
 
     // Direção da câmera até o foco.
     const float cp = std::cos(pitch_);

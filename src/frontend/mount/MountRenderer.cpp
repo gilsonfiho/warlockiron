@@ -1,0 +1,474 @@
+#include "mount/MountRenderer.hpp"
+
+#include <algorithm>
+#include <cfloat>
+#include <cmath>
+
+#include "raymath.h"
+#include "render/Environment.hpp"
+#include "rlgl.h"
+
+namespace warlock::fe {
+namespace {
+constexpr float kFrameTime = 1.0f / 60.0f;  // a raylib amostra os clipes a 60 quadros/s
+constexpr float kFade = 0.25f;
+
+Transform lerpT(const Transform& a, const Transform& b, float t) {
+    return Transform{Vector3Lerp(a.translation, b.translation, t), QuaternionSlerp(a.rotation, b.rotation, t),
+                     Vector3Lerp(a.scale, b.scale, t)};
+}
+
+void sample(const ModelAnimation& anim, float time, std::vector<Transform>& out) {
+    const int n = anim.frameCount;
+    float f = std::fmod(time / kFrameTime, static_cast<float>(n));
+    if (f < 0.0f) f += static_cast<float>(n);
+    const int i0 = static_cast<int>(f) % n;
+    const int i1 = (i0 + 1) % n;
+    const float t = f - std::floor(f);
+    out.resize(static_cast<size_t>(anim.boneCount));
+    for (int b = 0; b < anim.boneCount; ++b) {
+        out[static_cast<size_t>(b)] = lerpT(anim.framePoses[i0][b], anim.framePoses[i1][b], t);
+    }
+}
+
+Matrix correcao(const MountDef& d) {
+    return MatrixRotateXYZ(Vector3{d.rotacao.x * DEG2RAD, d.rotacao.y * DEG2RAD, d.rotacao.z * DEG2RAD});
+}
+
+Color rgbColor(const std::array<uint8_t, 3>& c, float a = 1.0f) {
+    return Color{c[0], c[1], c[2], static_cast<unsigned char>(std::clamp(a, 0.0f, 1.0f) * 255.0f)};
+}
+} // namespace
+
+int MountRenderer::loadAsset(const std::string& path) {
+    for (size_t i = 0; i < assets_.size(); ++i) {
+        if (assets_[i].path == path) return static_cast<int>(i);
+    }
+    if (!FileExists(path.c_str())) return -1;
+    Asset a;
+    a.path = path;
+    a.model = LoadModel(path.c_str());
+    if (a.model.meshCount <= 0) {
+        UnloadModel(a.model);
+        return -1;
+    }
+    a.anims = LoadModelAnimations(path.c_str(), &a.animCount);
+    for (int i = 0; i < a.model.materialCount; ++i) {
+        a.originais.push_back(a.model.materials[i].shader);
+        a.model.materials[i].maps[MATERIAL_MAP_DIFFUSE].color.a = 255;
+    }
+    // Cor de vértice transparente vira branca (o shader da cidade recorta alfa).
+    for (int mi = 0; mi < a.model.meshCount; ++mi) {
+        Mesh& mesh = a.model.meshes[mi];
+        if (!mesh.colors) continue;
+        bool mudou = false;
+        for (int v = 0; v < mesh.vertexCount; ++v) {
+            unsigned char* c = mesh.colors + v * 4;
+            if (c[3] < 128) {
+                c[0] = c[1] = c[2] = c[3] = 255;
+                mudou = true;
+            }
+        }
+        if (mudou && mesh.vboId && mesh.vboId[3] > 0) rlUpdateVertexBuffer(mesh.vboId[3], mesh.colors, mesh.vertexCount * 4, 0);
+    }
+    assets_.push_back(std::move(a));
+    return static_cast<int>(assets_.size()) - 1;
+}
+
+int MountRenderer::findClip(const Asset& a, const std::string& nome) const {
+    if (nome.empty()) return -1;
+    for (int i = 0; i < a.animCount; ++i) {
+        const std::string n = a.anims[i].name;
+        // aceita "Armature|Nome" (o .glb pode prefixar o nome do esqueleto)
+        if ((n == nome || (n.size() > nome.size() && n.compare(n.size() - nome.size(), nome.size(), nome) == 0 &&
+                           n[n.size() - nome.size() - 1] == '|')) &&
+            a.anims[i].boneCount == a.model.boneCount && a.anims[i].frameCount > 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+void MountRenderer::load(const std::string& assetsDir, const MountDatabase& db) {
+    for (const MountDef& m : db.all()) {
+        Visual v;
+        v.def = &m;
+        v.asset = loadAsset(assetsDir + "/" + m.modelo);
+        if (v.asset >= 0) {
+            const Asset& a = assets_[static_cast<size_t>(v.asset)];
+            v.andar = findClip(a, m.anim.andar);
+            v.parado = findClip(a, m.anim.parado);
+            v.correr = findClip(a, m.anim.correr);
+            v.voar = findClip(a, m.anim.voar);
+            v.voarRapido = findClip(a, m.anim.voarRapido);
+            if (v.andar < 0) v.andar = v.parado >= 0 ? v.parado : (a.animCount > 0 ? 0 : -1);
+            if (v.correr < 0) v.correr = v.andar;
+            if (v.voar < 0) v.voar = v.correr;
+            if (v.voarRapido < 0) v.voarRapido = v.voar;
+            measure(v);
+        } else {
+            TraceLog(LOG_WARNING, "MONTARIA: modelo '%s' não encontrado (%s)", m.modelo.c_str(), m.id.c_str());
+        }
+        TraceLog(LOG_INFO, "MONTARIA: %s asset=%d escala=%.3f clipes=%d,%d,%d,%d,%d", m.id.c_str(), v.asset, v.escala,
+                 v.parado, v.andar, v.correr, v.voar, v.voarRapido);
+        visuais_[m.id] = v;
+    }
+    buildWing();
+}
+
+void MountRenderer::unload() {
+    for (Asset& a : assets_) {
+        for (int i = 0; i < a.model.materialCount && i < static_cast<int>(a.originais.size()); ++i) {
+            a.model.materials[i].shader = a.originais[static_cast<size_t>(i)];
+        }
+        if (a.anims) UnloadModelAnimations(a.anims, a.animCount);
+        UnloadModel(a.model);
+    }
+    assets_.clear();
+    visuais_.clear();
+    estados_.clear();
+    if (temAsa_) {
+        asa_.materials[0].shader = asaShader_;
+        UnloadModel(asa_);
+        temAsa_ = false;
+    }
+}
+
+void MountRenderer::setShader(Shader s) {
+    shader_ = s;
+    temShader_ = s.id > 0;
+}
+
+void MountRenderer::pose(const Asset& a, int clip, float t, int clipB, float tB, float peso) const {
+    const Model& m = a.model;
+    if (m.boneCount <= 0 || clip < 0) {
+        ossos_.clear();
+        return;
+    }
+    sample(a.anims[clip], t, poseA_);
+    if (clipB >= 0 && peso < 1.0f) {
+        sample(a.anims[clipB], tB, poseB_);
+        for (size_t b = 0; b < poseA_.size(); ++b) poseA_[b] = lerpT(poseB_[b], poseA_[b], peso);
+    }
+    ossos_.resize(static_cast<size_t>(m.boneCount));
+    for (int b = 0; b < m.boneCount; ++b) {
+        const Transform& bind = m.bindPose[b];
+        const Transform& out = poseA_[static_cast<size_t>(b)];
+        const Quaternion invRot = QuaternionInvert(bind.rotation);
+        const Vector3 invTrans = Vector3RotateByQuaternion(Vector3Negate(bind.translation), invRot);
+        const Vector3 invScale = Vector3Divide(Vector3One(), bind.scale);
+        const Vector3 tr = Vector3Add(Vector3RotateByQuaternion(Vector3Multiply(out.scale, invTrans), out.rotation),
+                                      out.translation);
+        const Quaternion rot = QuaternionMultiply(out.rotation, invRot);
+        const Vector3 sc = Vector3Multiply(out.scale, invScale);
+        ossos_[static_cast<size_t>(b)] = MatrixMultiply(MatrixMultiply(QuaternionToMatrix(rot), MatrixTranslate(tr.x, tr.y, tr.z)),
+                                                        MatrixScale(sc.x, sc.y, sc.z));
+    }
+}
+
+void MountRenderer::skin(const Asset& a) const {
+    if (ossos_.empty()) return;
+    const size_t nb = ossos_.size();
+    for (int mi = 0; mi < a.model.meshCount; ++mi) {
+        Mesh& mesh = a.model.meshes[mi];
+        if (!mesh.boneIds || !mesh.boneWeights || !mesh.animVertices) continue;
+        for (int v = 0; v < mesh.vertexCount; ++v) {
+            const Vector3 p{mesh.vertices[v * 3], mesh.vertices[v * 3 + 1], mesh.vertices[v * 3 + 2]};
+            const Vector3 n = mesh.normals ? Vector3{mesh.normals[v * 3], mesh.normals[v * 3 + 1], mesh.normals[v * 3 + 2]}
+                                           : Vector3{0, 1, 0};
+            Vector3 pv{0, 0, 0}, pn{0, 0, 0};
+            float total = 0.0f;
+            for (int j = 0; j < 4; ++j) {
+                const float w = mesh.boneWeights[v * 4 + j];
+                const unsigned b = mesh.boneIds[v * 4 + j];
+                if (w <= 0.0f || b >= nb) continue;
+                const Matrix& M = ossos_[b];
+                pv.x += (M.m0 * p.x + M.m4 * p.y + M.m8 * p.z + M.m12) * w;
+                pv.y += (M.m1 * p.x + M.m5 * p.y + M.m9 * p.z + M.m13) * w;
+                pv.z += (M.m2 * p.x + M.m6 * p.y + M.m10 * p.z + M.m14) * w;
+                pn.x += (M.m0 * n.x + M.m4 * n.y + M.m8 * n.z) * w;
+                pn.y += (M.m1 * n.x + M.m5 * n.y + M.m9 * n.z) * w;
+                pn.z += (M.m2 * n.x + M.m6 * n.y + M.m10 * n.z) * w;
+                total += w;
+            }
+            if (total <= 0.0f) {
+                pv = p;
+                pn = n;
+            }
+            mesh.animVertices[v * 3] = pv.x;
+            mesh.animVertices[v * 3 + 1] = pv.y;
+            mesh.animVertices[v * 3 + 2] = pv.z;
+            if (mesh.animNormals) {
+                const Vector3 nn = Vector3Normalize(pn);
+                mesh.animNormals[v * 3] = nn.x;
+                mesh.animNormals[v * 3 + 1] = nn.y;
+                mesh.animNormals[v * 3 + 2] = nn.z;
+            }
+        }
+        rlUpdateVertexBuffer(mesh.vboId[0], mesh.animVertices, mesh.vertexCount * 3 * static_cast<int>(sizeof(float)), 0);
+        if (mesh.animNormals) {
+            rlUpdateVertexBuffer(mesh.vboId[2], mesh.animNormals, mesh.vertexCount * 3 * static_cast<int>(sizeof(float)), 0);
+        }
+    }
+}
+
+// Escala pelo comprimento (eixo Z) da pose de andar e põe as patas em y = 0.
+void MountRenderer::measure(Visual& v) {
+    const Asset& a = assets_[static_cast<size_t>(v.asset)];
+    pose(a, v.andar, 0.0f, -1, 0.0f, 1.0f);
+    skin(a);
+    const Matrix base = MatrixMultiply(a.model.transform, correcao(*v.def));
+    BoundingBox box{{FLT_MAX, FLT_MAX, FLT_MAX}, {-FLT_MAX, -FLT_MAX, -FLT_MAX}};
+    for (int mi = 0; mi < a.model.meshCount; ++mi) {
+        const Mesh& mesh = a.model.meshes[mi];
+        const float* src = mesh.animVertices && !ossos_.empty() ? mesh.animVertices : mesh.vertices;
+        for (int i = 0; i < mesh.vertexCount; ++i) {
+            const Vector3 p = Vector3Transform(Vector3{src[i * 3], src[i * 3 + 1], src[i * 3 + 2]}, base);
+            box.min = Vector3Min(box.min, p);
+            box.max = Vector3Max(box.max, p);
+        }
+    }
+    // maior medida no plano (comprimento do focinho à cauda ou envergadura)
+    const float comp = std::max(box.max.z - box.min.z, box.max.x - box.min.x);
+    v.escala = comp > 1e-4f ? v.def->comprimento / comp : 1.0f;
+    v.offsetY = -box.min.y * v.escala;
+    // sela presa a um osso (ex.: tronco do dragão): posição dele na pose medida
+    if (v.def->ossoSela == "centro") {  // centro da caixa da pose (corpo entre as asas)
+        v.selaOsso = Vector3{(box.min.x + box.max.x) * 0.5f * v.escala, (box.min.y + box.max.y) * 0.5f * v.escala + v.offsetY,
+                             (box.min.z + box.max.z) * 0.5f * v.escala};
+    } else if (!v.def->ossoSela.empty()) {
+        for (int b = 0; b < a.model.boneCount && b < static_cast<int>(poseA_.size()); ++b) {
+            if (v.def->ossoSela == a.model.bones[b].name) {
+                const Vector3 q = Vector3Transform(poseA_[static_cast<size_t>(b)].translation, base);
+                v.selaOsso = Vector3{q.x * v.escala, q.y * v.escala + v.offsetY, q.z * v.escala};
+                break;
+            }
+        }
+    }
+}
+
+Matrix MountRenderer::transform(const Visual& v, Vector3 pos, float yaw) const {
+    const Asset& a = assets_[static_cast<size_t>(v.asset)];
+    return MatrixMultiply(MatrixMultiply(a.model.transform, correcao(*v.def)),
+                          MatrixMultiply(MatrixMultiply(MatrixScale(v.escala, v.escala, v.escala), MatrixRotateY(yaw)),
+                                         MatrixTranslate(pos.x, pos.y + v.offsetY, pos.z)));
+}
+
+void MountRenderer::update(const Entity& e, float dt) {
+    if (!e.montaria.ativa()) {
+        estados_.erase(e.id);
+        return;
+    }
+    auto it = visuais_.find(e.montaria.id);
+    if (it == visuais_.end() || it->second.asset < 0) return;
+    const Visual& v = it->second;
+    const MountDef& d = *v.def;
+    Anim& s = estados_[e.id];
+    const float vel = e.velocidadeAtual;
+    int alvo;
+    float ritmo = d.ritmo;
+    if (e.montaria.voando) {
+        alvo = vel > d.velocidadeVoo * 1.05f ? v.voarRapido : v.voar;
+    } else if (vel < 0.3f) {
+        alvo = v.parado >= 0 ? v.parado : v.andar;
+        if (v.parado < 0) ritmo = 0.0f;  // sem clipe parado: congela o passo
+    } else if (vel > d.velocidade * 1.15f) {
+        alvo = v.correr;
+        ritmo *= std::clamp(vel / (d.velocidade * d.multCorrida), 0.6f, 1.4f);
+    } else {
+        alvo = v.andar;
+        ritmo *= std::clamp(vel / d.velocidade, 0.5f, 1.3f);
+    }
+    if (alvo != s.clip) {
+        s.anterior = s.clip;
+        s.tAnterior = s.t;
+        s.clip = alvo;
+        s.mistura = s.anterior >= 0 ? 0.0f : 1.0f;
+        if (v.parado < 0 && alvo == v.andar && s.anterior == v.andar) s.mistura = 1.0f;
+    }
+    s.t += dt * ritmo;
+    s.tAnterior += dt * d.ritmo;
+    s.mistura = std::min(1.0f, s.mistura + dt / kFade);
+    const float bater = e.montaria.voando ? (vel > d.velocidadeVoo * 1.05f ? 7.5f : 5.0f) : 0.0f;
+    s.bater += dt * bater;
+}
+
+void MountRenderer::drawVisual(const Visual& v, const Anim& s, Vector3 pos, float yaw, bool noAr, float velocidade) const {
+    (void)velocidade;
+    const Asset& a = assets_[static_cast<size_t>(v.asset)];
+    pose(a, s.clip, s.t, s.anterior, s.tAnterior, s.mistura);
+    skin(a);
+    const Matrix T = transform(v, pos, yaw);
+    const Color tinta = rgbColor(v.def->tinta);
+    for (int i = 0; i < a.model.meshCount; ++i) {
+        const int mi = a.model.meshMaterial ? a.model.meshMaterial[i] : 0;
+        Material& mat = a.model.materials[mi];
+        mat.shader = temShader_ ? shader_ : a.originais[static_cast<size_t>(mi)];
+        const Color original = mat.maps[MATERIAL_MAP_DIFFUSE].color;
+        mat.maps[MATERIAL_MAP_DIFFUSE].color = ColorTint(original, tinta);
+        DrawMesh(a.model.meshes[i], mat, T);
+        mat.maps[MATERIAL_MAP_DIFFUSE].color = original;
+    }
+    if (v.def->asas) drawWings(v, s, pos, yaw, noAr);
+}
+
+void MountRenderer::draw(const Entity& e, Environment* env) const {
+    if (!e.montaria.ativa()) return;
+    auto it = visuais_.find(e.montaria.id);
+    if (it == visuais_.end() || it->second.asset < 0) return;
+    const Visual& v = it->second;
+    Anim s;
+    if (auto st = estados_.find(e.id); st != estados_.end()) s = st->second;
+    if (s.clip < 0) s.clip = v.parado >= 0 ? v.parado : v.andar;
+    const Vector3 pos{e.pos.x, e.pos.y, e.pos.z};
+    drawVisual(v, s, pos, e.yaw, e.montaria.voando, e.velocidadeAtual);
+    // brilho (neon ou runas) sob a montaria e luz dinâmica
+    const auto& b = v.def->brilho;
+    if (b[0] + b[1] + b[2] > 0) {
+        const float t = static_cast<float>(GetTime());
+        const float puls = 0.55f + 0.25f * std::sin(t * 3.0f);
+        const float r = v.def->comprimento * 0.45f;
+        rlDisableDepthMask();
+        BeginBlendMode(BLEND_ADDITIVE);
+        DrawCircle3D(Vector3{pos.x, 0.03f, pos.z}, r, Vector3{1, 0, 0}, 90.0f, rgbColor(b, puls));
+        DrawCircle3D(Vector3{pos.x, 0.03f, pos.z}, r * 0.7f, Vector3{1, 0, 0}, 90.0f, rgbColor(b, puls * 0.7f));
+        EndBlendMode();
+        rlEnableDepthMask();
+        (void)env;
+    }
+}
+
+void MountRenderer::drawStatic(const std::string& id, Vector3 pos, float yaw, float tempo) const {
+    auto it = visuais_.find(id);
+    if (it == visuais_.end() || it->second.asset < 0) return;
+    const Visual& v = it->second;
+    Anim s;
+    s.clip = v.parado >= 0 ? v.parado : v.andar;
+    s.t = v.parado >= 0 ? tempo : 0.0f;
+    drawVisual(v, s, pos, yaw, false, 0.0f);
+}
+
+Vector3 MountRenderer::seatPosition(const Entity& e) const {
+    Vector3 p{e.pos.x, e.pos.y, e.pos.z};
+    auto it = visuais_.find(e.montaria.id);
+    if (it == visuais_.end()) return p;
+    const Vec3 s = it->second.def->sela + Vec3{it->second.selaOsso.x, it->second.selaOsso.y, it->second.selaOsso.z};
+    const float c = std::cos(e.yaw), sn = std::sin(e.yaw);
+    // mesma rotação de MatrixRotateY(yaw): x' = x cos + z sin, z' = -x sin + z cos
+    p.x += s.x * c + s.z * sn;
+    p.z += -s.x * sn + s.z * c;
+    p.y += s.y;
+    // balanço do passo
+    if (auto st = estados_.find(e.id); st != estados_.end() && e.velocidadeAtual > 0.3f && !e.montaria.voando) {
+        p.y += 0.04f * std::sin(st->second.t * 12.0f);
+    } else if (e.montaria.voando) {
+        if (st != estados_.end()) p.y += 0.08f * std::sin(st->second.bater * 2.0f * PI / 1.0f);
+    }
+    return p;
+}
+
+// Asa de penas: bordo de ataque ao longo de +X (raiz na origem), penas
+// apontando para trás (-Z). Cores do creme da raiz ao dourado das pontas.
+void MountRenderer::buildWing() {
+    struct Pena { float x, comp, larg, ang; };
+    std::vector<Pena> penas;
+    const int primarias = 9;
+    for (int i = 0; i < 14; ++i) {  // secundárias ao longo do braço
+        const float x = 0.08f + i * 0.085f;
+        penas.push_back({x, 0.55f + 0.02f * i, 0.16f, -0.05f * i / 14.0f});
+    }
+    for (int i = 0; i < primarias; ++i) {  // primárias na ponta, abertas em leque
+        const float k = static_cast<float>(i) / (primarias - 1);
+        penas.push_back({1.25f + k * 0.55f, 0.85f - 0.25f * k, 0.15f, -0.15f - 0.9f * k});
+    }
+    for (int i = 0; i < 16; ++i) {  // coberteiras (camada curta por cima)
+        const float x = 0.05f + i * 0.11f;
+        penas.push_back({x, 0.3f - 0.08f * (i / 16.0f), 0.17f, -0.25f * i / 16.0f});
+    }
+    const int nq = static_cast<int>(penas.size());
+    Mesh m{};
+    m.vertexCount = nq * 5;
+    m.triangleCount = nq * 3;
+    m.vertices = static_cast<float*>(MemAlloc(sizeof(float) * 3 * m.vertexCount));
+    m.normals = static_cast<float*>(MemAlloc(sizeof(float) * 3 * m.vertexCount));
+    m.texcoords = static_cast<float*>(MemAlloc(sizeof(float) * 2 * m.vertexCount));
+    m.colors = static_cast<unsigned char*>(MemAlloc(4 * m.vertexCount));
+    m.indices = static_cast<unsigned short*>(MemAlloc(sizeof(unsigned short) * 3 * m.triangleCount));
+    for (int q = 0; q < nq; ++q) {
+        const Pena& p = penas[static_cast<size_t>(q)];
+        const bool cobertura = q >= nq - 16;
+        const float y = cobertura ? 0.025f : 0.0f;
+        const float dx = std::sin(p.ang), dz = -std::cos(p.ang);  // direção da pena
+        const float px = -dz, pz = dx;                              // perpendicular
+        const float meia = p.larg * 0.5f;
+        // haste: base (2 vértices), meio largo (2), ponta arredondada (1)
+        const Vector3 v[5] = {
+            {p.x - px * meia * 0.6f, y, -px * 0 - pz * meia * 0.6f},
+            {p.x + px * meia * 0.6f, y, pz * meia * 0.6f},
+            {p.x - px * meia + dx * p.comp * 0.7f, y - 0.01f, -pz * meia + dz * p.comp * 0.7f},
+            {p.x + px * meia + dx * p.comp * 0.7f, y - 0.01f, pz * meia + dz * p.comp * 0.7f},
+            {p.x + dx * p.comp, y - 0.02f, dz * p.comp},
+        };
+        for (int k = 0; k < 5; ++k) {
+            const int vi = q * 5 + k;
+            m.vertices[vi * 3] = v[k].x;
+            m.vertices[vi * 3 + 1] = v[k].y;
+            m.vertices[vi * 3 + 2] = v[k].z;
+            m.normals[vi * 3] = 0.0f;
+            m.normals[vi * 3 + 1] = 1.0f;
+            m.normals[vi * 3 + 2] = 0.0f;
+            m.texcoords[vi * 2] = 0.5f;
+            m.texcoords[vi * 2 + 1] = 0.5f;
+            const float ponta = k >= 2 ? (k == 4 ? 1.0f : 0.6f) : 0.0f;
+            const float sombra = cobertura ? 1.0f : 0.92f;
+            const float r = (245 - 40 * ponta) * sombra, g = (240 - 75 * ponta) * sombra, b = (228 - 150 * ponta) * sombra;
+            m.colors[vi * 4] = static_cast<unsigned char>(r);
+            m.colors[vi * 4 + 1] = static_cast<unsigned char>(g);
+            m.colors[vi * 4 + 2] = static_cast<unsigned char>(b);
+            m.colors[vi * 4 + 3] = 255;
+        }
+        const unsigned short b0 = static_cast<unsigned short>(q * 5);
+        const unsigned short tri[9] = {b0, static_cast<unsigned short>(b0 + 2), static_cast<unsigned short>(b0 + 1),
+                                       static_cast<unsigned short>(b0 + 1), static_cast<unsigned short>(b0 + 2),
+                                       static_cast<unsigned short>(b0 + 3), static_cast<unsigned short>(b0 + 2),
+                                       static_cast<unsigned short>(b0 + 4), static_cast<unsigned short>(b0 + 3)};
+        for (int k = 0; k < 9; ++k) m.indices[q * 9 + k] = tri[k];
+    }
+    UploadMesh(&m, false);
+    asa_ = LoadModelFromMesh(m);
+    asaShader_ = asa_.materials[0].shader;
+    temAsa_ = true;
+}
+
+void MountRenderer::drawWings(const Visual& v, const Anim& s, Vector3 pos, float yaw, bool noAr) const {
+    if (!temAsa_) return;
+    const float c = v.def->comprimento;
+    // raiz das asas: logo à frente da sela, um pouco acima
+    const Vec3 sela = v.def->sela;
+    const float escalaAsa = c * 0.62f;
+    Material& mat = asa_.materials[0];
+    if (temShader_) mat.shader = shader_;
+    rlDisableBackfaceCulling();
+    for (int lado = -1; lado <= 1; lado += 2) {
+        float abre, gira;
+        if (noAr) {
+            const float f = std::sin(s.bater * 2.0f * PI);
+            abre = 0.12f + 0.55f * f;  // rad acima da horizontal
+            gira = 0.05f;
+        } else {
+            abre = -0.35f;  // dobradas ao longo do corpo
+            gira = 1.25f;   // apontando para trás
+        }
+        Matrix M = MatrixScale(escalaAsa, escalaAsa, escalaAsa);
+        M = MatrixMultiply(M, MatrixRotateY(gira));
+        M = MatrixMultiply(M, MatrixRotateZ(abre));
+        if (lado < 0) M = MatrixMultiply(M, MatrixScale(-1.0f, 1.0f, 1.0f));
+        M = MatrixMultiply(M, MatrixTranslate(0.16f * lado, sela.y + 0.12f, sela.z + c * 0.16f));
+        M = MatrixMultiply(M, MatrixRotateY(yaw));
+        M = MatrixMultiply(M, MatrixTranslate(pos.x, pos.y, pos.z));
+        DrawMesh(asa_.meshes[0], mat, M);
+    }
+    rlEnableBackfaceCulling();
+}
+
+} // namespace warlock::fe

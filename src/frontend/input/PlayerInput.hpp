@@ -18,6 +18,10 @@ struct KeyBindings {
     int correr = KEY_LEFT_SHIFT;
     int correrAlt = KEY_RIGHT_SHIFT;
     int pular = KEY_SPACE;
+    int descer = KEY_LEFT_CONTROL;       // [montarias] voadora desce
+    int descerAlt = KEY_RIGHT_CONTROL;
+    int montar = KEY_H;                  // [montarias] monta/desmonta
+    int trocarMontaria = KEY_N;          // [montarias] próxima montaria liberada
     int atacar = MOUSE_BUTTON_LEFT;  // [combate] golpe corpo a corpo
     int golpeForte = MOUSE_BUTTON_RIGHT;  // [golpes] chute (no ar: voadora)
 
@@ -29,6 +33,8 @@ struct KeyBindings {
     int padCorrerAlt = GAMEPAD_BUTTON_LEFT_TRIGGER_1;
     int padAtacar = GAMEPAD_BUTTON_RIGHT_FACE_LEFT;  // X / quadrado
     int padGolpeForte = GAMEPAD_BUTTON_RIGHT_FACE_UP;  // [golpes] Y / triângulo
+    int padDescer = GAMEPAD_BUTTON_RIGHT_FACE_RIGHT;   // [montarias] B / círculo
+    int padMontar = GAMEPAD_BUTTON_LEFT_FACE_UP;       // [montarias] direcional para cima
 };
 
 // Converte teclado/gamepad em MoveInput (direção no mundo XZ relativa ao yaw
@@ -40,7 +46,9 @@ public:
 
     MoveInput poll(float cameraYaw) const;
     bool attackPressed() const;  // [combate] clique esquerdo ou botão do gamepad
-    bool heavyPressed() const;   // [golpes] clique direito ou Y/triângulo
+    bool heavyPressed() const;
+    bool mountPressed() const;      // [montarias] H
+    bool nextMountPressed() const;  // [montarias] N   // [golpes] clique direito ou Y/triângulo
 
 private:
     KeyBindings keys_;

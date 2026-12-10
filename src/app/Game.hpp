@@ -45,6 +45,7 @@
 #include "ability/AbilityFx.hpp"
 #include "traffic/Traffic.hpp"
 #include "traffic/TrafficRenderer.hpp"
+#include "mount/MountRenderer.hpp"
 #include "ability/AbilitySystem.hpp"
 #include "combat/CombatSystem.hpp"
 #include "mob/MobSystem.hpp"
@@ -141,6 +142,11 @@ private:
     void updateArcano(float dt);
     void writeBench() const;
     // [arcano] fim
+    // [montarias] (GameMontarias.cpp)
+    void updateMontarias(float dt, bool controla, MoveInput* in);
+    void drawMounted(const Entity& e);
+    void drawMountLineup();
+    // [montarias] fim
     // [inventario] (GameInventory.cpp)
     void newInventory(const std::string& raca);   // kit inicial, já equipado
     void loadInventory(const Json& salvo);         // nulo (save v1) = kit inicial
@@ -216,6 +222,15 @@ private:
     AttackInput golpeEntrada_ = AttackInput::Leve;  // [golpes] leve (esquerdo) ou forte (direito)
     float golpeBuffer_ = 0.0f;                      // [golpes] s que o clique antecipado ainda vale
     // [combate] fim
+    // [montarias]
+    fe::MountRenderer montariasFx_;
+    std::string montariaEscolhida_;  // id em montarias.json (vazio = primeira liberada)
+    std::string debugMontaria_;      // WARLOCK_DEBUG_MONTARIA: monta essa ao entrar no jogo
+    float debugVoo_ = 0.0f;          // WARLOCK_DEBUG_VOO: altura inicial (m) da voadora
+    bool debugMontariaFeita_ = false;
+    bool debugLineup_ = false;       // WARLOCK_DEBUG_MONTARIAS: todas lado a lado (prints)
+    bool dicaMontaria_ = false;      // já mostrou a dica de teclas
+    // [montarias] fim
     // [mobs]
     MobSystem mobs_;
     // [mobs] fim

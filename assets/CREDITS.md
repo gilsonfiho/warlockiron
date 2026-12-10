@@ -42,6 +42,8 @@ using Blender 5.3. Some characters were edited: extra weapons/shields removed, a
 | Van (Poly Pizza) | jeremy | https://poly.pizza/m/9hUUD2DWk1v | CC-BY 3.0 (https://creativecommons.org/licenses/by/3.0/) | models/vehicles/car_van.glb |
 | Pickup Truck (Poly Pizza) | Quaternius | https://poly.pizza/m/qn4grQgHm8 | CC0 1.0 | models/vehicles/car_pickup.glb |
 | Motorcycle (Poly Pizza) | Poly by Google | https://poly.pizza/m/dse64pqMKAR | CC-BY 3.0 (https://creativecommons.org/licenses/by/3.0/) | models/vehicles/moto_sport.glb |
+| Polyworld mounts (horse, riding lizard) | Softmax / Polyworld | https://github.com/softmax-universe/polyworld_art/tree/main/characters/mounts | CC0 1.0 | models/mounts/horse.glb (horse-animated.glb), models/mounts/riding_lizard.glb (lizard-animated.glb) |
+| Ultimate Monsters (Dragon Evolved) | Quaternius | https://quaternius.itch.io/ (copy from https://github.com/JieeiroSst/Knight-of-the-Garden/tree/main/assets3d/quaternius/monsters) | CC0 1.0 | models/mounts/dragon.glb |
 
 Notes: Poly Haven textures are the 1k JPG albedo ("Diffuse") and OpenGL-convention normal ("nor_gl") maps. Normal maps are OpenGL (+Y) convention.
 

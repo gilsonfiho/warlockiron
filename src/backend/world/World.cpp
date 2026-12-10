@@ -101,6 +101,16 @@ void World::update(float dt) {
 
 void World::stepEntity(Entity& e, float dt) {
     const PhysicsConfig& p = physics_;
+    // [montarias] montado: movimento da montaria; morto cai da sela
+    if (e.montaria.ativa()) {
+        const MountDef* m = data_ ? data_->montarias.find(e.montaria.id) : nullptr;
+        if (!m || !e.combate.vivo) {
+            dismount(*this, e, true);
+        } else {
+            stepMounted(e, *m, dt);
+            return;
+        }
+    }
 
     // Direção desejada (limitada a módulo 1)
     Vec3 dir{e.input.direcao.x, 0.0f, e.input.direcao.z};
@@ -165,6 +175,79 @@ void World::stepEntity(Entity& e, float dt) {
         const float alvoYaw = yawFromDirection(dir);
         const float d = angleDelta(e.yaw, alvoYaw);
         const float passo = p.velocidadeGiro * dt;
+        e.yaw += std::fabs(d) <= passo ? d : (d > 0 ? passo : -passo);
+    }
+    e.velocidadeAtual = lengthXZ(e.vel);
+}
+
+// [montarias] Terrestre: anda e corre na velocidade da montaria, sem gastar
+// energia, e pula. Voadora: Espaço sobe (decola do chão), Ctrl desce, solto
+// fica pairando; no ar vale a velocidade de voo e não há gravidade.
+void World::stepMounted(Entity& e, const MountDef& m, float dt) {
+    const PhysicsConfig& p = physics_;
+    Vec3 dir{e.input.direcao.x, 0.0f, e.input.direcao.z};
+    const float mag = lengthXZ(dir);
+    if (mag > 1.0f) dir = dir / mag;
+    const bool querMover = mag > 0.05f;
+    e.stats.energia = std::min(e.stats.energiaMax, e.stats.energia + p.regenEnergia * dt);
+
+    const bool noAr = m.voa && e.pos.y > m.pairar + 0.05f;
+    e.correndo = e.input.correr && querMover;
+    const float base = noAr ? m.velocidadeVoo : m.velocidade;
+    const float vMax = base * (e.correndo ? m.multCorrida : 1.0f) * e.combate.multVelocidade;
+    const Vec3 alvo = dir * vMax;
+    Vec3 horiz{e.vel.x, 0.0f, e.vel.z};
+    const Vec3 diff = alvo - horiz;
+    const float dl = lengthXZ(diff);
+    const float freio = lengthXZ(alvo) < lengthXZ(horiz) ? 1.6f : 1.0f;
+    const float acc = m.aceleracao * freio * (noAr || e.noChao || m.voa ? 1.0f : 0.4f) * dt;
+    horiz = dl <= acc ? alvo : horiz + diff * (acc / dl);
+    e.vel.x = horiz.x;
+    e.vel.z = horiz.z;
+
+    if (m.voa) {
+        float vy = 0.0f;
+        if (e.input.subir || e.input.pular) vy = m.subida;
+        else if (e.input.descer) vy = -m.subida;
+        e.vel.y += (vy - e.vel.y) * std::min(1.0f, 6.0f * dt);
+        e.input.pular = false;
+        e.pos += e.vel * dt;
+        if (e.pos.y > m.altitudeMax) {
+            e.pos.y = m.altitudeMax;
+            e.vel.y = std::min(e.vel.y, 0.0f);
+        }
+        if (e.pos.y <= m.pairar) {
+            e.pos.y = m.pairar;
+            if (e.vel.y < 0.0f) e.vel.y = 0.0f;
+        }
+        e.montaria.voando = e.pos.y > m.pairar + 0.05f;
+        e.noChao = !e.montaria.voando;
+        e.tempoNoAr = e.noChao ? 0.0f : e.tempoNoAr + dt;
+    } else {
+        if (e.input.pular && e.noChao) {
+            e.vel.y = m.pulo;
+            e.noChao = false;
+        }
+        e.input.pular = false;
+        e.vel.y += p.gravidade * dt;
+        e.pos += e.vel * dt;
+        if (e.pos.y <= 0.0f) {
+            e.pos.y = 0.0f;
+            if (e.vel.y < 0.0f) e.vel.y = 0.0f;
+            e.noChao = true;
+            e.tempoNoAr = 0.0f;
+        } else {
+            e.noChao = false;
+            e.tempoNoAr += dt;
+        }
+    }
+
+    resolveCollisions(e);
+
+    if (querMover) {
+        const float alvoYaw = yawFromDirection(dir);
+        const float d = angleDelta(e.yaw, alvoYaw);
+        const float passo = p.velocidadeGiro * 0.45f * dt;  // montaria vira mais devagar
         e.yaw += std::fabs(d) <= passo ? d : (d > 0 ? passo : -passo);
     }
     e.velocidadeAtual = lengthXZ(e.vel);

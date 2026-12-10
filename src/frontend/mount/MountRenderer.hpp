@@ -1,0 +1,78 @@
+#pragma once
+
+#include <map>
+#include <string>
+#include <vector>
+
+#include "entity/Entity.hpp"
+#include "mount/Mount.hpp"
+#include "raylib.h"
+
+namespace warlock::fe {
+
+class Environment;
+
+// [montarias] Desenha a montaria sob o jogador montado (issue #39): modelo
+// .glb animado com skinning na CPU (igual aos personagens), escalado para o
+// comprimento do JSON, troca suave de animação (parado, andar, correr, voar)
+// e asas de penas procedurais para o hipogrifo. Também dá a posição da sela.
+class MountRenderer {
+public:
+    void load(const std::string& assetsDir, const MountDatabase& db);
+    void unload();
+    void setShader(Shader s);
+    void update(const Entity& e, float dt);
+    void draw(const Entity& e, Environment* env) const;
+    // Posição da sela no mundo (onde o quadril do cavaleiro fica).
+    Vector3 seatPosition(const Entity& e) const;
+    // Montaria parada no chão para prints/previews (sem entidade).
+    void drawStatic(const std::string& id, Vector3 pos, float yaw, float tempo) const;
+
+private:
+    struct Asset {
+        std::string path;
+        Model model{};
+        ModelAnimation* anims = nullptr;
+        int animCount = 0;
+        std::vector<Shader> originais;
+    };
+    struct Visual {
+        const MountDef* def = nullptr;
+        int asset = -1;
+        float escala = 1.0f;
+        float offsetY = 0.0f;
+        Vector3 selaOsso{0, 0, 0};  // posição do osso da sela (m, montaria na origem)
+        int parado = -1, andar = -1, correr = -1, voar = -1, voarRapido = -1;
+    };
+    struct Anim {
+        int clip = -1;
+        float t = 0.0f;
+        int anterior = -1;
+        float tAnterior = 0.0f;
+        float mistura = 1.0f;  // 1 = só o clipe atual
+        float bater = 0.0f;    // fase do bater de asas
+    };
+
+    int loadAsset(const std::string& path);
+    int findClip(const Asset& a, const std::string& nome) const;
+    void pose(const Asset& a, int clip, float t, int clipB, float tB, float peso) const;
+    void skin(const Asset& a) const;
+    void measure(Visual& v);
+    Matrix transform(const Visual& v, Vector3 pos, float yaw) const;
+    void drawVisual(const Visual& v, const Anim& s, Vector3 pos, float yaw, bool noAr, float velocidade) const;
+    void buildWing();
+    void drawWings(const Visual& v, const Anim& s, Vector3 pos, float yaw, bool noAr) const;
+
+    std::vector<Asset> assets_;
+    std::map<std::string, Visual> visuais_;
+    std::map<EntityId, Anim> estados_;
+    Shader shader_{};
+    bool temShader_ = false;
+    Model asa_{};
+    Shader asaShader_{};
+    bool temAsa_ = false;
+    mutable std::vector<Transform> poseA_, poseB_;
+    mutable std::vector<Matrix> ossos_;
+};
+
+} // namespace warlock::fe

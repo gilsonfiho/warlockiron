@@ -22,6 +22,16 @@ struct MoveInput {
     Vec3 direcao;        // direção no plano XZ, módulo 0..1
     bool correr = false;
     bool pular = false;  // consumido no próximo passo de simulação
+    bool subir = false;  // [montarias] Espaço segurado: voadora sobe
+    bool descer = false; // [montarias] Ctrl segurado: voadora desce
+};
+
+// [montarias] Montaria em uso (id em montarias.json; vazio = a pé).
+struct MountState {
+    std::string id;
+    bool voando = false;    // fora do chão numa montaria voadora
+    float raioAPe = 0.35f;  // raio de colisão para restaurar ao desmontar
+    bool ativa() const { return !id.empty(); }
 };
 
 struct Stats {
@@ -143,6 +153,8 @@ struct Entity {
     WeaponVisual empunhada;
     Outfit vestes;  // [roupas] roupas e armaduras desenhadas no corpo
     AbilityState habilidades;  // [habilidades]  // [armas] arma desenhada na mão (vazio = mãos livres)
+
+    MountState montaria;  // [montarias]
 
     // [mobs] mob do mundo aberto (id em mobs.json); o nível dele fica em progresso.nivel.
     std::string mobId;

@@ -77,6 +77,12 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
             if (errors) errors->push_back(err);
         }
     }
+    // [montarias]
+    err.clear();
+    if (!montarias.loadFromFile(dataPath("montarias.json"), &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
     // [veiculos] tráfego: modelos e distritos precisam existir
     err.clear();
     if (!veiculos.loadFromFile(dataPath("veiculos.json"), &err)) {
