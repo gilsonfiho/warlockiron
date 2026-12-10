@@ -12,23 +12,6 @@ namespace {
 
 constexpr size_t kOpcaoEncerrar = std::numeric_limits<size_t>::max();
 
-fs::path toPath(const std::string& utf8) {
-#if defined(__cpp_char8_t)
-    return fs::path(std::u8string(utf8.begin(), utf8.end()));
-#else
-    return fs::u8path(utf8);
-#endif
-}
-
-std::string fromPath(const fs::path& p) {
-#if defined(__cpp_char8_t)
-    const std::u8string s = p.u8string();
-    return std::string(s.begin(), s.end());
-#else
-    return p.u8string();
-#endif
-}
-
 std::vector<std::string> stringList(const Json& j) {
     std::vector<std::string> out;
     if (j.is_string()) {
@@ -251,7 +234,7 @@ void applyAction(const DialogueAction& a, DialogueContext& ctx) {
 
 bool DialogueRegistry::loadDirectory(const std::string& dirPath, std::vector<std::string>* errors) {
     std::error_code ec;
-    const fs::path dir = toPath(dirPath);
+    const fs::path dir = pathFromUtf8(dirPath);
     if (!fs::is_directory(dir, ec)) {
         if (errors) errors->push_back("pasta de diálogos não encontrada: " + dirPath);
         return false;
@@ -264,7 +247,7 @@ bool DialogueRegistry::loadDirectory(const std::string& dirPath, std::vector<std
     }
     std::sort(files.begin(), files.end());  // ordem estável entre plataformas
     bool ok = true;
-    for (const auto& f : files) ok = loadFile(fromPath(f), errors) && ok;
+    for (const auto& f : files) ok = loadFile(pathToUtf8(f), errors) && ok;
     return ok;
 }
 
