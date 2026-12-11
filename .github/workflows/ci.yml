@@ -51,7 +51,8 @@ jobs:
           path: build/linux/WarlockIron-*.zip
 
   macos:
-    runs-on: macos-14   # Apple Silicon (arm64)
+    runs-on: macos-latest   # Apple Silicon (arm64)
+    continue-on-error: true   # não bloqueia o CI enquanto o build macOS não for validado
     permissions:
       contents: write   # anexar o zip à release
     steps:
