@@ -7,9 +7,15 @@ on:
     branches: [master, develop]
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag de uma release já publicada para recompilar e reanexar o zip Linux (ex.: v0.2.1)'
+        required: true
 
 jobs:
   windows:
+    if: github.event_name != 'workflow_dispatch'
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
@@ -28,29 +34,78 @@ jobs:
           path: build/windows/WarlockIron-*.zip
 
   linux:
+    # Compila dentro do Ubuntu 22.04 (glibc 2.35) para o binário rodar em distros
+    # mais antigas; o runner ubuntu-latest exigia GLIBC_2.38+ (issue da v0.2.1).
     runs-on: ubuntu-latest
+    container: ubuntu:22.04
+    env:
+      GLIBC_MAX: '2.35'
     steps:
-      - uses: actions/checkout@v4
       - name: Dependências
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ninja-build libx11-dev libxrandr-dev libxinerama-dev \
-            libxcursor-dev libxi-dev libgl1-mesa-dev libasound2-dev
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            ca-certificates git build-essential ninja-build python3-pip binutils file unzip \
+            libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev \
+            libgl1-mesa-dev libasound2-dev
+          # O CMake do 22.04 (3.22) não lê presets versão 6; usa o do PyPI.
+          pip3 install --no-cache-dir 'cmake>=3.25,<4'
+          cmake --version
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
       - name: Configurar
         run: cmake --preset linux
       - name: Compilar
         run: cmake --build build/linux --parallel
+      - name: Conferir versões de GLIBC exigidas
+        run: |
+          bin=build/linux/warlockiron
+          file "$bin"
+          echo "Bibliotecas dinâmicas:"; objdump -p "$bin" | grep NEEDED
+          maxv=$(objdump -T "$bin" | grep -o 'GLIBC_[0-9.]*' | sed 's/GLIBC_//' | sort -uV | tail -1)
+          echo "Maior GLIBC exigida: $maxv (limite $GLIBC_MAX)"
+          if [ "$(printf '%s\n%s\n' "$maxv" "$GLIBC_MAX" | sort -V | tail -1)" != "$GLIBC_MAX" ]; then
+            echo "::error::O executável exige GLIBC_$maxv, acima de $GLIBC_MAX"; exit 1
+          fi
+          if objdump -p "$bin" | grep -E 'NEEDED.*(libstdc\+\+|libgcc_s)'; then
+            echo "::error::libstdc++/libgcc deveriam estar linkadas estaticamente"; exit 1
+          fi
       - name: Testes
         run: ctest --test-dir build/linux --output-on-failure
       - name: Empacotar
         working-directory: build/linux
         run: cpack
+      - name: Conferir zip
+        run: |
+          mkdir -p /tmp/zipcheck
+          unzip -q build/linux/WarlockIron-*-linux-x64.zip -d /tmp/zipcheck
+          test -x /tmp/zipcheck/*/warlockiron
+          test -d /tmp/zipcheck/*/assets
       - uses: actions/upload-artifact@v4
         with:
           name: WarlockIron-linux-x64
           path: build/linux/WarlockIron-*.zip
 
+  linux-release:
+    # Anexa o zip Linux à release publicada (ou à tag informada no disparo manual).
+    needs: linux
+    if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: WarlockIron-linux-x64
+      - name: Anexar à release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: gh release upload "$TAG" WarlockIron-*-linux-x64.zip --clobber --repo "${{ github.repository }}"
+
   macos:
+    if: github.event_name != 'workflow_dispatch'
     runs-on: macos-latest   # Apple Silicon (arm64)
     continue-on-error: true   # não bloqueia o CI enquanto o build macOS não for validado
     permissions:
