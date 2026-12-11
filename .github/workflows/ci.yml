@@ -5,6 +5,8 @@ on:
     branches: [master, develop, 'feature/**', 'release/**']
   pull_request:
     branches: [master, develop]
+  release:
+    types: [published]
 
 jobs:
   windows:
@@ -47,3 +49,41 @@ jobs:
         with:
           name: WarlockIron-linux-x64
           path: build/linux/WarlockIron-*.zip
+
+  macos:
+    runs-on: macos-latest   # Apple Silicon (arm64)
+    continue-on-error: true   # não bloqueia o CI enquanto o build macOS não for validado
+    permissions:
+      contents: write   # anexar o zip à release
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configurar
+        run: cmake --preset macos
+      - name: Compilar
+        run: cmake --build build/macos --parallel
+      - name: Confirmar arquitetura e frameworks
+        run: |
+          file build/macos/warlockiron
+          lipo -info build/macos/warlockiron
+          lipo -info build/macos/warlockiron | grep -q 'arm64'
+          otool -L build/macos/warlockiron | grep -E 'Cocoa|OpenGL|IOKit|CoreVideo'
+      - name: Testes
+        run: ctest --test-dir build/macos --output-on-failure
+      - name: Empacotar
+        working-directory: build/macos
+        run: cpack
+      - name: Conferir zip
+        run: |
+          mkdir -p "$RUNNER_TEMP/zipcheck"
+          unzip -q build/macos/WarlockIron-*-macos-arm64.zip -d "$RUNNER_TEMP/zipcheck"
+          test -x "$RUNNER_TEMP"/zipcheck/*/WarlockIron.app/Contents/MacOS/warlockiron
+          test -d "$RUNNER_TEMP"/zipcheck/*/WarlockIron.app/Contents/Resources/assets
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WarlockIron-macos-arm64
+          path: build/macos/WarlockIron-*-macos-arm64.zip
+      - name: Anexar à release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" build/macos/WarlockIron-*-macos-arm64.zip --clobber

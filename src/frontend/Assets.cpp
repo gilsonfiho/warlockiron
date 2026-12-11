@@ -8,6 +8,7 @@ std::string findAssetsDir(const char* sourceAssetsFallback) {
     const std::string exeDir = GetApplicationDirectory();
     const std::string candidates[] = {
         exeDir + "assets",
+        exeDir + "../Resources/assets",  // bundle .app do macOS
         std::string(GetWorkingDirectory()) + "/assets",
         sourceAssetsFallback ? std::string(sourceAssetsFallback) : std::string(),
     };

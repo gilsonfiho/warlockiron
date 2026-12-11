@@ -201,17 +201,19 @@ As teclas ficam centralizadas em `KeyBindings` (`src/frontend/input/PlayerInput.
 1. Abra a página de [Releases](https://github.com/gilsonfiho/warlockiron/releases) e baixe o zip mais recente:
    - Windows: `WarlockIron-<versão>-windows-x64.zip`
    - Linux: `WarlockIron-<versão>-linux-x64.zip`
+   - macOS (Apple Silicon): `WarlockIron-<versão>-macos-arm64.zip`
 2. Descompacte em qualquer pasta (o executável precisa da pasta `assets/` ao lado).
-3. Rode `warlockiron.exe` no Windows ou `./warlockiron` no Linux.
+3. Rode `warlockiron.exe` no Windows, `./warlockiron` no Linux ou abra `WarlockIron.app` no macOS.
+   - No macOS o app não é assinado nem notarizado, então o Gatekeeper bloqueia a primeira abertura. Clique com o botão direito em `WarlockIron.app`, escolha **Abrir** e confirme. Ou remova a quarentena no Terminal: `xattr -d com.apple.quarantine WarlockIron.app`. Requer Mac com Apple Silicon (M1 ou mais novo) e macOS 12+.
    - No Linux o jogo usa X11, OpenGL e ALSA do sistema. Se faltar alguma, instale (Debian/Ubuntu): `sudo apt install libx11-6 libxrandr2 libxinerama1 libxcursor1 libxi6 libgl1 libasound2`.
 
-O jogo abre no menu principal: **Novo jogo** leva à criação de personagem (nome e raça, com prévia 3D girável). O progresso fica em `%APPDATA%\WarlockIron\save.json` no Windows e em `~/.local/share/warlockiron` no Linux.
+O jogo abre no menu principal: **Novo jogo** leva à criação de personagem (nome e raça, com prévia 3D girável). O progresso fica em `%APPDATA%\WarlockIron\save.json` no Windows e em `~/.local/share/warlockiron` no Linux e `~/Library/Application Support/WarlockIron` no macOS.
 
 ![Menu principal](docs/images/menu.jpg)
 
 ## Compilar
 
-Requisitos: Windows 10/11 x64 com Visual Studio 2022 Build Tools (C++) ou Linux x64 com g++ 11+, CMake 3.20+ (Ninja no Linux) e Git. `tools/setup-windows.ps1` e `tools/setup-linux.sh` instalam tudo. As bibliotecas (raylib 5.5, nlohmann/json, doctest) são baixadas pelo CMake na primeira configuração.
+Requisitos: Windows 10/11 x64 com Visual Studio 2022 Build Tools (C++), Linux x64 com g++ 11+ ou macOS Apple Silicon com Xcode Command Line Tools, CMake 3.20+ (Ninja no Linux) e Git. `tools/setup-windows.ps1` e `tools/setup-linux.sh` instalam tudo; no macOS use `xcode-select --install` e `brew install cmake`. As bibliotecas (raylib 5.5, nlohmann/json, doctest) são baixadas pelo CMake na primeira configuração.
 
 ```powershell
 # Windows
@@ -222,12 +224,15 @@ powershell -ExecutionPolicy Bypass -File tools\build.ps1 -Package # gera o zip
 ```bash
 # Linux
 tools/build.sh
+
+# macOS (Apple Silicon)
+tools/build-macos.sh [--package]
 ```
 
 Ou manualmente:
 
 ```bash
-cmake --preset windows          # ou: cmake --preset linux
+cmake --preset windows          # ou: linux, macos
 cmake --build build/windows --config Release
 ctest --test-dir build/windows -C Release
 ```
