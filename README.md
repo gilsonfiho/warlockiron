@@ -10,7 +10,7 @@ RPG de ação em terceira pessoa numa metrópole onde um mundo cyberpunk e um re
   <img alt="Plataformas" src="https://img.shields.io/badge/Windows%20%7C%20Linux-x64-informational">
 </p>
 
-![A metrópole Nexo à noite, no Centro Neon](docs/images/cidade_neon.jpg)
+![Montarias dos dois mundos lado a lado numa avenida do Centro Neon, sob chuva](docs/images/montarias.jpg)
 
 Humanos, elfos, anões e orcs dividem as calçadas com androides, robôs e IAs feitas de luz. Os letreiros piscam em neon, os portais de vórtice ainda giram no meio das avenidas e chove sem parar. Você chega ao Nexo na noite em que os portais voltam a pulsar pela primeira vez em 42 anos.
 
@@ -44,7 +44,7 @@ Numa única noite, há 42 anos, centenas de portais se abriram ao mesmo tempo e 
 
 Cada lado conta a noite à sua maneira. Os registros corporativos falam do **Projeto Limiar**, um acelerador de energia dimensional escondido sob o atual Centro Neon, que oficialmente tinha sido desligado uma semana antes. Os anais élficos falam do **Rito das Sete Luas**, conduzido por arquimagos para abrir um caminho para longe de uma ameaça que nunca nomearam. Qual dos dois causou o outro ainda é segredo.
 
-![Portal de vórtice no meio do cruzamento do Centro Neon](docs/images/portal_centro.jpg)
+![Dragão rubro sobrevoando os círculos de portal de um cruzamento do Centro Neon](docs/images/montaria_dragao.jpg)
 
 ### O Nexo
 
@@ -82,11 +82,11 @@ Sete raças jogáveis, cada uma com atributos, resistências e quatro habilidade
 | Robô | Vértice | Despertaram na Zona Industrial; falam pouco, mas votam na União Sintética |
 | IA Holográfica | os dois mundos | Luz sólida feita de cristal e magia élfica: só existem graças aos dois mundos |
 
-![Raças do Nexo lado a lado](docs/images/racas.jpg)
+![As sete raças lado a lado, já vestidas e armadas com o kit inicial: humano, elfo, anão, orc, androide, robô e IA holográfica](docs/images/racas.jpg)
 
-| Criação de personagem | Magos e visuais das raças |
+| Criação de personagem | Equipado para a primeira noite |
 |---|---|
-| ![Criação de personagem com prévia 3D](docs/images/criacao.jpg) | ![Visuais de magos](docs/images/magos.jpg) |
+| ![Criação de personagem com prévia 3D, atributos e ficha da raça](docs/images/criacao.jpg) | ![Humano com jaqueta de kevlar e arma em punho na calçada do Centro Neon](docs/images/personagem.jpg) |
 
 ## Facções
 
@@ -101,7 +101,7 @@ Sete raças jogáveis, cada uma com atributos, resistências e quatro habilidade
 
 As relações entre facções decidem quem conversa com você e quem parte para a briga.
 
-![Diálogo com NPC no Centro Neon, com runas arcanas no chão](docs/images/dialogo_arcano.jpg)
+![Diálogo com Kael Voss, o vendedor de implantes, com as escolhas de resposta](docs/images/dialogo.jpg)
 
 ## Distritos do Nexo
 
@@ -116,57 +116,52 @@ As relações entre facções decidem quem conversa com você e quem parte para 
 
 Murro no clique esquerdo, chute no direito e voadora pulando. Emende golpes dentro da janela de tempo para soltar o direto, o gancho que atordoa, o chute giratório que pega todo mundo em volta ou o chute duplo. Dano, resistência e fraqueza dependem da arma, da raça e do tipo de dano (físico, energia ou arcano).
 
-![Chute giratório contra um drone vigia](docs/images/combate_combo.jpg)
+| Chute | Golpe com arma |
+|---|---|
+| ![Chute contra um androide desertor](docs/images/combate_chute.jpg) | ![Anão derruba um mutante da ferrugem com o martelo e sobe de nível](docs/images/combate_golpe.jpg) |
 
 ### Habilidades por raça
 
 Cada raça libera quatro habilidades conforme sobe de nível, nas teclas 1 a 4: Rajada Rúnica e Passo Feérico dos elfos, Martelo Sísmico do anão, Investida e Brado de Guerra do orc, Pulso EMP do robô, Lança de Fótons da IA holográfica e muitas outras.
 
-![HUD com a barra de habilidades](docs/images/habilidades.jpg)
+![IA holográfica em combate contra um drone vigia, com a barra de habilidades no HUD](docs/images/habilidades.jpg)
 
 ### XP, níveis e ficha
 
 Derrotar mobs e inimigos dá XP ajustado pela diferença de nível. A cada nível você ganha pontos para distribuir na ficha do personagem (tecla C).
 
-| Subida de nível | Ficha do personagem |
-|---|---|
-| ![Subida de nível](docs/images/nivel.jpg) | ![Ficha do personagem](docs/images/ficha.jpg) |
+![Ficha do personagem com nível, atributos e habilidades](docs/images/ficha.jpg)
 
 ### Mobs, saque e inventário
 
 Nove mobs (criaturas mágicas, drones, robôs e mutantes) espalhados pelos três distritos, do nível 2 ao 8. Cada um tem sua tabela de saque, e os itens vão direto para o inventário (tecla I), onde você equipa armas e usa consumíveis.
 
-![Inventário](docs/images/inventario.jpg)
+![Inventário com arma, visor e jaqueta equipados](docs/images/inventario.jpg)
 
 ### Veículos e trânsito
 
 As ruas têm tráfego com semáforos. Chegue perto de um carro, parado ou estacionado, aperte F e saia dirigindo, com freio de mão, buzina e colisão.
 
-| Trânsito no Centro Neon | Dirigindo |
-|---|---|
-| ![Trânsito](docs/images/veiculos_trafego.jpg) | ![Dirigindo pela cidade](docs/images/dirigir.jpg) |
-
-![Frota de carros do Nexo](docs/images/carros.jpg)
+![Dirigindo uma viatura pelo Centro Neon, com o trânsito em volta](docs/images/dirigir.jpg)
 
 ### Montarias
 
 Cavalo Baio Biônico, Raptor de Sela, Corcel Cibernético, Hipogrifo Dourado e Dragão Rubro, este de uma linhagem menor nascida de ovos achados nos escombros. As voadoras sobem com Espaço e descem com Ctrl. H monta e desmonta, N troca de montaria.
 
-| Montarias cyberpunk | A tropa completa |
+| Hipogrifo | Corcel neon |
 |---|---|
-| ![Montarias no Centro Neon](docs/images/montarias.jpg) | ![Grupo de montarias](docs/images/montarias_grupo.jpg) |
+| ![Hipogrifo pairando sobre um cruzamento do Centro Neon](docs/images/montaria_hipogrifo.jpg) | ![Androide montado no corcel neon](docs/images/montaria_corcel.jpg) |
 
 ### Glossário e Crônicas
 
 Tudo o que você encontra (raças, facções, mobs, itens) fica registrado no glossário. A aba **Crônicas** conta a história da Convergência e a linha do tempo do Nexo.
 
-![Aba Crônicas do glossário](docs/images/cronicas.jpg)
+![Aba Crônicas do glossário aberta em A Convergência](docs/images/cronicas.jpg)
 
 ### Cidade viva e áudio
 
 NPCs com rotinas (parados, vagando ou patrulhando), diálogos ramificados com escolhas que mudam a relação com as facções, chuva, chão molhado, letreiros neon, camada arcana com runas e cristais, trilha e efeitos sonoros com volume ajustável nas Opções.
 
-![NPCs de várias raças no Centro Neon](docs/images/npcs.jpg)
 
 ## Controles
 
@@ -209,7 +204,7 @@ As teclas ficam centralizadas em `KeyBindings` (`src/frontend/input/PlayerInput.
 
 O jogo abre no menu principal: **Novo jogo** leva à criação de personagem (nome e raça, com prévia 3D girável). O progresso fica em `%APPDATA%\WarlockIron\save.json` no Windows e em `~/.local/share/warlockiron` no Linux e `~/Library/Application Support/WarlockIron` no macOS.
 
-![Menu principal](docs/images/menu.jpg)
+![Menu principal com a cidade ao fundo e a versão no canto](docs/images/menu.jpg)
 
 ## Compilar
 
