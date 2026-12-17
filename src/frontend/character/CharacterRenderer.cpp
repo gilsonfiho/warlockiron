@@ -1,3 +1,4 @@
+#include <cstring>
 #include "character/CharacterRenderer.hpp"
 
 #include <algorithm>
@@ -409,6 +410,15 @@ void CharacterRenderer::unload() {
             for (ShellPart& p : sh.partes) UnloadMesh(p.malha);
         }
     }
+    for (auto& kv : pecas3d_) {  // [roupas]
+        OutfitModel& om = kv.second;
+        if (!om.ok) continue;
+        for (int i = 0; i < om.model.materialCount && i < static_cast<int>(om.originais.size()); ++i) {
+            om.model.materials[i].shader = om.originais[static_cast<size_t>(i)];
+        }
+        UnloadModel(om.model);
+    }
+    pecas3d_.clear();
     assets_.clear();
     if (roupaMatOk_) {
         roupaMat_.shader = roupaShaderPadrao_;  // o da cidade não é nosso
@@ -946,13 +956,16 @@ void CharacterRenderer::applyPose(const ModelAsset& a, const PoseRequest& p) con
 
 // Skinning na CPU: funciona com qualquer shader de iluminação (o da cidade não
 // precisa saber de ossos). Normais giram sem a translação do osso.
-void CharacterRenderer::skin(const ModelAsset& a) const {
-    if (boneMatrices_.empty()) return;
-    for (int mi = 0; mi < a.model.meshCount; ++mi) {
-        Mesh& mesh = a.model.meshes[mi];
+void CharacterRenderer::skin(const ModelAsset& a) const { skinModel(a.model, boneMatrices_); }
+
+// [roupas] Mesmo skinning para qualquer modelo, com as matrizes de ossos já na ordem dele.
+void CharacterRenderer::skinModel(const Model& model, const std::vector<Matrix>& bones) const {
+    if (bones.empty()) return;
+    for (int mi = 0; mi < model.meshCount; ++mi) {
+        Mesh& mesh = model.meshes[mi];
         if (!mesh.boneIds || !mesh.boneWeights || !mesh.animVertices) continue;
         const int nv = mesh.vertexCount;
-        const size_t nb = boneMatrices_.size();
+        const size_t nb = bones.size();
         for (int v = 0; v < nv; ++v) {
             const Vector3 base{mesh.vertices[v * 3], mesh.vertices[v * 3 + 1], mesh.vertices[v * 3 + 2]};
             const Vector3 nrm = mesh.normals
@@ -965,7 +978,7 @@ void CharacterRenderer::skin(const ModelAsset& a) const {
                 const float w = mesh.boneWeights[v * 4 + j];
                 const unsigned bone = mesh.boneIds[v * 4 + j];
                 if (w <= 0.0f || bone >= nb) continue;
-                const Matrix& bm = boneMatrices_[bone];
+                const Matrix& bm = bones[bone];
                 pv.x += (bm.m0 * base.x + bm.m4 * base.y + bm.m8 * base.z + bm.m12) * w;
                 pv.y += (bm.m1 * base.x + bm.m5 * base.y + bm.m9 * base.z + bm.m13) * w;
                 pv.z += (bm.m2 * base.x + bm.m6 * base.y + bm.m10 * base.z + bm.m14) * w;
@@ -1160,6 +1173,89 @@ void CharacterRenderer::buildShell(const ModelAsset& a, int regiao) const {
     }
 }
 
+// [roupas] Modelo 3D da peça: assets/models/outfits/<item>/<raça>.glb (feito por
+// tools/blender/criar_roupas.py), riggado no esqueleto UAL da raça. Cada peça é
+// carregada uma vez por raça; os ossos são ligados pelo nome ao corpo, que já está
+// na pose do quadro (boneMatrices_). Materiais com emissão (faixas neon) brilham.
+const CharacterRenderer::OutfitModel* CharacterRenderer::outfitModel(const std::string& item, const std::string& raca,
+                                                                     const ModelAsset& corpo) const {
+    const std::string key = item + "|" + raca;
+    OutfitModel& om = pecas3d_[key];
+    if (om.tentou) return om.ok ? &om : nullptr;
+    om.tentou = true;
+    const std::string path = assetsDir_ + "/models/outfits/" + item + "/" + raca + ".glb";
+    if (!FileExists(path.c_str())) return nullptr;
+    om.model = LoadModel(path.c_str());
+    if (om.model.meshCount <= 0 || om.model.boneCount <= 0) {
+        UnloadModel(om.model);
+        om.model = Model{};
+        return nullptr;
+    }
+    om.mapa.assign(static_cast<size_t>(om.model.boneCount), -1);
+    for (int b = 0; b < om.model.boneCount; ++b) {
+        for (int c = 0; c < corpo.model.boneCount; ++c) {
+            if (std::strcmp(om.model.bones[b].name, corpo.model.bones[c].name) == 0) {
+                om.mapa[static_cast<size_t>(b)] = c;
+                break;
+            }
+        }
+    }
+    for (int i = 0; i < om.model.materialCount; ++i) {
+        om.originais.push_back(om.model.materials[i].shader);
+        om.model.materials[i].maps[MATERIAL_MAP_DIFFUSE].color.a = 255;
+    }
+    for (int mi = 0; mi < om.model.meshCount; ++mi) {  // vértice transparente vira branco (ver loadAsset)
+        Mesh& mesh = om.model.meshes[mi];
+        if (!mesh.colors) continue;
+        for (int v = 0; v < mesh.vertexCount; ++v) {
+            unsigned char* c = mesh.colors + v * 4;
+            if (c[3] < 128) c[0] = c[1] = c[2] = c[3] = 255;
+        }
+        if (mesh.vboId && mesh.vboId[3] > 0) rlUpdateVertexBuffer(mesh.vboId[3], mesh.colors, mesh.vertexCount * 4, 0);
+    }
+    om.ok = true;
+    return &om;
+}
+
+bool CharacterRenderer::drawOutfitModel(const RaceVisualState& r, const ModelAsset& corpo, const WornPiece& peca,
+                                        const Matrix& transform) const {
+    const std::string raca = r.id.substr(0, r.id.find('|'));
+    const OutfitModel* om = outfitModel(peca.item, raca, corpo);
+    if (!om) return false;
+    std::vector<Matrix>& ossos = ossosPeca_;
+    ossos.assign(om->mapa.size(), MatrixIdentity());
+    for (size_t b = 0; b < om->mapa.size(); ++b) {
+        if (om->mapa[b] >= 0 && static_cast<size_t>(om->mapa[b]) < boneMatrices_.size()) {
+            ossos[b] = boneMatrices_[static_cast<size_t>(om->mapa[b])];
+        }
+    }
+    skinModel(om->model, ossos);
+    const bool holo = r.holografico && holoShader_.id > 0;
+    const int emissivoLoc = hasSceneShader_ ? GetShaderLocation(sceneShader_, "emissive") : -1;
+    for (int i = 0; i < om->model.meshCount; ++i) {
+        const int matIdx = om->model.meshMaterial ? om->model.meshMaterial[i] : 0;
+        Material& mat = om->model.materials[matIdx];
+        if (holo) mat.shader = holoShader_;
+        else if (hasSceneShader_) mat.shader = sceneShader_;
+        else mat.shader = om->originais[static_cast<size_t>(matIdx)];
+        const Color em = mat.maps[MATERIAL_MAP_EMISSION].color;
+        const bool neon = em.r + em.g + em.b > 60;
+        if (neon && emissivoLoc >= 0) {
+            const float v = 1.0f;
+            SetShaderValue(sceneShader_, emissivoLoc, &v, SHADER_UNIFORM_FLOAT);
+        }
+        const Color original = mat.maps[MATERIAL_MAP_DIFFUSE].color;
+        if (holo) mat.maps[MATERIAL_MAP_DIFFUSE].color = ColorTint(original, r.tinta);
+        DrawMesh(om->model.meshes[i], mat, transform);
+        mat.maps[MATERIAL_MAP_DIFFUSE].color = original;
+        if (neon && emissivoLoc >= 0) {
+            const float v = 0.0f;
+            SetShaderValue(sceneShader_, emissivoLoc, &v, SHADER_UNIFORM_FLOAT);
+        }
+    }
+    return true;
+}
+
 // [roupas] Desenha o que está vestido sobre o corpo na pose já aplicada
 // (skin() acabou de deformar animVertices): cada vértice da camada segue o do
 // corpo, afastado pela normal.
@@ -1176,6 +1272,7 @@ void CharacterRenderer::drawOutfit(const RaceVisualState& r, const ModelAsset& a
     const WornPiece* pecas[kRegioesRoupa] = {&o.cabeca, &o.torso, &o.pernas};
     for (int regiao = 0; regiao < kRegioesRoupa; ++regiao) {
         if (pecas[regiao]->empty()) continue;
+        if (drawOutfitModel(r, a, *pecas[regiao], transform)) continue;  // [roupas] modelo 3D da peça
         OutfitShell& sh = a.vestes[regiao];
         if (!sh.pronto) buildShell(a, regiao);
         roupaMat_.maps[MATERIAL_MAP_DIFFUSE].color = toColor(pecas[regiao]->cor);
