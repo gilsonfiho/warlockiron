@@ -71,6 +71,11 @@ void CityLayout::applyTo(World& world) const {
     for (const Placement& inst : instancias) {
         if (inst.colide) world.addCollider(inst.colisao);
     }
+    // [#59] Calçadas e miolo dos quarteirões ficam na altura do meio-fio.
+    for (const Block& b : quarteiroes) {
+        const RectXZ& c = b.calcada;
+        world.addFloor(AABB{{c.x0, 0.0f, c.z0}, {c.x1, config.alturaCalcada, c.z1}});
+    }
     world.setBounds(limites);
 }
 

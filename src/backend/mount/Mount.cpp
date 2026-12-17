@@ -115,9 +115,8 @@ MountResult mountUp(World& world, Entity& e, const MountDef& m) {
 }
 
 MountResult dismount(World& world, Entity& e, bool forcar) {
-    (void)world;
     if (e.montaria.id.empty()) return MountResult::NaoMontado;
-    if (!forcar && e.pos.y > 0.6f) return MountResult::NoAr;  // pouse antes
+    if (!forcar && e.pos.y - world.groundHeight(e.pos) > 0.6f) return MountResult::NoAr;  // pouse antes
     e.montaria.id.clear();
     e.montaria.voando = false;
     e.raio = e.montaria.raioAPe;
