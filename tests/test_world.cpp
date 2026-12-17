@@ -123,3 +123,46 @@ TEST_CASE("Sensação: arranque, frenagem e altura do pulo") {
     CHECK(maxY < 1.1f);
     CHECK(w.get(id)->noChao);
 }
+
+TEST_CASE("[#59] Calçada elevada: pés ficam sobre o piso, sobe e desce o meio-fio") {
+    World w(1);
+    w.setData(&data());
+    w.addFloor(AABB{{0.0f, 0.0f, 2.0f}, {10.0f, 0.15f, 6.0f}});
+    CHECK(w.groundHeight(Vec3{5.0f, 0.0f, 0.0f}) == doctest::Approx(0.0f));
+    CHECK(w.groundHeight(Vec3{5.0f, 0.0f, 4.0f}) == doctest::Approx(0.15f));
+
+    const EntityId id = w.spawnCharacter("Ana", "humano", EntityKind::Player, {5.0f, 0.0f, 0.0f});
+    w.setInput(id, MoveInput{{0, 0, 1}, false, false});
+    // anda da rua até o meio da calçada
+    for (int i = 0; i < 60 && w.get(id)->pos.z < 4.0f; ++i) w.update(1.0f / 60.0f);
+    const Entity* e = w.get(id);
+    REQUIRE(e->pos.z >= 2.0f);
+    CHECK(e->pos.y == doctest::Approx(0.15f));
+    CHECK(e->noChao);
+
+    // segue em frente e desce para a rua sem virar "pulo"
+    bool sempreNoChao = true;
+    for (int i = 0; i < 120 && w.get(id)->pos.z < 7.0f; ++i) {
+        w.update(1.0f / 60.0f);
+        sempreNoChao = sempreNoChao && w.get(id)->noChao;
+    }
+    CHECK(sempreNoChao);
+    CHECK(w.get(id)->pos.z > 6.0f);
+    CHECK(w.get(id)->pos.y == doctest::Approx(0.0f));
+}
+
+TEST_CASE("[#59] Pulo na calçada volta para a altura do piso") {
+    World w(1);
+    w.setData(&data());
+    w.addFloor(AABB{{-5.0f, 0.0f, -5.0f}, {5.0f, 0.15f, 5.0f}});
+    const EntityId id = w.spawnCharacter("Lia", "elfo", EntityKind::Player, {});
+    simulate(w, 0.1f);
+    CHECK(w.get(id)->pos.y == doctest::Approx(0.15f));
+    w.setInput(id, MoveInput{{}, false, true});
+    simulate(w, 0.2f);
+    CHECK_FALSE(w.get(id)->noChao);
+    w.setInput(id, MoveInput{});
+    simulate(w, 1.0f);
+    CHECK(w.get(id)->noChao);
+    CHECK(w.get(id)->pos.y == doctest::Approx(0.15f));
+}

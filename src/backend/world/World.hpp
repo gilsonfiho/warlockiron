@@ -57,6 +57,11 @@ public:
     void clearColliders() { colliders_.clear(); }
     const std::vector<AABB>& colliders() const { return colliders_; }
     void setBounds(const AABB& b) { bounds_ = b; hasBounds_ = true; }
+    // Pisos elevados (calçadas): área XZ com a altura do piso em max.y.
+    void addFloor(const AABB& area) { pisos_.push_back(area); }
+    const std::vector<AABB>& floors() const { return pisos_; }
+    // Altura do chão em (x, z): o piso mais alto que contém o ponto, ou 0.
+    float groundHeight(const Vec3& p) const;
     const AABB& bounds() const { return bounds_; }
 
     // Primeiro contato do segmento com algum collider (t em [0,1]) ou > 1.
@@ -75,6 +80,8 @@ private:
     void stepEntity(Entity& e, float dt);
     void stepMounted(Entity& e, const MountDef& m, float dt);  // [montarias]
     void resolveCollisions(Entity& e);
+    // Apoia a entidade no chão (sobe o meio-fio e desce sem "pular").
+    void landOnGround(Entity& e, float dt);
 
     const GameData* data_ = nullptr;
     uint64_t seed_;
@@ -84,6 +91,7 @@ private:
     EntityId playerId_ = kInvalidEntity;
     std::vector<Entity> entities_;
     std::vector<AABB> colliders_;
+    std::vector<AABB> pisos_;
     AABB bounds_{};
     bool hasBounds_ = false;
     PhysicsConfig physics_;
