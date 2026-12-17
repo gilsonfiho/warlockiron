@@ -159,8 +159,7 @@
       "nivel": 4,
       "lore": "Filhote de dragão chocado num ninho rúnico sob a Forja Arcana. Os chifres guardam calor de reator e os olhos brilham como letreiros; cresceu acima dos arranha-céus e só aceita na sela quem já sangrou pela cidade.",
       "modelo": "models/mounts/dragon.glb",
-      "comprimento": 6.0,
-      "rotacao": [-165, 0, 180],
+      "comprimento": 7.0,
       "voa": true,
       "velocidade": 6.0,
       "mult_corrida": 1.6,
@@ -169,21 +168,23 @@
       "altitude_max": 90.0,
       "aceleracao": 10.0,
       "raio": 0.9,
-      "pairar": 0.4,
-      "osso_sela": "centro",
-      "sela": [0.0, 0.3, 0.0],
+      "pairar": 0.0,
+      "sela": [0.0, 2.05, 0.04],
       "ritmo": 1.0,
       "anim": {
-        "parado": "Flying_Idle",
-        "andar": "Flying_Idle",
-        "correr": "Fast_Flying",
-        "voar": "Flying_Idle",
-        "voar_rapido": "Fast_Flying"
+        "parado": "Idle",
+        "andar": "Walk",
+        "correr": "Run",
+        "voar": "Fly",
+        "voar_rapido": "Fly_Fast"
       },
       "brilho": [255, 90, 40],
       "pecas": [
-        { "malha": "dragon_horn", "cor": [255, 120, 50], "emissivo": 0.55 },
-        { "malha": "eye_white", "cor": [255, 210, 70], "emissivo": 1.0 }
+        { "malha": "reator", "cor": [255, 110, 30], "emissivo": 1.0 },
+        { "malha": "olhos", "cor": [255, 190, 60], "emissivo": 1.0 },
+        { "malha": "selaneon", "cor": [40, 230, 255], "emissivo": 0.9 },
+        { "malha": "chifre", "cor": [190, 200, 215] },
+        { "malha": "garras", "cor": [190, 200, 215] }
       ]
     }
   ]
