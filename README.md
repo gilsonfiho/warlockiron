@@ -10,7 +10,7 @@ RPG de ação em terceira pessoa numa metrópole onde um mundo cyberpunk e um re
   <img alt="Plataformas" src="https://img.shields.io/badge/Windows%20%7C%20Linux-x64-informational">
 </p>
 
-![Montarias dos dois mundos lado a lado numa avenida do Centro Neon, sob chuva](docs/images/montarias.jpg)
+![Avenida do Centro Neon sob chuva, com letreiros, trânsito e portais ao fundo](docs/images/cidade_neon.jpg)
 
 Humanos, elfos, anões e orcs dividem as calçadas com androides, robôs e IAs feitas de luz. Os letreiros piscam em neon, os portais de vórtice ainda giram no meio das avenidas e chove sem parar. Você chega ao Nexo na noite em que os portais voltam a pulsar pela primeira vez em 42 anos.
 
