@@ -7,7 +7,7 @@
     "raio_coleta": 1.6,
     "duracao_chao": 180,
     "kit_inicial": {
-      "padrao": [ { "item": "espada_neon", "qtd": 1 }, { "item": "nanomedkit", "qtd": 3 }, { "item": "celula_energia", "qtd": 2 }, { "item": "visor_hud", "qtd": 1 } ],
+      "padrao": [ { "item": "espada_neon", "qtd": 1 }, { "item": "nanomedkit", "qtd": 3 }, { "item": "celula_energia", "qtd": 2 }, { "item": "calca_tatica", "qtd": 1 } ],
       "humano": [ { "item": "pistola_neon", "qtd": 1 }, { "item": "jaqueta_kevlar", "qtd": 1 } ],
       "elfo": [ { "item": "arco_fibra_optica", "qtd": 1 }, { "item": "manto_bosque", "qtd": 1 } ],
       "anao": [ { "item": "martelo_runico", "qtd": 1 }, { "item": "couraca_reator", "qtd": 1 } ],
