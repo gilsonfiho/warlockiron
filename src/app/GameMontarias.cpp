@@ -12,8 +12,9 @@ void Game::updateMontarias(float dt, bool controla, MoveInput* in) {
     (void)dt;
     Entity* p = world_.player();
     if (!p) return;
-    const auto liberadas = data_.montarias.unlocked(p->progresso.nivel);
-    if (montariaEscolhida_.empty() || !data_.montarias.find(montariaEscolhida_)) {
+    const auto liberadas = data_.montarias.unlocked(p->progresso.nivel, p->racaId);
+    const MountDef* escolhida = data_.montarias.find(montariaEscolhida_);
+    if (!escolhida || !escolhida->permiteRaca(p->racaId)) {  // [montarias] ex.: robô não monta cavalo
         montariaEscolhida_ = liberadas.empty() ? std::string() : liberadas.front()->id;
     }
 
@@ -46,7 +47,7 @@ void Game::updateMontarias(float dt, bool controla, MoveInput* in) {
             std::vector<std::string> linhas{prox->voa ? "Voadora: Espaço sobe, Ctrl desce" : "Terrestre", "H para montar"};
             const auto& todas = data_.montarias.all();
             for (const MountDef& m : todas) {
-                if (m.nivel > p->progresso.nivel) {
+                if (m.nivel > p->progresso.nivel && m.permiteRaca(p->racaId)) {
                     linhas.push_back(m.nome + " libera no nível " + std::to_string(m.nivel));
                     break;
                 }
@@ -65,6 +66,9 @@ void Game::updateMontarias(float dt, bool controla, MoveInput* in) {
                     break;
                 case MountResult::NoAr:
                     combatFx_.pushNotice(p->pos, "Toque o chão para montar", {});
+                    break;
+                case MountResult::RacaIncompativel:
+                    combatFx_.pushNotice(p->pos, m->nome + " não aguenta você", {"N troca a montaria"});
                     break;
                 default:
                     break;

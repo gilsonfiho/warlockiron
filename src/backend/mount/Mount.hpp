@@ -58,6 +58,10 @@ struct MountDef {
     std::array<uint8_t, 3> tinta{255, 255, 255};
     std::array<uint8_t, 3> brilho{0, 0, 0};  // neon/runas (0 = sem)
     std::vector<MountPart> pecas;            // implantes e neon por peça do modelo
+    std::vector<std::string> racasProibidas; // raças que não podem montar (ex.: robô no cavalo)
+
+    // Vazio = qualquer raça (o teste de nível fica à parte).
+    bool permiteRaca(const std::string& racaId) const;
 };
 
 class MountDatabase {
@@ -66,14 +70,15 @@ public:
     bool loadFromJson(const Json& root, std::string* err = nullptr);
     const std::vector<MountDef>& all() const { return mounts_; }
     const MountDef* find(const std::string& id) const;
-    // Montarias que o nível libera, na ordem do JSON.
-    std::vector<const MountDef*> unlocked(int nivel) const;
+    // Montarias que o nível libera e a raça pode usar, na ordem do JSON
+    // (racaId vazio = sem filtro de raça).
+    std::vector<const MountDef*> unlocked(int nivel, const std::string& racaId = {}) const;
 
 private:
     std::vector<MountDef> mounts_;
 };
 
-enum class MountResult { Ok, NaoExiste, Bloqueada, Morto, NoAr, JaMontado, NaoMontado };
+enum class MountResult { Ok, NaoExiste, Bloqueada, RacaIncompativel, Morto, NoAr, JaMontado, NaoMontado };
 
 // Montar e desmontar (o movimento montado fica em World::stepEntity).
 MountResult mountUp(World& world, Entity& e, const MountDef& m);
