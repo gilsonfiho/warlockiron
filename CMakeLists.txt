@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
 
 project(WarlockIron
-    VERSION 0.2.1
+    VERSION 0.2.2
     DESCRIPTION "RPG cyberpunk multi raças"
     LANGUAGES C CXX)
 
