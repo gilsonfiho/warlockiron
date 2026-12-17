@@ -180,3 +180,19 @@ TEST_CASE("sem golpes no JSON o ataque usa só a arma (compatível)") {
     CHECK(s.golpe == nullptr);
     CHECK(s.combo == nullptr);
 }
+
+TEST_CASE("[#60] ritmo_acoes encurta recarga e trava dos golpes do jogador") {
+    const CombatDefs& d = dados().combate;
+    CHECK(d.regras.ritmoAcoes > 1.0f);  // o jogo vem mais rápido que a tabela das armas
+    Arena a;
+    const WeaponDef& punhos = *d.find("punhos");
+    a.golpe(AttackInput::Leve);
+    CHECK(a.p().combate.recarga == doctest::Approx(punhos.recarga / d.regras.ritmoAcoes));
+    CHECK(a.p().combate.travaGolpe == doctest::Approx(punhos.travaGolpe / d.regras.ritmoAcoes));
+
+    CombatDefs padrao;
+    std::string err;
+    REQUIRE(padrao.loadFromJson(Json::parse(R"({"armas":[{"id":"punhos"}],
+        "golpes":[{"id":"soco"},{"id":"chute"},{"id":"voadora"}]})"), &err));
+    CHECK(padrao.regras.ritmoAcoes == doctest::Approx(1.0f));  // sem a chave: valores da tabela
+}

@@ -1,10 +1,11 @@
 {
-  "// nota": "Montarias do jogador (issue #39). H monta/desmonta a escolhida; N troca entre as liberadas pelo nível. modelo: .glb relativo a assets/, escalado para 'comprimento' (m, eixo Z). velocidades em m/s; mult_corrida = Shift. voa: Espaço sobe, Ctrl desce, solto paira; velocidade_voo no ar; subida em m/s; altitude_max em m; pairar = altura mínima (voadora que não pousa). sela: [x, y, z] em m, onde fica o quadril do cavaleiro (relativo aos pés da montaria, +z = frente; com osso_sela, relativo a esse osso do .glb ou ao 'centro' da montaria). rotacao: graus que corrigem a orientação do .glb. anim: clipes do .glb (parado vazio = primeiro quadro de andar). asas: asas de penas procedurais. tinta: RGB que multiplica a cor; brilho: RGB do anel neon/rúnico no chão (0,0,0 = sem). pecas: lista de {malha, cor, emissivo} que recolore peças do .glb (trecho do nome do nó, malha ou material; a primeira que casar vale) e as faz brilhar (emissivo 0..1): implantes, óptica, filetes neon.",
+  "// nota": "Montarias do jogador (issue #39). H monta/desmonta a escolhida; N troca entre as liberadas pelo nível. modelo: .glb relativo a assets/, escalado para 'comprimento' (m, eixo Z). velocidades em m/s; mult_corrida = Shift. voa: Espaço sobe, Ctrl desce, solto paira; velocidade_voo no ar; subida em m/s; altitude_max em m; pairar = altura mínima (voadora que não pousa). sela: [x, y, z] em m, onde fica o quadril do cavaleiro (relativo aos pés da montaria, +z = frente; com osso_sela, relativo a esse osso do .glb ou ao 'centro' da montaria). rotacao: graus que corrigem a orientação do .glb. anim: clipes do .glb (parado vazio = primeiro quadro de andar). asas: asas de penas procedurais. tinta: RGB que multiplica a cor; brilho: RGB do anel neon/rúnico no chão (0,0,0 = sem). racas_proibidas: ids de raças (racas.json) que não podem montar (ex.: o robô industrial é pesado demais para montarias equinas). pecas: lista de {malha, cor, emissivo} que recolore peças do .glb (trecho do nome do nó, malha ou material; a primeira que casar vale) e as faz brilhar (emissivo 0..1): implantes, óptica, filetes neon.",
   "montarias": [
     {
       "id": "cavalo_baio",
       "nome": "Cavalo Baio Biônico",
       "nivel": 1,
+      "racas_proibidas": ["robo"],
       "lore": "Cavalo de carne e osso dos estábulos do Bosque Sintético, mas com óptica de visão noturna, cascos de liga e arreio de fibra de carbono com filetes de neon. Os elfos juram que nenhuma máquina sente o caminho como ele.",
       "modelo": "models/mounts/horse.glb",
       "comprimento": 2.6,
@@ -73,6 +74,7 @@
       "id": "corcel_neon",
       "nome": "Corcel Cibernético",
       "nivel": 2,
+      "racas_proibidas": ["robo"],
       "lore": "Cavalo com músculos sintéticos, crina de fibra óptica e cascos cromados da Forja, vendido pelas corporações do Centro Neon. O implante de navegação na testa e o anel de luz sob ele denunciam o dono de longe.",
       "modelo": "models/mounts/horse.glb",
       "comprimento": 2.7,
@@ -115,6 +117,7 @@
       "id": "hipogrifo",
       "nome": "Hipogrifo Dourado",
       "nivel": 3,
+      "racas_proibidas": ["robo"],
       "lore": "Parente dos grifos, metade cavalo e metade águia, criado pelos druidas élficos nos telhados do Bosque Sintético. Uma runa de navegação gravada na testa brilha como as penas douradas na aurora arcana.",
       "modelo": "models/mounts/horse.glb",
       "comprimento": 2.6,
@@ -159,8 +162,7 @@
       "nivel": 4,
       "lore": "Filhote de dragão chocado num ninho rúnico sob a Forja Arcana. Os chifres guardam calor de reator e os olhos brilham como letreiros; cresceu acima dos arranha-céus e só aceita na sela quem já sangrou pela cidade.",
       "modelo": "models/mounts/dragon.glb",
-      "comprimento": 6.0,
-      "rotacao": [-165, 0, 180],
+      "comprimento": 7.0,
       "voa": true,
       "velocidade": 6.0,
       "mult_corrida": 1.6,
@@ -169,21 +171,23 @@
       "altitude_max": 90.0,
       "aceleracao": 10.0,
       "raio": 0.9,
-      "pairar": 0.4,
-      "osso_sela": "centro",
-      "sela": [0.0, 0.3, 0.0],
+      "pairar": 0.0,
+      "sela": [0.0, 2.05, 0.04],
       "ritmo": 1.0,
       "anim": {
-        "parado": "Flying_Idle",
-        "andar": "Flying_Idle",
-        "correr": "Fast_Flying",
-        "voar": "Flying_Idle",
-        "voar_rapido": "Fast_Flying"
+        "parado": "Idle",
+        "andar": "Walk",
+        "correr": "Run",
+        "voar": "Fly",
+        "voar_rapido": "Fly_Fast"
       },
       "brilho": [255, 90, 40],
       "pecas": [
-        { "malha": "dragon_horn", "cor": [255, 120, 50], "emissivo": 0.55 },
-        { "malha": "eye_white", "cor": [255, 210, 70], "emissivo": 1.0 }
+        { "malha": "reator", "cor": [255, 110, 30], "emissivo": 1.0 },
+        { "malha": "olhos", "cor": [255, 190, 60], "emissivo": 1.0 },
+        { "malha": "selaneon", "cor": [40, 230, 255], "emissivo": 0.9 },
+        { "malha": "chifre", "cor": [190, 200, 215] },
+        { "malha": "garras", "cor": [190, 200, 215] }
       ]
     }
   ]

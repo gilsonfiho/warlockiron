@@ -147,13 +147,16 @@ EntityId CombatSystem::attack(World& world, EntityId atacanteId, const float* mi
     const StrikeDef* s = escolha.golpe;
     const float custo = w.custoEnergia * (s ? s->multCusto : 1.0f);
     if (a->stats.energia < custo) return kInvalidEntity;
-    const float recarga = w.recarga * (s ? s->multRecarga : 1.0f);
+    // [#60] ritmo das ações do jogador: encurta recarga e trava de todo golpe dele
+    // (mobs e NPCs ficam no ritmo da tabela, para não endurecer as brigas).
+    const float ritmo = a->kind == EntityKind::Player ? defs(world).regras.ritmoAcoes : 1.0f;
+    const float recarga = w.recarga * (s ? s->multRecarga : 1.0f) / ritmo;
     const float alcance = w.alcance + (s ? s->alcanceExtra : 0.0f);
     const float angulo = s && s->angulo > 0.0f ? s->angulo : w.angulo;
     if (mira) a->yaw = *mira;
 
     a->combate.recarga = recarga;
-    a->combate.travaGolpe = w.travaGolpe * (s ? s->multTrava : 1.0f);
+    a->combate.travaGolpe = w.travaGolpe * (s ? s->multTrava : 1.0f) / ritmo;
     a->combate.golpes++;
     a->stats.energia = std::max(0.0f, a->stats.energia - custo);
     if (golpeou) *golpeou = true;

@@ -32,6 +32,7 @@ using Blender 5.3. Some characters were edited: extra weapons/shields removed, a
 | Universal Base Characters [Standard] | Quaternius | https://quaternius.itch.io/universal-base-characters | CC0 1.0 | models/characters/elf_realistic.glb, dwarf_realistic.glb, orc_realistic.glb (Superhero_Male body, hair Long/Beard/Buzzed, recoloured, reshaped); heads + hair (Long, Beard, Buns) of mage_elf_sorceress, druid_elf, technomage, arcane_warden |
 | Modular Character Outfits - Fantasy [Standard] | Quaternius | https://quaternius.itch.io/modular-character-outfits-fantasy | CC0 1.0 | models/characters/mage_elf_sorceress.glb (Female_Ranger, no hood), druid_elf.glb (Male_Peasant), technomage.glb (Female_Peasant), arcane_warden.glb (Male_Ranger) — recoloured |
 | Universal Animation Library [Standard] | Quaternius | https://quaternius.itch.io/universal-animation-library | CC0 1.0 | animations in all 7 character files |
+| Modular Character Outfits - Fantasy [Standard] | Quaternius | https://quaternius.itch.io/modular-character-outfits-fantasy | CC0 1.0 | models/outfits/<item>/<raca>.glb (peças Ranger e Peasant: corpo, braços, pernas, botas, ombreiras, riggadas no esqueleto UAL; ajustadas ao corpo de cada raça, recoloridas e com faixas neon por tools/blender/criar_roupas.py) |
 | Car (Poly Pizza) | Quaternius | https://poly.pizza/m/Cz6yDaUcM9 | CC0 1.0 | models/vehicles/car_sedan.glb |
 | Car (Poly Pizza) | Quaternius | https://poly.pizza/m/unqqkULtRU | CC0 1.0 | models/vehicles/car_compact.glb |
 | SUV (Poly Pizza) | Quaternius | https://poly.pizza/m/xsMtZhBkxL | CC0 1.0 | models/vehicles/car_suv.glb |
@@ -43,7 +44,7 @@ using Blender 5.3. Some characters were edited: extra weapons/shields removed, a
 | Pickup Truck (Poly Pizza) | Quaternius | https://poly.pizza/m/qn4grQgHm8 | CC0 1.0 | models/vehicles/car_pickup.glb |
 | Motorcycle (Poly Pizza) | Poly by Google | https://poly.pizza/m/dse64pqMKAR | CC-BY 3.0 (https://creativecommons.org/licenses/by/3.0/) | models/vehicles/moto_sport.glb |
 | Polyworld mounts (horse, riding lizard) | Softmax / Polyworld | https://github.com/softmax-universe/polyworld_art/tree/main/characters/mounts | CC0 1.0 | models/mounts/horse.glb (horse-animated.glb), models/mounts/riding_lizard.glb (lizard-animated.glb) |
-| Ultimate Monsters (Dragon Evolved) | Quaternius | https://quaternius.itch.io/ (copy from https://github.com/JieeiroSst/Knight-of-the-Garden/tree/main/assets3d/quaternius/monsters) | CC0 1.0 | models/mounts/dragon.glb |
+| Dragão Rubro | Projeto WarlockIron | tools/blender/criar_dragao.py | Modelo próprio gerado por script no Blender (sem terceiros) | models/mounts/dragon.glb |
 
 Notes: Poly Haven textures are the 1k JPG albedo ("Diffuse") and OpenGL-convention normal ("nor_gl") maps. Normal maps are OpenGL (+Y) convention.
 
@@ -54,6 +55,8 @@ Attribution (CC-BY 3.0): "Van" by jeremy (https://poly.pizza/m/9hUUD2DWk1v) and 
 Not used on purpose: Quaternius "Characters - Fantasy Races Kit" (its Elf/Orc models are under the Quaternius Asset License, which forbids redistributing the asset files in a public repo); branded cars (Dodge, Nissan, Ferrari...) and the Star-Wars-style speeder bike on Poly Pizza (trademarks).
 
 Characters (elf_realistic, dwarf_realistic, orc_realistic, mage_elf_sorceress, druid_elf, technomage, arcane_warden) are built on the Quaternius UAL skeleton; pointed ears are the base ear reshaped by tools/blender/refinar_racas.py (which also shapes jaw, nose, brow and cheekbones per race); tusks, braids, circlet, goggles, apron, bandolier, glow rings, visor and arm lines are new meshes made by script (CC0, this project). `car_sports_future` is Quaternius "Sports Car" repainted dark with emissive strips (modified).
+
+Outfits in `models/outfits/` (jaqueta_kevlar, manto_bosque, couraca_reator, sobretudo_runico, calca_tatica, botas_magneticas): Quaternius modular parts adapted by `tools/blender/criar_roupas.py`; visor_hud, capacete_neural, mascara_gas, tiara_runica, reactor chest plate and knee pads are modeled by that script (CC0, this project).
 
 Weapons in `models/weapons/` (espada_neon, espada_sucata, katana_mono, sabre_runico, lamina_eclipse, faca_plasma, martelo_runico, machado_ferrugem, pistola_neon, arco_optico) are modeled by script in tools/blender/criar_armas.py (CC0, this project).
 

@@ -148,6 +148,8 @@ private:
         // [golpes] chute procedural em andamento (0 = nenhum; 1 chute, 2 giratório, 3 voadora)
         uint8_t chute = 0;
         float chuteT = 0.0f;
+        float ritmoChute = 1.0f;   // [#60] velocidade do chute (cabe na recarga do golpe)
+        float ritmoGolpe = 1.35f;  // [#60] velocidade do clipe do soco em curso
         // [armas] arma empunhada: clipes resolvidos no .glb do personagem e o modelo
         std::string armaItem;      // item visto da última vez (troca = resolve de novo)
         int armaPostura = -1;      // clipe da postura (só o braço da arma)
@@ -211,8 +213,20 @@ private:
     Matrix bodyTransform(const RaceVisualState& r, const ModelAsset& a, Vector3 pos, float yaw) const;
     void drawWeapon(const Entity& e, const RaceVisualState& r, const AnimState& s, Vector3 pos, float yaw) const;
     void skin(const ModelAsset& a) const;
+    void skinModel(const Model& model, const std::vector<Matrix>& bones) const;  // [roupas]
     void drawModel(const RaceVisualState& r, const PoseRequest& pose, Vector3 pos, float yaw,
                    const Outfit* vestes = nullptr) const;
+    // [roupas] Peça com modelo 3D próprio (models/outfits/<item>/<raça>.glb)
+    struct OutfitModel {
+        bool tentou = false;
+        bool ok = false;
+        Model model{};
+        std::vector<int> mapa;  // osso da peça -> osso do corpo (por nome)
+        std::vector<Shader> originais;
+    };
+    const OutfitModel* outfitModel(const std::string& item, const std::string& raca, const ModelAsset& corpo) const;
+    bool drawOutfitModel(const RaceVisualState& r, const ModelAsset& corpo, const WornPiece& peca,
+                         const Matrix& transform) const;
     void buildShell(const ModelAsset& a, int regiao) const;  // [roupas]
     void drawOutfit(const RaceVisualState& r, const ModelAsset& a, const Outfit& o, const Matrix& transform) const;
     void drawProcedural(const RaceVisualState& r, Vector3 pos, float yaw, float walkPhase,
@@ -234,6 +248,8 @@ private:
     int holoTimeLoc_ = -1;
     bool loaded_ = false;
 
+    mutable std::unordered_map<std::string, OutfitModel> pecas3d_;  // [roupas] "item|raça"
+    mutable std::vector<Matrix> ossosPeca_;
     mutable Material roupaMat_{};  // [roupas] material das camadas (sem textura)
     mutable Shader roupaShaderPadrao_{};
     mutable bool roupaMatOk_ = false;

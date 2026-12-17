@@ -123,3 +123,44 @@ TEST_CASE("montado e morto: cai da sela") {
     CHECK_FALSE(c.p().montaria.ativa());
     CHECK(mountUp(c.w, c.p(), *cavalo) == MountResult::Morto);
 }
+
+// [montarias] issue #68: o robô industrial é pesado demais para montarias equinas.
+TEST_CASE("montar: robô não monta cavalo, mas monta raptor e dragão") {
+    const GameData& d = dados();
+    const MountDatabase& db = d.montarias;
+    for (const MountDef& m : db.all()) {
+        for (const std::string& r : m.racasProibidas) {
+            INFO("montaria " << m.id << " proíbe raça " << r);
+            CHECK(d.racas.find(r) != nullptr);
+        }
+    }
+    const MountDef* cavalo = db.find("cavalo_baio");
+    const MountDef* corcel = db.find("corcel_neon");
+    const MountDef* hipo = db.find("hipogrifo");
+    const MountDef* raptor = db.find("raptor_sela");
+    REQUIRE(cavalo);
+    REQUIRE(corcel);
+    REQUIRE(hipo);
+    REQUIRE(raptor);
+    CHECK_FALSE(cavalo->permiteRaca("robo"));
+    CHECK_FALSE(corcel->permiteRaca("robo"));
+    CHECK_FALSE(hipo->permiteRaca("robo"));
+    CHECK(raptor->permiteRaca("robo"));
+    for (const char* r : {"humano", "elfo", "anao", "orc", "androide"}) CHECK(cavalo->permiteRaca(r));
+
+    // Lista do N: o robô só vê o que pode montar; sem raça não filtra
+    for (const MountDef* m : db.unlocked(99, "robo")) CHECK(m->permiteRaca("robo"));
+    CHECK_FALSE(db.unlocked(1, "robo").empty());
+    CHECK(db.unlocked(99, "humano").size() == db.all().size());
+    CHECK(db.unlocked(99).size() == db.all().size());
+
+    World w{7};
+    w.setData(&dados());
+    const EntityId id = w.spawnCharacter("Unidade", "robo", EntityKind::Player, Vec3{0, 0, 0});
+    Entity& robo = *w.get(id);
+    robo.progresso.nivel = 99;
+    for (int i = 0; i < 30; ++i) w.update(1.0f / 60.0f);  // assenta no chão
+    CHECK(mountUp(w, robo, *cavalo) == MountResult::RacaIncompativel);
+    CHECK(robo.montaria.id.empty());
+    CHECK(mountUp(w, robo, *raptor) == MountResult::Ok);
+}

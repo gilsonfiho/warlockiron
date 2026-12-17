@@ -17,6 +17,7 @@ void World::reset(uint64_t seed) {
     playerId_ = kInvalidEntity;
     entities_.clear();
     colliders_.clear();
+    pisos_.clear();
     hasBounds_ = false;
 }
 
@@ -164,17 +165,8 @@ void World::stepEntity(Entity& e, float dt) {
     e.vel.y += p.gravidade * dt;
 
     e.pos += e.vel * dt;
-    if (e.pos.y <= 0.0f) {
-        e.pos.y = 0.0f;
-        if (e.vel.y < 0.0f) e.vel.y = 0.0f;
-        e.noChao = true;
-        e.tempoNoAr = 0.0f;
-    } else {
-        e.noChao = false;
-        e.tempoNoAr += dt;
-    }
-
     resolveCollisions(e);
+    landOnGround(e, dt);
 
     // Vira o corpo na direção do movimento (o golpe mantém a mira)
     if (querMover && e.combate.travaGolpe <= 0.0f) {
@@ -184,6 +176,31 @@ void World::stepEntity(Entity& e, float dt) {
         e.yaw += std::fabs(d) <= passo ? d : (d > 0 ? passo : -passo);
     }
     e.velocidadeAtual = lengthXZ(e.vel);
+}
+
+float World::groundHeight(const Vec3& p) const {
+    float h = 0.0f;
+    for (const AABB& piso : pisos_) {
+        if (piso.containsXZ(p)) h = std::max(h, piso.max.y);
+    }
+    return h;
+}
+
+// [#59] Calçadas são pisos elevados: abaixo do piso a entidade sobe o
+// meio-fio; ao sair dele, desce colada ao chão em vez de cair como num pulo.
+void World::landOnGround(Entity& e, float dt) {
+    constexpr float kDegrauDescida = 0.35f;
+    const float chao = groundHeight(e.pos);
+    const bool estavaNoChao = e.noChao;
+    if (e.pos.y <= chao || (estavaNoChao && e.vel.y <= 0.0f && e.pos.y - chao <= kDegrauDescida)) {
+        e.pos.y = chao;
+        if (e.vel.y < 0.0f) e.vel.y = 0.0f;
+        e.noChao = true;
+        e.tempoNoAr = 0.0f;
+    } else {
+        e.noChao = false;
+        e.tempoNoAr += dt;
+    }
 }
 
 // [montarias] Terrestre: anda e corre na velocidade da montaria, sem gastar
@@ -197,7 +214,7 @@ void World::stepMounted(Entity& e, const MountDef& m, float dt) {
     const bool querMover = mag > 0.05f;
     e.stats.energia = std::min(e.stats.energiaMax, e.stats.energia + p.regenEnergia * dt);
 
-    const bool noAr = m.voa && e.pos.y > m.pairar + 0.05f;
+    const bool noAr = m.voa && e.pos.y > groundHeight(e.pos) + m.pairar + 0.05f;
     e.correndo = e.input.correr && querMover;
     const float base = noAr ? m.velocidadeVoo : m.velocidade;
     const float vMax = base * (e.correndo ? m.multCorrida : 1.0f) * e.combate.multVelocidade;
@@ -222,11 +239,12 @@ void World::stepMounted(Entity& e, const MountDef& m, float dt) {
             e.pos.y = m.altitudeMax;
             e.vel.y = std::min(e.vel.y, 0.0f);
         }
-        if (e.pos.y <= m.pairar) {
-            e.pos.y = m.pairar;
+        const float pairar = groundHeight(e.pos) + m.pairar;
+        if (e.pos.y <= pairar) {
+            e.pos.y = pairar;
             if (e.vel.y < 0.0f) e.vel.y = 0.0f;
         }
-        e.montaria.voando = e.pos.y > m.pairar + 0.05f;
+        e.montaria.voando = e.pos.y > pairar + 0.05f;
         e.noChao = !e.montaria.voando;
         e.tempoNoAr = e.noChao ? 0.0f : e.tempoNoAr + dt;
     } else {
@@ -237,18 +255,10 @@ void World::stepMounted(Entity& e, const MountDef& m, float dt) {
         e.input.pular = false;
         e.vel.y += p.gravidade * dt;
         e.pos += e.vel * dt;
-        if (e.pos.y <= 0.0f) {
-            e.pos.y = 0.0f;
-            if (e.vel.y < 0.0f) e.vel.y = 0.0f;
-            e.noChao = true;
-            e.tempoNoAr = 0.0f;
-        } else {
-            e.noChao = false;
-            e.tempoNoAr += dt;
-        }
+        resolveCollisions(e);
+        landOnGround(e, dt);
     }
-
-    resolveCollisions(e);
+    if (m.voa) resolveCollisions(e);
 
     if (querMover) {
         const float alvoYaw = yawFromDirection(dir);

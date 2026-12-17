@@ -31,6 +31,11 @@ std::string userDataDir() {
     const wchar_t* appdata = _wgetenv(L"APPDATA");
     if (!appdata || !*appdata) return {};
     return toUtf8(fs::path(appdata) / L"WarlockIron");
+#elif defined(__APPLE__)
+    if (const char* home = std::getenv("HOME"); home && *home) {
+        return std::string(home) + "/Library/Application Support/WarlockIron";
+    }
+    return {};
 #else
     if (const char* xdg = std::getenv("XDG_DATA_HOME"); xdg && *xdg) {
         return std::string(xdg) + "/warlockiron";
