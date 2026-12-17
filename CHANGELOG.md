@@ -3,6 +3,7 @@
 ## [Não lançado]
 
 ### Adicionado
+- Visual de qualidade para roupas e armaduras (#70): cada peça (jaqueta, manto, couraça, sobretudo, calça, botas, visor, capacete, máscara de gás e tiara) tem modelo 3D próprio em `assets/models/outfits/<item>/<raça>.glb`, ajustado ao corpo de humano, elfo, anão, orc e IA holográfica e com faixas neon que brilham. O gerador é `tools/blender/criar_roupas.py`. Androide e robô continuam com a camada colorida.
 - Build para macOS Apple Silicon (arm64) (#55): preset `macos`, job `macos-14` no CI (compila, confere `arm64` e frameworks, roda os testes) e zip `WarlockIron-x.y.z-macos-arm64.zip` com `WarlockIron.app`, publicado como artefato do CI e anexado à release. Sem assinatura nem notarização: veja o README para abrir pelo Gatekeeper. `tools/build-macos.sh` faz tudo localmente.
 
 ### Alterado
