@@ -440,15 +440,15 @@ void MountRenderer::buildWing() {
     const int primarias = 9;
     for (int i = 0; i < 14; ++i) {  // secundárias ao longo do braço
         const float x = 0.08f + i * 0.085f;
-        penas.push_back({x, 0.55f + 0.02f * i, 0.16f, -0.05f * i / 14.0f});
+        penas.push_back({x, 0.55f + 0.03f * i, 0.19f, -0.05f * i / 14.0f});
     }
     for (int i = 0; i < primarias; ++i) {  // primárias na ponta, abertas em leque
         const float k = static_cast<float>(i) / (primarias - 1);
-        penas.push_back({1.25f + k * 0.55f, 0.85f - 0.25f * k, 0.15f, -0.15f - 0.9f * k});
+        penas.push_back({1.25f + k * 0.55f, 0.95f - 0.3f * k, 0.17f, -0.15f - 0.9f * k});
     }
     for (int i = 0; i < 16; ++i) {  // coberteiras (camada curta por cima)
         const float x = 0.05f + i * 0.11f;
-        penas.push_back({x, 0.3f - 0.08f * (i / 16.0f), 0.17f, -0.25f * i / 16.0f});
+        penas.push_back({x, 0.3f - 0.08f * (i / 16.0f), 0.2f, -0.25f * i / 16.0f});
     }
     const int nq = static_cast<int>(penas.size());
     Mesh m{};
@@ -470,9 +470,9 @@ void MountRenderer::buildWing() {
         const Vector3 v[5] = {
             {p.x - px * meia * 0.6f, y, -px * 0 - pz * meia * 0.6f},
             {p.x + px * meia * 0.6f, y, pz * meia * 0.6f},
-            {p.x - px * meia + dx * p.comp * 0.7f, y - 0.01f, -pz * meia + dz * p.comp * 0.7f},
-            {p.x + px * meia + dx * p.comp * 0.7f, y - 0.01f, pz * meia + dz * p.comp * 0.7f},
-            {p.x + dx * p.comp, y - 0.02f, dz * p.comp},
+            {p.x - px * meia + dx * p.comp * 0.7f, y - 0.06f, -pz * meia + dz * p.comp * 0.7f},
+            {p.x + px * meia + dx * p.comp * 0.7f, y - 0.06f, pz * meia + dz * p.comp * 0.7f},
+            {p.x + dx * p.comp, y - 0.16f, dz * p.comp},
         };
         for (int k = 0; k < 5; ++k) {
             const int vi = q * 5 + k;
@@ -486,7 +486,7 @@ void MountRenderer::buildWing() {
             m.texcoords[vi * 2 + 1] = 0.5f;
             const float ponta = k >= 2 ? (k == 4 ? 1.0f : 0.6f) : 0.0f;
             const float sombra = cobertura ? 1.0f : 0.92f;
-            const float r = (245 - 40 * ponta) * sombra, g = (240 - 75 * ponta) * sombra, b = (228 - 150 * ponta) * sombra;
+            const float r = 255 * sombra, g = (252 - 40 * ponta) * sombra, b = (240 - 90 * ponta) * sombra;
             m.colors[vi * 4] = static_cast<unsigned char>(r);
             m.colors[vi * 4 + 1] = static_cast<unsigned char>(g);
             m.colors[vi * 4 + 2] = static_cast<unsigned char>(b);
