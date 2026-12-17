@@ -1,10 +1,11 @@
 {
-  "// nota": "Montarias do jogador (issue #39). H monta/desmonta a escolhida; N troca entre as liberadas pelo nível. modelo: .glb relativo a assets/, escalado para 'comprimento' (m, eixo Z). velocidades em m/s; mult_corrida = Shift. voa: Espaço sobe, Ctrl desce, solto paira; velocidade_voo no ar; subida em m/s; altitude_max em m; pairar = altura mínima (voadora que não pousa). sela: [x, y, z] em m, onde fica o quadril do cavaleiro (relativo aos pés da montaria, +z = frente; com osso_sela, relativo a esse osso do .glb ou ao 'centro' da montaria). rotacao: graus que corrigem a orientação do .glb. anim: clipes do .glb (parado vazio = primeiro quadro de andar). asas: asas de penas procedurais. tinta: RGB que multiplica a cor; brilho: RGB do anel neon/rúnico no chão (0,0,0 = sem). pecas: lista de {malha, cor, emissivo} que recolore peças do .glb (trecho do nome do nó, malha ou material; a primeira que casar vale) e as faz brilhar (emissivo 0..1): implantes, óptica, filetes neon.",
+  "// nota": "Montarias do jogador (issue #39). H monta/desmonta a escolhida; N troca entre as liberadas pelo nível. modelo: .glb relativo a assets/, escalado para 'comprimento' (m, eixo Z). velocidades em m/s; mult_corrida = Shift. voa: Espaço sobe, Ctrl desce, solto paira; velocidade_voo no ar; subida em m/s; altitude_max em m; pairar = altura mínima (voadora que não pousa). sela: [x, y, z] em m, onde fica o quadril do cavaleiro (relativo aos pés da montaria, +z = frente; com osso_sela, relativo a esse osso do .glb ou ao 'centro' da montaria). rotacao: graus que corrigem a orientação do .glb. anim: clipes do .glb (parado vazio = primeiro quadro de andar). asas: asas de penas procedurais. tinta: RGB que multiplica a cor; brilho: RGB do anel neon/rúnico no chão (0,0,0 = sem). racas_proibidas: ids de raças (racas.json) que não podem montar (ex.: o robô industrial é pesado demais para montarias equinas). pecas: lista de {malha, cor, emissivo} que recolore peças do .glb (trecho do nome do nó, malha ou material; a primeira que casar vale) e as faz brilhar (emissivo 0..1): implantes, óptica, filetes neon.",
   "montarias": [
     {
       "id": "cavalo_baio",
       "nome": "Cavalo Baio Biônico",
       "nivel": 1,
+      "racas_proibidas": ["robo"],
       "lore": "Cavalo de carne e osso dos estábulos do Bosque Sintético, mas com óptica de visão noturna, cascos de liga e arreio de fibra de carbono com filetes de neon. Os elfos juram que nenhuma máquina sente o caminho como ele.",
       "modelo": "models/mounts/horse.glb",
       "comprimento": 2.6,
@@ -73,6 +74,7 @@
       "id": "corcel_neon",
       "nome": "Corcel Cibernético",
       "nivel": 2,
+      "racas_proibidas": ["robo"],
       "lore": "Cavalo com músculos sintéticos, crina de fibra óptica e cascos cromados da Forja, vendido pelas corporações do Centro Neon. O implante de navegação na testa e o anel de luz sob ele denunciam o dono de longe.",
       "modelo": "models/mounts/horse.glb",
       "comprimento": 2.7,
@@ -115,6 +117,7 @@
       "id": "hipogrifo",
       "nome": "Hipogrifo Dourado",
       "nivel": 3,
+      "racas_proibidas": ["robo"],
       "lore": "Parente dos grifos, metade cavalo e metade águia, criado pelos druidas élficos nos telhados do Bosque Sintético. Uma runa de navegação gravada na testa brilha como as penas douradas na aurora arcana.",
       "modelo": "models/mounts/horse.glb",
       "comprimento": 2.6,

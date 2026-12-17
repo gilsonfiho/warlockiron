@@ -71,6 +71,7 @@ bool MountDatabase::loadFromJson(const Json& root, std::string* err) {
                 pc.emissivo = std::clamp(pj.value("emissivo", 0.0f), 0.0f, 1.0f);
                 m.pecas.push_back(std::move(pc));
             }
+            for (const Json& r : j.value("racas_proibidas", Json::array())) m.racasProibidas.push_back(r.get<std::string>());
             if (std::any_of(out.begin(), out.end(), [&](const MountDef& o) { return o.id == m.id; })) {
                 if (err) *err = "montarias.json: id repetido: " + m.id;
                 return false;
@@ -92,10 +93,14 @@ const MountDef* MountDatabase::find(const std::string& id) const {
     return nullptr;
 }
 
-std::vector<const MountDef*> MountDatabase::unlocked(int nivel) const {
+bool MountDef::permiteRaca(const std::string& racaId) const {
+    return std::find(racasProibidas.begin(), racasProibidas.end(), racaId) == racasProibidas.end();
+}
+
+std::vector<const MountDef*> MountDatabase::unlocked(int nivel, const std::string& racaId) const {
     std::vector<const MountDef*> v;
     for (const MountDef& m : mounts_) {
-        if (m.nivel <= nivel) v.push_back(&m);
+        if (m.nivel <= nivel && (racaId.empty() || m.permiteRaca(racaId))) v.push_back(&m);
     }
     return v;
 }
@@ -104,6 +109,7 @@ MountResult mountUp(World& world, Entity& e, const MountDef& m) {
     (void)world;
     if (!e.combate.vivo) return MountResult::Morto;
     if (!e.montaria.id.empty()) return MountResult::JaMontado;
+    if (!m.permiteRaca(e.racaId)) return MountResult::RacaIncompativel;
     if (e.progresso.nivel < m.nivel) return MountResult::Bloqueada;
     if (!e.noChao) return MountResult::NoAr;
     e.montaria.id = m.id;
