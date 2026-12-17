@@ -25,6 +25,10 @@ constexpr float kRitmoAcao = 1.35f;    // [combate] golpe e reação tocam um po
 constexpr float kChuteDur = 0.55f;     // [golpes] s do chute procedural
 constexpr float kVoadoraDur = 0.65f;
 constexpr float kGiratorioDur = 0.7f;
+// [#60] O golpe tem que acabar junto com a recarga: se o clipe é mais longo que
+// ela, toca mais rápido (até kRitmoMax) para ocupar só kEncaixe da recarga.
+constexpr float kEncaixe = 0.9f;
+constexpr float kRitmoMax = 3.0f;
 constexpr float kRastroVida = 0.16f;   // [armas] s que o rastro da lâmina dura
 constexpr float kTracoVida = 0.12f;    // [armas] s do traço do disparo
 
@@ -572,9 +576,15 @@ void CharacterRenderer::update(const Entity& e, float dt) {
     // [golpes] chute procedural: duração por tipo
     auto duracaoChute = [](uint8_t c) { return c == 3 ? kVoadoraDur : c == 2 ? kGiratorioDur : kChuteDur; };
     if (s.chute) {
-        s.chuteT += dt;
+        s.chuteT += dt * s.ritmoChute;  // [#60] tempo do chute no ritmo do golpe
         if (s.chuteT >= duracaoChute(s.chute) || !e.combate.vivo) s.chute = 0;
     }
+    // [#60] ritmo que faz um clipe de `len` s (no ritmo `base`) caber na recarga do golpe.
+    auto encaixa = [&](float base, float len) {
+        const float alvo = e.combate.recarga * kEncaixe;
+        if (alvo <= 0.05f || len <= 0.0f) return base;
+        return clampf(len / alvo, base, std::max(base, kRitmoMax));
+    };
     const bool temPerna = r->asset >= 0 && assets_[static_cast<size_t>(r->asset)].perna.ok();
     const auto anim = static_cast<StrikeAnim>(e.combate.golpeAnim);
     const bool golpeDePerna = anim == StrikeAnim::Chute || anim == StrikeAnim::ChuteGiratorio ||
@@ -582,7 +592,9 @@ void CharacterRenderer::update(const Entity& e, float dt) {
     const bool emAcao = ((s.clip == Clip::Atacar || s.clip == Clip::Atacar2 || s.clip == Clip::Dano ||
                           s.clip == Clip::ArmaGolpe) &&
                          s.time < clipLength(*r, s, s.clip) -
-                                      kFadeChao * (s.clip == Clip::ArmaGolpe ? s.ritmoArma : kRitmoAcao)) ||
+                                      kFadeChao * (s.clip == Clip::ArmaGolpe ? s.ritmoArma
+                                                  : s.clip == Clip::Dano ? kRitmoAcao
+                                                                          : s.ritmoGolpe)) ||
                         s.chute != 0;
     bool combate = true;
     if (!e.combate.vivo) {
@@ -592,6 +604,8 @@ void CharacterRenderer::update(const Entity& e, float dt) {
         // [golpes] chute: perna procedural por cima de parado (ou do pulo, na voadora)
         s.chute = anim == StrikeAnim::Voadora ? 3 : anim == StrikeAnim::ChuteGiratorio ? 2 : 1;
         s.chuteT = 0.0f;
+        s.ritmoChute = encaixa(1.0f, duracaoChute(s.chute));  // [#60]
+        s.ritmoGolpe = kRitmoAcao;                            // guarda por baixo do chute
         // Base: no ar, o pulo; no chão, a guarda do soco (quadro inicial, mãos altas).
         alvo = !e.noChao ? Clip::Pular : tem(Clip::Atacar) ? Clip::Atacar : Clip::Parado;
         fade = 0.1f;
@@ -606,17 +620,21 @@ void CharacterRenderer::update(const Entity& e, float dt) {
         case StrikeAnim::Tiro: s.ritmoArma = 1.5f; break;
         default: s.ritmoArma = 1.35f; break;
         }
+        // [#60] clipe da arma (ou o soco, sem clipe de arma) cabe na recarga
+        s.ritmoArma = encaixa(s.ritmoArma, clipLength(*r, s, Clip::ArmaGolpe));
         alvo = Clip::ArmaGolpe;
         fade = 0.07f;
         reiniciar = true;
         rastros_[e.id].clear();
     } else if (novoGolpe && anim == StrikeAnim::Cross && tem(Clip::Atacar)) {
         alvo = Clip::Atacar2;
+        s.ritmoGolpe = encaixa(kRitmoAcao, clipLength(*r, s, tem(Clip::Atacar2) ? Clip::Atacar2 : Clip::Atacar));  // [#60]
         fade = 0.08f;
         reiniciar = true;
     } else if (novoGolpe && tem(Clip::Atacar)) {
         s.chute = 0;
         alvo = Clip::Atacar;
+        s.ritmoGolpe = encaixa(kRitmoAcao, clipLength(*r, s, Clip::Atacar));  // [#60]
         fade = 0.08f;
         reiniciar = true;
     } else if (novoDano && tem(Clip::Dano) && s.clip != Clip::Atacar && s.clip != Clip::ArmaGolpe) {
@@ -676,7 +694,7 @@ void CharacterRenderer::update(const Entity& e, float dt) {
         case Clip::Correr:
             return clampf(v / std::max(0.1f, e.velocidade * e.multCorrida), 0.6f, 1.4f);
         case Clip::Atacar:
-        case Clip::Atacar2:
+        case Clip::Atacar2: return s.ritmoGolpe;  // [#60]
         case Clip::Dano: return kRitmoAcao;
         case Clip::ArmaGolpe: return s.ritmoArma;  // [armas]
         default: return 1.0f;

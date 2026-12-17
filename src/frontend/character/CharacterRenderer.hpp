@@ -148,6 +148,8 @@ private:
         // [golpes] chute procedural em andamento (0 = nenhum; 1 chute, 2 giratório, 3 voadora)
         uint8_t chute = 0;
         float chuteT = 0.0f;
+        float ritmoChute = 1.0f;   // [#60] velocidade do chute (cabe na recarga do golpe)
+        float ritmoGolpe = 1.35f;  // [#60] velocidade do clipe do soco em curso
         // [armas] arma empunhada: clipes resolvidos no .glb do personagem e o modelo
         std::string armaItem;      // item visto da última vez (troca = resolve de novo)
         int armaPostura = -1;      // clipe da postura (só o braço da arma)
