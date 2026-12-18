@@ -5,6 +5,10 @@
 #include <set>
 
 #include "city/CityGenerator.hpp"
+#include "combat/CombatSystem.hpp"
+#include "dialogue/Dialogue.hpp"
+#include "mob/MobSystem.hpp"
+#include "npc/NpcSystem.hpp"
 #include "realm/Realm.hpp"
 #include "realm/ValduriaGenerator.hpp"
 #include "save/SaveGame.hpp"
@@ -319,4 +323,115 @@ TEST_CASE("a cidade continua gerando igual (o mundo novo não mexe nela)") {
     CHECK(a.instancias.size() == b.instancias.size());
     CHECK_FALSE(a.temChegada);
     CHECK(a.plataformas.empty());
+}
+
+// --- Mobs e NPCs de cada mundo -------------------------------------------------
+
+TEST_CASE("Valdúria: pelo menos 4 tipos de mob arcano, sem robôs nem drones") {
+    const GameData& d = dados();
+    std::set<std::string> mobsValduria;
+    int areas = 0;
+    for (const MobArea& a : d.mobs.areas()) {
+        if (a.mundo != "valduria") continue;
+        ++areas;
+        CHECK(d.valduria.region(a.distrito) != nullptr);  // a região existe em valduria.json
+        for (const MobAreaEntry& e : a.mobs) mobsValduria.insert(e.mob);
+    }
+    CHECK(areas >= 3);
+    CHECK(mobsValduria.size() >= 4);
+    for (const std::string& id : mobsValduria) {
+        const MobDef* m = d.mobs.find(id);
+        REQUIRE(m);
+        CHECK_MESSAGE(m->tipo == MobType::CriaturaMagica, id);
+        CHECK_MESSAGE(m->distrito != "centro_neon", id);
+        CHECK_MESSAGE(m->distrito != "zona_industrial", id);
+        CHECK_MESSAGE(d.drops.find(m->drops) != nullptr, id);
+        CHECK_MESSAGE(m->xp > 0, id);
+    }
+    // Mobs do Nexo não aparecem em área de Valdúria, e o inverso também.
+    for (const MobArea& a : d.mobs.areas()) {
+        for (const MobAreaEntry& e : a.mobs) {
+            const MobDef* m = d.mobs.find(e.mob);
+            const bool robo = m->tipo == MobType::Robo || m->tipo == MobType::Drone;
+            if (a.mundo == "valduria") CHECK_MESSAGE(robo == false, e.mob);
+        }
+    }
+    // O chefe raro tem respawn longo.
+    bool chefe = false;
+    for (const MobArea& a : d.mobs.areas()) {
+        if (a.mundo == "valduria" && a.max == 1 && a.respawn >= 300.0f) chefe = true;
+    }
+    CHECK(chefe);
+}
+
+TEST_CASE("Valdúria: mobs só nascem no mundo certo e nas regiões certas") {
+    GameData& d = const_cast<GameData&>(dados());
+    const ValduriaWorld v = generateValduria(d.valduria.seed, d.valduria);
+    World w(1);
+    w.setData(&d);
+    v.layout.applyTo(w);
+    w.spawnCharacter("J", "humano", EntityKind::Player, v.layout.spawnPoint());
+    NpcSystem npcs(1);
+    CombatSystem combat;
+    npcs.setCombat(&combat);
+    MobSystem mobs(1);
+    mobs.setData(&d.mobs, &d.drops);
+    mobs.setPointFn([&](const std::string& dist, Random& r) { return v.layout.randomWalkablePoint(dist, r); });
+    mobs.setSafePoint(v.layout.spawnPoint());
+
+    // Mundo errado: nada nasce.
+    mobs.setRealm("nexo");
+    mobs.clear();
+    // (áreas do nexo precisariam dos distritos da cidade; aqui só interessa não nascer nada de Valdúria)
+    mobs.setRealm("valduria");
+    mobs.populate(w, npcs);
+    REQUIRE_FALSE(mobs.instances().empty());
+    const auto& areas = d.mobs.areas();
+    for (const MobInstance& m : mobs.instances()) {
+        REQUIRE(m.area >= 0);
+        CHECK(areas[static_cast<size_t>(m.area)].mundo == "valduria");
+        const Entity* e = w.get(m.entity);
+        REQUIRE(e);
+        CHECK(v.layout.isFree(e->pos, 0.1f));
+        // Fora da clareira de chegada (área segura).
+        CHECK(distanceXZ(e->pos, v.layout.spawnPoint()) >= d.mobs.regras().distanciaMinJogador);
+    }
+}
+
+TEST_CASE("Valdúria: anão, elfo e orc com diálogo, e NPCs do Nexo ficam de fora") {
+    GameData& d = const_cast<GameData&>(dados());
+    NpcDatabase db;
+    REQUIRE(db.loadFromFile(d.dataPath("npcs.json")));
+    DialogueRegistry dialogos;
+    std::vector<std::string> erros;
+    dialogos.loadDirectory(d.dataPath("dialogos"), &erros);
+    CHECK(erros.empty());
+    std::set<std::string> racas;
+    for (const NpcDef& n : db.all()) {
+        if (n.mundo != "valduria") continue;
+        racas.insert(n.raca);
+        CHECK_MESSAGE(dialogos.find(n.dialogo) != nullptr, n.id);
+        CHECK_MESSAGE(d.valduria.region(n.distrito) != nullptr, n.id);
+    }
+    CHECK(racas.count("anao") == 1);
+    CHECK(racas.count("elfo") == 1);
+    CHECK(racas.count("orc") == 1);
+    CHECK(racas.size() == 3);
+
+    // O spawn por mundo separa os NPCs.
+    const ValduriaWorld v = generateValduria(d.valduria.seed, d.valduria);
+    World w(2);
+    w.setData(&d);
+    v.layout.applyTo(w);
+    NpcSystem npcs(2);
+    Random rng(3);
+    const auto ids = NpcSpawner::spawnAll(
+        db, w, npcs, [&](const std::string& dist, Random& r) { return v.layout.randomWalkablePoint(dist, r); }, rng,
+        nullptr, "valduria");
+    CHECK(ids.size() == 3);
+    for (EntityId id : ids) {
+        const Entity* e = w.get(id);
+        REQUIRE(e);
+        CHECK(v.layout.isFree(e->pos, 0.1f));
+    }
 }

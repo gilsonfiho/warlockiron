@@ -1,0 +1,67 @@
+{
+  "id": "grushna_garra_rubra",
+  "inicio": "abertura",
+  "entradas": [
+    { "no": "hostil", "condicoes": [{ "atitude": "hostil" }] },
+    { "no": "cla", "condicoes": [{ "raca_jogador": "orc" }] },
+    { "no": "amigo", "condicoes": [{ "atitude": "amigavel" }] }
+  ],
+  "nos": {
+    "abertura": {
+      "texto": "Você pisa em chão de Garra-Rubra. Eu sou Grushna, quem conta as luas. Palavra dada vale aqui mais que ouro. Diga o que veio fazer, e que seja verdade.",
+      "opcoes": [
+        { "texto": "Vim conhecer Valdúria.", "proximo": "conhecer" },
+        { "texto": "O que os orcs fazem nas estepes?", "proximo": "estepe" },
+        { "texto": "O que sabe do outro lado?", "proximo": "outro" },
+        { "texto": "Só passando.", "proximo": "fim" }
+      ]
+    },
+    "cla": {
+      "texto": "Sangue verde, passo largo. Os orcs que desceram ao Nexo viraram mercenários e mecânicos, ouvi dizer. É vergonha ou é sobrevivência? Responda com palavra dada.",
+      "opcoes": [
+        { "texto": "É sobrevivência. Ainda guardam a palavra.", "acoes": [{ "ajustar_relacao": 5 }], "proximo": "outro" },
+        { "texto": "Conte da estepe.", "proximo": "estepe" }
+      ]
+    },
+    "amigo": {
+      "texto": "Sente no fogo, {jogador}. A estepe te reconhece e eu também. O que traz?",
+      "opcoes": [
+        { "texto": "Fale do filhote vermelho.", "proximo": "filhote" },
+        { "texto": "Fale das luas.", "proximo": "luas" },
+        { "texto": "Até logo.", "proximo": "fim" }
+      ]
+    },
+    "conhecer": {
+      "texto": "Então faça como os antigos: ande de dia, durma de dia e deixe as noites para as luas. Aqui o céu não mente. Do outro lado dizem que o céu mudou?",
+      "opcoes": [
+        { "texto": "Só uma lua sobrou.", "proximo": "luas" },
+        { "texto": "Entendi.", "proximo": "fim" }
+      ]
+    },
+    "luas": {
+      "texto": "Seis a menos. Faz quarenta e dois anos que conto sete no céu e sinto seis faltando em outro lugar. Meu avô dizia que a conta nunca fecha enquanto os mundos estiverem costurados. Eu digo que a conta fecha quando alguém pagar a dívida.",
+      "opcoes": [{ "texto": "Que dívida?", "proximo": "divida" }, { "texto": "Entendi.", "proximo": "fim" }]
+    },
+    "divida": {
+      "texto": "Os anciãos não falam. Dizem que alguém abriu um caminho sem pedir licença e que o preço ainda não foi cobrado. Se você descobrir quem, traga a palavra dele até aqui. O clã quer olhar nos olhos de quem fez a conta.",
+      "acoes": [{ "definir_flag": "grushna_divida" }],
+      "opcoes": [{ "texto": "Vou lembrar.", "proximo": "fim" }]
+    },
+    "estepe": {
+      "texto": "Caçamos, contamos, cumprimos. Os clãs não plantam, mas conhecem cada vento da estepe. Os goblins nos roubam, os lobos de névoa nos seguem, e o filhote vermelho vigia o covil como se fosse dele. Talvez seja.",
+      "opcoes": [{ "texto": "Fale do filhote.", "proximo": "filhote" }, { "texto": "Entendi.", "proximo": "fim" }]
+    },
+    "filhote": {
+      "texto": "Brasa-da-Estepe. Nasceu de um ovo que ficou para trás na Noite dos Portais. Não é maldade, é fome e medo de gente. Se você precisar enfrentar, procure um grupo e leve poções. Ele cospe fogo a três passos, e o fogo é pior que o dente.",
+      "opcoes": [{ "texto": "Obrigado pelo aviso.", "proximo": "fim" }]
+    },
+    "outro": {
+      "texto": "Os que desceram ao Nexo mandam notícia pelos viajantes. Dizem que lá tudo é de vidro e que a chuva queima. Mas também dizem que há orcs que ainda contam as luas, mesmo sem saber qual é qual. Isso me basta.",
+      "opcoes": [{ "texto": "Direi a eles que você lembra.", "acoes": [{ "ajustar_relacao": 3 }], "proximo": "fim" }, { "texto": "Entendi.", "proximo": "fim" }]
+    },
+    "hostil": {
+      "texto": "Você não deu a palavra e já quer a estepe. Corra. O clã não persegue quem já perdeu.",
+      "opcoes": [{ "texto": "Calma, já vou.", "proximo": "fim" }]
+    }
+  }
+}

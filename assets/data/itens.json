@@ -242,6 +242,26 @@
       "id": "essencia_espectral", "nome": "Essência Espectral", "tipo": "material", "raridade": "raro",
       "descricao": "Névoa luminosa presa num frasco. Resto de um espectro de neon.",
       "peso": 0.1, "valor": 150, "pilha": 10, "cor": [140, 255, 240]
+    },
+    {
+      "id": "presa_espectral", "nome": "Presa Espectral", "tipo": "material", "raridade": "incomum",
+      "descricao": "Presa de lobo que brilha em azul pálido. Os caçadores de Valdúria dizem que ela guarda o último uivo.",
+      "peso": 0.1, "valor": 60, "pilha": 20, "cor": [150, 200, 255]
+    },
+    {
+      "id": "tralha_goblin", "nome": "Tralha de Goblin", "tipo": "material", "raridade": "comum",
+      "descricao": "Fivelas, botões e moedas tortas. Goblins guardam qualquer coisa que brilhe, e o Nexo brilha demais para eles.",
+      "peso": 0.3, "valor": 12, "pilha": 30, "cor": [140, 200, 90]
+    },
+    {
+      "id": "osso_runico", "nome": "Osso Rúnico", "tipo": "material", "raridade": "incomum",
+      "descricao": "Osso gravado com runas que ainda pulsam. Os esqueletos de Ael'Thirien se levantam enquanto elas durarem.",
+      "peso": 0.4, "valor": 70, "pilha": 20, "cor": [200, 235, 255]
+    },
+    {
+      "id": "escama_draconica", "nome": "Escama Dracônica", "tipo": "material", "raridade": "epico",
+      "descricao": "Escama de filhote, quente ao toque. Os grandes dragões sumiram na Noite dos Portais, mas este deixou rastro.",
+      "peso": 0.5, "valor": 900, "pilha": 5, "cor": [255, 110, 60]
     }
   ]
 }

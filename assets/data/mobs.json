@@ -1,5 +1,5 @@
 {
-  "// nota": "Mobs do mundo aberto. raca: raça base (altura, colisão, resistências e animações). modelo (opcional): .glb relativo a assets/; anim (opcional): nomes das animações desse modelo (sem anim, usa os nomes UAL). escala e tinta (RGB) mudam só o visual e o tamanho. vida e dano valem no nível 1; regras.escala_*_nivel sobem os dois por nível. dano multiplica o dano da arma (id em combate.json). comportamento: parado | vagando | patrulha (pontos relativos ao nascimento). agressivo=false só revida. percepcao: raio de agressão em metros (0 = o de combate.json). xp: experiência ao derrotar. drops: id da tabela em drops.json. areas: spawn por distrito com limite (max, contando corpos), tempo de respawn (s) e distância mínima do jogador (m).",
+  "// nota": "Mobs do mundo aberto. raca: raça base (altura, colisão, resistências e animações). modelo (opcional): .glb relativo a assets/; anim (opcional): nomes das animações desse modelo (sem anim, usa os nomes UAL). escala e tinta (RGB) mudam só o visual e o tamanho. vida e dano valem no nível 1; regras.escala_*_nivel sobem os dois por nível. dano multiplica o dano da arma (id em combate.json). comportamento: parado | vagando | patrulha (pontos relativos ao nascimento). agressivo=false só revida. percepcao: raio de agressão em metros (0 = o de combate.json). xp: experiência ao derrotar. drops: id da tabela em drops.json. areas: spawn por distrito (campo mundo, padrão nexo: só as áreas do mundo atual ficam ativas) com limite (max, contando corpos), tempo de respawn (s) e distância mínima do jogador (m).",
   "regras": {
     "escala_vida_nivel": 0.15,
     "escala_dano_nivel": 0.08,
@@ -85,6 +85,36 @@
       "raca": "humano", "modelo": "models/characters/arcane_warden.glb", "escala": 1.3, "tinta": [110, 230, 140],
       "vida": 160, "energia": 100, "dano": 1.2, "arma": "martelo_forja", "velocidade": 3.4,
       "comportamento": "parado", "percepcao": 8, "xp": 95, "drops": "guardiao"
+    },
+    {
+      "id": "lobo_espectral", "nome": "Lobo Espectral", "tipo": "criatura_magica", "distrito": "floresta_ancestral", "nivel": 3,
+      "descricao": "Lobo de névoa e luar. Caça em silêncio pelas trilhas da floresta ancestral e some quando a lua baixa.",
+      "raca": "orc", "modelo": "models/characters/fox.glb",
+      "anim": { "parado": "Survey", "andar": "Walk", "correr": "Run", "atacar": "Run", "dano": "Survey", "morrer": "Survey" },
+      "escala": 0.5, "tinta": [150, 200, 255], "vida": 55, "energia": 70, "dano": 1.0, "arma": "mordida_espectral", "velocidade": 5.0,
+      "comportamento": "vagando", "raio_vagar": 10, "ritmo": 0.5, "percepcao": 12, "xp": 30, "drops": "lobo_espectral"
+    },
+    {
+      "id": "goblin_saqueador", "nome": "Goblin Saqueador", "tipo": "criatura_magica", "distrito": "estepe_orc", "nivel": 2,
+      "descricao": "Pequeno, verde e muito rápido. Rouba o que os clãs deixam fora das tendas e foge antes que alguém conte as luas.",
+      "raca": "orc", "escala": 0.6, "tinta": [130, 200, 90], "vida": 38, "energia": 60, "dano": 0.9, "arma": "adaga_goblin", "velocidade": 5.2,
+      "comportamento": "patrulha", "patrulha": [[0, 0, 0], [5, 0, 2], [3, 0, 7], [-3, 0, 4]], "ritmo": 0.55, "percepcao": 10, "xp": 22, "drops": "goblin"
+    },
+    {
+      "id": "esqueleto_runico", "nome": "Esqueleto Rúnico", "tipo": "criatura_magica", "distrito": "ruinas_elficas", "nivel": 5,
+      "descricao": "Guardião de Ael'Thirien que as runas mantêm de pé. Defende as ruínas de quem não conhece a palavra de passagem.",
+      "raca": "humano", "modelo": "models/characters/skeleton_warrior.glb",
+      "anim": { "parado": "Idle", "andar": "Walking_A", "correr": "Running_A", "atacar": "1H_Melee_Attack_Chop", "dano": "Hit_A", "morrer": "Death_A" },
+      "escala": 1.0, "vida": 90, "energia": 80, "dano": 1.1, "arma": "lamina_runica", "velocidade": 3.6,
+      "comportamento": "patrulha", "patrulha": [[0, 0, 0], [6, 0, 0], [6, 0, 6], [0, 0, 6]], "ritmo": 0.4, "percepcao": 9, "xp": 55, "drops": "esqueleto_runico"
+    },
+    {
+      "id": "filhote_dragao", "nome": "Filhote de Dragão Rubro", "tipo": "criatura_magica", "distrito": "estepe_orc", "nivel": 9,
+      "descricao": "Filhote que ficou para trás na Noite dos Portais. Os clãs orcs o chamam de Brasa-da-Estepe e o evitam: ele ainda não aprendeu a poupar quem chega perto do covil.",
+      "raca": "orc", "modelo": "models/mounts/dragon.glb",
+      "anim": { "parado": "Idle", "andar": "Walk", "correr": "Run", "atacar": "Run", "dano": "Idle", "morrer": "Idle" },
+      "escala": 0.8, "vida": 380, "energia": 120, "dano": 1.2, "arma": "sopro_draconico", "velocidade": 4.2,
+      "comportamento": "vagando", "raio_vagar": 5, "ritmo": 0.35, "percepcao": 11, "xp": 260, "drops": "filhote_dragao"
     }
   ],
   "areas": [
@@ -99,6 +129,22 @@
     {
       "id": "bosque_sintetico_clareiras", "distrito": "bosque_sintetico", "max": 6, "respawn": 40,
       "mobs": [ { "id": "vagalume_runico", "peso": 3 }, { "id": "druida_corrompido", "peso": 1.5 }, { "id": "guardiao_musgo", "peso": 1 } ]
+    },
+    {
+      "id": "valduria_floresta", "mundo": "valduria", "distrito": "floresta_ancestral", "max": 8, "respawn": 35,
+      "mobs": [ { "id": "lobo_espectral", "peso": 3 }, { "id": "goblin_saqueador", "peso": 1 } ]
+    },
+    {
+      "id": "valduria_estepe", "mundo": "valduria", "distrito": "estepe_orc", "max": 5, "respawn": 40,
+      "mobs": [ { "id": "goblin_saqueador", "peso": 3 }, { "id": "lobo_espectral", "peso": 1 } ]
+    },
+    {
+      "id": "valduria_ruinas", "mundo": "valduria", "distrito": "ruinas_elficas", "max": 5, "respawn": 45,
+      "mobs": [ { "id": "esqueleto_runico", "peso": 3 }, { "id": "lobo_espectral", "peso": 1 } ]
+    },
+    {
+      "id": "valduria_covil", "mundo": "valduria", "distrito": "estepe_orc", "max": 1, "respawn": 420, "distancia_min_jogador": 40,
+      "mobs": [ { "id": "filhote_dragao", "peso": 1 } ]
     }
   ]
 }
