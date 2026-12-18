@@ -43,7 +43,8 @@ using Blender 5.3. Some characters were edited: extra weapons/shields removed, a
 | Van (Poly Pizza) | jeremy | https://poly.pizza/m/9hUUD2DWk1v | CC-BY 3.0 (https://creativecommons.org/licenses/by/3.0/) | models/vehicles/car_van.glb |
 | Pickup Truck (Poly Pizza) | Quaternius | https://poly.pizza/m/qn4grQgHm8 | CC0 1.0 | models/vehicles/car_pickup.glb |
 | Motorcycle (Poly Pizza) | Poly by Google | https://poly.pizza/m/dse64pqMKAR | CC-BY 3.0 (https://creativecommons.org/licenses/by/3.0/) | models/vehicles/moto_sport.glb |
-| Polyworld mounts (horse, riding lizard) | Softmax / Polyworld | https://github.com/softmax-universe/polyworld_art/tree/main/characters/mounts | CC0 1.0 | models/mounts/horse.glb (horse-animated.glb), models/mounts/riding_lizard.glb (lizard-animated.glb) |
+| Polyworld mounts (horse, riding lizard) | Softmax / Polyworld | https://github.com/softmax-universe/polyworld_art/tree/main/characters/mounts | CC0 1.0 | Originais em tools/blender/fontes/ (horse-animated.glb, lizard-animated.glb); models/mounts/horse.glb e riding_lizard.glb são derivados refinados (subdivisão e clipe Idle) por tools/blender/refinar_montarias.py |
+| Hipogrifo | Projeto WarlockIron (base: Polyworld horse, CC0) | tools/blender/refinar_montarias.py | Cabeça, penas, garras e asas modeladas por script no Blender sobre o corpo do cavalo CC0 | models/mounts/hippogriff.glb |
 | Dragão Rubro | Projeto WarlockIron | tools/blender/criar_dragao.py | Modelo próprio gerado por script no Blender (sem terceiros) | models/mounts/dragon.glb |
 
 Notes: Poly Haven textures are the 1k JPG albedo ("Diffuse") and OpenGL-convention normal ("nor_gl") maps. Normal maps are OpenGL (+Y) convention.
