@@ -67,6 +67,7 @@ struct MobAreaEntry {
 struct MobArea {
     std::string id;
     std::string distrito;
+    std::string mundo = "nexo";     // [eldoria] mundo onde a área existe (mundos.json)
     std::vector<MobAreaEntry> mobs;
     int max = 4;                    // vivos ao mesmo tempo (contando corpos)
     float respawn = 30.0f;          // s entre a vaga abrir e o próximo nascer

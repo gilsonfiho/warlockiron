@@ -84,6 +84,15 @@ struct Block {
     RectXZ interior;         // área dos lotes
 };
 
+// [eldoria] Plataforma elevada (terraço): piso físico na altura dada e
+// caixa desenhada com a textura do chão.
+struct Platform {
+    RectXZ area;
+    float altura = 0.4f;
+    std::string textura = "mossy_cobblestone";
+    int distrito = 0;
+};
+
 // Resultado do CityGenerator: tudo o que existe na cidade, sem raylib.
 class CityLayout {
 public:
@@ -98,6 +107,11 @@ public:
     std::vector<CityLight> luzes;
     AABB limites;
     Vec3 origem;             // canto (x mínimo, z mínimo) da grade
+    std::vector<Platform> plataformas;  // [eldoria] terraços (pisos elevados)
+    // [eldoria] ponto de chegada fixo (portal-âncora); senão spawnPoint() procura no centro.
+    bool temChegada = false;
+    Vec3 chegada;
+    float yawChegada = 0.0f;
 
     // Distrito sob um ponto (ruas pertencem ao quarteirão mais próximo).
     const District* districtAt(const Vec3& p) const;

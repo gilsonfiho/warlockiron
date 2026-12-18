@@ -38,6 +38,9 @@ public:
     size_t mobsKnown() const { return mobs_.size(); }
     size_t itemsKnown() const { return itens_.size(); }
     void clear();
+    // [eldoria] Mundos já visitados (RealmTravel::visitedRealms): as crônicas dos mundos mostram
+    // "Visitado" ou "Nunca visitado". Ponteiro de quem manda no estado; nulo = nenhum visitado.
+    void setVisitedRealms(const std::set<std::string>* visitados) { mundosVisitados_ = visitados; }
 
     // {"mobs": [...], "itens": [...]}; ids desconhecidos são ignorados na tela.
     Json toJson() const;
@@ -54,6 +57,7 @@ public:
 private:
     std::set<std::string> mobs_;
     std::set<std::string> itens_;
+    const std::set<std::string>* mundosVisitados_ = nullptr;
 };
 
 // Nome da família do mob para a tela ("Criatura mágica", "Robô"...).

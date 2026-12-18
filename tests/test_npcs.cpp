@@ -236,7 +236,12 @@ TEST_CASE("Spawn de todos os NPCs do jogo") {
     const auto ids = NpcSpawner::spawnAll(db, w, npcs,
         [](const std::string&, Random& r) { return Vec3{r.range(-5, 5), 0, r.range(-5, 5)}; },
         rng);
-    CHECK(ids.size() == db.size());
+    // [eldoria] cada mundo cria só os seus NPCs; juntos, todos.
+    const auto idsEldoria = NpcSpawner::spawnAll(db, w, npcs,
+        [](const std::string&, Random& r) { return Vec3{r.range(-5, 5), 0, r.range(-5, 5)}; },
+        rng, nullptr, "eldoria");
+    CHECK(ids.size() + idsEldoria.size() == db.size());
+    CHECK(idsEldoria.size() >= 3);
     step(w, npcs, 5.0f);  // sem jogador: IA roda sem travar
     for (EntityId id : ids) CHECK(w.get(id)->pos.y == doctest::Approx(0.0f));
 }

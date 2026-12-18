@@ -36,7 +36,7 @@ O jogo roda 100% offline e já pode ser jogado do começo ao fim do conteúdo at
 
 **Vértice** era um planeta-cidade do ano 2219 do Calendário Corporativo, governado por megacorporações. IAs administravam o trânsito, a economia e a guerra. A ciência explicava tudo, e magia era coisa de jogo antigo.
 
-**Valdúria** vivia o ciclo 3412 da Era das Sete Luas: florestas ancestrais, fortalezas anãs nas montanhas, estepes de clãs orcs e dragões guardando as fronteiras do mundo. A magia corria nos rios.
+**Eldoria** vivia o ciclo 3412 da Era das Sete Luas: florestas ancestrais, fortalezas anãs nas montanhas, estepes de clãs orcs e dragões guardando as fronteiras do mundo. A magia corria nos rios.
 
 ### A Convergência
 
@@ -48,15 +48,15 @@ Cada lado conta a noite à sua maneira. Os registros corporativos falam do **Pro
 
 ### O Nexo
 
-A cidade que nasceu da fusão é o **Nexo**: uma metrópole vertical onde o sol não aparece desde a Convergência. Lá em cima só se vê uma aurora roxa e dourada que nunca se apaga. Vértice perdeu o céu limpo e a certeza de que o universo obedece só à física, mas ganhou a mana: cristais arcanos viraram baterias e as máquinas começaram a sonhar. Valdúria perdeu suas luas e florestas inteiras para o concreto, mas ganhou aço, eletricidade e uma cidade que nunca dorme.
+A cidade que nasceu da fusão é o **Nexo**: uma metrópole vertical onde o sol não aparece desde a Convergência. Lá em cima só se vê uma aurora roxa e dourada que nunca se apaga. Vértice perdeu o céu limpo e a certeza de que o universo obedece só à física, mas ganhou a mana: cristais arcanos viraram baterias e as máquinas começaram a sonhar. Eldoria perdeu suas luas e florestas inteiras para o concreto, mas ganhou aço, eletricidade e uma cidade que nunca dorme.
 
 ### Linha do tempo
 
 | Ano | Evento |
 |-----|--------|
-| -300 | Fim da Era dos Dragões em Valdúria; começam as Guerras Corporativas em Vértice |
+| -300 | Fim da Era dos Dragões em Eldoria; começam as Guerras Corporativas em Vértice |
 | -40 | A primeira IA livre recusa uma ordem e é apagada |
-| -12 | Projeto Limiar em Vértice; as sete luas começam a se alinhar em Valdúria |
+| -12 | Projeto Limiar em Vértice; as sete luas começam a se alinhar em Eldoria |
 | **0** | **A Noite dos Portais**: os mundos se fundem onde hoje fica o Nexo |
 | 1 | Os Anos de Cinza: fome, apagões e guerra de rua |
 | 7 | O Pacto do Nexo funda a metrópole; as corporações viram o Conselho Neon |
@@ -75,9 +75,9 @@ Sete raças jogáveis, cada uma com atributos, resistências e quatro habilidade
 | Raça | Origem | No Nexo |
 |------|--------|---------|
 | Humano | os dois mundos | Adaptáveis, dominam o comércio e as corporações |
-| Elfo | Valdúria | Salvaram a floresta enxertando fibra óptica nas árvores e carregam a suspeita da Convergência |
-| Anão | Valdúria | Juntaram runas e engenharia e mantêm os reatores que iluminam a cidade |
-| Orc | Valdúria | Sem estepe, viraram mercenários e mecânicos de rua |
+| Elfo | Eldoria | Salvaram a floresta enxertando fibra óptica nas árvores e carregam a suspeita da Convergência |
+| Anão | Eldoria | Juntaram runas e engenharia e mantêm os reatores que iluminam a cidade |
+| Orc | Eldoria | Sem estepe, viraram mercenários e mecânicos de rua |
 | Androide | Vértice | A mana lhes deu consciência; lutam por cidadania plena |
 | Robô | Vértice | Despertaram na Zona Industrial; falam pouco, mas votam na União Sintética |
 | IA Holográfica | os dois mundos | Luz sólida feita de cristal e magia élfica: só existem graças aos dois mundos |
@@ -92,10 +92,10 @@ Sete raças jogáveis, cada uma com atributos, resistências e quatro habilidade
 
 - **Conselho Neon**: herdeiro das megacorporações de Vértice; governa o Nexo desde o Pacto e esconde os arquivos do Projeto Limiar.
 - **União Sintética**: androides e robôs que despertaram com a mana e exigem direitos.
-- **Círculo Élfico**: guardiões da última floresta de Valdúria e dos anais do Rito das Sete Luas.
+- **Círculo Élfico**: guardiões da última floresta de Eldoria e dos anais do Rito das Sete Luas.
 - **Clã da Forja**: anões que trocaram as montanhas pelos reatores de cristal.
 - **Horda Ferrugem**: mercenários orcs e mecânicos de todas as raças, sem bandeira.
-- **A Rede**: IAs de Vértice que só ganharam corpo com magia de Valdúria.
+- **A Rede**: IAs de Vértice que só ganharam corpo com magia de Eldoria.
 - **Cidadãos**: a gente comum do Nexo, filhos e netos da Convergência.
 - **Criaturas**: seres mágicos e máquinas sem dono que vieram pelos portais.
 
@@ -108,7 +108,7 @@ As relações entre facções decidem quem conversa com você e quem parte para 
 | Centro Neon | Zona Industrial | Bosque Sintético |
 |---|---|---|
 | ![Centro Neon](docs/images/cidade_neon.jpg) | ![Zona Industrial](docs/images/zona_industrial.jpg) | ![Bosque Sintético](docs/images/bosque_sintetico.jpg) |
-| O coração de Vértice que sobrou inteiro. Os portais mais antigos ficam aqui, e o Projeto Limiar funcionava debaixo dele. | Fábricas de Vértice reconstruídas pelas forjas anãs. Onde os robôs despertaram e a Horda Ferrugem nasceu. | O último pedaço da floresta de Valdúria, caído sobre a cidade. O distrito com mais portais e cristais. |
+| O coração de Vértice que sobrou inteiro. Os portais mais antigos ficam aqui, e o Projeto Limiar funcionava debaixo dele. | Fábricas de Vértice reconstruídas pelas forjas anãs. Onde os robôs despertaram e a Horda Ferrugem nasceu. | O último pedaço da floresta de Eldoria, caído sobre a cidade. O distrito com mais portais e cristais. |
 
 ## O que dá para fazer
 
@@ -152,6 +152,20 @@ Cavalo Baio Biônico, Raptor de Sela, Corcel Cibernético, Hipogrifo Dourado e D
 |---|---|
 | ![Hipogrifo pairando sobre um cruzamento do Centro Neon](docs/images/montaria_hipogrifo.jpg) | ![Androide montado no corcel neon](docs/images/montaria_corcel.jpg) |
 
+### Eldoria, o mundo arcano
+
+Os portais de vórtice do Nexo agora levam a algum lugar. Chegue perto do anel de um portal e aperte **E** (a dica "Atravessar portal" aparece no HUD): o vórtice te engole, uma tela de carregamento conta uma frase do mundo e você chega a **Eldoria**, um mapa próprio de céu noturno com as sete luas, estrelas e cenário medieval: a Clareira do Portal onde você chega, a Floresta Ancestral, a Fortaleza de Pedrafunda (vila anã em terraços), a Estepe do Clã Garra Rubra e as Ruínas Élficas. Lá vivem lobos espectrais, goblins saqueadores, esqueletos rúnicos e filhotes de dragão, e três NPCs (a elfa Ilmaré, o anão Durgan e a orc Grushna) com diálogos próprios. O portal da clareira leva de volta ao mesmo ponto do Nexo.
+
+Você leva nível, inventário, habilidades e a montaria; veículos ficam para trás (você desce e segue a pé). Morrer em Eldoria renasce no portal da clareira. O jogo salva em qual mundo você está, e saves antigos abrem no Nexo. A aba Crônicas do glossário marca Eldoria como visitada.
+
+| Chegada | Sete luas |
+|---|---|
+| ![Portal da Clareira, em Eldoria](docs/images/eldoria_portal.jpg) | ![As sete luas de Eldoria](docs/images/eldoria_sete_luas.jpg) |
+
+| Fortaleza de Pedrafunda | Tela de travessia |
+|---|---|
+| ![Durgan Pedrafunda conversando em Eldoria](docs/images/eldoria_durgan.jpg) | ![Tela de carregamento ao atravessar o portal](docs/images/eldoria_travessia.jpg) |
+
 ### Glossário e Crônicas
 
 Tudo o que você encontra (raças, facções, mobs, itens) fica registrado no glossário. A aba **Crônicas** conta a história da Convergência e a linha do tempo do Nexo.
@@ -175,7 +189,7 @@ NPCs com rotinas (parados, vagando ou patrulhando), diálogos ramificados com es
 | Habilidades | 1, 2, 3, 4 | |
 | Girar a câmera / zoom | mouse / roda do mouse | analógico direito |
 | Soltar o cursor | segurar Alt | |
-| Falar com NPC | E | |
+| Falar com NPC / atravessar portal | E | |
 | Escolher opção do diálogo | 1-9, setas + Enter ou mouse | |
 | Inventário | I | |
 | Glossário (dentro do inventário) | G | |
@@ -260,7 +274,7 @@ Documentação: [GDD](docs/GDD.md), [Arquitetura](docs/ARQUITETURA.md), [Gitflow
 
 Próximos passos, todos ligados ao mistério dos portais:
 
-- [#46](https://github.com/gilsonfiho/warlockiron/issues/46) Portais como mecânica do mundo: descoberta e viagem
+- [#46](https://github.com/gilsonfiho/warlockiron/issues/46) Portais como mecânica do mundo: mais destinos e descoberta (a travessia Nexo e Eldoria já existe, #78)
 - [#47](https://github.com/gilsonfiho/warlockiron/issues/47) Fendas: eventos de abertura de portais e mobs que atravessam
 - [#48](https://github.com/gilsonfiho/warlockiron/issues/48) Distritos e ambientação da fusão dos mundos
 - [#49](https://github.com/gilsonfiho/warlockiron/issues/49) Facções e NPCs ligados aos portais

@@ -64,6 +64,7 @@ void Game::initInterface() {
     blur_.load();
 
     // O menu já mostra a cidade (mesmo seed de um jogo novo).
+    resetRealms();  // [eldoria]
     buildWorld(data_.cidade.mundo.seed);
     menuOrbit_ = 0.6f;
     updateMenuCamera(0.0f);
@@ -81,6 +82,8 @@ void Game::initInterface() {
     } else if (debugScreen_ == "jogo" || debugScreen_ == "pausa" || debugScreen_ == "inventario" ||
                debugScreen_ == "glossario") {
         startNewGame(kNomePadrao, debugRace_.empty() ? "humano" : debugRace_);
+    } else if (debugScreen_ == "continuar") {  // abre o save existente (testa o Continuar)
+        continueGame();
     } else if (debugScreen_ == "opcoes") {
         flow_.handle(FlowEvent::AbrirOpcoes);
         options_.enter(settings_);
@@ -126,9 +129,9 @@ std::string Game::saveSummary(bool* existe) const {
     normalizeSave(*s, data_);
     const RaceDef* r = data_.racas.find(s->racaId);
     std::string info = s->nomeJogador + "  ·  " + (r ? r->nome : s->racaId);
-    if (const District* d = data_.cidade.findDistrict(s->distritoAtual)) {
-        info += "  ·  " + d->nome;
-    }
+    const District* d = data_.cidade.findDistrict(s->distritoAtual);
+    if (!d) d = data_.eldoria.cidade.findDistrict(s->distritoAtual);  // [eldoria] save feito no outro mundo
+    if (d) info += "  ·  " + d->nome;
     if (!s->dataHora.empty()) info += "  ·  " + dataCurta(s->dataHora);
     return info;
 }
@@ -147,6 +150,7 @@ void Game::enterCreation() {
 void Game::startNewGame(const std::string& nome, const std::string& raca) {
     characters_.setShader(env_.litShader());
     montariasFx_.setShader(env_.litShader());  // [montarias]
+    resetRealms();  // [eldoria] jogo novo sempre começa no Nexo
     buildWorld(data_.cidade.mundo.seed);
     const Vec3 spawn = city_.spawnPoint();
     // Começa olhando para a rua mais próxima (não para a parede).
@@ -188,6 +192,8 @@ bool Game::continueGame() {
     }
     characters_.setShader(env_.litShader());
     montariasFx_.setShader(env_.litShader());  // [montarias]
+    resetRealms();
+    realm_.fromJson(s->extra.value("mundos", Json()), data_.mundos);  // [eldoria] saves antigos abrem no Nexo
     buildWorld(s->seedMundo);  // mesmo seed = mesma cidade
     // applySave já cria o jogador com nome, raça e facção do save. Antes o jogador era
     // recriado de novo com referências ao antigo (já removido): raça vazia = humano sem roupa.
@@ -219,6 +225,8 @@ bool Game::saveGame(std::string* mensagem) {
     SaveData s = captureSave(world_, &data_.faccoes);
     updateDistrict();
     s.distritoAtual = distritoAtual_;
+    s.seedMundo = city_.seed;  // [eldoria] a semente é sempre a da cidade; o mundo vai em extra["mundos"]
+    s.extra["mundos"] = realm_.toJson();
     s.extra["flags"] = Json(std::vector<std::string>(flags_.begin(), flags_.end()));
     s.inventario = inventario_.toJson();  // [inventario]
     s.extra["glossario"] = glossario_.toJson();  // [glossario]
@@ -239,6 +247,10 @@ void Game::returnToMainMenu() {
     }
     conversa_.end(npcs_);
     inspecting_ = false;
+    if (realm_.current() != data_.mundos.initial() || realm_.traveling()) {  // [eldoria] o menu mostra a cidade
+        resetRealms();
+        buildWorld(data_.cidade.mundo.seed);
+    }
     flow_.handle(FlowEvent::MenuPrincipal);
     enterMainMenu();
 }
@@ -439,28 +451,35 @@ void Game::updateMenuCamera(float dt) {
 void Game::updateDistrict() {
     const Entity* p = world_.player();
     if (!p) return;
-    if (const District* d = city_.districtAt(p->pos)) distritoAtual_ = d->id;
+    if (const District* d = layout().districtAt(p->pos)) distritoAtual_ = d->id;
 }
 
 void Game::rebuildMinimap() {
     ui::Minimap& m = hud_.minimap();
     m.clear();
-    for (const Street& r : city_.ruas) {
+    for (const Street& r : layout().ruas) {
         m.addShape({r.area.x0, r.area.z0, r.area.x1, r.area.z1, Color{28, 30, 48, 235}});
     }
-    for (const RectXZ& r : city_.cruzamentos) m.addShape({r.x0, r.z0, r.x1, r.z1, Color{34, 36, 58, 235}});
-    for (const Block& b : city_.quarteiroes) {
-        const District* d = b.distrito >= 0 && b.distrito < static_cast<int>(city_.distritos.size())
-                                ? &city_.distritos[static_cast<size_t>(b.distrito)]
+    for (const RectXZ& r : layout().cruzamentos) m.addShape({r.x0, r.z0, r.x1, r.z1, Color{34, 36, 58, 235}});
+    for (const Block& b : layout().quarteiroes) {
+        const District* d = b.distrito >= 0 && b.distrito < static_cast<int>(layout().distritos.size())
+                                ? &layout().distritos[static_cast<size_t>(b.distrito)]
                                 : nullptr;
         const Color c = d ? districtColor(*d) : ui::cor::Ciano;
         m.addShape({b.calcada.x0, b.calcada.z0, b.calcada.x1, b.calcada.z1, ui::withAlpha(c, 0.22f)});
     }
-    for (const Placement& pl : city_.instancias) {
+    for (const Platform& t : layout().plataformas) {  // [eldoria] terraços da fortaleza
+        const District* d = t.distrito >= 0 && t.distrito < static_cast<int>(layout().distritos.size())
+                                ? &layout().distritos[static_cast<size_t>(t.distrito)]
+                                : nullptr;
+        const Color c = d ? districtColor(*d) : ui::cor::Ciano;
+        m.addShape({t.area.x0, t.area.z0, t.area.x1, t.area.z1, ui::withAlpha(c, 0.3f)});
+    }
+    for (const Placement& pl : layout().instancias) {
         if (pl.tipo != PlacementKind::Predio) continue;
         const AABB& a = pl.colide ? pl.colisao : pl.caixa;
-        const District* d = pl.distrito >= 0 && pl.distrito < static_cast<int>(city_.distritos.size())
-                                ? &city_.distritos[static_cast<size_t>(pl.distrito)]
+        const District* d = pl.distrito >= 0 && pl.distrito < static_cast<int>(layout().distritos.size())
+                                ? &layout().distritos[static_cast<size_t>(pl.distrito)]
                                 : nullptr;
         const Color c = d ? districtColor(*d) : ui::cor::Ciano;
         m.addShape({a.min.x, a.min.z, a.max.x, a.max.z, ui::lerpColor(Color{40, 44, 78, 255}, c, 0.35f)});
@@ -498,12 +517,14 @@ ui::Hud::Info Game::hudInfo() const {
     in.vidaMax = p->stats.vidaMax;
     in.energia = p->stats.energia;
     in.energiaMax = p->stats.energiaMax;
-    if (const District* d = city_.districtAt(p->pos)) {
+    if (const District* d = layout().districtAt(p->pos)) {
         in.distritoId = d->id;
         in.distritoNome = d->nome;
         in.corDistrito = districtColor(*d);
     }
-    if (conduzindo_.active()) {  // [pilotar] parado, lembra como sair
+    if (alvoPortal_ >= 0 && !realm_.traveling() && alvoChao_ == 0 && alvoInteracao_ == kInvalidEntity) {  // [eldoria]
+        in.prompt = emEldoria() ? data_.mundos.texts().promptVoltar : data_.mundos.texts().promptAtravessar;
+    } else if (conduzindo_.active()) {  // [pilotar] parado, lembra como sair
         const Vehicle* v = traffic_.find(conduzindo_.id);
         if (v && std::fabs(v->vel) < 1.0f) {
             in.prompt = "Sair do veículo";
@@ -594,6 +615,7 @@ void Game::drawInterface() {
         combatFx_.draw(uiFont_, camera_.camera(), world_, npcs_, data_.combate.regras);  // [combate]
     }
     if (atual == Screen::Opcoes) options_.draw(fonts_);
+    if (flow_.inGame()) drawTravelOverlay();  // [eldoria] vórtice e tela de carregamento
     if (fade_ > 0.005f) {
         DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), ui::withAlpha(ui::cor::Fundo, fade_));
     }

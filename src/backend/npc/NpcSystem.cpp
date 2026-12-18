@@ -289,10 +289,11 @@ void NpcSystem::advanceWaypoint(NpcState& s) {
 
 std::vector<EntityId> NpcSpawner::spawnAll(const NpcDatabase& db, World& world, NpcSystem& npcs,
                                            const DistrictPointFn& escolherPonto, Random& rng,
-                                           std::vector<std::string>* avisos) {
+                                           std::vector<std::string>* avisos, const std::string& mundo) {
     std::vector<EntityId> ids;
     const GameData* data = world.data();
     for (const NpcDef& def : db.all()) {
+        if (def.mundo != mundo) continue;  // [eldoria] NPC de outro mundo
         if (data && !data->racas.find(def.raca)) {
             if (avisos) avisos->push_back("NPC '" + def.id + "': raça desconhecida '" + def.raca + "'");
             continue;

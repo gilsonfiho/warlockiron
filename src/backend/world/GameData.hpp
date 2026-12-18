@@ -13,6 +13,8 @@
 #include "mount/Mount.hpp"
 #include "progression/Progression.hpp"
 #include "race/Race.hpp"
+#include "realm/Realm.hpp"
+#include "realm/EldoriaGenerator.hpp"
 #include "traffic/Traffic.hpp"
 
 namespace warlock {
@@ -32,6 +34,9 @@ struct GameData {
     AbilityDatabase habilidades;  // [habilidades] habilidades.json
     TrafficDefs veiculos;
     LoreDatabase lore;  // [lore] lore.json: cânone dos dois mundos
+    RealmDatabase mundos;      // [eldoria] mundos.json: Nexo e Eldoria
+    EldoriaDefs eldoria;     // [eldoria] eldoria.json (gerador do mundo arcano)
+    Json arcano;               // [eldoria] arcano.json bruto (base do arcano de cada mundo)
     MountDatabase montarias;  // [montarias] montarias.json  // [veiculos] veiculos.json: tráfego ambiente
 
     // Carrega tudo de <assetsDir>/data. Erros não fatais vão para warnings.

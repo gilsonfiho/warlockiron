@@ -16,6 +16,7 @@ void MobSystem::populate(World& world, NpcSystem& npcs) {
     if (!mobs_) return;
     const auto& areas = mobs_->areas();
     for (int i = 0; i < static_cast<int>(areas.size()); ++i) {
+        if (areas[static_cast<size_t>(i)].mundo != mundo_) continue;  // [eldoria] área de outro mundo
         int falta = areas[static_cast<size_t>(i)].max - countInArea(i) - pendingInArea(i);
         while (falta-- > 0) {
             // Sem ponto bom agora: a vaga tenta de novo em alguns segundos.
@@ -58,6 +59,7 @@ const MobDef* MobSystem::pickMob(const MobArea& a) {
 bool MobSystem::trySpawnInArea(World& world, NpcSystem& npcs, int area) {
     if (!mobs_ || !escolherPonto_) return false;
     const MobArea& a = mobs_->areas()[static_cast<size_t>(area)];
+    if (a.mundo != mundo_) return false;  // [eldoria]
     const MobRules& g = mobs_->regras();
     const float distMin = a.distanciaMinJogador >= 0.0f ? a.distanciaMinJogador : g.distanciaMinJogador;
     const Entity* p = world.player();

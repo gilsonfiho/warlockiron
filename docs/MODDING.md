@@ -28,6 +28,10 @@ Os IDs `centro_neon`, `zona_industrial` e `bosque_sintetico` são usados por out
 
 Runas, glifos, cristais, portais, partículas e aura de NPC ficam em `assets/data/arcano.json` (densidades e cores por distrito). Para dar aura a um NPC, acrescente `"aura": "arcana"` no `npcs.json` (elfos e IAs holográficas já têm). `WARLOCK_ARCANO=0` desliga a camada; `WARLOCK_DEBUG_BENCH=1` mede o tempo de frame sem vsync.
 
+## Mundos e Eldoria
+
+`assets/data/mundos.json` lista os mundos (`nexo` e `eldoria`): gerador (`cidade` ou `eldoria`), seed, crônica do `lore.json`, `portais_levam_a`, textos de chegada, frases da tela de carregamento, `ambiente` (céu, névoa, estrelas, `luas`, `textura_chao`) e as `regras` da travessia (raio do portal, distância de chegada, durações, se montarias e veículos atravessam). `assets/data/eldoria.json` descreve o mapa de Eldoria: a grade `mapa` (cada letra é uma região da `legenda`), os `distritos` com densidades de árvores, estruturas, props, luzes e terraços, o `portal_ancora`, o `horizonte`, o bloco `arcano` e os `modelos` (`vd_*`, KayKit CC0). Mobs e NPCs de Eldoria levam `"mundo": "eldoria"` em `mobs.json` (nas áreas) e `npcs.json`. Música e passos de cada região ficam em `audio.json`, pelo id do distrito. Depuração: `WARLOCK_DEBUG_MUNDO=eldoria` entra direto no mundo, `WARLOCK_DEBUG_PORTAL=N` atravessa N vezes, `WARLOCK_DEBUG_SCREEN=continuar` abre o save existente.
+
 ## Combate
 
 Combate corpo a corpo contra NPCs hostis (pela relação entre as facções). A lógica fica em `src/backend/combat` (sem raylib) e os números em JSON:

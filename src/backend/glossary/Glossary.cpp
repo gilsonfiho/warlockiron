@@ -156,6 +156,11 @@ std::vector<GlossaryEntry> Glossary::entries(const GameData& data, GlossaryCateg
             e.lado = l.lado;
             e.descricao = l.texto;
             e.detalhes = l.detalhes;
+            if (const RealmDef* m = data.mundos.findByLore(l.id)) {  // [eldoria] mundo visitado ou não
+                const bool visitado = mundosVisitados_ && mundosVisitados_->count(m->id) > 0;
+                const RealmTexts& t = data.mundos.texts();
+                e.detalhes.emplace_back(t.glossarioRotulo, visitado ? t.glossarioVisitado : t.glossarioNaoVisitado);
+            }
             if (passa(e)) out.push_back(std::move(e));
         }
     } else {
