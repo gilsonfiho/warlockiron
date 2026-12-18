@@ -122,3 +122,24 @@ TEST_CASE("Save ida e volta preserva raça, nível, roupa e arma equipadas") {
         std::filesystem::remove(path);
     }
 }
+
+// Save antigo (10/12): sem nome, raça nem blocos "mundo"/"progressao". O Continuar
+// não pode voltar ao menu: os campos ausentes migram para o padrão.
+TEST_CASE("Save antigo sem nome e sem raça é migrado para os padrões") {
+    GameData data;
+    REQUIRE(data.loadAll(WARLOCK_TEST_ASSETS));
+    const Json j = Json::parse(R"({"versao":1,"posicao":[3,0,4],"yaw":0.5,"vida":50})");
+    SaveData s = saveFromJson(j);
+    CHECK(s.racaId.empty());
+    CHECK(normalizeSave(s, data));
+    CHECK(s.nomeJogador == "Viajante");
+    CHECK(s.racaId == "humano");
+    CHECK(s.seedMundo == data.cidade.mundo.seed);
+    CHECK(s.posicao.x == doctest::Approx(3.0f));
+    CHECK_FALSE(normalizeSave(s, data));  // já normalizado
+
+    SaveData ruim = saveFromJson(Json::parse(R"({"jogador":{"nome":"Zé","raca":"inexistente"}})"));
+    normalizeSave(ruim, data);
+    CHECK(ruim.nomeJogador == "Zé");
+    CHECK(ruim.racaId == "humano");
+}

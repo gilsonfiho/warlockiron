@@ -118,11 +118,12 @@ void Game::storeSettings() {
 std::string Game::saveSummary(bool* existe) const {
     *existe = saveExists(savePath_);
     if (!*existe) return {};
-    const auto s = readSave(savePath_);
+    auto s = readSave(savePath_);
     if (!s) {
         *existe = false;
         return "Save corrompido";
     }
+    normalizeSave(*s, data_);
     const RaceDef* r = data_.racas.find(s->racaId);
     std::string info = s->nomeJogador + "  ·  " + (r ? r->nome : s->racaId);
     if (const District* d = data_.cidade.findDistrict(s->distritoAtual)) {
@@ -178,8 +179,9 @@ void Game::startNewGame(const std::string& nome, const std::string& raca) {
 
 bool Game::continueGame() {
     std::string err;
-    const auto s = readSave(savePath_, &err);
-    if (!s || !data_.racas.find(s->racaId)) {
+    auto s = readSave(savePath_, &err);
+    if (s && normalizeSave(*s, data_)) TraceLog(LOG_INFO, "save: campos ausentes migrados para o padrão");
+    if (!s) {
         TraceLog(LOG_WARNING, "save: %s", err.c_str());
         enterMainMenu();
         return false;
