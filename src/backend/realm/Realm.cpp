@@ -34,7 +34,6 @@ bool RealmDatabase::loadFromJson(const Json& root, std::string* err) {
             m.seed = j.value("seed", static_cast<uint64_t>(0));
             m.lore = j.value("lore", "");
             m.destino = j.value("portais_levam_a", "");
-            m.trilha = j.value("trilha", "");
             if (j.contains("chegada")) {
                 m.chegada.titulo = j["chegada"].value("titulo", m.nome);
                 m.chegada.texto = j["chegada"].value("texto", "");

@@ -201,9 +201,6 @@ Environment::~Environment() { unload(); }
 
 void Environment::load(const AmbienceDefs& ambiente) {
     unload();
-    amb_ = ambiente;
-    fogColor_ = toColor(ambiente.nevoa);
-    fogDensity_ = ambiente.densidadeNevoa;
 
     // Duas variantes: com recorte de alfa (folhas, cabelo) e opaca (mais
     // barata: mantém o early-z da GPU).
@@ -215,6 +212,16 @@ void Environment::load(const AmbienceDefs& ambiente) {
     loaded_ = true;
 
     glowViewPos_ = GetShaderLocation(glow_, "viewPos");
+    setAmbience(ambiente);
+}
+
+// [valduria] Troca céu, névoa, luzes e chuva sem recompilar os shaders: cada
+// mundo tem o seu ambiente (mundos.json).
+void Environment::setAmbience(const AmbienceDefs& ambiente) {
+    if (!loaded_) return;
+    amb_ = ambiente;
+    fogColor_ = toColor(ambiente.nevoa);
+    fogDensity_ = ambiente.densidadeNevoa;
 
     const Vector3 amb = rgbToVec(ambiente.luzAmbiente, ambiente.intensidadeAmbiente);
     const Vector3 lua = rgbToVec(ambiente.luzLua, ambiente.intensidadeLua);
@@ -386,9 +393,63 @@ void Environment::drawSky(const Camera3D& cam) const {
     if (hy > 0) DrawRectangleGradientV(0, 0, w, hy, top, hor);
     // Brilho da cidade refletido nas nuvens baixas.
     const int faixa = h / 3;
-    DrawRectangleGradientV(0, hy - faixa, w, faixa, Color{hor.r, hor.g, hor.b, 0}, Color{70, 30, 90, 110});
-    DrawRectangleGradientV(0, hy, w, faixa / 2, Color{70, 30, 90, 110}, Color{fogColor_.r, fogColor_.g, fogColor_.b, 0});
+    const Color brilho{amb_.brilhoNuvens.r, amb_.brilhoNuvens.g, amb_.brilhoNuvens.b,
+                       static_cast<unsigned char>(amb_.brilhoNuvensAlfa)};
+    DrawRectangleGradientV(0, hy - faixa, w, faixa, Color{hor.r, hor.g, hor.b, 0}, brilho);
+    DrawRectangleGradientV(0, hy, w, faixa / 2, brilho, Color{fogColor_.r, fogColor_.g, fogColor_.b, 0});
+    if (amb_.estrelas > 0 || !amb_.luas.empty()) drawMoonsAndStars(cam);
     if (auroraOn_) drawAurora(cam, hy);
+}
+
+// [valduria] Estrelas e luas do céu: direções fixas no mundo (azimute e
+// elevação do mundos.json), projetadas na tela. Só 2D, custo desprezível.
+void Environment::drawMoonsAndStars(const Camera3D& cam) const {
+    const int h = GetScreenHeight();
+    const Vector3 fwd = Vector3Normalize(Vector3Subtract(cam.target, cam.position));
+    auto projetar = [&](float azimute, float elevacao, Vector2* out) {
+        const float az = azimute * DEG2RAD;
+        const float el = elevacao * DEG2RAD;
+        const Vector3 dir{std::sin(az) * std::cos(el), std::sin(el), std::cos(az) * std::cos(el)};
+        if (Vector3DotProduct(dir, fwd) <= 0.05f) return false;  // atrás da câmera
+        *out = GetWorldToScreen(Vector3Add(cam.position, Vector3Scale(dir, 2000.0f)), cam);
+        return true;
+    };
+    const float escala = static_cast<float>(h) / 900.0f;
+    for (int i = 0; i < amb_.estrelas; ++i) {
+        const float az = hash1(static_cast<float>(i) * 1.37f + 0.5f) * 360.0f;
+        const float el = 4.0f + hash1(static_cast<float>(i) * 2.11f + 7.0f) * 80.0f;
+        Vector2 p;
+        if (!projetar(az, el, &p)) continue;
+        const float pisca = 0.55f + 0.45f * std::sin(time_ * (0.6f + hash1(static_cast<float>(i)) * 1.6f) + static_cast<float>(i));
+        const float brilho = (0.35f + 0.65f * hash1(static_cast<float>(i) * 5.3f)) * pisca;
+        DrawCircleV(p, (0.8f + 0.9f * hash1(static_cast<float>(i) * 3.7f)) * escala,
+                    Color{230, 236, 255, static_cast<unsigned char>(Clamp(brilho * 230.0f, 0.0f, 255.0f))});
+    }
+    BeginBlendMode(BLEND_ADDITIVE);
+    for (const MoonDef& m : amb_.luas) {
+        Vector2 p;
+        if (!projetar(m.azimute, m.elevacao, &p)) continue;
+        const float r = m.tamanho * 0.5f * escala;
+        const Color c = toColor(m.cor);
+        // Halo e disco de cada lua; as manchas (mares) vêm depois, fora do blend aditivo.
+        DrawCircleGradient(static_cast<int>(p.x), static_cast<int>(p.y), r * 2.6f, Color{c.r, c.g, c.b, 60}, Color{c.r, c.g, c.b, 0});
+        DrawCircleV(p, r, Color{c.r, c.g, c.b, 235});
+    }
+    EndBlendMode();
+    // Manchas escuras fora do blend aditivo (o aditivo não escurece).
+    int n = 0;
+    for (const MoonDef& m : amb_.luas) {
+        Vector2 p;
+        ++n;
+        if (!projetar(m.azimute, m.elevacao, &p) || m.tamanho < 30.0f) continue;
+        const float r = m.tamanho * 0.5f * escala;
+        for (int k = 0; k < 4; ++k) {
+            const float a = hash1(static_cast<float>(n) * 9.1f + static_cast<float>(k) * 2.9f) * 6.2832f;
+            const float d = r * 0.55f * hash1(static_cast<float>(n) * 3.3f + static_cast<float>(k) * 5.1f);
+            const float rr = r * (0.14f + 0.16f * hash1(static_cast<float>(n) + static_cast<float>(k) * 1.7f));
+            DrawCircleV({p.x + std::cos(a) * d, p.y + std::sin(a) * d}, rr, Color{40, 50, 80, 70});
+        }
+    }
 }
 
 // [arcano] Cortinas de aurora ancoradas no azimute do mundo (acompanham a

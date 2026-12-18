@@ -1,5 +1,5 @@
 {
-  "_comentario": "Mundos do jogo (#78). id: nome interno (valduria bate com lore.json > mundos). gerador: 'cidade' (CityGenerator com distritos.json e mundo.json) ou 'valduria' (gerador próprio lido de 'arquivo'). seed: 0 = usa o seed de mundo.json. lore: id da crônica em lore.json marcada como visitada no glossário. portais_levam_a: mundo de destino ao atravessar um portal deste mundo. ambiente: mesmo formato de mundo.json > ambiente, mais 'luas' (direção em graus: azimute e elevação), 'brilho_nuvens' e 'textura_chao'. trilha: id em audio.json > musica. chegada: textos da faixa que aparece ao chegar. carregando: frases sorteadas na tela de carregamento.",
+  "_comentario": "Mundos do jogo (#78). id: nome interno (valduria bate com lore.json > mundos). gerador: 'cidade' (CityGenerator com distritos.json e mundo.json) ou 'valduria' (gerador próprio lido de 'arquivo'). seed: 0 = usa o seed de mundo.json. lore: id da crônica em lore.json marcada como visitada no glossário. portais_levam_a: mundo de destino ao atravessar um portal deste mundo. a música, o ambiente sonoro e os passos de cada região ficam em audio.json (por id de distrito). ambiente: mesmo formato de mundo.json > ambiente, mais 'luas' (direção em graus: azimute e elevação), 'brilho_nuvens' e 'textura_chao'. chegada: textos da faixa que aparece ao chegar. carregando: frases sorteadas na tela de carregamento.",
   "mundo_inicial": "nexo",
   "regras": {
     "raio_portal": 3.2,
@@ -29,7 +29,6 @@
       "seed": 0,
       "lore": "metropole",
       "portais_levam_a": "valduria",
-      "trilha": "",
       "chegada": {
         "titulo": "Nexo",
         "texto": "Chuva ácida, neon e o zumbido dos cabos. O portal se fecha às suas costas."
@@ -48,7 +47,6 @@
       "seed": 0,
       "lore": "mundo_valduria",
       "portais_levam_a": "nexo",
-      "trilha": "valduria",
       "chegada": {
         "titulo": "Valdúria",
         "texto": "Sete luas no céu. No Nexo só resta uma. Aqui, nenhuma sumiu."
@@ -73,6 +71,7 @@
         "textura_chao": "leafy_grass",
         "brilho_nuvens": "#5a7ab0",
         "brilho_nuvens_alfa": 70,
+        "estrelas": 220,
         "luas": [
           { "azimute": 20,  "elevacao": 34, "tamanho": 64, "cor": "#f4f1e0" },
           { "azimute": 58,  "elevacao": 22, "tamanho": 26, "cor": "#cfe0ff" },

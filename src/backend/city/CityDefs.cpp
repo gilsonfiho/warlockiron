@@ -204,6 +204,7 @@ AmbienceDefs parseAmbience(const Json& a, const AmbienceDefs& base) {
     m.texturaChao = a.value("textura_chao", m.texturaChao);
     m.brilhoNuvens = readColor(a, "brilho_nuvens", m.brilhoNuvens);
     m.brilhoNuvensAlfa = std::max(0, std::min(255, a.value("brilho_nuvens_alfa", m.brilhoNuvensAlfa)));
+    m.estrelas = std::max(0, std::min(600, a.value("estrelas", m.estrelas)));
     if (a.contains("luas") && a["luas"].is_array()) {
         m.luas.clear();
         for (const Json& l : a["luas"]) {

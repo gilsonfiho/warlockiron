@@ -220,12 +220,14 @@ float ArcanoRenderer::rand01() {
     return static_cast<float>((rng_ >> 8) & 0xFFFFu) / 65536.0f;
 }
 
-void ArcanoRenderer::load(const CityLayout& city, const ArcanoDefs& defs, uint64_t seed, Environment& env) {
+void ArcanoRenderer::load(const CityLayout& city, const ArcanoDefs& defs, uint64_t seed, Environment& env,
+                          const std::vector<Portal>& extras) {
     unload();
     if (!defs.ativo) return;
     city_ = &city;
     defs_ = defs;
     layout_ = generateArcano(city, defs, seed);
+    layout_.portais.insert(layout_.portais.end(), extras.begin(), extras.end());
     tex_.build(defs.glifosNoAtlas, seed ^ defs.seedExtra);
     particles_.init(defs.desempenho.maxParticulas);
     cristalMesh_ = buildCrystal();

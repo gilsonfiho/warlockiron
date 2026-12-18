@@ -28,7 +28,6 @@ struct RealmDef {
     uint64_t seed = 0;               // 0 = seed de mundo.json
     std::string lore;                // id da crônica em lore.json
     std::string destino;             // mundo ao atravessar um portal daqui
-    std::string trilha;              // id em audio.json > musica (vazio = por distrito)
     RealmArrivalText chegada;
     std::vector<std::string> carregando;  // frases da tela de carregamento
     bool temAmbiente = false;             // false = ambiente de mundo.json

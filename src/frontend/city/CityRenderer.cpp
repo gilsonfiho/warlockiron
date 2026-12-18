@@ -282,12 +282,12 @@ void CityRenderer::buildGround(const CityLayout& city, Environment& env) {
     const float h = city.config.alturaCalcada;
     std::map<std::string, MeshBuilder> camadas;
 
-    // Asfalto: um plano grande que some na névoa.
+    // Asfalto (ou o chão do mundo, ex.: relva em Valdúria): um plano grande que some na névoa.
     {
         const AABB& L = city.limites;
         const float m = 260.0f;
-        camadas["asphalt_02"].flat(L.min.x - m, L.min.z - m, L.max.x + m, L.max.z + m, 0.0f,
-                                   styleFor("asphalt_02").escalaUv);
+        const std::string& base = city.config.ambiente.texturaChao;
+        camadas[base].flat(L.min.x - m, L.min.z - m, L.max.x + m, L.max.z + m, 0.0f, styleFor(base).escalaUv);
     }
 
     for (const Block& b : city.quarteiroes) {
@@ -302,7 +302,8 @@ void CityRenderer::buildGround(const CityLayout& city, Environment& env) {
         calc.flat(I.x1, I.z0, C.x1, I.z1, h, uc);
         camadas[d.texQuarteirao].flat(I.x0, I.z0, I.x1, I.z1, h, styleFor(d.texQuarteirao).escalaUv);
 
-        // Meio-fio: faces verticais da calçada.
+        // Meio-fio: faces verticais da calçada (mundo aberto não tem).
+        if (!city.config.meioFio) continue;
         const float k = 1.0f / uc;
         const float v1 = h * k;
         calc.quad({C.x0, 0, C.z1}, {C.x0, h, C.z1}, {C.x1, h, C.z1}, {C.x1, 0, C.z1}, {C.x0 * k, 0},
@@ -313,6 +314,24 @@ void CityRenderer::buildGround(const CityLayout& city, Environment& env) {
                   {C.z0 * k, v1}, {C.z1 * k, v1}, {C.z1 * k, 0}, {1, 0, 0});
         calc.quad({C.x0, 0, C.z0}, {C.x0, h, C.z0}, {C.x0, h, C.z1}, {C.x0, 0, C.z1}, {C.z0 * k, 0},
                   {C.z0 * k, v1}, {C.z1 * k, v1}, {C.z1 * k, 0}, {-1, 0, 0});
+    }
+
+    // [valduria] Terraços: topo na altura do piso físico e paredes de pedra até o chão.
+    for (const Platform& t : city.plataformas) {
+        const RectXZ& A = t.area;
+        MeshBuilder& mb = camadas[t.textura];
+        const float u = styleFor(t.textura).escalaUv;
+        const float k = 1.0f / u;
+        const float v1 = t.altura * k;
+        mb.flat(A.x0, A.z0, A.x1, A.z1, t.altura, u);
+        mb.quad({A.x0, 0, A.z1}, {A.x0, t.altura, A.z1}, {A.x1, t.altura, A.z1}, {A.x1, 0, A.z1}, {A.x0 * k, 0},
+                {A.x0 * k, v1}, {A.x1 * k, v1}, {A.x1 * k, 0}, {0, 0, 1});
+        mb.quad({A.x0, 0, A.z0}, {A.x0, t.altura, A.z0}, {A.x1, t.altura, A.z0}, {A.x1, 0, A.z0}, {A.x0 * k, 0},
+                {A.x0 * k, v1}, {A.x1 * k, v1}, {A.x1 * k, 0}, {0, 0, -1});
+        mb.quad({A.x1, 0, A.z0}, {A.x1, t.altura, A.z0}, {A.x1, t.altura, A.z1}, {A.x1, 0, A.z1}, {A.z0 * k, 0},
+                {A.z0 * k, v1}, {A.z1 * k, v1}, {A.z1 * k, 0}, {1, 0, 0});
+        mb.quad({A.x0, 0, A.z0}, {A.x0, t.altura, A.z0}, {A.x0, t.altura, A.z1}, {A.x0, 0, A.z1}, {A.z0 * k, 0},
+                {A.z0 * k, v1}, {A.z1 * k, v1}, {A.z1 * k, 0}, {-1, 0, 0});
     }
 
     // Faixas: tracejado central, bordas do estacionamento e faixas de pedestre.

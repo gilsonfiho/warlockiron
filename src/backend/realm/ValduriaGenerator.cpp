@@ -505,6 +505,7 @@ bool ValduriaDefs::loadFromJson(const Json& root, const CityDefs& base, const Js
         c.alturaCalcada = v.alturaChao;
         c.faixaEstacionamento = 0.0f;
         c.anelHorizonte = false;
+        c.meioFio = false;
         c.regioes.clear();
         for (const District& d : v.cidade.distritos) c.regioes.push_back(d.id);
 
