@@ -134,6 +134,8 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
         if (!eldoria.loadFromFile(dataPath(m.arquivo), cidade, arcano, &err)) {
             ok = false;
             if (errors) errors->push_back(err);
+        } else if (m.temAmbiente) {
+            eldoria.cidade.mundo.ambiente = m.ambiente;  // céu, luas, nevoa e chão do mundo
         }
     }
     // Áreas de mob e NPCs precisam apontar para um mundo que existe.

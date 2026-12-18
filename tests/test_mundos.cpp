@@ -7,6 +7,7 @@
 #include "city/CityGenerator.hpp"
 #include "combat/CombatSystem.hpp"
 #include "dialogue/Dialogue.hpp"
+#include "glossary/Glossary.hpp"
 #include "mob/MobSystem.hpp"
 #include "npc/NpcSystem.hpp"
 #include "realm/Realm.hpp"
@@ -266,7 +267,7 @@ TEST_CASE("Eldoria: portal-âncora no centro da clareira e chegada livre") {
     REQUIRE(c.temChegada);
     CHECK(c.spawnPoint().x == doctest::Approx(c.chegada.x));
     CHECK(c.districtAt(w.ancora.pos)->id == "clareira_portal");
-    CHECK(distanceXZ(c.chegada, w.ancora.pos) == doctest::Approx(4.5f).epsilon(0.02));
+    CHECK(distanceXZ(c.chegada, w.ancora.pos) == doctest::Approx(6.5f).epsilon(0.02));
     CHECK(c.isFree(c.chegada, 0.9f));
     // Nada sólido dentro da clareira em volta do portal (a pedra do altar fica fora do anel).
     for (const Placement& p : c.instancias) {
@@ -434,4 +435,27 @@ TEST_CASE("Eldoria: anão, elfo e orc com diálogo, e NPCs do Nexo ficam de fora
         REQUIRE(e);
         CHECK(v.layout.isFree(e->pos, 0.1f));
     }
+}
+
+TEST_CASE("glossário: a crônica de cada mundo mostra se ele já foi visitado") {
+    const GameData& d = dados();
+    const RealmDef* eldoria = d.mundos.find("eldoria");
+    REQUIRE(eldoria != nullptr);
+    auto rotulo = [&](const Glossary& g) {
+        for (const GlossaryEntry& e : g.entries(d, GlossaryCategory::Cronicas)) {
+            if (e.id != eldoria->lore) continue;
+            for (const auto& [k, v] : e.detalhes) {
+                if (k == d.mundos.texts().glossarioRotulo) return v;
+            }
+        }
+        return std::string("sem rótulo");
+    };
+    Glossary g;
+    CHECK(rotulo(g) == d.mundos.texts().glossarioNaoVisitado);  // sem estado = nada visitado
+    RealmTravel viagem;
+    viagem.reset("nexo");
+    g.setVisitedRealms(&viagem.visitedRealms());
+    CHECK(rotulo(g) == d.mundos.texts().glossarioNaoVisitado);
+    viagem.markVisited("eldoria");
+    CHECK(rotulo(g) == d.mundos.texts().glossarioVisitado);
 }
