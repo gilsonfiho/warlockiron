@@ -46,7 +46,7 @@ public:
     ArcanoRenderer(const ArcanoRenderer&) = delete;
     ArcanoRenderer& operator=(const ArcanoRenderer&) = delete;
 
-    // [valduria] `extras`: portais fixos do mundo (o portal-âncora de Valdúria), além dos gerados.
+    // [eldoria] `extras`: portais fixos do mundo (o portal-âncora de Eldoria), além dos gerados.
     void load(const CityLayout& city, const ArcanoDefs& defs, uint64_t seed, Environment& env,
               const std::vector<Portal>& extras = {});
     void unload();

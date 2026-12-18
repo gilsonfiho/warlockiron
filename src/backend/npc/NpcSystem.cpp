@@ -293,7 +293,7 @@ std::vector<EntityId> NpcSpawner::spawnAll(const NpcDatabase& db, World& world, 
     std::vector<EntityId> ids;
     const GameData* data = world.data();
     for (const NpcDef& def : db.all()) {
-        if (def.mundo != mundo) continue;  // [valduria] NPC de outro mundo
+        if (def.mundo != mundo) continue;  // [eldoria] NPC de outro mundo
         if (data && !data->racas.find(def.raca)) {
             if (avisos) avisos->push_back("NPC '" + def.id + "': raça desconhecida '" + def.raca + "'");
             continue;

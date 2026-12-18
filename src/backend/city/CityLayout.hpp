@@ -84,7 +84,7 @@ struct Block {
     RectXZ interior;         // área dos lotes
 };
 
-// [valduria] Plataforma elevada (terraço): piso físico na altura dada e
+// [eldoria] Plataforma elevada (terraço): piso físico na altura dada e
 // caixa desenhada com a textura do chão.
 struct Platform {
     RectXZ area;
@@ -107,8 +107,8 @@ public:
     std::vector<CityLight> luzes;
     AABB limites;
     Vec3 origem;             // canto (x mínimo, z mínimo) da grade
-    std::vector<Platform> plataformas;  // [valduria] terraços (pisos elevados)
-    // [valduria] ponto de chegada fixo (portal-âncora); senão spawnPoint() procura no centro.
+    std::vector<Platform> plataformas;  // [eldoria] terraços (pisos elevados)
+    // [eldoria] ponto de chegada fixo (portal-âncora); senão spawnPoint() procura no centro.
     bool temChegada = false;
     Vec3 chegada;
     float yawChegada = 0.0f;

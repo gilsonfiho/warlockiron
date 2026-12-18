@@ -1,5 +1,5 @@
 {
-  "_comentario": "Valdúria (#78): mapa gerado pelo ValduriaGenerator a partir do seed. 'mapa' é a vista de cima (norte em cima, +Z; oeste à esquerda, -X): cada letra é uma célula de 'tamanho_celula' metros e a 'legenda' diz a região (distrito). 'distritos' usa o formato de distritos.json (nome, chão, paleta, arvores...) e 'geracao' traz as densidades por 100 m², estruturas (com quantidade e escala extra), props em volta, luzes e terraços (relevo em degraus). 'portal_ancora' é o portal de chegada e retorno. 'horizonte' são as montanhas fora do mapa. 'modelos' estende o catálogo de modelos_cidade.json. 'arcano' substitui arcano.json > distritos/aurora neste mundo. Modelos: KayKit Medieval Hexagon Pack (CC0), créditos em assets/CREDITS.md.",
+  "_comentario": "Eldoria (#78): mapa gerado pelo EldoriaGenerator a partir do seed. 'mapa' é a vista de cima (norte em cima, +Z; oeste à esquerda, -X): cada letra é uma célula de 'tamanho_celula' metros e a 'legenda' diz a região (distrito). 'distritos' usa o formato de distritos.json (nome, chão, paleta, arvores...) e 'geracao' traz as densidades por 100 m², estruturas (com quantidade e escala extra), props em volta, luzes e terraços (relevo em degraus). 'portal_ancora' é o portal de chegada e retorno. 'horizonte' são as montanhas fora do mapa. 'modelos' estende o catálogo de modelos_cidade.json. 'arcano' substitui arcano.json > distritos/aurora neste mundo. Modelos: KayKit Medieval Hexagon Pack (CC0), créditos em assets/CREDITS.md.",
   "seed": 3412,
   "grade": {
     "tamanho_celula": 36.0,
@@ -833,7 +833,7 @@
   },
   "modelos": {
     "vd_barracks_red": {
-      "arquivo": "valduria/barracks_red.glb",
+      "arquivo": "eldoria/barracks_red.glb",
       "categoria": "predio",
       "escala": 7.0,
       "min": [
@@ -848,7 +848,7 @@
       ]
     },
     "vd_barrel": {
-      "arquivo": "valduria/barrel.glb",
+      "arquivo": "eldoria/barrel.glb",
       "categoria": "prop",
       "escala": 4.5,
       "min": [
@@ -863,7 +863,7 @@
       ]
     },
     "vd_blacksmith_blue": {
-      "arquivo": "valduria/blacksmith_blue.glb",
+      "arquivo": "eldoria/blacksmith_blue.glb",
       "categoria": "predio",
       "escala": 7.0,
       "min": [
@@ -878,7 +878,7 @@
       ]
     },
     "vd_bucket_water": {
-      "arquivo": "valduria/bucket_water.glb",
+      "arquivo": "eldoria/bucket_water.glb",
       "categoria": "prop",
       "escala": 4.0,
       "min": [
@@ -894,7 +894,7 @@
       "colisao": false
     },
     "vd_castle_blue": {
-      "arquivo": "valduria/castle_blue.glb",
+      "arquivo": "eldoria/castle_blue.glb",
       "categoria": "predio",
       "escala": 7.0,
       "min": [
@@ -909,7 +909,7 @@
       ]
     },
     "vd_church_green": {
-      "arquivo": "valduria/church_green.glb",
+      "arquivo": "eldoria/church_green.glb",
       "categoria": "predio",
       "escala": 7.0,
       "min": [
@@ -924,7 +924,7 @@
       ]
     },
     "vd_crate_A_big": {
-      "arquivo": "valduria/crate_A_big.glb",
+      "arquivo": "eldoria/crate_A_big.glb",
       "categoria": "prop",
       "escala": 4.5,
       "min": [
@@ -939,7 +939,7 @@
       ]
     },
     "vd_destroyed": {
-      "arquivo": "valduria/destroyed.glb",
+      "arquivo": "eldoria/destroyed.glb",
       "categoria": "predio",
       "escala": 7.0,
       "min": [
@@ -954,7 +954,7 @@
       ]
     },
     "vd_fence_stone_straight": {
-      "arquivo": "valduria/fence_stone_straight.glb",
+      "arquivo": "eldoria/fence_stone_straight.glb",
       "categoria": "prop",
       "escala": 3.5,
       "min": [
@@ -969,7 +969,7 @@
       ]
     },
     "vd_fence_wood_straight": {
-      "arquivo": "valduria/fence_wood_straight.glb",
+      "arquivo": "eldoria/fence_wood_straight.glb",
       "categoria": "prop",
       "escala": 3.0,
       "min": [
@@ -984,7 +984,7 @@
       ]
     },
     "vd_flag_blue": {
-      "arquivo": "valduria/flag_blue.glb",
+      "arquivo": "eldoria/flag_blue.glb",
       "categoria": "prop",
       "escala": 9.0,
       "min": [
@@ -1000,7 +1000,7 @@
       "colisao": false
     },
     "vd_flag_red": {
-      "arquivo": "valduria/flag_red.glb",
+      "arquivo": "eldoria/flag_red.glb",
       "categoria": "prop",
       "escala": 9.0,
       "min": [
@@ -1016,7 +1016,7 @@
       "colisao": false
     },
     "vd_hill_single_B": {
-      "arquivo": "valduria/hill_single_B.glb",
+      "arquivo": "eldoria/hill_single_B.glb",
       "categoria": "predio",
       "escala": 40.0,
       "min": [
@@ -1032,7 +1032,7 @@
       "colisao": false
     },
     "vd_hills_A_trees": {
-      "arquivo": "valduria/hills_A_trees.glb",
+      "arquivo": "eldoria/hills_A_trees.glb",
       "categoria": "predio",
       "escala": 40.0,
       "min": [
@@ -1048,7 +1048,7 @@
       "colisao": false
     },
     "vd_home_A_blue": {
-      "arquivo": "valduria/home_A_blue.glb",
+      "arquivo": "eldoria/home_A_blue.glb",
       "categoria": "predio",
       "escala": 7.0,
       "min": [
@@ -1063,7 +1063,7 @@
       ]
     },
     "vd_home_B_blue": {
-      "arquivo": "valduria/home_B_blue.glb",
+      "arquivo": "eldoria/home_B_blue.glb",
       "categoria": "predio",
       "escala": 7.0,
       "min": [
@@ -1078,7 +1078,7 @@
       ]
     },
     "vd_home_B_red": {
-      "arquivo": "valduria/home_B_red.glb",
+      "arquivo": "eldoria/home_B_red.glb",
       "categoria": "predio",
       "escala": 7.0,
       "min": [
@@ -1093,7 +1093,7 @@
       ]
     },
     "vd_mine_blue": {
-      "arquivo": "valduria/mine_blue.glb",
+      "arquivo": "eldoria/mine_blue.glb",
       "categoria": "predio",
       "escala": 7.0,
       "min": [
@@ -1108,7 +1108,7 @@
       ]
     },
     "vd_mountain_A_grass_trees": {
-      "arquivo": "valduria/mountain_A_grass_trees.glb",
+      "arquivo": "eldoria/mountain_A_grass_trees.glb",
       "categoria": "predio",
       "escala": 40.0,
       "min": [
@@ -1124,7 +1124,7 @@
       "colisao": false
     },
     "vd_mountain_B_grass_trees": {
-      "arquivo": "valduria/mountain_B_grass_trees.glb",
+      "arquivo": "eldoria/mountain_B_grass_trees.glb",
       "categoria": "predio",
       "escala": 40.0,
       "min": [
@@ -1140,7 +1140,7 @@
       "colisao": false
     },
     "vd_mountain_C_grass": {
-      "arquivo": "valduria/mountain_C_grass.glb",
+      "arquivo": "eldoria/mountain_C_grass.glb",
       "categoria": "predio",
       "escala": 40.0,
       "min": [
@@ -1156,7 +1156,7 @@
       "colisao": false
     },
     "vd_resource_stone": {
-      "arquivo": "valduria/resource_stone.glb",
+      "arquivo": "eldoria/resource_stone.glb",
       "categoria": "prop",
       "escala": 5.0,
       "min": [
@@ -1171,7 +1171,7 @@
       ]
     },
     "vd_rock_single_A": {
-      "arquivo": "valduria/rock_single_A.glb",
+      "arquivo": "eldoria/rock_single_A.glb",
       "categoria": "pedra",
       "escala": 6.0,
       "min": [
@@ -1187,7 +1187,7 @@
       "colisao": true
     },
     "vd_rock_single_C": {
-      "arquivo": "valduria/rock_single_C.glb",
+      "arquivo": "eldoria/rock_single_C.glb",
       "categoria": "pedra",
       "escala": 6.0,
       "min": [
@@ -1203,7 +1203,7 @@
       "colisao": true
     },
     "vd_rock_single_E": {
-      "arquivo": "valduria/rock_single_E.glb",
+      "arquivo": "eldoria/rock_single_E.glb",
       "categoria": "pedra",
       "escala": 6.0,
       "min": [
@@ -1219,7 +1219,7 @@
       "colisao": true
     },
     "vd_sack": {
-      "arquivo": "valduria/sack.glb",
+      "arquivo": "eldoria/sack.glb",
       "categoria": "prop",
       "escala": 5.0,
       "min": [
@@ -1235,7 +1235,7 @@
       "colisao": false
     },
     "vd_stage_A": {
-      "arquivo": "valduria/stage_A.glb",
+      "arquivo": "eldoria/stage_A.glb",
       "categoria": "prop",
       "escala": 6.0,
       "min": [
@@ -1250,7 +1250,7 @@
       ]
     },
     "vd_target": {
-      "arquivo": "valduria/target.glb",
+      "arquivo": "eldoria/target.glb",
       "categoria": "prop",
       "escala": 6.0,
       "min": [
@@ -1265,7 +1265,7 @@
       ]
     },
     "vd_tavern_blue": {
-      "arquivo": "valduria/tavern_blue.glb",
+      "arquivo": "eldoria/tavern_blue.glb",
       "categoria": "predio",
       "escala": 7.0,
       "min": [
@@ -1280,7 +1280,7 @@
       ]
     },
     "vd_tent": {
-      "arquivo": "valduria/tent.glb",
+      "arquivo": "eldoria/tent.glb",
       "categoria": "prop",
       "escala": 7.5,
       "min": [
@@ -1295,7 +1295,7 @@
       ]
     },
     "vd_tower_A_blue": {
-      "arquivo": "valduria/tower_A_blue.glb",
+      "arquivo": "eldoria/tower_A_blue.glb",
       "categoria": "predio",
       "escala": 7.0,
       "min": [
@@ -1310,7 +1310,7 @@
       ]
     },
     "vd_tower_A_red": {
-      "arquivo": "valduria/tower_A_red.glb",
+      "arquivo": "eldoria/tower_A_red.glb",
       "categoria": "predio",
       "escala": 7.0,
       "min": [
@@ -1325,7 +1325,7 @@
       ]
     },
     "vd_tower_B_green": {
-      "arquivo": "valduria/tower_B_green.glb",
+      "arquivo": "eldoria/tower_B_green.glb",
       "categoria": "predio",
       "escala": 7.0,
       "min": [
@@ -1340,7 +1340,7 @@
       ]
     },
     "vd_tower_base_green": {
-      "arquivo": "valduria/tower_base_green.glb",
+      "arquivo": "eldoria/tower_base_green.glb",
       "categoria": "predio",
       "escala": 7.0,
       "min": [
@@ -1355,7 +1355,7 @@
       ]
     },
     "vd_wall_corner_A_outside": {
-      "arquivo": "valduria/wall_corner_A_outside.glb",
+      "arquivo": "eldoria/wall_corner_A_outside.glb",
       "categoria": "prop",
       "escala": 5.5,
       "min": [
@@ -1370,7 +1370,7 @@
       ]
     },
     "vd_wall_straight": {
-      "arquivo": "valduria/wall_straight.glb",
+      "arquivo": "eldoria/wall_straight.glb",
       "categoria": "prop",
       "escala": 5.5,
       "min": [
@@ -1385,7 +1385,7 @@
       ]
     },
     "vd_weaponrack": {
-      "arquivo": "valduria/weaponrack.glb",
+      "arquivo": "eldoria/weaponrack.glb",
       "categoria": "prop",
       "escala": 6.0,
       "min": [
@@ -1400,7 +1400,7 @@
       ]
     },
     "vd_well_blue": {
-      "arquivo": "valduria/well_blue.glb",
+      "arquivo": "eldoria/well_blue.glb",
       "categoria": "prop",
       "escala": 5.0,
       "min": [
@@ -1415,7 +1415,7 @@
       ]
     },
     "vd_wheelbarrow": {
-      "arquivo": "valduria/wheelbarrow.glb",
+      "arquivo": "eldoria/wheelbarrow.glb",
       "categoria": "prop",
       "escala": 4.5,
       "min": [

@@ -83,7 +83,7 @@ struct District {
     SignDefs letreiros;
 };
 
-// [valduria] Lua no céu: direção em graus (azimute a partir de +Z, girando
+// [eldoria] Lua no céu: direção em graus (azimute a partir de +Z, girando
 // para +X; elevação acima do horizonte), diâmetro em pixels a 900 px de altura.
 struct MoonDef {
     float azimute = 0.0f;
@@ -104,11 +104,11 @@ struct AmbienceDefs {
     float intensidadeLua = 0.25f;
     float chuva = 1.0f;
     float molhado = 0.8f;
-    // [valduria] céu e chão por mundo
+    // [eldoria] céu e chão por mundo
     std::string texturaChao = "asphalt_02";  // plano que cobre o mapa todo
     Rgb brilhoNuvens{70, 30, 90};            // luz da cidade refletida nas nuvens baixas
     int brilhoNuvensAlfa = 110;
-    int estrelas = 0;                        // [valduria] estrelas no céu (0 = nenhuma)
+    int estrelas = 0;                        // [eldoria] estrelas no céu (0 = nenhuma)
     std::vector<MoonDef> luas;
 };
 
@@ -129,7 +129,7 @@ struct CityConfig {
     std::vector<float> fracoes{0.3f, 0.4f, 0.3f};
     float chanceBordaIrregular = 0.35f;
     bool anelHorizonte = true;
-    bool meioFio = true;     // [valduria] false = sem degrau de calçada (mundo aberto)
+    bool meioFio = true;     // [eldoria] false = sem degrau de calçada (mundo aberto)
     AmbienceDefs ambiente;
 };
 

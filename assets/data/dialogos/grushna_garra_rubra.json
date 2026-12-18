@@ -10,7 +10,7 @@
     "abertura": {
       "texto": "Você pisa em chão de Garra-Rubra. Eu sou Grushna, quem conta as luas. Palavra dada vale aqui mais que ouro. Diga o que veio fazer, e que seja verdade.",
       "opcoes": [
-        { "texto": "Vim conhecer Valdúria.", "proximo": "conhecer" },
+        { "texto": "Vim conhecer Eldoria.", "proximo": "conhecer" },
         { "texto": "O que os orcs fazem nas estepes?", "proximo": "estepe" },
         { "texto": "O que sabe do outro lado?", "proximo": "outro" },
         { "texto": "Só passando.", "proximo": "fim" }

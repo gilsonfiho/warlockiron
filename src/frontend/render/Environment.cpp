@@ -215,7 +215,7 @@ void Environment::load(const AmbienceDefs& ambiente) {
     setAmbience(ambiente);
 }
 
-// [valduria] Troca céu, névoa, luzes e chuva sem recompilar os shaders: cada
+// [eldoria] Troca céu, névoa, luzes e chuva sem recompilar os shaders: cada
 // mundo tem o seu ambiente (mundos.json).
 void Environment::setAmbience(const AmbienceDefs& ambiente) {
     if (!loaded_) return;
@@ -401,7 +401,7 @@ void Environment::drawSky(const Camera3D& cam) const {
     if (auroraOn_) drawAurora(cam, hy);
 }
 
-// [valduria] Estrelas e luas do céu: direções fixas no mundo (azimute e
+// [eldoria] Estrelas e luas do céu: direções fixas no mundo (azimute e
 // elevação do mundos.json), projetadas na tela. Só 2D, custo desprezível.
 void Environment::drawMoonsAndStars(const Camera3D& cam) const {
     const int h = GetScreenHeight();

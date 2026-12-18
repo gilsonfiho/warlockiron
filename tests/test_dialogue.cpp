@@ -63,7 +63,7 @@ TEST_CASE("Carrega npcs.json com 2 NPCs por raça nos 3 distritos") {
     }
     std::set<std::string> distritos;
     for (const auto& npc : db.all()) {
-        if (npc.mundo == "nexo") distritos.insert(npc.distrito);  // [valduria] os da cidade
+        if (npc.mundo == "nexo") distritos.insert(npc.distrito);  // [eldoria] os da cidade
         CHECK_MESSAGE(data.mundos.find(npc.mundo) != nullptr, npc.id);
         CHECK_MESSAGE(data.racas.find(npc.raca) != nullptr, npc.id);
         if (!npc.faccao.empty()) CHECK_MESSAGE(data.faccoes.find(npc.faccao) != nullptr, npc.id);

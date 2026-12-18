@@ -76,7 +76,7 @@ void CityLayout::applyTo(World& world) const {
         const RectXZ& c = b.calcada;
         world.addFloor(AABB{{c.x0, 0.0f, c.z0}, {c.x1, config.alturaCalcada, c.z1}});
     }
-    for (const Platform& t : plataformas) {  // [valduria] terraços
+    for (const Platform& t : plataformas) {  // [eldoria] terraços
         world.addFloor(AABB{{t.area.x0, 0.0f, t.area.z0}, {t.area.x1, t.altura, t.area.z1}});
     }
     world.setBounds(limites);
@@ -98,7 +98,7 @@ Vec3 sidewalkPoint(const Block& b, int lado, float t, float recuo) {
 } // namespace
 
 Vec3 CityLayout::spawnPoint() const {
-    if (temChegada) return chegada;  // [valduria]
+    if (temChegada) return chegada;  // [eldoria]
     const int centro = districtIndex("centro_neon");
     const Vec3 meio = (limites.min + limites.max) * 0.5f;
     // Quarteirão do centro mais próximo do meio do mapa.

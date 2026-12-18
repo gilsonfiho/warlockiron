@@ -282,7 +282,7 @@ void CityRenderer::buildGround(const CityLayout& city, Environment& env) {
     const float h = city.config.alturaCalcada;
     std::map<std::string, MeshBuilder> camadas;
 
-    // Asfalto (ou o chão do mundo, ex.: relva em Valdúria): um plano grande que some na névoa.
+    // Asfalto (ou o chão do mundo, ex.: relva em Eldoria): um plano grande que some na névoa.
     {
         const AABB& L = city.limites;
         const float m = 260.0f;
@@ -316,7 +316,7 @@ void CityRenderer::buildGround(const CityLayout& city, Environment& env) {
                   {C.z0 * k, v1}, {C.z1 * k, v1}, {C.z1 * k, 0}, {-1, 0, 0});
     }
 
-    // [valduria] Terraços: topo na altura do piso físico e paredes de pedra até o chão.
+    // [eldoria] Terraços: topo na altura do piso físico e paredes de pedra até o chão.
     for (const Platform& t : city.plataformas) {
         const RectXZ& A = t.area;
         MeshBuilder& mb = camadas[t.textura];

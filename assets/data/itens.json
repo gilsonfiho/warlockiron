@@ -245,7 +245,7 @@
     },
     {
       "id": "presa_espectral", "nome": "Presa Espectral", "tipo": "material", "raridade": "incomum",
-      "descricao": "Presa de lobo que brilha em azul pálido. Os caçadores de Valdúria dizem que ela guarda o último uivo.",
+      "descricao": "Presa de lobo que brilha em azul pálido. Os caçadores de Eldoria dizem que ela guarda o último uivo.",
       "peso": 0.1, "valor": 60, "pilha": 20, "cor": [150, 200, 255]
     },
     {

@@ -131,19 +131,19 @@
       "mobs": [ { "id": "vagalume_runico", "peso": 3 }, { "id": "druida_corrompido", "peso": 1.5 }, { "id": "guardiao_musgo", "peso": 1 } ]
     },
     {
-      "id": "valduria_floresta", "mundo": "valduria", "distrito": "floresta_ancestral", "max": 8, "respawn": 35,
+      "id": "eldoria_floresta", "mundo": "eldoria", "distrito": "floresta_ancestral", "max": 8, "respawn": 35,
       "mobs": [ { "id": "lobo_espectral", "peso": 3 }, { "id": "goblin_saqueador", "peso": 1 } ]
     },
     {
-      "id": "valduria_estepe", "mundo": "valduria", "distrito": "estepe_orc", "max": 5, "respawn": 40,
+      "id": "eldoria_estepe", "mundo": "eldoria", "distrito": "estepe_orc", "max": 5, "respawn": 40,
       "mobs": [ { "id": "goblin_saqueador", "peso": 3 }, { "id": "lobo_espectral", "peso": 1 } ]
     },
     {
-      "id": "valduria_ruinas", "mundo": "valduria", "distrito": "ruinas_elficas", "max": 5, "respawn": 45,
+      "id": "eldoria_ruinas", "mundo": "eldoria", "distrito": "ruinas_elficas", "max": 5, "respawn": 45,
       "mobs": [ { "id": "esqueleto_runico", "peso": 3 }, { "id": "lobo_espectral", "peso": 1 } ]
     },
     {
-      "id": "valduria_covil", "mundo": "valduria", "distrito": "estepe_orc", "max": 1, "respawn": 420, "distancia_min_jogador": 40,
+      "id": "eldoria_covil", "mundo": "eldoria", "distrito": "estepe_orc", "max": 1, "respawn": 420, "distancia_min_jogador": 40,
       "mobs": [ { "id": "filhote_dragao", "peso": 1 } ]
     }
   ]

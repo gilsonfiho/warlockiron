@@ -10,7 +10,7 @@
 #include "mob/MobSystem.hpp"
 #include "npc/NpcSystem.hpp"
 #include "realm/Realm.hpp"
-#include "realm/ValduriaGenerator.hpp"
+#include "realm/EldoriaGenerator.hpp"
 #include "save/SaveGame.hpp"
 #include "world/GameData.hpp"
 #include "world/World.hpp"
@@ -29,24 +29,24 @@ const GameData& dados() {
 }
 } // namespace
 
-TEST_CASE("mundos.json: nexo e valduria, ligados pelos portais") {
+TEST_CASE("mundos.json: nexo e eldoria, ligados pelos portais") {
     const RealmDatabase& db = dados().mundos;
     REQUIRE(db.find("nexo"));
-    REQUIRE(db.find("valduria"));
+    REQUIRE(db.find("eldoria"));
     CHECK(db.initial() == "nexo");
-    CHECK(db.find("nexo")->destino == "valduria");
-    CHECK(db.find("valduria")->destino == "nexo");
-    CHECK(db.find("valduria")->temAmbiente);
-    CHECK(db.find("valduria")->ambiente.luas.size() == 7);  // as sete luas
-    CHECK(db.find("valduria")->ambiente.chuva == doctest::Approx(0.0f));
-    CHECK(db.find("valduria")->ambiente.texturaChao == "leafy_grass");
+    CHECK(db.find("nexo")->destino == "eldoria");
+    CHECK(db.find("eldoria")->destino == "nexo");
+    CHECK(db.find("eldoria")->temAmbiente);
+    CHECK(db.find("eldoria")->ambiente.luas.size() == 7);  // as sete luas
+    CHECK(db.find("eldoria")->ambiente.chuva == doctest::Approx(0.0f));
+    CHECK(db.find("eldoria")->ambiente.texturaChao == "leafy_grass");
     CHECK_FALSE(db.rules().veiculosAtravessam);
     CHECK(db.rules().montariasAtravessam);
     // ids batem com o lore.json
-    CHECK(db.find("valduria")->lore == "mundo_valduria");
-    REQUIRE(dados().lore.find(db.find("valduria")->lore));
+    CHECK(db.find("eldoria")->lore == "mundo_eldoria");
+    REQUIRE(dados().lore.find(db.find("eldoria")->lore));
     REQUIRE(dados().lore.find(db.find("nexo")->lore));
-    CHECK(db.findByLore("mundo_valduria")->id == "valduria");
+    CHECK(db.findByLore("mundo_eldoria")->id == "eldoria");
     CHECK(db.findOrInitial("inexistente")->id == "nexo");
 }
 
@@ -57,7 +57,7 @@ TEST_CASE("mundos.json inválido é recusado") {
     CHECK_FALSE(db.loadFromJson(Json::parse(R"({"mundos":[{"id":"a","gerador":"cidade","portais_levam_a":"b"}]})"), &err));
     CHECK(err.find("destino inválido") != std::string::npos);
     CHECK_FALSE(db.loadFromJson(Json::parse(R"({"mundos":[{"id":"a","gerador":"cidade"},{"id":"a","gerador":"cidade"}]})"), &err));
-    CHECK_FALSE(db.loadFromJson(Json::parse(R"({"mundos":[{"id":"a","gerador":"valduria"}]})"), &err));
+    CHECK_FALSE(db.loadFromJson(Json::parse(R"({"mundos":[{"id":"a","gerador":"eldoria"}]})"), &err));
     CHECK_FALSE(db.loadFromJson(Json::parse(R"({"mundos":[{"id":"a","gerador":"lua"}]})"), &err));
     CHECK_FALSE(db.loadFromJson(Json::parse(R"({"mundo_inicial":"z","mundos":[{"id":"a","gerador":"cidade"}]})"), &err));
 }
@@ -70,8 +70,8 @@ TEST_CASE("travessia: saída, troca no carregamento, chegada") {
     CHECK(t.visited("nexo"));
     CHECK_FALSE(t.begin("nexo", db.rules()));      // mesmo mundo
     CHECK_FALSE(t.begin("", db.rules()));
-    REQUIRE(t.begin("valduria", db.rules()));
-    CHECK_FALSE(t.begin("valduria", db.rules()));  // já atravessando
+    REQUIRE(t.begin("eldoria", db.rules()));
+    CHECK_FALSE(t.begin("eldoria", db.rules()));  // já atravessando
     CHECK(t.phase() == TravelPhase::Saindo);
     CHECK(t.current() == "nexo");                  // ainda não trocou
 
@@ -82,7 +82,7 @@ TEST_CASE("travessia: saída, troca no carregamento, chegada") {
         const TravelStep s = t.update(1.0f / 60.0f);
         if (s == TravelStep::Trocar) {
             ++trocas;
-            CHECK(t.current() == "valduria");
+            CHECK(t.current() == "eldoria");
             CHECK(t.phase() == TravelPhase::Carregando);
             CHECK(t.overlay() == doctest::Approx(1.0f));
         }
@@ -94,7 +94,7 @@ TEST_CASE("travessia: saída, troca no carregamento, chegada") {
     CHECK(maxOverlay == doctest::Approx(1.0f));
     CHECK_FALSE(t.traveling());
     CHECK(t.overlay() == doctest::Approx(0.0f));
-    CHECK(t.visited("valduria"));
+    CHECK(t.visited("eldoria"));
     CHECK(t.update(1.0f) == TravelStep::Nada);
 }
 
@@ -103,7 +103,7 @@ TEST_CASE("travessia instantânea (durações zero) ainda passa pelas três fase
     r.duracaoSaida = r.duracaoCarregando = r.duracaoChegada = 0.0f;
     RealmTravel t;
     t.reset("nexo");
-    REQUIRE(t.begin("valduria", r));
+    REQUIRE(t.begin("eldoria", r));
     int trocas = 0, fim = 0;
     for (int i = 0; i < 10 && t.traveling(); ++i) {
         const TravelStep s = t.update(0.016f);
@@ -127,7 +127,7 @@ TEST_CASE("portais: mais próximo, descoberta e ponto de chegada") {
     CHECK_FALSE(t.discover("nexo", 2));
     CHECK_FALSE(t.discover("nexo", -1));
     CHECK(t.discovered("nexo", 2));
-    CHECK_FALSE(t.discovered("valduria", 2));
+    CHECK_FALSE(t.discovered("eldoria", 2));
 
     const Vec3 a = arrivalPoint({10, 2, 5}, 0.0f, 4.5f);  // yaw 0 olha para +Z
     CHECK(a.x == doctest::Approx(10.0f));
@@ -147,12 +147,12 @@ TEST_CASE("estado de viagem: ida e volta pelo JSON do save") {
     r.pos = {12.5f, 0.0f, -7.0f};
     r.yaw = 1.25f;
     t.setReturnPoint(r);
-    REQUIRE(t.begin("valduria", db.rules()));
+    REQUIRE(t.begin("eldoria", db.rules()));
     for (int i = 0; i < 600 && t.traveling(); ++i) t.update(1.0f / 60.0f);
 
     RealmTravel u;
     u.fromJson(t.toJson(), db);
-    CHECK(u.current() == "valduria");
+    CHECK(u.current() == "eldoria");
     CHECK(u.returnPoint().valido);
     CHECK(u.returnPoint().mundo == "nexo");
     CHECK(u.returnPoint().portal == 3);
@@ -160,7 +160,7 @@ TEST_CASE("estado de viagem: ida e volta pelo JSON do save") {
     CHECK(u.returnPoint().yaw == doctest::Approx(1.25f));
     CHECK(u.discovered("nexo", 3));
     CHECK(u.visited("nexo"));
-    CHECK(u.visited("valduria"));
+    CHECK(u.visited("eldoria"));
 }
 
 TEST_CASE("save antigo (sem mundos) abre no Nexo; mundo desconhecido também") {
@@ -170,7 +170,7 @@ TEST_CASE("save antigo (sem mundos) abre no Nexo; mundo desconhecido também") {
     CHECK(t.current() == "nexo");
     CHECK_FALSE(t.returnPoint().valido);
     CHECK(t.visited("nexo"));
-    CHECK_FALSE(t.visited("valduria"));
+    CHECK_FALSE(t.visited("eldoria"));
 
     t.fromJson(Json::parse(R"({"atual":"avalon","retorno":{"mundo":"avalon","portal":1},"portais":[3,"nexo:1"],"visitados":"x"})"), db);
     CHECK(t.current() == "nexo");
@@ -186,7 +186,7 @@ TEST_CASE("save v4 guarda o mundo em extra e relê") {
     SaveData s = captureSave(w, &data.faccoes);
     CHECK(s.versao == 4);
     RealmTravel t;
-    t.reset("valduria");
+    t.reset("eldoria");
     s.extra["mundos"] = t.toJson();
     const std::string path = (std::filesystem::temp_directory_path() / "warlock_test_save_v4.json").string();
     std::string err;
@@ -195,15 +195,15 @@ TEST_CASE("save v4 guarda o mundo em extra e relê") {
     REQUIRE_MESSAGE(lido.has_value(), err);
     RealmTravel u;
     u.fromJson(lido->extra.value("mundos", Json()), data.mundos);
-    CHECK(u.current() == "valduria");
+    CHECK(u.current() == "eldoria");
     CHECK(lido->seedMundo == 1u);
     std::filesystem::remove(path);
 }
 
-TEST_CASE("Valdúria: mesmo seed, mesmo mapa; seed diferente muda") {
-    const ValduriaDefs& d = dados().valduria;
-    const ValduriaWorld a = generateValduria(d.seed, d);
-    const ValduriaWorld b = generateValduria(d.seed, d);
+TEST_CASE("Eldoria: mesmo seed, mesmo mapa; seed diferente muda") {
+    const EldoriaDefs& d = dados().eldoria;
+    const EldoriaWorld a = generateEldoria(d.seed, d);
+    const EldoriaWorld b = generateEldoria(d.seed, d);
     REQUIRE(a.layout.instancias.size() == b.layout.instancias.size());
     REQUIRE_FALSE(a.layout.instancias.empty());
     for (size_t i = 0; i < a.layout.instancias.size(); ++i) {
@@ -211,7 +211,7 @@ TEST_CASE("Valdúria: mesmo seed, mesmo mapa; seed diferente muda") {
         CHECK(a.layout.instancias[i].pos.x == doctest::Approx(b.layout.instancias[i].pos.x));
         CHECK(a.layout.instancias[i].pos.z == doctest::Approx(b.layout.instancias[i].pos.z));
     }
-    const ValduriaWorld c = generateValduria(d.seed + 1, d);
+    const EldoriaWorld c = generateEldoria(d.seed + 1, d);
     bool diferente = c.layout.instancias.size() != a.layout.instancias.size();
     for (size_t i = 0; !diferente && i < a.layout.instancias.size(); ++i) {
         diferente = a.layout.instancias[i].pos.x != c.layout.instancias[i].pos.x;
@@ -219,10 +219,10 @@ TEST_CASE("Valdúria: mesmo seed, mesmo mapa; seed diferente muda") {
     CHECK(diferente);
 }
 
-TEST_CASE("Valdúria: regiões, estruturas e nada de cidade") {
+TEST_CASE("Eldoria: regiões, estruturas e nada de cidade") {
     const GameData& data = dados();
-    const ValduriaDefs& d = data.valduria;
-    const ValduriaWorld w = generateValduria(d.seed, d);
+    const EldoriaDefs& d = data.eldoria;
+    const EldoriaWorld w = generateEldoria(d.seed, d);
     const CityLayout& c = w.layout;
     CHECK(c.distritos.size() == 5);
     CHECK(c.ruas.empty());
@@ -258,10 +258,10 @@ TEST_CASE("Valdúria: regiões, estruturas e nada de cidade") {
     CHECK(alto > 0.5f);
 }
 
-TEST_CASE("Valdúria: portal-âncora no centro da clareira e chegada livre") {
+TEST_CASE("Eldoria: portal-âncora no centro da clareira e chegada livre") {
     const GameData& data = dados();
-    const ValduriaDefs& d = data.valduria;
-    const ValduriaWorld w = generateValduria(d.seed, d);
+    const EldoriaDefs& d = data.eldoria;
+    const EldoriaWorld w = generateEldoria(d.seed, d);
     const CityLayout& c = w.layout;
     REQUIRE(c.temChegada);
     CHECK(c.spawnPoint().x == doctest::Approx(c.chegada.x));
@@ -277,10 +277,10 @@ TEST_CASE("Valdúria: portal-âncora no centro da clareira e chegada livre") {
     }
 }
 
-TEST_CASE("Valdúria: pontos de nascimento sempre livres") {
+TEST_CASE("Eldoria: pontos de nascimento sempre livres") {
     const GameData& data = dados();
-    const ValduriaDefs& d = data.valduria;
-    const ValduriaWorld w = generateValduria(d.seed, d);
+    const EldoriaDefs& d = data.eldoria;
+    const EldoriaWorld w = generateEldoria(d.seed, d);
     Random rng(7);
     for (const char* regiao : {"floresta_ancestral", "vila_ana", "estepe_orc", "ruinas_elficas", "clareira_portal"}) {
         for (int i = 0; i < 20; ++i) {
@@ -290,15 +290,15 @@ TEST_CASE("Valdúria: pontos de nascimento sempre livres") {
     }
 }
 
-TEST_CASE("Valdúria: valduria.json inválido é recusado") {
+TEST_CASE("Eldoria: eldoria.json inválido é recusado") {
     const GameData& data = dados();
-    ValduriaDefs v;
+    EldoriaDefs v;
     std::string err;
     Json ok = Json::object();
     CHECK_FALSE(v.loadFromJson(ok, data.cidade, data.arcano, &err));
     Json base;
-    REQUIRE(loadJsonFile(data.dataPath("valduria.json"), base, &err));
-    ValduriaDefs bom;
+    REQUIRE(loadJsonFile(data.dataPath("eldoria.json"), base, &err));
+    EldoriaDefs bom;
     CHECK(bom.loadFromJson(base, data.cidade, data.arcano, &err));
 
     Json j = base;
@@ -327,19 +327,19 @@ TEST_CASE("a cidade continua gerando igual (o mundo novo não mexe nela)") {
 
 // --- Mobs e NPCs de cada mundo -------------------------------------------------
 
-TEST_CASE("Valdúria: pelo menos 4 tipos de mob arcano, sem robôs nem drones") {
+TEST_CASE("Eldoria: pelo menos 4 tipos de mob arcano, sem robôs nem drones") {
     const GameData& d = dados();
-    std::set<std::string> mobsValduria;
+    std::set<std::string> mobsEldoria;
     int areas = 0;
     for (const MobArea& a : d.mobs.areas()) {
-        if (a.mundo != "valduria") continue;
+        if (a.mundo != "eldoria") continue;
         ++areas;
-        CHECK(d.valduria.region(a.distrito) != nullptr);  // a região existe em valduria.json
-        for (const MobAreaEntry& e : a.mobs) mobsValduria.insert(e.mob);
+        CHECK(d.eldoria.region(a.distrito) != nullptr);  // a região existe em eldoria.json
+        for (const MobAreaEntry& e : a.mobs) mobsEldoria.insert(e.mob);
     }
     CHECK(areas >= 3);
-    CHECK(mobsValduria.size() >= 4);
-    for (const std::string& id : mobsValduria) {
+    CHECK(mobsEldoria.size() >= 4);
+    for (const std::string& id : mobsEldoria) {
         const MobDef* m = d.mobs.find(id);
         REQUIRE(m);
         CHECK_MESSAGE(m->tipo == MobType::CriaturaMagica, id);
@@ -348,25 +348,25 @@ TEST_CASE("Valdúria: pelo menos 4 tipos de mob arcano, sem robôs nem drones") 
         CHECK_MESSAGE(d.drops.find(m->drops) != nullptr, id);
         CHECK_MESSAGE(m->xp > 0, id);
     }
-    // Mobs do Nexo não aparecem em área de Valdúria, e o inverso também.
+    // Mobs do Nexo não aparecem em área de Eldoria, e o inverso também.
     for (const MobArea& a : d.mobs.areas()) {
         for (const MobAreaEntry& e : a.mobs) {
             const MobDef* m = d.mobs.find(e.mob);
             const bool robo = m->tipo == MobType::Robo || m->tipo == MobType::Drone;
-            if (a.mundo == "valduria") CHECK_MESSAGE(robo == false, e.mob);
+            if (a.mundo == "eldoria") CHECK_MESSAGE(robo == false, e.mob);
         }
     }
     // O chefe raro tem respawn longo.
     bool chefe = false;
     for (const MobArea& a : d.mobs.areas()) {
-        if (a.mundo == "valduria" && a.max == 1 && a.respawn >= 300.0f) chefe = true;
+        if (a.mundo == "eldoria" && a.max == 1 && a.respawn >= 300.0f) chefe = true;
     }
     CHECK(chefe);
 }
 
-TEST_CASE("Valdúria: mobs só nascem no mundo certo e nas regiões certas") {
+TEST_CASE("Eldoria: mobs só nascem no mundo certo e nas regiões certas") {
     GameData& d = const_cast<GameData&>(dados());
-    const ValduriaWorld v = generateValduria(d.valduria.seed, d.valduria);
+    const EldoriaWorld v = generateEldoria(d.eldoria.seed, d.eldoria);
     World w(1);
     w.setData(&d);
     v.layout.applyTo(w);
@@ -382,14 +382,14 @@ TEST_CASE("Valdúria: mobs só nascem no mundo certo e nas regiões certas") {
     // Mundo errado: nada nasce.
     mobs.setRealm("nexo");
     mobs.clear();
-    // (áreas do nexo precisariam dos distritos da cidade; aqui só interessa não nascer nada de Valdúria)
-    mobs.setRealm("valduria");
+    // (áreas do nexo precisariam dos distritos da cidade; aqui só interessa não nascer nada de Eldoria)
+    mobs.setRealm("eldoria");
     mobs.populate(w, npcs);
     REQUIRE_FALSE(mobs.instances().empty());
     const auto& areas = d.mobs.areas();
     for (const MobInstance& m : mobs.instances()) {
         REQUIRE(m.area >= 0);
-        CHECK(areas[static_cast<size_t>(m.area)].mundo == "valduria");
+        CHECK(areas[static_cast<size_t>(m.area)].mundo == "eldoria");
         const Entity* e = w.get(m.entity);
         REQUIRE(e);
         CHECK(v.layout.isFree(e->pos, 0.1f));
@@ -398,7 +398,7 @@ TEST_CASE("Valdúria: mobs só nascem no mundo certo e nas regiões certas") {
     }
 }
 
-TEST_CASE("Valdúria: anão, elfo e orc com diálogo, e NPCs do Nexo ficam de fora") {
+TEST_CASE("Eldoria: anão, elfo e orc com diálogo, e NPCs do Nexo ficam de fora") {
     GameData& d = const_cast<GameData&>(dados());
     NpcDatabase db;
     REQUIRE(db.loadFromFile(d.dataPath("npcs.json")));
@@ -408,10 +408,10 @@ TEST_CASE("Valdúria: anão, elfo e orc com diálogo, e NPCs do Nexo ficam de fo
     CHECK(erros.empty());
     std::set<std::string> racas;
     for (const NpcDef& n : db.all()) {
-        if (n.mundo != "valduria") continue;
+        if (n.mundo != "eldoria") continue;
         racas.insert(n.raca);
         CHECK_MESSAGE(dialogos.find(n.dialogo) != nullptr, n.id);
-        CHECK_MESSAGE(d.valduria.region(n.distrito) != nullptr, n.id);
+        CHECK_MESSAGE(d.eldoria.region(n.distrito) != nullptr, n.id);
     }
     CHECK(racas.count("anao") == 1);
     CHECK(racas.count("elfo") == 1);
@@ -419,7 +419,7 @@ TEST_CASE("Valdúria: anão, elfo e orc com diálogo, e NPCs do Nexo ficam de fo
     CHECK(racas.size() == 3);
 
     // O spawn por mundo separa os NPCs.
-    const ValduriaWorld v = generateValduria(d.valduria.seed, d.valduria);
+    const EldoriaWorld v = generateEldoria(d.eldoria.seed, d.eldoria);
     World w(2);
     w.setData(&d);
     v.layout.applyTo(w);
@@ -427,7 +427,7 @@ TEST_CASE("Valdúria: anão, elfo e orc com diálogo, e NPCs do Nexo ficam de fo
     Random rng(3);
     const auto ids = NpcSpawner::spawnAll(
         db, w, npcs, [&](const std::string& dist, Random& r) { return v.layout.randomWalkablePoint(dist, r); }, rng,
-        nullptr, "valduria");
+        nullptr, "eldoria");
     CHECK(ids.size() == 3);
     for (EntityId id : ids) {
         const Entity* e = w.get(id);

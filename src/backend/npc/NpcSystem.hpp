@@ -79,7 +79,7 @@ class NpcSpawner {
 public:
     // Cria todos os NPCs do banco. NPC com "posicao" usa a posição fixa; os
     // outros pedem um ponto do distrito a `escolherPonto`. Raças
-    // desconhecidas são puladas e reportadas em avisos. [valduria] Só nascem
+    // desconhecidas são puladas e reportadas em avisos. [eldoria] Só nascem
     // os NPCs do `mundo` atual (campo "mundo" do npcs.json, padrão "nexo").
     static std::vector<EntityId> spawnAll(const NpcDatabase& db, World& world, NpcSystem& npcs,
                                           const DistrictPointFn& escolherPonto, Random& rng,

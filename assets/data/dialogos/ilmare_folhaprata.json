@@ -11,7 +11,7 @@
       "texto": "Você atravessou o véu, e ainda respira. Isso já diz algo bom sobre você. Eu sou Ilmarë, do Círculo. Guardo este portal desde antes de você aprender a andar.",
       "opcoes": [
         { "texto": "Que lugar é este?", "proximo": "lugar" },
-        { "texto": "Como era Valdúria antes da Convergência?", "proximo": "antes" },
+        { "texto": "Como era Eldoria antes da Convergência?", "proximo": "antes" },
         { "texto": "Como eu volto para o Nexo?", "proximo": "volta" },
         { "texto": "Só estou olhando.", "proximo": "fim" }
       ]
@@ -32,7 +32,7 @@
       ]
     },
     "lugar": {
-      "texto": "A Clareira do Portal. O véu aqui é mais fino do que em qualquer lugar de Valdúria, por isso o Rito das Sete Luas começou neste chão. Ao norte há ruínas de Ael'Thirien, ao oeste a floresta, a vila anã mais além, e nas estepes do leste os clãs orcs.",
+      "texto": "A Clareira do Portal. O véu aqui é mais fino do que em qualquer lugar de Eldoria, por isso o Rito das Sete Luas começou neste chão. Ao norte há ruínas de Ael'Thirien, ao oeste a floresta, a vila anã mais além, e nas estepes do leste os clãs orcs.",
       "opcoes": [
         { "texto": "Sete luas?", "proximo": "luas" },
         { "texto": "Fale das ruínas.", "proximo": "ruinas" },

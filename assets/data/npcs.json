@@ -1,5 +1,5 @@
 {
-  "// nota": "NPCs do jogo. mundo (opcional, padrão nexo): id em mundos.json; o NPC só nasce nesse mundo, num ponto do distrito dele (valduria.json). Formato documentado no README (Como adicionar NPCs e diálogos). comportamento: parado | vagando | patrulha. Sem 'posicao', o NPC nasce num ponto livre do distrito. Pontos de patrulha são relativos ao ponto de nascimento. modelo (opcional): .glb relativo a assets/ que substitui o modelo da raça (esqueleto Quaternius UAL).",
+  "// nota": "NPCs do jogo. mundo (opcional, padrão nexo): id em mundos.json; o NPC só nasce nesse mundo, num ponto do distrito dele (eldoria.json). Formato documentado no README (Como adicionar NPCs e diálogos). comportamento: parado | vagando | patrulha. Sem 'posicao', o NPC nasce num ponto livre do distrito. Pontos de patrulha são relativos ao ponto de nascimento. modelo (opcional): .glb relativo a assets/ que substitui o modelo da raça (esqueleto Quaternius UAL).",
   "npcs": [
     {
       "id": "kael_voss", "nome": "Kael Voss", "raca": "humano", "faccao": "conselho_neon",
@@ -124,14 +124,14 @@
     },
     {
       "id": "ilmare_folhaprata", "nome": "Ilmarë Folhaprata", "raca": "elfo", "modelo": "models/characters/mage_elf_sorceress.glb",
-      "faccao": "circulo_elfico", "mundo": "valduria", "distrito": "clareira_portal", "comportamento": "parado", "aura": "arcana",
+      "faccao": "circulo_elfico", "mundo": "eldoria", "distrito": "clareira_portal", "comportamento": "parado", "aura": "arcana",
       "descricao": "Guardiã do portal-âncora. Há 42 anos o Círculo Élfico mantém a clareira acesa para que ninguém se perca no caminho de volta.",
       "parametros": { "distancia_olhar": 6 },
       "dialogo": "ilmare_folhaprata",
       "falas": { "neutro": "O véu está fino esta noite. Ande com cuidado.", "amigavel": "Que as sete luas guiem você, {jogador}.", "hostil": "Afaste-se do círculo, forasteiro." }
     },
     {
-      "id": "durgan_pedrafunda", "nome": "Durgan Pedrafunda", "raca": "anao", "faccao": "cla_forja", "mundo": "valduria",
+      "id": "durgan_pedrafunda", "nome": "Durgan Pedrafunda", "raca": "anao", "faccao": "cla_forja", "mundo": "eldoria",
       "distrito": "vila_ana", "comportamento": "patrulha",
       "descricao": "Mestre de forja da Fortaleza de Pedrafunda. Perdeu três irmãos para a descida ao Nexo e jura que a montanha ainda os chama pelo nome.",
       "parametros": { "pontos": [[0, 0, 0], [4, 0, 0], [4, 0, 3]], "modo": "vai_e_volta", "espera": [3, 6], "ritmo": 0.35 },
@@ -139,7 +139,7 @@
       "falas": { "neutro": "Forja acesa, mão firme. É assim que a gente vive aqui.", "amigavel": "Entre, {jogador}! A cerveja é fraca, mas a lareira é boa.", "hostil": "Quem tira o martelo na minha vila vira bigorna." }
     },
     {
-      "id": "grushna_garra_rubra", "nome": "Grushna Garra-Rubra", "raca": "orc", "mundo": "valduria",
+      "id": "grushna_garra_rubra", "nome": "Grushna Garra-Rubra", "raca": "orc", "mundo": "eldoria",
       "distrito": "estepe_orc", "comportamento": "vagando",
       "descricao": "Contadora de luas do clã Garra-Rubra. Guarda a estepe e a palavra dada, e desconfia de quem chega pelo portal sem pedir licença.",
       "parametros": { "raio": 4, "espera": [3, 6], "ritmo": 0.4 },

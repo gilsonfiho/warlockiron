@@ -47,12 +47,12 @@ bool RealmDatabase::loadFromJson(const Json& root, std::string* err) {
                 m.temAmbiente = true;
                 m.ambiente = parseAmbience(j["ambiente"]);
             }
-            if (m.gerador != "cidade" && m.gerador != "valduria") {
+            if (m.gerador != "cidade" && m.gerador != "eldoria") {
                 setError(err, "mundos.json: gerador desconhecido em '" + m.id + "': " + m.gerador);
                 return false;
             }
-            if (m.gerador == "valduria" && m.arquivo.empty()) {
-                setError(err, "mundos.json: '" + m.id + "' usa o gerador valduria sem 'arquivo'");
+            if (m.gerador == "eldoria" && m.arquivo.empty()) {
+                setError(err, "mundos.json: '" + m.id + "' usa o gerador eldoria sem 'arquivo'");
                 return false;
             }
             for (const RealmDef& o : lidos) {

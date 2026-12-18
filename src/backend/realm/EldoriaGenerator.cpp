@@ -1,4 +1,4 @@
-#include "realm/ValduriaGenerator.hpp"
+#include "realm/EldoriaGenerator.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -86,9 +86,9 @@ PlacementKind kindFor(const std::string& categoria) {
 // Gera o mapa com um fluxo de números por etapa.
 class Builder {
 public:
-    Builder(uint64_t seed, const ValduriaDefs& defs) : defs_(defs), seed_(seed), rng_(seed) {}
+    Builder(uint64_t seed, const EldoriaDefs& defs) : defs_(defs), seed_(seed), rng_(seed) {}
 
-    ValduriaWorld run() {
+    EldoriaWorld run() {
         buildGrid();
         buildAnchor();
         buildTerraces();
@@ -158,7 +158,7 @@ private:
 
     void buildAnchor() {
         CityLayout& c = L();
-        const ValduriaAnchor& a = defs_.ancora;
+        const EldoriaAnchor& a = defs_.ancora;
         int d = c.districtIndex(a.distrito);
         if (d < 0) d = 0;
         const Vec3 centro = regionCenter(d);
@@ -177,7 +177,7 @@ private:
 
     void buildTerraces() {
         CityLayout& c = L();
-        for (const ValduriaRegion& r : defs_.regioes) {
+        for (const EldoriaRegion& r : defs_.regioes) {
             if (r.terracos.niveis <= 0) continue;
             const int d = c.districtIndex(r.distrito);
             if (d < 0) continue;
@@ -290,12 +290,12 @@ private:
 
     void placeStructures() {
         CityLayout& c = L();
-        for (const ValduriaRegion& r : defs_.regioes) {
+        for (const EldoriaRegion& r : defs_.regioes) {
             const int d = c.districtIndex(r.distrito);
             if (d < 0 || celulas_[static_cast<size_t>(d)].empty()) continue;
             const Vec3 centro = regionCenter(d);
             std::vector<int> colocadas;
-            for (const ValduriaStructure& s : r.estruturas) {
+            for (const EldoriaStructure& s : r.estruturas) {
                 const ModelDef* m = defs_.cidade.findModel(s.modelo);
                 if (!m) continue;
                 const int n = rng_.rangeInt(s.minimo, std::max(s.minimo, s.maximo));
@@ -393,7 +393,7 @@ private:
 
     void placeNature() {
         CityLayout& c = L();
-        for (const ValduriaRegion& r : defs_.regioes) {
+        for (const EldoriaRegion& r : defs_.regioes) {
             const int d = c.districtIndex(r.distrito);
             if (d < 0 || celulas_[static_cast<size_t>(d)].empty()) continue;
             const District& dist = c.distritos[static_cast<size_t>(d)];
@@ -404,7 +404,7 @@ private:
     }
 
     void placeHorizon() {
-        const ValduriaHorizon& h = defs_.horizonte;
+        const EldoriaHorizon& h = defs_.horizonte;
         if (h.modelos.empty()) return;
         const AABB& lim = out_.layout.limites;
         for (int anel = 0; anel < h.aneis; ++anel) {
@@ -433,34 +433,34 @@ private:
         }
     }
 
-    const ValduriaDefs& defs_;
+    const EldoriaDefs& defs_;
     uint64_t seed_;
     Random rng_;
-    ValduriaWorld out_;
+    EldoriaWorld out_;
     std::vector<std::vector<RectXZ>> celulas_;  // por distrito
     std::vector<RectXZ> caixas_;                // por distrito
 };
 
 } // namespace
 
-// --- ValduriaDefs ---------------------------------------------------------------
-bool ValduriaDefs::loadFromFile(const std::string& path, const CityDefs& base, const Json& arcanoBase,
+// --- EldoriaDefs ---------------------------------------------------------------
+bool EldoriaDefs::loadFromFile(const std::string& path, const CityDefs& base, const Json& arcanoBase,
                                 std::string* err) {
     Json root;
     if (!loadJsonFile(path, root, err)) return false;
     return loadFromJson(root, base, arcanoBase, err);
 }
 
-const ValduriaRegion* ValduriaDefs::region(const std::string& distrito) const {
-    for (const ValduriaRegion& r : regioes) {
+const EldoriaRegion* EldoriaDefs::region(const std::string& distrito) const {
+    for (const EldoriaRegion& r : regioes) {
         if (r.distrito == distrito) return &r;
     }
     return nullptr;
 }
 
-bool ValduriaDefs::loadFromJson(const Json& root, const CityDefs& base, const Json& arcanoBase, std::string* err) {
+bool EldoriaDefs::loadFromJson(const Json& root, const CityDefs& base, const Json& arcanoBase, std::string* err) {
     try {
-        ValduriaDefs v;
+        EldoriaDefs v;
         v.seed = root.value("seed", v.seed);
         if (root.contains("grade")) {
             const Json& g = root["grade"];
@@ -470,18 +470,18 @@ bool ValduriaDefs::loadFromJson(const Json& root, const CityDefs& base, const Js
         }
         v.mapa = root.at("mapa").get<std::vector<std::string>>();
         if (v.mapa.empty() || v.mapa.front().empty()) {
-            setError(err, "valduria.json: mapa vazio");
+            setError(err, "eldoria.json: mapa vazio");
             return false;
         }
         for (const std::string& linha : v.mapa) {
             if (linha.size() != v.mapa.front().size()) {
-                setError(err, "valduria.json: todas as linhas do mapa precisam ter o mesmo tamanho");
+                setError(err, "eldoria.json: todas as linhas do mapa precisam ter o mesmo tamanho");
                 return false;
             }
         }
         for (auto it = root.at("legenda").begin(); it != root.at("legenda").end(); ++it) {
             if (it.key().size() != 1) {
-                setError(err, "valduria.json: legenda com chave de mais de uma letra: " + it.key());
+                setError(err, "eldoria.json: legenda com chave de mais de uma letra: " + it.key());
                 return false;
             }
             v.legenda[it.key()[0]] = it.value().get<std::string>();
@@ -513,11 +513,11 @@ bool ValduriaDefs::loadFromJson(const Json& root, const CityDefs& base, const Js
             for (const char ch : linha) {
                 const auto it = v.legenda.find(ch);
                 if (it == v.legenda.end()) {
-                    setError(err, std::string("valduria.json: letra sem legenda no mapa: ") + ch);
+                    setError(err, std::string("eldoria.json: letra sem legenda no mapa: ") + ch);
                     return false;
                 }
                 if (!v.cidade.findDistrict(it->second)) {
-                    setError(err, "valduria.json: região sem distrito: " + it->second);
+                    setError(err, "eldoria.json: região sem distrito: " + it->second);
                     return false;
                 }
             }
@@ -525,11 +525,11 @@ bool ValduriaDefs::loadFromJson(const Json& root, const CityDefs& base, const Js
 
         auto checarModelo = [&](const std::string& id) {
             if (v.cidade.findModel(id)) return true;
-            setError(err, "valduria.json: modelo fora do catálogo: " + id);
+            setError(err, "eldoria.json: modelo fora do catálogo: " + id);
             return false;
         };
         for (const Json& j : root.at("distritos")) {
-            ValduriaRegion r;
+            EldoriaRegion r;
             r.distrito = j.at("id").get<std::string>();
             for (const WeightedId& w : readWeighted(j, "arvores")) {
                 if (!checarModelo(w.id)) return false;
@@ -550,7 +550,7 @@ bool ValduriaDefs::loadFromJson(const Json& root, const CityDefs& base, const Js
                 }
                 if (g.contains("estruturas")) {
                     for (const Json& e : g["estruturas"]) {
-                        ValduriaStructure s;
+                        EldoriaStructure s;
                         s.modelo = e.at("modelo").get<std::string>();
                         if (!checarModelo(s.modelo)) return false;
                         if (e.contains("quantidade") && e["quantidade"].is_array() && e["quantidade"].size() >= 2) {
@@ -593,7 +593,7 @@ bool ValduriaDefs::loadFromJson(const Json& root, const CityDefs& base, const Js
             }
         }
         if (v.ancora.distrito.empty() || !v.cidade.findDistrict(v.ancora.distrito)) {
-            setError(err, "valduria.json: portal_ancora.distrito inválido");
+            setError(err, "eldoria.json: portal_ancora.distrito inválido");
             return false;
         }
         if (root.contains("horizonte")) {
@@ -609,7 +609,7 @@ bool ValduriaDefs::loadFromJson(const Json& root, const CityDefs& base, const Js
             v.horizonte.aneis = std::max(0, h.value("aneis", v.horizonte.aneis));
         }
 
-        // Arcano: o de Valdúria troca distritos e céu do arcano.json da cidade.
+        // Arcano: o de Eldoria troca distritos e céu do arcano.json da cidade.
         v.arcano = arcanoBase.is_object() ? arcanoBase : Json::object();
         if (root.contains("arcano")) {
             const Json& a = root["arcano"];
@@ -619,12 +619,12 @@ bool ValduriaDefs::loadFromJson(const Json& root, const CityDefs& base, const Js
         *this = std::move(v);
         return true;
     } catch (const std::exception& e) {
-        setError(err, std::string("valduria.json inválido: ") + e.what());
+        setError(err, std::string("eldoria.json inválido: ") + e.what());
         return false;
     }
 }
 
-ValduriaWorld generateValduria(uint64_t seed, const ValduriaDefs& defs) {
+EldoriaWorld generateEldoria(uint64_t seed, const EldoriaDefs& defs) {
     if (defs.mapa.empty()) return {};
     return Builder(seed, defs).run();
 }

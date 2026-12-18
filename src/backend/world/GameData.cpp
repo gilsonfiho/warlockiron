@@ -117,7 +117,7 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
             if (errors) errors->push_back("lore.json: '" + e.id + "' aponta para id inexistente: " + e.refId);
         }
     }
-    // [valduria] mundos e o gerador de Valdúria (precisa do catálogo da cidade)
+    // [eldoria] mundos e o gerador de Eldoria (precisa do catálogo da cidade)
     err.clear();
     if (!loadJsonFile(dataPath("arcano.json"), arcano, &err)) {
         ok = false;
@@ -129,9 +129,9 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
         if (errors) errors->push_back(err);
     }
     for (const RealmDef& m : mundos.all()) {
-        if (m.gerador != "valduria") continue;
+        if (m.gerador != "eldoria") continue;
         err.clear();
-        if (!valduria.loadFromFile(dataPath(m.arquivo), cidade, arcano, &err)) {
+        if (!eldoria.loadFromFile(dataPath(m.arquivo), cidade, arcano, &err)) {
             ok = false;
             if (errors) errors->push_back(err);
         }

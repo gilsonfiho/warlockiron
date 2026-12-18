@@ -46,7 +46,7 @@ NpcDef parseNpc(const Json& j) {
     d.modelo = j.value("modelo", "");
     d.faccao = j.value("faccao", "");
     d.distrito = j.value("distrito", "");
-    d.mundo = j.value("mundo", d.mundo);  // [valduria]
+    d.mundo = j.value("mundo", d.mundo);  // [eldoria]
     d.descricao = j.value("descricao", "");
     d.aura = j.value("aura", "");  // [arcano]
     const std::string comp = j.value("comportamento", "parado");

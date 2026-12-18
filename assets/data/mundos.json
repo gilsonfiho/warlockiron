@@ -1,5 +1,5 @@
 {
-  "_comentario": "Mundos do jogo (#78). id: nome interno (valduria bate com lore.json > mundos). gerador: 'cidade' (CityGenerator com distritos.json e mundo.json) ou 'valduria' (gerador próprio lido de 'arquivo'). seed: 0 = usa o seed de mundo.json. lore: id da crônica em lore.json marcada como visitada no glossário. portais_levam_a: mundo de destino ao atravessar um portal deste mundo. a música, o ambiente sonoro e os passos de cada região ficam em audio.json (por id de distrito). ambiente: mesmo formato de mundo.json > ambiente, mais 'luas' (direção em graus: azimute e elevação), 'brilho_nuvens' e 'textura_chao'. chegada: textos da faixa que aparece ao chegar. carregando: frases sorteadas na tela de carregamento.",
+  "_comentario": "Mundos do jogo (#78). id: nome interno (eldoria bate com lore.json > mundos). gerador: 'cidade' (CityGenerator com distritos.json e mundo.json) ou 'eldoria' (gerador próprio lido de 'arquivo'). seed: 0 = usa o seed de mundo.json. lore: id da crônica em lore.json marcada como visitada no glossário. portais_levam_a: mundo de destino ao atravessar um portal deste mundo. a música, o ambiente sonoro e os passos de cada região ficam em audio.json (por id de distrito). ambiente: mesmo formato de mundo.json > ambiente, mais 'luas' (direção em graus: azimute e elevação), 'brilho_nuvens' e 'textura_chao'. chegada: textos da faixa que aparece ao chegar. carregando: frases sorteadas na tela de carregamento.",
   "mundo_inicial": "nexo",
   "regras": {
     "raio_portal": 3.2,
@@ -28,7 +28,7 @@
       "gerador": "cidade",
       "seed": 0,
       "lore": "metropole",
-      "portais_levam_a": "valduria",
+      "portais_levam_a": "eldoria",
       "chegada": {
         "titulo": "Nexo",
         "texto": "Chuva ácida, neon e o zumbido dos cabos. O portal se fecha às suas costas."
@@ -39,16 +39,16 @@
       ]
     },
     {
-      "id": "valduria",
-      "nome": "Valdúria",
+      "id": "eldoria",
+      "nome": "Eldoria",
       "subtitulo": "Ciclo 3412 da Era das Sete Luas",
-      "gerador": "valduria",
-      "arquivo": "valduria.json",
+      "gerador": "eldoria",
+      "arquivo": "eldoria.json",
       "seed": 0,
-      "lore": "mundo_valduria",
+      "lore": "mundo_eldoria",
       "portais_levam_a": "nexo",
       "chegada": {
-        "titulo": "Valdúria",
+        "titulo": "Eldoria",
         "texto": "Sete luas no céu. No Nexo só resta uma. Aqui, nenhuma sumiu."
       },
       "carregando": [

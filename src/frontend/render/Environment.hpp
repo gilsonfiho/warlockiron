@@ -27,7 +27,7 @@ public:
     Environment& operator=(const Environment&) = delete;
 
     void load(const AmbienceDefs& ambiente);
-    // [valduria] Troca o ambiente (céu, névoa, luzes, chuva) sem recompilar os shaders.
+    // [eldoria] Troca o ambiente (céu, névoa, luzes, chuva) sem recompilar os shaders.
     void setAmbience(const AmbienceDefs& ambiente);
     void unload();
     bool loaded() const { return loaded_; }
@@ -82,7 +82,7 @@ private:
 
     void setLit(const char* nome, const void* valor, int tipo, int n = 1);
     void drawAurora(const Camera3D& cam, int hy) const;  // [arcano]
-    void drawMoonsAndStars(const Camera3D& cam) const;   // [valduria]
+    void drawMoonsAndStars(const Camera3D& cam) const;   // [eldoria]
 
     Shader lit_{};
     Shader opaque_{};

@@ -43,7 +43,7 @@ public:
         drops_ = drops;
     }
     void setPointFn(DistrictPointFn fn) { escolherPonto_ = std::move(fn); }
-    // [valduria] Mundo atual: só as áreas desse mundo (campo "mundo" em
+    // [eldoria] Mundo atual: só as áreas desse mundo (campo "mundo" em
     // mobs.json > areas, padrão "nexo") ganham mobs.
     void setRealm(const std::string& mundo) { mundo_ = mundo; }
     const std::string& realm() const { return mundo_; }

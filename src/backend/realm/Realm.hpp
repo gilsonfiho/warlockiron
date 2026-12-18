@@ -11,8 +11,8 @@
 
 namespace warlock {
 
-// [valduria] Mundos do jogo (assets/data/mundos.json): a cidade (Nexo) e
-// Valdúria, ligados pelos portais. Só dados e regras, sem raylib: é o que o
+// [eldoria] Mundos do jogo (assets/data/mundos.json): a cidade (Nexo) e
+// Eldoria, ligados pelos portais. Só dados e regras, sem raylib: é o que o
 // servidor vai precisar para saber em que mundo cada jogador está.
 struct RealmArrivalText {
     std::string titulo;
@@ -23,8 +23,8 @@ struct RealmDef {
     std::string id;
     std::string nome;
     std::string subtitulo;
-    std::string gerador = "cidade";  // "cidade" ou "valduria"
-    std::string arquivo;             // dados do gerador (valduria.json)
+    std::string gerador = "cidade";  // "cidade" ou "eldoria"
+    std::string arquivo;             // dados do gerador (eldoria.json)
     uint64_t seed = 0;               // 0 = seed de mundo.json
     std::string lore;                // id da crônica em lore.json
     std::string destino;             // mundo ao atravessar um portal daqui
@@ -118,7 +118,7 @@ public:
     void setReturnPoint(const ReturnPoint& r) { retorno_ = r; }
     void clearReturnPoint() { retorno_ = {}; }
 
-    // Portais descobertos, por mundo ("valduria:0"). true = novo.
+    // Portais descobertos, por mundo ("eldoria:0"). true = novo.
     bool discover(const std::string& mundo, int portal);
     bool discovered(const std::string& mundo, int portal) const;
     const std::set<std::string>& discoveredPortals() const { return descobertos_; }
