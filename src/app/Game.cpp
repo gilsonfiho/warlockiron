@@ -92,6 +92,7 @@ void Game::update(float dt) {
     }
     updateInterface(std::min(dt, 0.1f));  // [interface] menus, HUD e ações das telas
     const bool jogando = flow_.gameplayActive();
+    if (jogando) updateRealms(dt);  // [eldoria] travessia dos portais
 
     if (jogando) {
         debugNpcs();
@@ -115,7 +116,7 @@ void Game::update(float dt) {
 
     // [jogabilidade] input -> MoveInput (antes do passo fixo), câmera e animação.
     // [interface] menus, pausa e diálogo bloqueiam o movimento e soltam o cursor.
-    const bool controla = jogando && !conversa_.active() && !inspecting_ && !ficha_.isOpen();
+    const bool controla = jogando && !conversa_.active() && !inspecting_ && !ficha_.isOpen() && !realm_.traveling();
     camera_.setCursorLocked(jogando && !inspecting_ && !conversa_.active() && !ficha_.isOpen());
     camera_.setEnabled(controla);
     if (jogando) updateDriving(dt, controla);  // [pilotar] F entra/sai; dirigindo, guia e segue o veículo
@@ -239,7 +240,8 @@ void Game::loadContent() {
     characters_.load(assetsDir_, data_.racas);
     characters_.setMobs(&data_.mobs);  // [mobs] visual dos mobs (modelo, escala e tinta)
     mobs_.setData(&data_.mobs, &data_.drops);
-    mobs_.setPointFn([this](const std::string& d, Random& r) { return city_.randomWalkablePoint(d, r); });
+    glossario_.setVisitedRealms(&realm_.visitedRealms());  // [eldoria]
+    mobs_.setPointFn([this](const std::string& d, Random& r) { return layout().randomWalkablePoint(d, r); });
     // [cidade] iluminação compartilhada pela cidade e pelos personagens
     env_.load(data_.cidade.mundo.ambiente);
     characters_.setShader(env_.litShader());
@@ -300,25 +302,26 @@ void Game::buildWorld(uint64_t seed) {
     conversa_.end(npcs_);
     dialogueUi_.reset();
     for (const Entity& e : world_.entities()) characters_.forget(e.id);
-    world_.reset(seed);
-    if (!cityBuilt_ || city_.seed != seed) {
-        city_ = generateCity(seed, data_.cidade);
-        estacionados_ = TrafficSystem::takeParked(city_, data_.veiculos);  // [pilotar] viram veículos
-        env_.setStaticLights(&city_.luzes);
-        cityRenderer_.unload();
-        cityRenderer_.load(assetsDir_, city_, data_.cidade, env_);
-        cityBuilt_ = true;
-        rebuildMinimap();  // [interface]
-        initArcano();      // [arcano] runas, cristais e portais do seed atual
+    const RealmDef* mundo = data_.mundos.findOrInitial(realm_.current());
+    if (mundo) realm_.setCurrent(mundo->id);
+    const std::string mundoId = mundo ? mundo->id : std::string("nexo");
+    const bool arcana = emEldoria();
+    const uint64_t seedMundo = arcana ? (mundo->seed ? mundo->seed : data_.eldoria.seed) : seed;
+    world_.reset(seedMundo);
+    loadRealmScenery();
+    layout().applyTo(world_);
+    if (arcana) {
+        traffic_.clear();  // sem ruas, sem carros
+    } else {
+        traffic_.build(city_, data_.cidade, data_.veiculos, seed, estacionados_);  // [veiculos]
+        if (debugLineup_) traffic_.clear();  // [montarias] prints da fila sem carros na frente
     }
-    city_.applyTo(world_);
-    traffic_.build(city_, data_.cidade, data_.veiculos, seed, estacionados_);  // [veiculos]
-    if (debugLineup_) traffic_.clear();  // [montarias] prints da fila sem carros na frente
     trafficFx_.reset();
     inspecting_ = false;
     inspectView_ = camera_.camera();
-    const Vec3 c = city_.spawnPoint();
+    const Vec3 c = layout().spawnPoint();
     inspectCam_.reset({c.x, 0.0f, c.z}, 95.0f);
+    mobs_.setRealm(mundoId);  // [eldoria] só nascem os mobs deste mundo
     initNpcs();  // [npcs]
     // [mobs] longe do ponto de partida, que é a área segura
     mobs_.setSafePoint(c);
@@ -346,7 +349,7 @@ void Game::drawCityScene() {
     BeginMode3D(cam);
     arcano_.pushLights(env_, cam, elapsed_);  // [arcano] luzes de cristais e portais
     env_.beginFrame(cam, elapsed_);
-    cityRenderer_.draw(cam, env_, elapsed_);
+    renderer().draw(cam, env_, elapsed_);
     arcano_.drawSolid(cam, env_, elapsed_);   // [arcano]
     env_.setEmissive(0.0f);
     for (const Entity& e : world_.entities()) {
@@ -359,7 +362,7 @@ void Game::drawCityScene() {
     drawGroundLoot();  // [chao]
     if (flow_.inGame()) habilidadeFx_.draw(world_, data_.habilidades, elapsed_);  // [habilidades]
     arcano_.drawGlow(cam, env_, elapsed_);    // [arcano] runas, glifos, portais, partículas
-    if (showColliders_) cityRenderer_.drawColliders(cam);
+    if (showColliders_) renderer().drawColliders(cam);
     env_.drawRain(cam);
     EndMode3D();
 }
@@ -374,8 +377,8 @@ void Game::initNpcs() {
     alvoInteracao_ = kInvalidEntity;
     Random rng(world_.seed() ^ 0x4E5043u);
     NpcSpawner::spawnAll(npcDb_, world_, npcs_,
-                         [this](const std::string& d, Random& r) { return city_.randomWalkablePoint(d, r); },
-                         rng, &erros);
+                         [this](const std::string& d, Random& r) { return layout().randomWalkablePoint(d, r); },
+                         rng, &erros, realm_.current());
     for (const auto& e : erros) TraceLog(LOG_WARNING, "[npcs] %s", e.c_str());
 }
 
@@ -398,6 +401,12 @@ void Game::updateNpcs(float dt) {
         conversa_.begin(world_, npcs_, dialogos_, alvoInteracao_, &data_.faccoes, &flags_)) {
         dialogueUi_.reset();
         camera_.setEnabled(false);  // mouse livre para escolher opções
+        return;
+    }
+    // [eldoria] E perto do anel de um portal: atravessa (o NPC e o item no chão têm prioridade)
+    if (IsKeyPressed(KEY_E) && alvoPortal_ >= 0 && alvoInteracao_ == kInvalidEntity && alvoChao_ == 0 && p &&
+        p->combate.vivo) {
+        startTravel();
     }
 }
 
@@ -560,13 +569,17 @@ void Game::updateMobs(float dt) {
 // ---------------------------------------------------------------------------
 void Game::initArcano() {
     std::string err;
-    if (!arcanoDefs_.loadFromFile(data_.dataPath("arcano.json"), &err)) {
-        TraceLog(LOG_WARNING, "[arcano] %s", err.c_str());
-    }
+    const bool arcana = emEldoria();  // [eldoria] runas e cristais por região, mais o portal-âncora
+    const bool ok = arcana ? arcanoDefs_.loadFromJson(data_.eldoria.arcano, &err)
+                           : arcanoDefs_.loadFromFile(data_.dataPath("arcano.json"), &err);
+    if (!ok) TraceLog(LOG_WARNING, "[arcano] %s", err.c_str());
     // WARLOCK_ARCANO=0 desliga tudo (para comparar o FPS antes/depois).
     if (const char* a = std::getenv("WARLOCK_ARCANO"); a && std::string(a) == "0") arcanoDefs_.ativo = false;
     env_.setAurora(arcanoDefs_.aurora, arcanoDefs_.ativo);
-    arcano_.load(city_, arcanoDefs_, city_.seed, env_);
+    if (arcana) arcano_.load(eldoria_.layout, arcanoDefs_, eldoria_.layout.seed, env_, {eldoria_.ancora});
+    else arcano_.load(city_, arcanoDefs_, city_.seed, env_);
+    portaisPos_.clear();
+    for (const Portal& po : arcano_.layout().portais) portaisPos_.push_back(po.pos);
 }
 
 void Game::updateArcano(float dt) {

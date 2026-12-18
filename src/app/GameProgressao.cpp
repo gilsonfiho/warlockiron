@@ -51,7 +51,7 @@ void Game::updateProgressao(float dt) {
         descobertas_.insert(distritoAtual_);
         if (!primeiro) {
             std::string nome = distritoAtual_;
-            for (const District& d : city_.distritos) {
+            for (const District& d : layout().distritos) {
                 if (d.id == distritoAtual_) nome = d.nome;
             }
             const Entity* p = world_.player();

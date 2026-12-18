@@ -3,7 +3,7 @@
   "mundo_inicial": "nexo",
   "regras": {
     "raio_portal": 3.2,
-    "distancia_chegada": 4.5,
+    "distancia_chegada": 6.5,
     "duracao_saida": 0.7,
     "duracao_carregando": 1.1,
     "duracao_chegada": 1.0,

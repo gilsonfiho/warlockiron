@@ -171,7 +171,7 @@ private:
         p.fase = 0.0f;
         p.distrito = d;
         c.temChegada = true;
-        c.chegada = arrivalPoint(p.pos, p.yaw, 4.5f);
+        c.chegada = arrivalPoint(p.pos, p.yaw, 6.5f);
         c.yawChegada = arrivalYaw(p.yaw);
     }
 

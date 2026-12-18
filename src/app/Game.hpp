@@ -17,6 +17,8 @@
 #include "city/CityLayout.hpp"
 #include "city/CityRenderer.hpp"
 #include "city/InspectCamera.hpp"
+#include "realm/EldoriaGenerator.hpp"
+#include "realm/Realm.hpp"
 #include "render/Environment.hpp"
 // [interface]
 #include "flow/ScreenFlow.hpp"
@@ -92,7 +94,18 @@ private:
     void setupPlayerCamera();  // câmera atrás do jogador já criado
 
     // [cidade]
-    void buildWorld(uint64_t seed);  // gera a cidade (se o seed mudou) e repõe NPCs
+    void buildWorld(uint64_t seed);  // gera o mundo atual (cidade ou Eldoria) e repõe NPCs
+    // [eldoria] mundos e travessia dos portais (GameMundos.cpp)
+    bool emEldoria() const;
+    const CityLayout& layout() const;     // mundo atual
+    fe::CityRenderer& renderer();         // cenário do mundo atual
+    void loadRealmScenery();              // gera e carrega o cenário do mundo atual, se preciso
+    void updateRealms(float dt);          // avança a travessia e acha o portal ao alcance
+    void startTravel();                   // E perto de um portal
+    void switchRealm(const std::string& destino);
+    void drawTravelOverlay() const;
+    void debugRealms();  // WARLOCK_DEBUG_MUNDO / WARLOCK_DEBUG_PORTAL (prints)
+    void resetRealms();                   // volta à cidade (novo jogo, menu)
     void drawCityScene();
     const Camera3D& activeCamera() const;
     // [audio] GameAudio.cpp
@@ -204,6 +217,16 @@ private:
     // [cidade]
     CityLayout city_;
     bool cityBuilt_ = false;
+    // [eldoria] segundo mundo, travessia e portais
+    RealmTravel realm_;
+    EldoriaWorld eldoria_;
+    fe::CityRenderer eldoriaRenderer_;
+    bool eldoriaBuilt_ = false;
+    std::string cenaMundo_;            // mundo cujo ambiente/arcano está carregado
+    std::vector<Vec3> portaisPos_;     // portais do mundo atual (centro do anel)
+    int alvoPortal_ = -1;              // portal ao alcance do E (-1 = nenhum)
+    std::string fraseCarregando_;
+    float avisoChegada_ = 0.0f;        // s restantes do título de chegada
     fe::Environment env_;
     fe::CityRenderer cityRenderer_;
     fe::InspectCamera inspectCam_;  // depuração: F4 (voo livre) ou WARLOCK_CAM
