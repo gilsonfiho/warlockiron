@@ -5,6 +5,8 @@
 #include <filesystem>
 
 #include "faction/Faction.hpp"
+#include "player/PlayerName.hpp"
+#include "world/GameData.hpp"
 #include "world/World.hpp"
 
 namespace warlock {
@@ -31,11 +33,13 @@ Json saveToJson(const SaveData& s) {
 SaveData saveFromJson(const Json& j) {
     SaveData s;
     s.versao = j.value("versao", 1);
-    const Json& p = j.at("jogador");
+    // Blocos ausentes (saves muito antigos) viram objetos vazios: valem os padrões.
+    const Json vazio = Json::object();
+    const Json& p = j.contains("jogador") && j["jogador"].is_object() ? j["jogador"] : vazio;
     s.nomeJogador = p.value("nome", "");
     s.racaId = p.value("raca", "");
     s.faccaoId = p.value("faccao", "");
-    const Json& m = j.at("mundo");
+    const Json& m = j.contains("mundo") && j["mundo"].is_object() ? j["mundo"] : vazio;
     s.seedMundo = m.value("seed", static_cast<uint64_t>(0));
     s.distritoAtual = m.value("distrito", "");
     s.tempoJogo = m.value("tempo", 0.0);
@@ -54,6 +58,23 @@ SaveData saveFromJson(const Json& j) {
     // Saves das versões 1 e 2 não têm inventário: fica nulo e o jogo entrega o kit inicial.
     if (j.contains("inventario") && j["inventario"].is_object()) s.inventario = j["inventario"];
     return s;
+}
+
+bool normalizeSave(SaveData& s, const GameData& data) {
+    bool mudou = false;
+    if (s.nomeJogador.empty()) {
+        s.nomeJogador = kNomePadrao;
+        mudou = true;
+    }
+    if (!data.racas.find(s.racaId)) {
+        s.racaId = "humano";
+        mudou = true;
+    }
+    if (s.seedMundo == 0) {
+        s.seedMundo = data.cidade.mundo.seed;
+        mudou = true;
+    }
+    return mudou;
 }
 
 bool writeSave(const std::string& path, const SaveData& s, std::string* err) {

@@ -41,6 +41,11 @@ struct SaveData {
 Json saveToJson(const SaveData& s);
 SaveData saveFromJson(const Json& j);
 
+// Migração de saves antigos: nome, raça ou seed ausentes/inválidos voltam ao padrão
+// (Viajante, humano, seed da cidade) em vez de impedir o Continuar. true se mudou algo.
+struct GameData;
+bool normalizeSave(SaveData& s, const GameData& data);
+
 bool writeSave(const std::string& path, const SaveData& s, std::string* err = nullptr);
 std::optional<SaveData> readSave(const std::string& path, std::string* err = nullptr);
 bool saveExists(const std::string& path);
@@ -53,7 +58,6 @@ uint32_t applySave(World& world, const SaveData& s, FactionSystem* factions);
 
 // Aplica nível/XP do save na entidade e recalcula a ficha (vida/energia cheias;
 // o chamador repõe os valores salvos depois).
-struct GameData;
 struct Entity;
 void restoreProgress(Entity& e, const Progress& prog, const GameData* data);
 

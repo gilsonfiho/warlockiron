@@ -1204,6 +1204,15 @@ const CharacterRenderer::OutfitModel* CharacterRenderer::outfitModel(const std::
         om.originais.push_back(om.model.materials[i].shader);
         om.model.materials[i].maps[MATERIAL_MAP_DIFFUSE].color.a = 255;
     }
+    // Infla a peça pela normal: o ajuste feito no Blender deixa trechos da malha do corpo
+    // (costas, omoplatas) um pouco por fora da roupa, e a pele aparecia como buracos.
+    constexpr float kInfla = 0.008f;  // metros no espaço do modelo
+    for (int mi = 0; mi < om.model.meshCount; ++mi) {
+        Mesh& mesh = om.model.meshes[mi];
+        if (!mesh.vertices || !mesh.normals) continue;
+        for (int v = 0; v < mesh.vertexCount * 3; ++v) mesh.vertices[v] += mesh.normals[v] * kInfla;
+        if (mesh.vboId && mesh.vboId[0] > 0) rlUpdateVertexBuffer(mesh.vboId[0], mesh.vertices, mesh.vertexCount * 3 * static_cast<int>(sizeof(float)), 0);
+    }
     for (int mi = 0; mi < om.model.meshCount; ++mi) {  // vértice transparente vira branco (ver loadAsset)
         Mesh& mesh = om.model.meshes[mi];
         if (!mesh.colors) continue;
