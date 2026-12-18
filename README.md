@@ -152,6 +152,20 @@ Cavalo Baio Biônico, Raptor de Sela, Corcel Cibernético, Hipogrifo Dourado e D
 |---|---|
 | ![Hipogrifo pairando sobre um cruzamento do Centro Neon](docs/images/montaria_hipogrifo.jpg) | ![Androide montado no corcel neon](docs/images/montaria_corcel.jpg) |
 
+### Eldoria, o mundo arcano
+
+Os portais de vórtice do Nexo agora levam a algum lugar. Chegue perto do anel de um portal e aperte **E** (a dica "Atravessar portal" aparece no HUD): o vórtice te engole, uma tela de carregamento conta uma frase do mundo e você chega a **Eldoria**, um mapa próprio de céu noturno com as sete luas, estrelas e cenário medieval: a Clareira do Portal onde você chega, a Floresta Ancestral, a Fortaleza de Pedrafunda (vila anã em terraços), a Estepe do Clã Garra Rubra e as Ruínas Élficas. Lá vivem lobos espectrais, goblins saqueadores, esqueletos rúnicos e filhotes de dragão, e três NPCs (a elfa Ilmaré, o anão Durgan e a orc Grushna) com diálogos próprios. O portal da clareira leva de volta ao mesmo ponto do Nexo.
+
+Você leva nível, inventário, habilidades e a montaria; veículos ficam para trás (você desce e segue a pé). Morrer em Eldoria renasce no portal da clareira. O jogo salva em qual mundo você está, e saves antigos abrem no Nexo. A aba Crônicas do glossário marca Eldoria como visitada.
+
+| Chegada | Sete luas |
+|---|---|
+| ![Portal da Clareira, em Eldoria](docs/images/eldoria_portal.jpg) | ![As sete luas de Eldoria](docs/images/eldoria_sete_luas.jpg) |
+
+| Fortaleza de Pedrafunda | Tela de travessia |
+|---|---|
+| ![Durgan Pedrafunda conversando em Eldoria](docs/images/eldoria_durgan.jpg) | ![Tela de carregamento ao atravessar o portal](docs/images/eldoria_travessia.jpg) |
+
 ### Glossário e Crônicas
 
 Tudo o que você encontra (raças, facções, mobs, itens) fica registrado no glossário. A aba **Crônicas** conta a história da Convergência e a linha do tempo do Nexo.
@@ -175,7 +189,7 @@ NPCs com rotinas (parados, vagando ou patrulhando), diálogos ramificados com es
 | Habilidades | 1, 2, 3, 4 | |
 | Girar a câmera / zoom | mouse / roda do mouse | analógico direito |
 | Soltar o cursor | segurar Alt | |
-| Falar com NPC | E | |
+| Falar com NPC / atravessar portal | E | |
 | Escolher opção do diálogo | 1-9, setas + Enter ou mouse | |
 | Inventário | I | |
 | Glossário (dentro do inventário) | G | |
@@ -260,7 +274,7 @@ Documentação: [GDD](docs/GDD.md), [Arquitetura](docs/ARQUITETURA.md), [Gitflow
 
 Próximos passos, todos ligados ao mistério dos portais:
 
-- [#46](https://github.com/gilsonfiho/warlockiron/issues/46) Portais como mecânica do mundo: descoberta e viagem
+- [#46](https://github.com/gilsonfiho/warlockiron/issues/46) Portais como mecânica do mundo: mais destinos e descoberta (a travessia Nexo e Eldoria já existe, #78)
 - [#47](https://github.com/gilsonfiho/warlockiron/issues/47) Fendas: eventos de abertura de portais e mobs que atravessam
 - [#48](https://github.com/gilsonfiho/warlockiron/issues/48) Distritos e ambientação da fusão dos mundos
 - [#49](https://github.com/gilsonfiho/warlockiron/issues/49) Facções e NPCs ligados aos portais

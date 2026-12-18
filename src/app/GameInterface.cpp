@@ -82,6 +82,8 @@ void Game::initInterface() {
     } else if (debugScreen_ == "jogo" || debugScreen_ == "pausa" || debugScreen_ == "inventario" ||
                debugScreen_ == "glossario") {
         startNewGame(kNomePadrao, debugRace_.empty() ? "humano" : debugRace_);
+    } else if (debugScreen_ == "continuar") {  // abre o save existente (testa o Continuar)
+        continueGame();
     } else if (debugScreen_ == "opcoes") {
         flow_.handle(FlowEvent::AbrirOpcoes);
         options_.enter(settings_);

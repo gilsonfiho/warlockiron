@@ -2,6 +2,18 @@
 
 ## [Não lançado]
 
+### Adicionado
+- Eldoria, o mundo arcano (#78): os portais do Nexo levam a um mapa próprio (clareira com o portal de chegada, floresta ancestral, fortaleza anã em terraços, estepe orc e ruínas élficas) gerado por seed e dirigido por dados (`assets/data/mundos.json` e `eldoria.json`). E perto de um portal atravessa, com vórtice, tela de carregamento e clarão; o portal da clareira volta ao mesmo ponto do Nexo.
+- Céu de Eldoria com sete luas, estrelas, terraços físicos e chão de relva; música, ambiente e passos por região em `audio.json`.
+- Quatro mobs arcanos (lobo espectral, goblin saqueador, esqueleto rúnico, filhote de dragão) com XP e saque, três NPCs (Ilmaré, Durgan e Grushna) com diálogos, e itens novos.
+- Modelos CC0 do KayKit (Medieval Hexagon e Skeletons) e a raposa da Khronos (base do lobo), com créditos em `assets/CREDITS.md`.
+- O glossário marca o mundo como visitado na aba Crônicas.
+
+### Alterado
+- O save passa à versão 4: guarda o mundo atual, o portal de retorno, os portais descobertos e os mundos visitados em `extra["mundos"]`. Saves antigos abrem no Nexo.
+- Mobs e NPCs têm o campo `mundo` (padrão `nexo`); só nascem os do mundo atual.
+- Cenário do mundo arcano chama-se Eldoria em todo o repositório (antes Valdúria nos primeiros rascunhos).
+
 ## [0.2.2] - 2026-12-17
 
 Visual de roupas e montarias, ajustes de combate e build para macOS.

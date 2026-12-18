@@ -91,6 +91,12 @@ env.pushDynamicLight(pos, cor, raio, intensidade);  // luz extra só no frame
 ```
 | `npc/` | `DialogueUI` (caixa de diálogo neon com digitação e opções) e `NpcOverlay` (nome sobre a cabeça, balão de fala e prompt "[E] Falar com") |
 
+### Mundos e travessia (Eldoria)
+
+- Backend (`src/backend/realm/`): `RealmDatabase` lê `mundos.json` (mundos, regras, textos); `RealmTravel` é a máquina de estados da travessia (Saindo, Carregando, Chegando), guarda o ponto de retorno, os portais descobertos e os mundos visitados (`toJson`/`fromJson`, vai em `save.extra["mundos"]`); `EldoriaGenerator` gera o mapa de Eldoria como um `CityLayout` (regiões no lugar de distritos, terraços como pisos físicos via `World::addFloor`, ponto de chegada fixo), então o mundo, o minimapa, os NPCs, os mobs e o `CityRenderer` são os mesmos da cidade. Sem raylib; testado em `tests/test_mundos.cpp`.
+- App (`src/app/GameMundos.cpp`): `Game` mantém o layout e o renderer dos dois mundos (`layout()`/`renderer()` escolhem pelo mundo atual); `switchRealm` copia o jogador, gera o mundo novo (`buildWorld`), religa ambiente, luzes, minimapa e camada arcana, e põe o jogador no ponto de chegada ou de retorno. O portal mais perto vem do `ArcanoLayout` (o portal-âncora de Eldoria entra como portal extra).
+- `Environment::setAmbience` troca céu, névoa e luas por mundo.
+
 ### Contrato do `CharacterRenderer`
 
 ```cpp
