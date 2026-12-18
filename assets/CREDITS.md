@@ -1,6 +1,6 @@
 # Asset credits
 
-All 3D models and textures below are **CC0 1.0 (public domain)**, except two vehicles under **CC-BY 3.0** (attribution below); fonts are **SIL OFL 1.1** (license files are in `fonts/`).
+All 3D models and textures below are **CC0 1.0 (public domain)**, except two vehicles under **CC-BY 3.0** and the Fox rig/animation under **CC-BY 4.0** (attribution below); fonts are **SIL OFL 1.1** (license files are in `fonts/`).
 Credit is not required for CC0 content but is given here anyway. Every model was re-exported as a single binary `.glb`
 (textures embedded, downscaled to 512 px for props/buildings and 1024 px for characters, normal/roughness maps removed from models)
 using Blender 5.3. Some characters were edited: extra weapons/shields removed, and bone-parented accessory meshes converted to skinned meshes.
@@ -33,6 +33,9 @@ using Blender 5.3. Some characters were edited: extra weapons/shields removed, a
 | Modular Character Outfits - Fantasy [Standard] | Quaternius | https://quaternius.itch.io/modular-character-outfits-fantasy | CC0 1.0 | models/characters/mage_elf_sorceress.glb (Female_Ranger, no hood), druid_elf.glb (Male_Peasant), technomage.glb (Female_Peasant), arcane_warden.glb (Male_Ranger) — recoloured |
 | Universal Animation Library [Standard] | Quaternius | https://quaternius.itch.io/universal-animation-library | CC0 1.0 | animations in all 7 character files |
 | Modular Character Outfits - Fantasy [Standard] | Quaternius | https://quaternius.itch.io/modular-character-outfits-fantasy | CC0 1.0 | models/outfits/<item>/<raca>.glb (peças Ranger e Peasant: corpo, braços, pernas, botas, ombreiras, riggadas no esqueleto UAL; ajustadas ao corpo de cada raça, recoloridas e com faixas neon por tools/blender/criar_roupas.py) |
+| KayKit Medieval Hexagon Pack 1.0 | Kay Lousberg | https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0 | CC0 1.0 | models/valduria/*.glb (casas, castelo, torres, tendas, muros, montanhas e props medievais de Valdúria; convertidos de glTF para .glb) |
+| KayKit Character Pack: Skeletons 1.0 | Kay Lousberg | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0 | CC0 1.0 | models/characters/skeleton_warrior.glb (esqueleto rúnico) |
+| Fox | PixelMannen (modelo, CC0), tomkranis (rig e animação, CC-BY 4.0), @AsoboStudio e @scurest (conversão glTF, CC-BY 4.0) | https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Fox | CC0 1.0 + CC-BY 4.0 | models/characters/fox.glb (base do lobo espectral, recolorido por tinta) |
 | Car (Poly Pizza) | Quaternius | https://poly.pizza/m/Cz6yDaUcM9 | CC0 1.0 | models/vehicles/car_sedan.glb |
 | Car (Poly Pizza) | Quaternius | https://poly.pizza/m/unqqkULtRU | CC0 1.0 | models/vehicles/car_compact.glb |
 | SUV (Poly Pizza) | Quaternius | https://poly.pizza/m/xsMtZhBkxL | CC0 1.0 | models/vehicles/car_suv.glb |
@@ -48,9 +51,11 @@ using Blender 5.3. Some characters were edited: extra weapons/shields removed, a
 
 Notes: Poly Haven textures are the 1k JPG albedo ("Diffuse") and OpenGL-convention normal ("nor_gl") maps. Normal maps are OpenGL (+Y) convention.
 
-## Attribution (CC-BY 3.0)
+## Attribution (CC-BY 3.0 e 4.0)
 
 Attribution (CC-BY 3.0): "Van" by jeremy (https://poly.pizza/m/9hUUD2DWk1v) and "Motorcycle" by Poly by Google (https://poly.pizza/m/dse64pqMKAR), licensed under CC BY 3.0; modified (rescaled, reoriented, merged into one mesh).
+
+Attribution (CC-BY 4.0): "Fox" (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Fox): model by PixelMannen (CC0), rigging and animation by tomkranis, glTF conversion by @AsoboStudio and @scurest, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); used as the base of the spectral wolf and tinted in game.
 
 Not used on purpose: Quaternius "Characters - Fantasy Races Kit" (its Elf/Orc models are under the Quaternius Asset License, which forbids redistributing the asset files in a public repo); branded cars (Dodge, Nissan, Ferrari...) and the Star-Wars-style speeder bike on Poly Pizza (trademarks).
 
