@@ -83,6 +83,15 @@ struct District {
     SignDefs letreiros;
 };
 
+// [valduria] Lua no céu: direção em graus (azimute a partir de +Z, girando
+// para +X; elevação acima do horizonte), diâmetro em pixels a 900 px de altura.
+struct MoonDef {
+    float azimute = 0.0f;
+    float elevacao = 30.0f;
+    float tamanho = 40.0f;
+    Rgb cor{240, 240, 230};
+};
+
 // Ambiente visual (lido pelo frontend, mas é dado puro).
 struct AmbienceDefs {
     Rgb ceuTopo{4, 3, 13};
@@ -95,7 +104,15 @@ struct AmbienceDefs {
     float intensidadeLua = 0.25f;
     float chuva = 1.0f;
     float molhado = 0.8f;
+    // [valduria] céu e chão por mundo
+    std::string texturaChao = "asphalt_02";  // plano que cobre o mapa todo
+    Rgb brilhoNuvens{70, 30, 90};            // luz da cidade refletida nas nuvens baixas
+    int brilhoNuvensAlfa = 110;
+    std::vector<MoonDef> luas;
 };
+
+// Lê "ambiente" (mundo.json ou mundos.json) por cima dos valores de `base`.
+AmbienceDefs parseAmbience(const Json& a, const AmbienceDefs& base = {});
 
 // Parâmetros da grade da cidade (assets/data/mundo.json).
 struct CityConfig {

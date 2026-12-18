@@ -117,6 +117,32 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
             if (errors) errors->push_back("lore.json: '" + e.id + "' aponta para id inexistente: " + e.refId);
         }
     }
+    // [valduria] mundos e o gerador de Valdúria (precisa do catálogo da cidade)
+    err.clear();
+    if (!loadJsonFile(dataPath("arcano.json"), arcano, &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
+    err.clear();
+    if (!mundos.loadFromFile(dataPath("mundos.json"), &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
+    for (const RealmDef& m : mundos.all()) {
+        if (m.gerador != "valduria") continue;
+        err.clear();
+        if (!valduria.loadFromFile(dataPath(m.arquivo), cidade, arcano, &err)) {
+            ok = false;
+            if (errors) errors->push_back(err);
+        }
+    }
+    // Áreas de mob e NPCs precisam apontar para um mundo que existe.
+    for (const MobArea& a : mobs.areas()) {
+        if (!mundos.find(a.mundo)) {
+            ok = false;
+            if (errors) errors->push_back("mobs.json: área '" + a.id + "' em mundo inexistente: " + a.mundo);
+        }
+    }
     return ok;
 }
 

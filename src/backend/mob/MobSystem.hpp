@@ -43,6 +43,10 @@ public:
         drops_ = drops;
     }
     void setPointFn(DistrictPointFn fn) { escolherPonto_ = std::move(fn); }
+    // [valduria] Mundo atual: só as áreas desse mundo (campo "mundo" em
+    // mobs.json > areas, padrão "nexo") ganham mobs.
+    void setRealm(const std::string& mundo) { mundo_ = mundo; }
+    const std::string& realm() const { return mundo_; }
     void reseed(uint64_t seed) { rng_.reseed(seed); }
     // Área segura (ponto de partida e renascimento): mob nunca nasce perto dela.
     void setSafePoint(const Vec3& p) {
@@ -87,6 +91,7 @@ private:
     const MobDatabase* mobs_ = nullptr;
     const DropDatabase* drops_ = nullptr;
     DistrictPointFn escolherPonto_;
+    std::string mundo_ = "nexo";
     Vec3 seguro_;
     bool temSeguro_ = false;
     Random rng_;

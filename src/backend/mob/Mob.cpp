@@ -115,6 +115,7 @@ bool MobDatabase::loadFromJson(const Json& root, std::string* err) {
                 a.id = j.at("id").get<std::string>();
                 atual = "área " + a.id;
                 a.distrito = j.at("distrito").get<std::string>();
+                a.mundo = j.value("mundo", a.mundo);  // [valduria]
                 a.max = j.value("max", a.max);
                 a.respawn = j.value("respawn", a.respawn);
                 a.distanciaMinJogador = j.value("distancia_min_jogador", a.distanciaMinJogador);

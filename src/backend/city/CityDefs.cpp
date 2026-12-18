@@ -1,5 +1,6 @@
 #include "city/CityDefs.hpp"
 
+#include <algorithm>
 #include <exception>
 
 namespace warlock {
@@ -188,6 +189,35 @@ bool CityDefs::loadModelsJson(const Json& root, std::string* err) {
     }
 }
 
+AmbienceDefs parseAmbience(const Json& a, const AmbienceDefs& base) {
+    AmbienceDefs m = base;
+    m.ceuTopo = readColor(a, "ceu_topo", m.ceuTopo);
+    m.ceuHorizonte = readColor(a, "ceu_horizonte", m.ceuHorizonte);
+    m.nevoa = readColor(a, "nevoa", m.nevoa);
+    m.densidadeNevoa = a.value("densidade_nevoa", m.densidadeNevoa);
+    m.luzAmbiente = readColor(a, "luz_ambiente", m.luzAmbiente);
+    m.intensidadeAmbiente = a.value("intensidade_ambiente", m.intensidadeAmbiente);
+    m.luzLua = readColor(a, "luz_lua", m.luzLua);
+    m.intensidadeLua = a.value("intensidade_lua", m.intensidadeLua);
+    m.chuva = a.value("chuva", m.chuva);
+    m.molhado = a.value("molhado", m.molhado);
+    m.texturaChao = a.value("textura_chao", m.texturaChao);
+    m.brilhoNuvens = readColor(a, "brilho_nuvens", m.brilhoNuvens);
+    m.brilhoNuvensAlfa = std::max(0, std::min(255, a.value("brilho_nuvens_alfa", m.brilhoNuvensAlfa)));
+    if (a.contains("luas") && a["luas"].is_array()) {
+        m.luas.clear();
+        for (const Json& l : a["luas"]) {
+            MoonDef lua;
+            lua.azimute = l.value("azimute", lua.azimute);
+            lua.elevacao = l.value("elevacao", lua.elevacao);
+            lua.tamanho = std::max(1.0f, l.value("tamanho", lua.tamanho));
+            lua.cor = readColor(l, "cor", lua.cor);
+            m.luas.push_back(lua);
+        }
+    }
+    return m;
+}
+
 bool CityDefs::loadWorldJson(const Json& root, std::string* err) {
     try {
         CityConfig c;
@@ -210,20 +240,7 @@ bool CityDefs::loadWorldJson(const Json& root, std::string* err) {
             c.chanceBordaIrregular = j.value("chance_borda_irregular", c.chanceBordaIrregular);
             c.anelHorizonte = j.value("anel_horizonte", c.anelHorizonte);
         }
-        if (root.contains("ambiente")) {
-            const Json& a = root["ambiente"];
-            AmbienceDefs& m = c.ambiente;
-            m.ceuTopo = readColor(a, "ceu_topo", m.ceuTopo);
-            m.ceuHorizonte = readColor(a, "ceu_horizonte", m.ceuHorizonte);
-            m.nevoa = readColor(a, "nevoa", m.nevoa);
-            m.densidadeNevoa = a.value("densidade_nevoa", m.densidadeNevoa);
-            m.luzAmbiente = readColor(a, "luz_ambiente", m.luzAmbiente);
-            m.intensidadeAmbiente = a.value("intensidade_ambiente", m.intensidadeAmbiente);
-            m.luzLua = readColor(a, "luz_lua", m.luzLua);
-            m.intensidadeLua = a.value("intensidade_lua", m.intensidadeLua);
-            m.chuva = a.value("chuva", m.chuva);
-            m.molhado = a.value("molhado", m.molhado);
-        }
+        if (root.contains("ambiente")) c.ambiente = parseAmbience(root["ambiente"], c.ambiente);
         const float minCell = c.larguraRua + 2.0f * c.larguraCalcada + 8.0f;
         if (c.tamanhoQuarteirao < minCell) c.tamanhoQuarteirao = minCell;
         mundo = std::move(c);

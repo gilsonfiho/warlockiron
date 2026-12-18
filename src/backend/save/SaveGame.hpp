@@ -14,9 +14,12 @@ namespace warlock {
 class World;
 class FactionSystem;
 
-// Versão do formato do save. 1 = base; 2 = nível e XP; 3 = bloco "inventario".
-// Saves antigos continuam abrindo: o que faltar volta ao padrão.
-constexpr int kSaveVersao = 3;
+// Versão do formato do save. 1 = base; 2 = nível e XP; 3 = bloco "inventario";
+// 4 = [valduria] extra["mundos"] (mundo atual, retorno, portais e mundos
+// visitados; ver RealmTravel). Saves antigos continuam abrindo: o que faltar
+// volta ao padrão (sem extra["mundos"] = começa no Nexo). Em v4, seedMundo é
+// sempre o seed da cidade, e posicao é a posição no mundo atual.
+constexpr int kSaveVersao = 4;
 
 struct SaveData {
     int versao = kSaveVersao;

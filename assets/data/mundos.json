@@ -1,0 +1,88 @@
+{
+  "_comentario": "Mundos do jogo (#78). id: nome interno (valduria bate com lore.json > mundos). gerador: 'cidade' (CityGenerator com distritos.json e mundo.json) ou 'valduria' (gerador próprio lido de 'arquivo'). seed: 0 = usa o seed de mundo.json. lore: id da crônica em lore.json marcada como visitada no glossário. portais_levam_a: mundo de destino ao atravessar um portal deste mundo. ambiente: mesmo formato de mundo.json > ambiente, mais 'luas' (direção em graus: azimute e elevação), 'brilho_nuvens' e 'textura_chao'. trilha: id em audio.json > musica. chegada: textos da faixa que aparece ao chegar. carregando: frases sorteadas na tela de carregamento.",
+  "mundo_inicial": "nexo",
+  "regras": {
+    "raio_portal": 3.2,
+    "distancia_chegada": 4.5,
+    "duracao_saida": 0.7,
+    "duracao_carregando": 1.1,
+    "duracao_chegada": 1.0,
+    "montarias_atravessam": true,
+    "veiculos_atravessam": false
+  },
+  "textos": {
+    "prompt_atravessar": "Atravessar portal",
+    "prompt_voltar": "Voltar ao Nexo",
+    "carregando": "Atravessando o véu",
+    "descoberta": "Portal descoberto",
+    "veiculo_fica": "O veículo não atravessa o véu. Você desceu.",
+    "glossario_rotulo": "Exploração",
+    "glossario_visitado": "Visitado",
+    "glossario_nao_visitado": "Nunca visitado"
+  },
+  "mundos": [
+    {
+      "id": "nexo",
+      "nome": "Nexo",
+      "subtitulo": "A metrópole da Convergência",
+      "gerador": "cidade",
+      "seed": 0,
+      "lore": "metropole",
+      "portais_levam_a": "valduria",
+      "trilha": "",
+      "chegada": {
+        "titulo": "Nexo",
+        "texto": "Chuva ácida, neon e o zumbido dos cabos. O portal se fecha às suas costas."
+      },
+      "carregando": [
+        "Do outro lado, o concreto engoliu as florestas. Aqui, as florestas ainda respiram.",
+        "Os portais pulsam no mesmo ritmo dos reatores de mana do Projeto Limiar."
+      ]
+    },
+    {
+      "id": "valduria",
+      "nome": "Valdúria",
+      "subtitulo": "Ciclo 3412 da Era das Sete Luas",
+      "gerador": "valduria",
+      "arquivo": "valduria.json",
+      "seed": 0,
+      "lore": "mundo_valduria",
+      "portais_levam_a": "nexo",
+      "trilha": "valduria",
+      "chegada": {
+        "titulo": "Valdúria",
+        "texto": "Sete luas no céu. No Nexo só resta uma. Aqui, nenhuma sumiu."
+      },
+      "carregando": [
+        "Há 42 anos o Rito das Sete Luas e o Projeto Limiar abriram a mesma ferida no mundo.",
+        "Os anões dizem que a montanha ainda lembra o nome de cada clã que desceu para o Nexo.",
+        "Nas estepes, os orcs contam as luas antes de cada caçada. Faz 42 anos que a conta não fecha do outro lado.",
+        "Os elfos do Círculo guardam ruínas que nenhum mapa do Nexo mostra."
+      ],
+      "ambiente": {
+        "ceu_topo": "#0a1630",
+        "ceu_horizonte": "#3a4f7a",
+        "nevoa": "#2a3a58",
+        "densidade_nevoa": 0.0075,
+        "luz_ambiente": "#6f86b8",
+        "intensidade_ambiente": 0.62,
+        "luz_lua": "#d6e2ff",
+        "intensidade_lua": 0.55,
+        "chuva": 0.0,
+        "molhado": 0.0,
+        "textura_chao": "leafy_grass",
+        "brilho_nuvens": "#5a7ab0",
+        "brilho_nuvens_alfa": 70,
+        "luas": [
+          { "azimute": 20,  "elevacao": 34, "tamanho": 64, "cor": "#f4f1e0" },
+          { "azimute": 58,  "elevacao": 22, "tamanho": 26, "cor": "#cfe0ff" },
+          { "azimute": 95,  "elevacao": 41, "tamanho": 34, "cor": "#ffd6a0" },
+          { "azimute": 150, "elevacao": 18, "tamanho": 22, "cor": "#d9c2ff" },
+          { "azimute": 205, "elevacao": 30, "tamanho": 44, "cor": "#bfe8d8" },
+          { "azimute": 260, "elevacao": 25, "tamanho": 18, "cor": "#ffb8b8" },
+          { "azimute": 318, "elevacao": 38, "tamanho": 30, "cor": "#e8ecff" }
+        ]
+      }
+    }
+  ]
+}
