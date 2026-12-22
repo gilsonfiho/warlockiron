@@ -307,28 +307,91 @@ void Game::updateGlossaryDiscovery(float dt) {
 }
 
 // [chao] ---------------------------------------------------------------------
+// [#95] Solta o saque: cada item cai com a prioridade do dono e dura mais no chão se for raro.
+Game::SaqueSolto Game::soltarSaque(const std::vector<DropRoll>& itens, const Vec3& pos, EntityId dono) {
+    SaqueSolto r;
+    const DropRules& regras = data_.drops.regras();
+    Inventory teste = inventario_;  // cabe tudo, somando o que já cai junto?
+    struct Linha {
+        int raridade;
+        fe::LinhaSaque l;
+    };
+    std::vector<Linha> v;
+    for (const DropRoll& s : itens) {
+        const ItemDef* def = data_.itens.find(s.item);
+        if (!def) continue;
+        const int rar = static_cast<int>(def->raridade);
+        const DropFeedback& fb = regras.feedback[static_cast<size_t>(rar)];
+        chao_.drop(s.item, s.quantidade, pos, 0.8f, fb.duracaoMult, dono, regras.prioridadeDono);
+        if (teste.add(s.item, s.quantidade) < s.quantidade) r.semEspaco = true;
+        r.melhor = std::max(r.melhor, rar);
+        v.push_back({rar, {std::to_string(s.quantidade) + "x " + def->nome, fe::ui::rarityColor(def->raridade), fb.destaque}});
+    }
+    std::stable_sort(v.begin(), v.end(), [](const Linha& a, const Linha& b) { return a.raridade > b.raridade; });
+    for (Linha& l : v) r.linhas.push_back(std::move(l.l));
+    return r;
+}
+
+// Pega `id` do chão para a mochila e acrescenta a linha do aviso. Devolve quanto coube.
+int Game::coletarDoChao(uint32_t id, std::vector<fe::LinhaSaque>& linhas) {
+    const GroundItem* g = chao_.find(id);
+    if (!g) return 0;
+    const ItemDef* d = data_.itens.find(g->item);
+    const std::string nome = d ? d->nome : g->item;
+    const int qtd = g->qtd;
+    const std::string itemId = g->item;
+    const int coube = inventario_.add(itemId, qtd);
+    if (coube <= 0) return 0;
+    chao_.take(id, coube);
+    std::string linha = std::to_string(coube) + "x " + nome;
+    if (coube < qtd) linha += " (o resto não coube)";
+    if (glossario_.discoverItem(itemId)) linha += " · novo no glossário";  // [glossario]
+    const bool destaque = d && d->raridade >= Rarity::Raro;
+    linhas.push_back({linha, d ? fe::ui::rarityColor(d->raridade) : Color{150, 235, 255, 255}, destaque});
+    return coube;
+}
+
 void Game::pickUpLoot() {
     const GroundItem* g = chao_.find(alvoChao_);
     if (!g) return;
     const ItemDef* d = data_.itens.find(g->item);
     const std::string nome = d ? d->nome : g->item;
     const Vec3 pos = g->pos;
-    const uint32_t id = g->id;
-    const int qtd = g->qtd;
-    const std::string itemId = g->item;
-    const int coube = inventario_.add(g->item, qtd);
-    if (coube <= 0) {
+    std::vector<fe::LinhaSaque> linhas;
+    if (coletarDoChao(alvoChao_, linhas) <= 0) {
         combatFx_.pushNotice(pos, "Mochila cheia", {nome + " ficou no chão"});
         sons_.back();
         return;
     }
-    chao_.take(id, coube);
-    std::string linha = std::to_string(coube) + "x " + nome;
-    if (coube < qtd) linha += " (o resto não coube)";
-    if (glossario_.discoverItem(itemId)) linha += " · novo no glossário";  // [glossario]
-    combatFx_.pushNotice(pos, "Item coletado", {linha});
-    audio_.play("saque");  // [audio]
+    combatFx_.pushReward(pos, "Item coletado", 0, linhas);
+    audio_.play(d ? data_.drops.regras().feedback[static_cast<size_t>(d->raridade)].som : std::string("saque"));  // [audio]
     alvoChao_ = 0;
+}
+
+// [#95] R: pega tudo o que está ao alcance, do mais perto ao mais longe, até acabar o espaço ou o peso.
+void Game::pickUpAllLoot() {
+    const Entity* p = world_.player();
+    if (!p) return;
+    const std::vector<uint32_t> ids = chao_.allNear(p->pos, data_.itens.config().raioColeta, world_.playerId());
+    if (ids.empty()) return;
+    std::vector<fe::LinhaSaque> linhas;
+    int melhor = -1;
+    int ficou = 0;
+    for (uint32_t id : ids) {
+        const GroundItem* g = chao_.find(id);
+        const ItemDef* d = g ? data_.itens.find(g->item) : nullptr;
+        if (coletarDoChao(id, linhas) > 0) {
+            if (d) melhor = std::max(melhor, static_cast<int>(d->raridade));
+        } else {
+            ++ficou;
+        }
+    }
+    std::stable_sort(linhas.begin(), linhas.end(), [](const fe::LinhaSaque& a, const fe::LinhaSaque& b) { return a.destaque && !b.destaque; });
+    if (ficou > 0) linhas.push_back({"Mochila cheia: " + std::to_string(ficou) + (ficou > 1 ? " itens ficaram" : " item ficou") + " no chão", Color{255, 170, 80, 255}, false});
+    if (linhas.empty()) return;
+    combatFx_.pushReward(p->pos, "Itens coletados", 0, linhas);
+    if (melhor >= 0) audio_.play(data_.drops.regras().feedback[static_cast<size_t>(melhor)].som);
+    else sons_.back();
 }
 
 void Game::drawGroundLoot() {
@@ -354,17 +417,30 @@ void Game::drawGroundLoot() {
             DrawCylinderEx(meio, Vector3{meio.x, meio.y + r * 1.3f, meio.z}, r, 0.0f, 4, ic);
             DrawCylinderEx(meio, Vector3{meio.x, meio.y - r * 1.3f, meio.z}, r, 0.0f, 4, ColorBrightness(ic, -0.3f));
         }
-        // Brilho da raridade: facho de luz, anel no chão e halo (aditivos).
+        // Brilho da raridade ([#95], drops.json > regras > feedback): coluna de luz, anéis no chão e halo;
+        // épico e lendário ganham raios girando e o lendário uma segunda coluna mais fina e alta.
+        const DropFeedback& fb = data_.drops.regras().feedback[static_cast<size_t>(d->raridade)];
         BeginBlendMode(BLEND_ADDITIVE);
         rlDisableDepthMask();
-        const float pulso = 0.75f + 0.25f * std::sin(t * 3.0f + fase);
+        const float pulso = 0.75f + 0.25f * std::sin(t * fb.pulso + fase);
         const float forca = (alvo ? 1.0f : 0.6f) * pulso;
-        DrawCylinderEx(Vector3{c.x, c.y + 0.02f, c.z}, Vector3{c.x, c.y + 1.8f, c.z}, 0.09f, 0.0f, 10, Fade(rc, 0.35f * forca));
-        for (int k = 0; k < 3; ++k) {
+        DrawCylinderEx(Vector3{c.x, c.y + 0.02f, c.z}, Vector3{c.x, c.y + fb.coluna, c.z}, 0.09f + 0.02f * static_cast<float>(fb.aneis), 0.0f, 10, Fade(rc, 0.35f * forca));
+        for (int k = 0; k < fb.aneis; ++k) {
             DrawCircle3D(Vector3{c.x, c.y + 0.03f + 0.005f * static_cast<float>(k), c.z}, 0.35f + 0.08f * static_cast<float>(k),
-                         Vector3{1, 0, 0}, 90.0f, Fade(rc, (0.8f - 0.25f * static_cast<float>(k)) * forca));
+                         Vector3{1, 0, 0}, 90.0f, Fade(rc, std::max(0.1f, 0.8f - 0.18f * static_cast<float>(k)) * forca));
         }
-        DrawSphere(Vector3{c.x, c.y + flutua, c.z}, alvo ? 0.3f : 0.22f, Fade(rc, 0.12f * forca));
+        DrawSphere(Vector3{c.x, c.y + flutua, c.z}, (alvo ? 0.3f : 0.22f) * (1.0f + fb.brilho * 2.0f), Fade(rc, fb.brilho * forca));
+        if (d->raridade >= Rarity::Epico) {
+            const int raios = d->raridade == Rarity::Lendario ? 4 : 2;
+            for (int k = 0; k < raios; ++k) {
+                const float ang = t * 1.4f + fase + static_cast<float>(k) * (kPi * 2.0f / static_cast<float>(raios));
+                const Vector3 topo{c.x + std::cos(ang) * 0.5f, c.y + fb.coluna * 0.8f, c.z + std::sin(ang) * 0.5f};
+                DrawCylinderEx(Vector3{c.x, c.y + 0.05f, c.z}, topo, 0.025f, 0.0f, 6, Fade(rc, 0.45f * forca));
+            }
+        }
+        if (d->raridade == Rarity::Lendario) {
+            DrawCylinderEx(Vector3{c.x, c.y + 0.02f, c.z}, Vector3{c.x, c.y + fb.coluna * 2.2f, c.z}, 0.03f, 0.0f, 6, Fade(WHITE, 0.30f * forca));
+        }
         rlEnableDepthMask();
         EndBlendMode();
     }

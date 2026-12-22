@@ -142,7 +142,17 @@ bool MobSystem::onDeath(World& world, const CombatEvent& ev) {
         const float mult = d->progressao.multiplicadorAbate(def->nivel, k->progresso.nivel);
         r.xp = static_cast<int>(std::lround(static_cast<float>(def->xp) * mult));
     }
-    if (drops_ && !def->drops.empty()) r.itens = drops_->roll(def->drops, rng_);
+    if (drops_ && !def->drops.empty()) {
+        // [#95] o saque depende de onde e de quem: mundo, origem, distrito e nível do mob.
+        DropContext ctx;
+        ctx.mundo = mundo_;
+        ctx.origem = mobOriginName(def->origem);
+        ctx.distrito = def->distrito;
+        ctx.nivel = def->nivel;
+        const bool doJogador = ev.atacante != kInvalidEntity && ev.atacante == world.playerId();
+        r.itens = drops_->roll(def->drops, ctx, rng_, doJogador ? pity_ : nullptr);
+        r.chefe = def->chefe;
+    }
     recompensas_.push_back(std::move(r));
     return true;
 }

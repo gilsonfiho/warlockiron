@@ -9,6 +9,13 @@
 
 namespace warlock::fe {
 
+// [#95] Uma linha do saque no aviso: a cor é a da raridade; `destaque` (raro ou melhor) ganha brilho e letra maior.
+struct LinhaSaque {
+    std::string texto;
+    Color cor{150, 235, 255, 255};
+    bool destaque = false;
+};
+
 // Feedback visual do combate (só 2D, por cima da cena): barra de vida de quem
 // está brigando, números de dano subindo, marcador de acerto, tela vermelha
 // quando o jogador apanha e o aviso de queda com a contagem para renascer.
@@ -18,6 +25,8 @@ public:
     void push(const CombatEvent& ev, const World& world);  // eventos do CombatSystem
     // [mobs] mob derrotado pelo jogador: "+XP" subindo do corpo e o saque no canto.
     void pushReward(const Vec3& pos, const std::string& nome, int xp, const std::vector<std::string>& itens);
+    // [#95] Com a raridade de cada item: raro para cima aparece em destaque e dá a cor da borda.
+    void pushReward(const Vec3& pos, const std::string& nome, int xp, const std::vector<LinhaSaque>& itens);
     // [chao] Aviso no mesmo painel, sem XP (ex.: item pego do chão).
     void pushNotice(const Vec3& pos, const std::string& titulo, const std::vector<std::string>& itens);
     void update(float dt);
@@ -30,6 +39,7 @@ public:
     float distanciaBarraMob = 14.0f; // m: mobs mais perto que isso sempre mostram a barra
 
 private:
+    void addReward(const Vec3& pos, const std::string& titulo, int xp, std::vector<LinhaSaque> itens);
     void drawBars(const Font& font, const Camera3D& cam, const World& world, const NpcSystem& npcs) const;
     void drawNumbers(const Font& font, const Camera3D& cam, const World& world) const;
     void drawRewards(const Font& font, const Camera3D& cam) const;
@@ -49,7 +59,7 @@ private:
         Vec3 pos;
         std::string titulo;
         int xp = 0;
-        std::vector<std::string> itens;
+        std::vector<LinhaSaque> itens;
         float t = 0.0f;
     };
     std::vector<Recompensa> recompensas_;
