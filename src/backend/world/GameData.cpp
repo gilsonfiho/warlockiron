@@ -191,6 +191,13 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
             if (errors) errors->push_back("mobs.json: área '" + a.id + "' em mundo inexistente: " + a.mundo);
         }
     }
+    // [#94] armas novas (arquivo próprio, mesmo formato de itens.json)
+    err.clear();
+    Json armasRoot;
+    if (!loadJsonFile(dataPath("armas.json"), armasRoot, &err) || !itens.appendFromJson(armasRoot, &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
     // [fauna] animais de Eldoria: arma, saque, isca, montaria, mundo e distrito precisam existir
     err.clear();
     Json faunaRoot;

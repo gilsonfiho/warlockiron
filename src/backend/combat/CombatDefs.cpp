@@ -2,6 +2,8 @@
 
 #include <algorithm>
 
+#include "core/Math.hpp"
+
 namespace warlock {
 
 bool strikeAnimFromId(const std::string& id, StrikeAnim* out) {
@@ -16,6 +18,10 @@ bool strikeAnimFromId(const std::string& id, StrikeAnim* out) {
         {"corte_giratorio", StrikeAnim::CorteGiratorio},
         {"estocada", StrikeAnim::Estocada},
         {"tiro", StrikeAnim::Tiro},
+        {"facada", StrikeAnim::Facada},
+        {"esmagar", StrikeAnim::Esmagar},
+        {"rajada", StrikeAnim::Rajada},
+        {"feitico", StrikeAnim::Feitico},
     };
     for (const auto& [nome, a] : kAnims) {
         if (id == nome) {
@@ -28,7 +34,22 @@ bool strikeAnimFromId(const std::string& id, StrikeAnim* out) {
 
 bool isWeaponStrike(StrikeAnim a) {
     return a == StrikeAnim::Corte || a == StrikeAnim::CortePesado || a == StrikeAnim::CorteGiratorio ||
-           a == StrikeAnim::Estocada || a == StrikeAnim::Tiro;
+           a == StrikeAnim::Estocada || a == StrikeAnim::Tiro || a == StrikeAnim::Facada ||
+           a == StrikeAnim::Esmagar || a == StrikeAnim::Rajada || a == StrikeAnim::Feitico;
+}
+
+bool effectKindFromId(const std::string& id, EffectKind* out) {
+    static const std::pair<const char*, EffectKind> kKinds[] = {
+        {"dano", EffectKind::Dano},       {"choque", EffectKind::Choque}, {"dreno", EffectKind::Dreno},
+        {"impacto", EffectKind::Impacto}, {"quebra_defesa", EffectKind::QuebraDefesa}, {"area", EffectKind::Area},
+    };
+    for (const auto& [nome, k] : kKinds) {
+        if (id == nome) {
+            if (out) *out = k;
+            return true;
+        }
+    }
+    return false;
 }
 
 namespace {
@@ -107,6 +128,15 @@ bool CombatDefs::loadFromJson(const Json& root, std::string* err) {
             w.travaGolpe = j.value("trava_golpe", w.travaGolpe);
             w.impulso = std::max(0.0f, j.value("impulso", w.impulso));  // [#82]
             w.estilo = j.value("estilo", std::string());  // [armas]
+            if (j.contains("efeitos")) {  // [#94]
+                for (const Json& e : j["efeitos"]) {
+                    WeaponEffect we;
+                    we.id = e.at("id").get<std::string>();
+                    we.chance = clampf(e.value("chance", we.chance), 0.0f, 1.0f);
+                    we.potencia = std::max(0.0f, e.value("potencia", we.potencia));
+                    w.efeitos.push_back(std::move(we));
+                }
+            }
             if (w.dano < 0.0f || w.alcance <= 0.0f || w.recarga < 0.0f) {
                 if (err) *err = "combate.json: arma '" + w.id + "' com dano, alcance ou recarga inválidos";
                 return false;
@@ -116,6 +146,55 @@ bool CombatDefs::loadFromJson(const Json& root, std::string* err) {
                 return false;
             }
             d.armas.push_back(std::move(w));
+        }
+        // [#94] efeitos de arma e tabela de raridades
+        if (root.contains("efeitos")) {
+            for (const Json& j : root.at("efeitos")) {
+                EffectDef e;
+                e.id = j.at("id").get<std::string>();
+                e.nome = j.value("nome", e.id);
+                const std::string kind = j.value("efeito", std::string("dano"));
+                if (!effectKindFromId(kind, &e.tipoEfeito)) {
+                    if (err) *err = "combate.json: efeito '" + e.id + "' com tipo desconhecido: " + kind;
+                    return false;
+                }
+                e.tipo = j.value("tipo", e.tipo);
+                e.duracao = std::max(0.0f, j.value("duracao", e.duracao));
+                e.tick = std::max(0.05f, j.value("tick", e.tick));
+                e.dano = std::max(0.0f, j.value("dano", e.dano));
+                e.forca = std::max(0.0f, j.value("forca", e.forca));
+                e.impulso = std::max(0.0f, j.value("impulso", e.impulso));
+                e.raio = std::max(0.0f, j.value("raio", e.raio));
+                if (j.contains("cor") && j["cor"].is_array() && j["cor"].size() >= 3) {
+                    for (int i = 0; i < 3; ++i) e.cor[static_cast<size_t>(i)] = static_cast<uint8_t>(j["cor"][i].get<int>());
+                }
+                if (d.findEffect(e.id)) {
+                    if (err) *err = "combate.json: efeito duplicado: " + e.id;
+                    return false;
+                }
+                d.efeitos.push_back(std::move(e));
+            }
+        }
+        for (const WeaponDef& w : d.armas) {
+            for (const WeaponEffect& we : w.efeitos) {
+                if (!d.findEffect(we.id)) {
+                    if (err) *err = "combate.json: arma '" + w.id + "' com efeito inexistente: " + we.id;
+                    return false;
+                }
+            }
+        }
+        if (root.contains("raridades")) {
+            for (const Json& j : root.at("raridades")) {
+                RarityBand b;
+                b.id = j.at("id").get<std::string>();
+                b.dpsMin = j.value("dps_min", b.dpsMin);
+                b.dpsMax = j.value("dps_max", b.dpsMax);
+                b.efeitosMax = j.value("efeitos_max", b.efeitosMax);
+                b.valorMin = j.value("valor_min", b.valorMin);
+                b.valorMax = j.value("valor_max", b.valorMax);
+                b.nivelMax = j.value("nivel_max", b.nivelMax);
+                d.raridades.push_back(std::move(b));
+            }
         }
         // [golpes] golpes, combos e quais saem de cada botão
         if (root.contains("golpes_regras")) {
@@ -218,6 +297,20 @@ const StrikeStyle* CombatDefs::findStyle(const std::string& id) const {
     if (id.empty()) return nullptr;
     for (const auto& s : estilos) {
         if (s.id == id) return &s;
+    }
+    return nullptr;
+}
+
+const EffectDef* CombatDefs::findEffect(const std::string& id) const {
+    for (const auto& e : efeitos) {
+        if (e.id == id) return &e;
+    }
+    return nullptr;
+}
+
+const RarityBand* CombatDefs::findRarity(const std::string& id) const {
+    for (const auto& r : raridades) {
+        if (r.id == id) return &r;
     }
     return nullptr;
 }

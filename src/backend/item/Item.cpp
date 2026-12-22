@@ -120,6 +120,8 @@ bool ItemRegistry::loadFromJson(const Json& root, std::string* err) {
                 for (int i = 0; i < 3; ++i) d.cor[i] = static_cast<uint8_t>(j["cor"][i].get<int>());
             }
             // [armas] arma de combate e visual na mão
+            d.mundo = j.value("mundo", std::string());
+            d.categoria = j.value("categoria", std::string());
             d.armaCombate = j.value("combate", std::string());
             if (j.contains("visual")) {
                 const Json& v = j["visual"];

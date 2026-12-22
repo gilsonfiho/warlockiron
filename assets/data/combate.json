@@ -1,5 +1,5 @@
 {
-  "// nota": "Combate corpo a corpo. armas: dano base, tipo (fisico | energia | arcano, casa com as resistências da raça em racas.json), alcance em metros entre os corpos, angulo do cone à frente (graus), recarga (s), custo_energia e trava_golpe (s com o movimento reduzido). Dano final = dano x (1 + (força - 5) x bonus_forca) x multiplicador da raça x (1 - resistência do alvo). regras: renascimento, regeneração e quem pode ser atacado. ia_hostil: distâncias da IA que persegue, ataca e volta para casa. golpes: modificam a arma equipada (mult_dano, mult_recarga, mult_custo, mult_trava multiplicam; alcance_extra soma; angulo 0 = o da arma; atordoa = s em que o alvo fica sem golpear; impulso = m/s para a frente; anim = jab | cross | chute | chute_giratorio | voadora). golpes_regras: golpe do clique esquerdo (leve), do direito (forte) e do direito no ar (aereo); janela_combo = s depois da recarga para emendar; buffer_entrada = s que um clique antecipado fica guardado. combos: sequência de entradas (leve/forte) que vira um golpe especial. armas[].estilo: id em estilos (vazio = punhos). estilos: golpes de cada botão (leve, forte, aereo) e combos próprios de um tipo de arma (espada, pesada, distancia); janela e buffer vêm de golpes_regras. anim de arma: corte | corte_pesado | corte_giratorio | estocada | tiro (usam o clipe da arma empunhada). armas[].impulso (opcional): m/s de avanço a cada golpe sem golpe especial, usado pelos mobs que investem (javali, troll). regras.defesa_por_ponto e defesa_max: quanto a defesa do equipamento segura do dano recebido. regras.ritmo_acoes: ritmo dos golpes do jogador (divide recarga e trava de toda arma e golpe dele; mobs e NPCs seguem a tabela; 1 = valores da tabela, maior = mais rápido); a animação do golpe acelera para caber na recarga.",
+  "// nota": "Combate corpo a corpo. armas: dano base, tipo (fisico | energia | arcano, casa com as resistências da raça em racas.json), alcance em metros entre os corpos, angulo do cone à frente (graus), recarga (s), custo_energia e trava_golpe (s com o movimento reduzido). Dano final = dano x (1 + (força - 5) x bonus_forca) x multiplicador da raça x (1 - resistência do alvo). regras: renascimento, regeneração e quem pode ser atacado. ia_hostil: distâncias da IA que persegue, ataca e volta para casa. golpes: modificam a arma equipada (mult_dano, mult_recarga, mult_custo, mult_trava multiplicam; alcance_extra soma; angulo 0 = o da arma; atordoa = s em que o alvo fica sem golpear; impulso = m/s para a frente; anim = jab | cross | chute | chute_giratorio | voadora). golpes_regras: golpe do clique esquerdo (leve), do direito (forte) e do direito no ar (aereo); janela_combo = s depois da recarga para emendar; buffer_entrada = s que um clique antecipado fica guardado. combos: sequência de entradas (leve/forte) que vira um golpe especial. armas[].estilo: id em estilos (vazio = punhos). estilos: golpes de cada botão (leve, forte, aereo) e combos próprios de um tipo de arma (espada, pesada, distancia); janela e buffer vêm de golpes_regras. anim de arma: corte | corte_pesado | corte_giratorio | estocada | tiro | facada | esmagar | rajada | feitico (usam o clipe da arma empunhada; os quatro últimos têm efeito visual próprio). efeitos (#94): efeito = dano (ao longo do tempo) | choque | dreno | impacto | quebra_defesa | area; tipo = tipo de dano (a resistência do alvo reduz tudo o que o efeito causa); duracao e tick em s; dano = fração do dano do golpe (por tick no tipo dano); forca = s de atordoamento (choque/impacto), energia por tick (dreno) ou fração de defesa perdida (quebra_defesa); impulso em m/s; raio em m (area). armas[].efeitos: [{id, chance 0..1, potencia}]; golpes fortes aumentam a chance. raridades: faixa de equilíbrio das armas equipáveis (dps = (dano + bônus) / recarga, preço, efeitos máximos e nível máximo exigido); um teste confere. armas[].impulso (opcional): m/s de avanço a cada golpe sem golpe especial, usado pelos mobs que investem (javali, troll). regras.defesa_por_ponto e defesa_max: quanto a defesa do equipamento segura do dano recebido. regras.ritmo_acoes: ritmo dos golpes do jogador (divide recarga e trava de toda arma e golpe dele; mobs e NPCs seguem a tabela; 1 = valores da tabela, maior = mais rápido); a animação do golpe acelera para caber na recarga.",
   "regras": {
     "tempo_renascer": 4.0,
     "tempo_renascer_npc": 25.0,
@@ -23,6 +23,24 @@
     "correr": true,
     "curar_ao_voltar": true
   },
+  "efeitos": [
+    {"id": "queimadura", "nome": "Queimadura", "efeito": "dano", "tipo": "arcano", "duracao": 4.0, "tick": 1.0, "dano": 0.12, "cor": [255, 130, 40]},
+    {"id": "sangramento", "nome": "Sangramento", "efeito": "dano", "tipo": "fisico", "duracao": 5.0, "tick": 1.0, "dano": 0.1, "cor": [200, 30, 40]},
+    {"id": "choque", "nome": "Choque", "efeito": "choque", "tipo": "energia", "dano": 0.35, "forca": 0.6, "cor": [90, 210, 255]},
+    {"id": "dreno_energia", "nome": "Dreno de Energia", "efeito": "dreno", "tipo": "energia", "duracao": 4.0, "tick": 1.0, "forca": 5.0, "cor": [150, 120, 255]},
+    {"id": "impacto", "nome": "Impacto", "efeito": "impacto", "tipo": "fisico", "dano": 0.2, "forca": 0.5, "impulso": 7.0, "cor": [230, 200, 150]},
+    {"id": "quebra_defesa", "nome": "Defesa Perfurada", "efeito": "quebra_defesa", "tipo": "fisico", "duracao": 6.0, "forca": 0.6, "cor": [190, 200, 210]},
+    {"id": "explosao", "nome": "Explosão", "efeito": "area", "tipo": "energia", "dano": 0.55, "raio": 2.5, "cor": [255, 170, 70]},
+    {"id": "eclipse", "nome": "Eclipse", "efeito": "area", "tipo": "arcano", "dano": 0.75, "raio": 3.2, "cor": [255, 200, 70]},
+    {"id": "brasa_ancia", "nome": "Brasa Ancestral", "efeito": "dano", "tipo": "arcano", "duracao": 6.0, "tick": 1.0, "dano": 0.2, "cor": [255, 110, 30]}
+  ],
+  "raridades": [
+    {"id": "comum", "dps_min": 10, "dps_max": 36, "efeitos_max": 0, "valor_min": 40, "valor_max": 200, "nivel_max": 1},
+    {"id": "incomum", "dps_min": 16, "dps_max": 48, "efeitos_max": 1, "valor_min": 200, "valor_max": 480, "nivel_max": 3},
+    {"id": "raro", "dps_min": 22, "dps_max": 60, "efeitos_max": 2, "valor_min": 480, "valor_max": 900, "nivel_max": 6},
+    {"id": "epico", "dps_min": 34, "dps_max": 80, "efeitos_max": 3, "valor_min": 1100, "valor_max": 2000, "nivel_max": 12},
+    {"id": "lendario", "dps_min": 48, "dps_max": 120, "efeitos_max": 3, "valor_min": 2000, "valor_max": 6000, "nivel_max": 20}
+  ],
   "armas": [
     { "id": "punhos", "nome": "Punhos", "tipo": "fisico", "dano": 9, "alcance": 1.1, "angulo": 80, "recarga": 0.55, "custo_energia": 3, "trava_golpe": 0.3 },
     { "id": "lamina_runica", "nome": "Lâmina Rúnica", "tipo": "arcano", "dano": 11, "alcance": 1.5, "angulo": 90, "recarga": 0.7, "custo_energia": 5, "trava_golpe": 0.35 },
@@ -38,13 +56,13 @@
     { "id": "sopro_draconico", "nome": "Sopro Dracônico", "tipo": "arcano", "dano": 24, "alcance": 3.2, "angulo": 70, "recarga": 1.4, "custo_energia": 10, "trava_golpe": 0.6 },
     { "id": "pulso_holografico", "nome": "Pulso Holográfico", "tipo": "energia", "dano": 9, "alcance": 1.8, "angulo": 100, "recarga": 0.6, "custo_energia": 6, "trava_golpe": 0.3 },
     { "id": "espada_neon", "nome": "Espada Neon", "estilo": "espada", "tipo": "fisico", "dano": 12, "alcance": 1.75, "angulo": 110, "recarga": 0.55, "custo_energia": 4, "trava_golpe": 0.3 },
-    { "id": "katana_mono", "nome": "Katana Monofilamento", "estilo": "espada", "tipo": "fisico", "dano": 15, "alcance": 1.85, "angulo": 100, "recarga": 0.5, "custo_energia": 5, "trava_golpe": 0.28 },
-    { "id": "sabre_runico", "nome": "Sabre Rúnico", "estilo": "espada", "tipo": "arcano", "dano": 14, "alcance": 1.8, "angulo": 110, "recarga": 0.55, "custo_energia": 5, "trava_golpe": 0.3 },
+    { "id": "katana_mono", "nome": "Katana Monofilamento", "estilo": "espada", "tipo": "fisico", "dano": 15, "alcance": 1.85, "angulo": 100, "recarga": 0.5, "custo_energia": 5, "trava_golpe": 0.28, "efeitos": [{"id": "sangramento", "chance": 0.35}, {"id": "quebra_defesa", "chance": 0.2}] },
+    { "id": "sabre_runico", "nome": "Sabre Rúnico", "estilo": "espada", "tipo": "arcano", "dano": 14, "alcance": 1.8, "angulo": 110, "recarga": 0.55, "custo_energia": 5, "trava_golpe": 0.3, "efeitos": [{"id": "queimadura", "chance": 0.3}] },
     { "id": "faca_plasma", "nome": "Faca de Plasma", "estilo": "espada", "tipo": "energia", "dano": 9, "alcance": 1.25, "angulo": 90, "recarga": 0.42, "custo_energia": 3, "trava_golpe": 0.25 },
-    { "id": "martelo_runico", "nome": "Martelo Rúnico", "estilo": "pesada", "tipo": "fisico", "dano": 19, "alcance": 1.6, "angulo": 120, "recarga": 0.95, "custo_energia": 7, "trava_golpe": 0.45 },
+    { "id": "martelo_runico", "nome": "Martelo Rúnico", "estilo": "pesada", "tipo": "fisico", "dano": 19, "alcance": 1.6, "angulo": 120, "recarga": 0.95, "custo_energia": 7, "trava_golpe": 0.45, "efeitos": [{"id": "impacto", "chance": 0.3}, {"id": "explosao", "chance": 0.1}] },
     { "id": "machado_serra", "nome": "Machado Serra", "estilo": "pesada", "tipo": "fisico", "dano": 17, "alcance": 1.65, "angulo": 115, "recarga": 0.9, "custo_energia": 6, "trava_golpe": 0.42 },
-    { "id": "pistola_pulso", "nome": "Pistola de Pulso", "estilo": "distancia", "tipo": "energia", "dano": 11, "alcance": 12.0, "angulo": 14, "recarga": 0.5, "custo_energia": 4, "trava_golpe": 0.2 },
-    { "id": "arco_optico", "nome": "Arco Óptico", "estilo": "distancia", "tipo": "arcano", "dano": 14, "alcance": 16.0, "angulo": 10, "recarga": 0.8, "custo_energia": 5, "trava_golpe": 0.3 },
+    { "id": "pistola_pulso", "nome": "Pistola de Pulso", "estilo": "distancia", "tipo": "energia", "dano": 11, "alcance": 12.0, "angulo": 14, "recarga": 0.5, "custo_energia": 4, "trava_golpe": 0.2, "efeitos": [{"id": "choque", "chance": 0.15}] },
+    { "id": "arco_optico", "nome": "Arco Óptico", "estilo": "distancia", "tipo": "arcano", "dano": 14, "alcance": 16.0, "angulo": 10, "recarga": 0.8, "custo_energia": 5, "trava_golpe": 0.3, "efeitos": [{"id": "dreno_energia", "chance": 0.2}] },
     { "id": "toque_gosma", "nome": "Toque de Gosma", "tipo": "arcano", "dano": 6, "alcance": 1.0, "angulo": 90, "recarga": 0.9, "custo_energia": 2, "trava_golpe": 0.3 },
     { "id": "presas_lobo", "nome": "Presas de Lobo", "tipo": "fisico", "dano": 11, "alcance": 1.7, "angulo": 60, "recarga": 1.3, "custo_energia": 6, "trava_golpe": 0.45, "impulso": 7.0 },
     { "id": "ferrao_lunar", "nome": "Ferrão Lunar", "tipo": "arcano", "dano": 6, "alcance": 1.2, "angulo": 80, "recarga": 0.38, "custo_energia": 2, "trava_golpe": 0.15 },
@@ -60,7 +78,27 @@
     { "id": "punho_de_rocha", "nome": "Punho de Rocha", "tipo": "fisico", "dano": 22, "alcance": 1.8, "angulo": 90, "recarga": 1.6, "custo_energia": 8, "trava_golpe": 0.6 },
     { "id": "clava_troll", "nome": "Clava de Troll", "tipo": "fisico", "dano": 19, "alcance": 2.0, "angulo": 100, "recarga": 1.2, "custo_energia": 8, "trava_golpe": 0.5, "impulso": 2.5 },
     { "id": "pedra_arremessada", "nome": "Pedra Arremessada", "tipo": "fisico", "dano": 17, "alcance": 11.0, "angulo": 16, "recarga": 2.1, "custo_energia": 10, "trava_golpe": 0.55 },
-    { "id": "clava_quebra_montes", "nome": "Clava Quebra-Montes", "tipo": "fisico", "dano": 26, "alcance": 2.2, "angulo": 130, "recarga": 1.4, "custo_energia": 10, "trava_golpe": 0.55, "impulso": 3.0 }
+    { "id": "clava_quebra_montes", "nome": "Clava Quebra-Montes", "tipo": "fisico", "dano": 26, "alcance": 2.2, "angulo": 130, "recarga": 1.4, "custo_energia": 10, "trava_golpe": 0.55, "impulso": 3.0 },
+    { "id": "lamina_plasma", "nome": "Lâmina de Plasma", "estilo": "adagas", "tipo": "energia", "dano": 9, "alcance": 1.25, "angulo": 90, "recarga": 0.42, "custo_energia": 3, "trava_golpe": 0.25},
+    { "id": "espada_sucata", "nome": "Espada de Sucata", "estilo": "espada", "tipo": "fisico", "dano": 10, "alcance": 1.7, "angulo": 100, "recarga": 0.6, "custo_energia": 4, "trava_golpe": 0.32},
+    { "id": "machado_ferrugem", "nome": "Machado da Horda Ferrugem", "estilo": "pesada", "tipo": "fisico", "dano": 17, "alcance": 1.65, "angulo": 115, "recarga": 0.9, "custo_energia": 6, "trava_golpe": 0.42, "efeitos": [{"id": "sangramento", "chance": 0.3}]},
+    { "id": "machado_garra_rubra", "nome": "Machado da Garra-Rubra", "estilo": "pesada", "tipo": "fisico", "dano": 17, "alcance": 1.7, "angulo": 120, "recarga": 0.9, "custo_energia": 6, "trava_golpe": 0.42, "efeitos": [{"id": "sangramento", "chance": 0.35}, {"id": "impacto", "chance": 0.15}]},
+    { "id": "clava_montanha", "nome": "Clava Quebra-Montes", "estilo": "pesada", "tipo": "fisico", "dano": 28, "alcance": 1.9, "angulo": 125, "recarga": 1.05, "custo_energia": 9, "trava_golpe": 0.5, "efeitos": [{"id": "impacto", "chance": 0.5}, {"id": "explosao", "chance": 0.25}]},
+    { "id": "lamina_eclipse", "nome": "Lâmina do Eclipse", "estilo": "espada", "tipo": "arcano", "dano": 18, "alcance": 1.9, "angulo": 110, "recarga": 0.5, "custo_energia": 5, "trava_golpe": 0.26, "efeitos": [{"id": "eclipse", "chance": 0.3}, {"id": "dreno_energia", "chance": 0.3}, {"id": "queimadura", "chance": 0.25}]},
+    { "id": "lanca_salgueiro", "nome": "Lança de Salgueiro Lunar", "estilo": "lanca", "tipo": "arcano", "dano": 12, "alcance": 2.4, "angulo": 40, "recarga": 0.6, "custo_energia": 4, "trava_golpe": 0.3, "efeitos": [{"id": "quebra_defesa", "chance": 0.25}]},
+    { "id": "lanca_termica", "nome": "Lança Térmica de Demolição", "estilo": "lanca", "tipo": "energia", "dano": 14, "alcance": 2.3, "angulo": 40, "recarga": 0.7, "custo_energia": 5, "trava_golpe": 0.32, "efeitos": [{"id": "queimadura", "chance": 0.35}, {"id": "quebra_defesa", "chance": 0.2}]},
+    { "id": "lanca_dragao_ancia", "nome": "Lança do Dragão-Ancião", "estilo": "lanca", "tipo": "arcano", "dano": 22, "alcance": 2.6, "angulo": 45, "recarga": 0.65, "custo_energia": 6, "trava_golpe": 0.3, "efeitos": [{"id": "brasa_ancia", "chance": 0.35}, {"id": "quebra_defesa", "chance": 0.3}, {"id": "impacto", "chance": 0.2}]},
+    { "id": "adagas_cineticas", "nome": "Adagas Cinéticas", "estilo": "adagas", "tipo": "fisico", "dano": 7, "alcance": 1.15, "angulo": 100, "recarga": 0.32, "custo_energia": 2, "trava_golpe": 0.18, "efeitos": [{"id": "sangramento", "chance": 0.25}]},
+    { "id": "adagas_umbra", "nome": "Adagas de Umbra", "estilo": "adagas", "tipo": "arcano", "dano": 9, "alcance": 1.2, "angulo": 100, "recarga": 0.3, "custo_energia": 3, "trava_golpe": 0.18, "efeitos": [{"id": "sangramento", "chance": 0.3}, {"id": "dreno_energia", "chance": 0.3}]},
+    { "id": "escopeta_demolidora", "nome": "Escopeta Demolidora", "estilo": "escopeta", "tipo": "fisico", "dano": 22, "alcance": 7.0, "angulo": 40, "recarga": 1.1, "custo_energia": 7, "trava_golpe": 0.4, "efeitos": [{"id": "impacto", "chance": 0.4}]},
+    { "id": "fuzil_nexo", "nome": "Fuzil de Assalto Nexo", "estilo": "fuzil", "tipo": "energia", "dano": 4.5, "alcance": 18.0, "angulo": 8, "recarga": 0.2, "custo_energia": 1.5, "trava_golpe": 0.1, "efeitos": [{"id": "choque", "chance": 0.12}, {"id": "quebra_defesa", "chance": 0.1}]},
+    { "id": "fuzil_cristal_arcano", "nome": "Fuzil de Cristal Arcano", "estilo": "fuzil", "tipo": "arcano", "dano": 5.5, "alcance": 17.0, "angulo": 8, "recarga": 0.22, "custo_energia": 2, "trava_golpe": 0.1, "efeitos": [{"id": "dreno_energia", "chance": 0.25}, {"id": "quebra_defesa", "chance": 0.2}, {"id": "queimadura", "chance": 0.1}]},
+    { "id": "luva_voltaica", "nome": "Luva de Choque Voltaica", "estilo": "punho", "tipo": "energia", "dano": 10, "alcance": 1.25, "angulo": 90, "recarga": 0.45, "custo_energia": 3, "trava_golpe": 0.25, "efeitos": [{"id": "choque", "chance": 0.35}]},
+    { "id": "soqueira_hidraulica", "nome": "Soqueira Hidráulica", "estilo": "punho", "tipo": "fisico", "dano": 11, "alcance": 1.2, "angulo": 90, "recarga": 0.5, "custo_energia": 4, "trava_golpe": 0.28},
+    { "id": "manopla_runo_reativa", "nome": "Manopla Runo-Reativa", "estilo": "punho", "tipo": "arcano", "dano": 14, "alcance": 1.3, "angulo": 90, "recarga": 0.6, "custo_energia": 5, "trava_golpe": 0.3, "efeitos": [{"id": "impacto", "chance": 0.3}, {"id": "explosao", "chance": 0.15}]},
+    { "id": "cajado_sete_luas", "nome": "Cajado das Sete Luas", "estilo": "cajado", "tipo": "arcano", "dano": 14, "alcance": 11.0, "angulo": 12, "recarga": 0.8, "custo_energia": 6, "trava_golpe": 0.35, "efeitos": [{"id": "dreno_energia", "chance": 0.3}, {"id": "queimadura", "chance": 0.2}]},
+    { "id": "cajado_nucleo_instavel", "nome": "Cajado de Núcleo Instável", "estilo": "cajado", "tipo": "energia", "dano": 25, "alcance": 10.0, "angulo": 12, "recarga": 0.85, "custo_energia": 8, "trava_golpe": 0.38, "efeitos": [{"id": "explosao", "chance": 0.35}, {"id": "choque", "chance": 0.2}, {"id": "queimadura", "chance": 0.15}]},
+    { "id": "besta_cristal", "nome": "Besta de Cabos e Cristal", "estilo": "distancia", "tipo": "energia", "dano": 17, "alcance": 15.0, "angulo": 8, "recarga": 1.0, "custo_energia": 6, "trava_golpe": 0.3, "efeitos": [{"id": "quebra_defesa", "chance": 0.3}]}
   ],
   "golpes_regras": { "leve": "soco", "forte": "chute", "aereo": "voadora", "janela_combo": 0.6, "buffer_entrada": 0.3 },
   "golpes": [
@@ -78,10 +116,30 @@
     { "id": "estocada", "nome": "Estocada", "anim": "estocada", "mult_dano": 2.2, "mult_recarga": 1.4, "mult_custo": 1.8, "mult_trava": 1.2, "alcance_extra": 0.9, "angulo": 45, "atordoa": 0.3, "impulso": 5.5 },
     { "id": "corte_aereo", "nome": "Corte Aéreo", "anim": "corte_pesado", "mult_dano": 2.1, "mult_recarga": 1.5, "mult_custo": 2.0, "mult_trava": 1.2, "alcance_extra": 0.6, "angulo": 130, "atordoa": 0.5, "impulso": 3.5 },
     { "id": "golpe_pesado", "nome": "Golpe Pesado", "anim": "corte", "impulso": 0.8 },
-    { "id": "esmagar", "nome": "Esmagar", "anim": "corte_pesado", "mult_dano": 2.1, "mult_recarga": 1.6, "mult_custo": 1.8, "mult_trava": 1.6, "alcance_extra": 0.2, "angulo": 90, "atordoa": 0.9, "impulso": 1.2 },
+    { "id": "esmagar", "nome": "Esmagar", "anim": "esmagar", "mult_dano": 2.1, "mult_recarga": 1.6, "mult_custo": 1.8, "mult_trava": 1.6, "alcance_extra": 0.2, "angulo": 90, "atordoa": 0.9, "impulso": 1.2 },
     { "id": "rodopio_pesado", "nome": "Rodopio Pesado", "anim": "corte_giratorio", "mult_dano": 2.3, "mult_recarga": 1.8, "mult_custo": 2.2, "mult_trava": 1.8, "angulo": 340, "atordoa": 0.6 },
     { "id": "tiro", "nome": "Tiro", "anim": "tiro" },
-    { "id": "tiro_carregado", "nome": "Tiro Carregado", "anim": "tiro", "mult_dano": 1.9, "mult_recarga": 1.8, "mult_custo": 2.0, "mult_trava": 1.5, "alcance_extra": 2.0, "atordoa": 0.3 }
+    { "id": "tiro_carregado", "nome": "Tiro Carregado", "anim": "tiro", "mult_dano": 1.9, "mult_recarga": 1.8, "mult_custo": 2.0, "mult_trava": 1.5, "alcance_extra": 2.0, "atordoa": 0.3 },
+    {"id": "facada", "nome": "Facada", "anim": "facada", "impulso": 0.8},
+    {"id": "facada_dupla", "nome": "Facada Dupla", "anim": "facada", "mult_dano": 1.3, "mult_recarga": 0.9, "impulso": 1.0},
+    {"id": "golpe_cruzado", "nome": "Golpe Cruzado", "anim": "facada", "mult_dano": 1.7, "mult_recarga": 1.4, "mult_custo": 1.6, "mult_trava": 1.2, "alcance_extra": 0.2, "angulo": 140, "atordoa": 0.2, "impulso": 3.0},
+    {"id": "danca_laminas", "nome": "Dança das Lâminas", "anim": "corte_giratorio", "mult_dano": 2.2, "mult_recarga": 1.6, "mult_custo": 2.0, "mult_trava": 1.5, "angulo": 340, "atordoa": 0.4},
+    {"id": "salto_laminas", "nome": "Salto das Lâminas", "anim": "facada", "mult_dano": 1.9, "mult_recarga": 1.5, "mult_custo": 2.0, "mult_trava": 1.2, "alcance_extra": 0.5, "angulo": 120, "atordoa": 0.4, "impulso": 4.0},
+    {"id": "estocada_lanca", "nome": "Estocada", "anim": "estocada", "alcance_extra": 0.3, "impulso": 1.5},
+    {"id": "estocada_dupla", "nome": "Estocada Dupla", "anim": "estocada", "mult_dano": 1.4, "mult_recarga": 0.9, "alcance_extra": 0.4, "impulso": 2.0},
+    {"id": "estocada_longa", "nome": "Estocada Longa", "anim": "estocada", "mult_dano": 2.1, "mult_recarga": 1.5, "mult_custo": 1.8, "mult_trava": 1.2, "alcance_extra": 1.3, "angulo": 30, "atordoa": 0.35, "impulso": 6.5},
+    {"id": "varredura_lanca", "nome": "Varredura", "anim": "corte_pesado", "mult_dano": 1.5, "mult_recarga": 1.3, "mult_custo": 1.6, "mult_trava": 1.3, "alcance_extra": 0.2, "angulo": 170, "atordoa": 0.3, "impulso": 1.5},
+    {"id": "mergulho_lanca", "nome": "Mergulho", "anim": "estocada", "mult_dano": 2.3, "mult_recarga": 1.6, "mult_custo": 2.0, "mult_trava": 1.2, "alcance_extra": 0.8, "angulo": 50, "atordoa": 0.5, "impulso": 5.5},
+    {"id": "rajada", "nome": "Rajada", "anim": "rajada"},
+    {"id": "rajada_longa", "nome": "Rajada Longa", "anim": "rajada", "mult_dano": 3.2, "mult_recarga": 2.4, "mult_custo": 3.0, "mult_trava": 1.6, "alcance_extra": 3.0, "atordoa": 0.25},
+    {"id": "disparo_aberto", "nome": "Disparo Aberto", "anim": "tiro"},
+    {"id": "disparo_duplo", "nome": "Disparo Duplo", "anim": "tiro", "mult_dano": 1.9, "mult_recarga": 1.5, "mult_custo": 1.8, "mult_trava": 1.5, "angulo": 55, "atordoa": 0.5, "impulso": -3.5},
+    {"id": "feitico", "nome": "Projétil Arcano", "anim": "feitico"},
+    {"id": "feitico_duplo", "nome": "Salva Arcana", "anim": "feitico", "mult_dano": 1.5, "mult_recarga": 1.0},
+    {"id": "nova_arcana", "nome": "Nova Arcana", "anim": "feitico", "mult_dano": 2.0, "mult_recarga": 1.7, "mult_custo": 2.2, "mult_trava": 1.5, "alcance_extra": -4.0, "angulo": 360, "atordoa": 0.6},
+    {"id": "soco_armado", "nome": "Soco Armado", "anim": "jab", "impulso": 1.2},
+    {"id": "gancho_armado", "nome": "Gancho Armado", "anim": "cross", "mult_dano": 1.8, "mult_recarga": 1.35, "mult_custo": 1.6, "atordoa": 0.45, "impulso": 2.0},
+    {"id": "soco_aereo", "nome": "Soco Descendente", "anim": "cross", "mult_dano": 2.0, "mult_recarga": 1.5, "mult_custo": 2.0, "alcance_extra": 0.5, "angulo": 100, "atordoa": 0.5, "impulso": 4.0}
   ],
   "combos": [
     { "id": "um_dois", "nome": "Um-dois", "sequencia": ["leve", "leve"], "golpe": "direto" },
@@ -101,6 +159,12 @@
       "combos": [
         { "id": "rodopio", "nome": "Rodopio", "sequencia": ["leve", "leve", "leve"], "golpe": "rodopio_pesado" }
       ] },
-    { "id": "distancia", "leve": "tiro", "forte": "tiro_carregado", "aereo": "tiro" }
+    { "id": "distancia", "leve": "tiro", "forte": "tiro_carregado", "aereo": "tiro" },
+    {"id": "adagas", "leve": "facada", "forte": "golpe_cruzado", "aereo": "salto_laminas", "combos": [{"id": "facada_dupla", "nome": "Facada dupla", "sequencia": ["leve", "leve"], "golpe": "facada_dupla"}, {"id": "danca_laminas", "nome": "Dança das lâminas", "sequencia": ["leve", "leve", "leve"], "golpe": "danca_laminas"}]},
+    {"id": "lanca", "leve": "estocada_lanca", "forte": "estocada_longa", "aereo": "mergulho_lanca", "combos": [{"id": "estocada_dupla", "nome": "Estocada dupla", "sequencia": ["leve", "leve"], "golpe": "estocada_dupla"}, {"id": "varredura", "nome": "Estocadas e varredura", "sequencia": ["leve", "leve", "leve"], "golpe": "varredura_lanca"}]},
+    {"id": "fuzil", "leve": "rajada", "forte": "rajada_longa", "aereo": "rajada", "combos": []},
+    {"id": "escopeta", "leve": "disparo_aberto", "forte": "disparo_duplo", "aereo": "disparo_aberto", "combos": []},
+    {"id": "cajado", "leve": "feitico", "forte": "nova_arcana", "aereo": "feitico", "combos": [{"id": "salva_arcana", "nome": "Salva arcana", "sequencia": ["leve", "leve"], "golpe": "feitico_duplo"}]},
+    {"id": "punho", "leve": "soco_armado", "forte": "gancho_armado", "aereo": "soco_aereo", "combos": [{"id": "um_dois_armado", "nome": "Um-dois armado", "sequencia": ["leve", "leve"], "golpe": "direto"}, {"id": "tres_socos_armados", "nome": "Três socos e gancho", "sequencia": ["leve", "leve", "leve"], "golpe": "gancho"}]}
   ]
 }

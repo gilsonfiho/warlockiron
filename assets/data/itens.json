@@ -19,63 +19,63 @@
   },
   "itens": [
     {
-      "id": "lamina_plasma", "nome": "Lâmina de Plasma", "tipo": "arma", "slot": "arma", "raridade": "comum",
+      "id": "lamina_plasma", "nome": "Lâmina de Plasma", "tipo": "arma", "slot": "arma", "raridade": "comum", "mundo": "vertice", "categoria": "adaga",
       "descricao": "Faca de corte térmico vendida em qualquer esquina do Centro Neon. Barata e confiável.",
-      "peso": 1.2, "valor": 80, "combate": "faca_plasma", "bonus": { "dano": 2 }, "cor": [255, 90, 60],
+      "peso": 1.2, "valor": 80, "combate": "lamina_plasma", "bonus": { "dano": 2 }, "cor": [255, 90, 60],
       "visual": { "modelo": "models/weapons/faca_plasma.glb", "postura": "Sword_Idle", "golpe": "Sword_Attack" }
     },
     {
-      "id": "pistola_neon", "nome": "Pistola Neon K-9", "tipo": "arma", "slot": "arma", "raridade": "incomum",
+      "id": "pistola_neon", "nome": "Pistola Neon K-9", "tipo": "arma", "slot": "arma", "raridade": "incomum", "mundo": "vertice", "categoria": "pistola",
       "descricao": "Pistola de pulsos com mira assistida. Exige reflexos razoáveis para não errar o alvo.",
       "peso": 1.6, "valor": 220, "requisitos": { "atributos": {"agilidade": 4} }, "combate": "pistola_pulso", "bonus": { "dano": 3 }, "cor": [0, 236, 255],
       "visual": { "modelo": "models/weapons/pistola_neon.glb", "postura": "Pistol_Idle_Loop", "golpe": "Pistol_Shoot" }
     },
     {
-      "id": "martelo_runico", "nome": "Martelo Rúnico de Forja", "tipo": "arma", "slot": "arma", "raridade": "raro",
+      "id": "martelo_runico", "nome": "Martelo Rúnico de Forja", "tipo": "arma", "slot": "arma", "raridade": "raro", "mundo": "hibrido", "categoria": "pesada",
       "descricao": "Forjado nos reatores do Clã da Forja, com runas que brilham a cada golpe. Só mãos anãs aguentam o recuo.",
       "peso": 6.5, "valor": 540, "requisitos": { "racas": ["anao"], "atributos": {"forca": 6} }, "combate": "martelo_runico", "bonus": { "dano": 5, "defesa": 2 }, "cor": [255, 160, 40],
       "visual": { "modelo": "models/weapons/martelo_runico.glb", "postura": "Sword_Idle", "golpe": "Sword_Attack" }
     },
     {
-      "id": "arco_fibra_optica", "nome": "Arco de Fibra Óptica", "tipo": "arma", "slot": "arma", "raridade": "raro",
+      "id": "arco_fibra_optica", "nome": "Arco de Fibra Óptica", "tipo": "arma", "slot": "arma", "raridade": "raro", "mundo": "hibrido", "categoria": "arco",
       "descricao": "Arco élfico tecido com fibras de luz; as flechas carregam energia arcana.",
       "peso": 2.0, "valor": 510, "requisitos": { "racas": ["elfo"], "atributos": {"agilidade": 7} }, "combate": "arco_optico", "bonus": { "dano": 4, "energia": 10 }, "cor": [120, 255, 170],
       "visual": { "modelo": "models/weapons/arco_optico.glb", "golpe": "Spell_Simple_Shoot", "mao": "esquerda" }
     },
     {
-      "id": "machado_ferrugem", "nome": "Machado da Horda Ferrugem", "tipo": "arma", "slot": "arma", "raridade": "incomum",
+      "id": "machado_ferrugem", "nome": "Machado da Horda Ferrugem", "tipo": "arma", "slot": "arma", "raridade": "incomum", "mundo": "vertice", "categoria": "pesada",
       "descricao": "Lâmina de sucata soldada a um motor de serra. Barulhento, pesado e muito eficiente.",
-      "peso": 5.5, "valor": 330, "requisitos": { "racas": ["orc"], "atributos": {"forca": 7} }, "combate": "machado_serra", "bonus": { "dano": 4 }, "cor": [200, 120, 70],
+      "peso": 5.5, "valor": 330, "requisitos": { "racas": ["orc"], "atributos": {"forca": 7} }, "combate": "machado_ferrugem", "bonus": { "dano": 4 }, "cor": [200, 120, 70],
       "visual": { "modelo": "models/weapons/machado_ferrugem.glb", "postura": "Sword_Idle", "golpe": "Sword_Attack" }
     },
     {
-      "id": "espada_neon", "nome": "Espada Neon", "tipo": "arma", "slot": "arma", "raridade": "comum",
+      "id": "espada_neon", "nome": "Espada Neon", "tipo": "arma", "slot": "arma", "raridade": "comum", "mundo": "vertice", "categoria": "espada",
       "descricao": "Lâmina de aço-carbono com filete de neon no fio. A arma de quem aprendeu a lutar nas vielas do Centro.",
       "peso": 2.4, "valor": 160, "combate": "espada_neon", "bonus": { "dano": 4 }, "cor": [0, 236, 255],
       "visual": { "modelo": "models/weapons/espada_neon.glb", "postura": "Sword_Idle", "golpe": "Sword_Attack" }
     },
     {
-      "id": "espada_sucata", "nome": "Espada de Sucata", "tipo": "arma", "slot": "arma", "raridade": "comum",
+      "id": "espada_sucata", "nome": "Espada de Sucata", "tipo": "arma", "slot": "arma", "raridade": "comum", "mundo": "vertice", "categoria": "espada",
       "descricao": "Chapa de carro afiada no esmeril e cabo de cano. Feia, pesada, mas corta.",
-      "peso": 3.0, "valor": 60, "combate": "espada_neon", "bonus": { "dano": 1 }, "cor": [190, 150, 110],
+      "peso": 3.0, "valor": 60, "combate": "espada_sucata", "bonus": { "dano": 1 }, "cor": [190, 150, 110],
       "visual": { "modelo": "models/weapons/espada_sucata.glb", "postura": "Sword_Idle", "golpe": "Sword_Attack" }
     },
     {
-      "id": "katana_monofilamento", "nome": "Katana Monofilamento", "tipo": "arma", "slot": "arma", "raridade": "raro",
+      "id": "katana_monofilamento", "nome": "Katana Monofilamento", "tipo": "arma", "slot": "arma", "raridade": "raro", "mundo": "vertice", "categoria": "espada",
       "descricao": "Fio de uma molécula de espessura preso a uma lâmina curva. Corta chapa de robô como papel.",
       "peso": 1.8, "valor": 620, "requisitos": { "atributos": {"agilidade": 6} }, "combate": "katana_mono", "bonus": { "dano": 6 }, "cor": [255, 46, 196],
       "visual": { "modelo": "models/weapons/katana_mono.glb", "postura": "Sword_Idle", "golpe": "Sword_Attack" }
     },
     {
-      "id": "sabre_runico", "nome": "Sabre Rúnico", "tipo": "arma", "slot": "arma", "raridade": "raro",
+      "id": "sabre_runico", "nome": "Sabre Rúnico", "tipo": "arma", "slot": "arma", "raridade": "raro", "mundo": "eldoria", "categoria": "espada",
       "descricao": "Lâmina gravada com runas que acendem em violeta. Cada golpe libera um eco arcano.",
       "peso": 2.2, "valor": 580, "requisitos": { "atributos": {"magia": 5} }, "combate": "sabre_runico", "bonus": { "dano": 5, "energia": 10 }, "cor": [160, 90, 255],
       "visual": { "modelo": "models/weapons/sabre_runico.glb", "postura": "Sword_Idle", "golpe": "Sword_Attack" }
     },
     {
-      "id": "lamina_eclipse", "nome": "Lâmina do Eclipse", "tipo": "arma", "slot": "arma", "raridade": "lendario",
+      "id": "lamina_eclipse", "nome": "Lâmina do Eclipse", "tipo": "arma", "slot": "arma", "raridade": "lendario", "mundo": "eldoria", "categoria": "espada",
       "descricao": "Forjada no dia em que a aurora apagou sobre a cidade. A lâmina bebe a luz em volta.",
-      "peso": 2.0, "valor": 2400, "requisitos": { "nivel": 5, "atributos": {"agilidade": 5} }, "combate": "katana_mono", "bonus": { "dano": 12, "energia": 20, "velocidade": 0.04 }, "cor": [255, 190, 60],
+      "peso": 2.0, "valor": 2400, "requisitos": { "nivel": 5, "atributos": {"agilidade": 5} }, "combate": "lamina_eclipse", "bonus": { "dano": 12, "energia": 20, "velocidade": 0.04 }, "cor": [255, 190, 60],
       "visual": { "modelo": "models/weapons/lamina_eclipse.glb", "postura": "Sword_Idle", "golpe": "Sword_Attack" }
     },
     {
@@ -283,8 +283,8 @@
     {"id": "couro_de_troll", "nome": "Couro de Troll", "tipo": "material", "raridade": "incomum", "descricao": "Pele grossa que cicatriza sozinha mesmo depois de curtida. Dizem que faz o curtidor sonhar com montanhas.", "peso": 1.5, "valor": 110, "pilha": 10, "cor": [150, 165, 140]},
     {"id": "presa_de_troll", "nome": "Presa de Troll", "tipo": "material", "raridade": "raro", "descricao": "Presa do tamanho de um antebraço. Os clãs orcs guardam as de troll no lugar das de lobo.", "peso": 1.0, "valor": 260, "pilha": 10, "cor": [240, 235, 210]},
     {"id": "pedra_do_rei", "nome": "Pedra do Rei da Montanha", "tipo": "material", "raridade": "epico", "descricao": "Fragmento de um pico que Ghorak quebrou com as mãos. Pesa mais do que parece e pulsa quando alguém morre perto.", "peso": 3.0, "valor": 1100, "pilha": 3, "cor": [210, 190, 150]},
-    {"id": "machado_garra_rubra", "nome": "Machado da Garra-Rubra", "tipo": "arma", "slot": "arma", "raridade": "raro", "descricao": "Machado do capitão renegado de Garra-Rubra. O cabo foi enrolado com couro de lobo; o fio, afiado por quem nunca perdoou o clã.", "peso": 6.0, "valor": 620, "requisitos": {"atributos": {"forca": 7}}, "combate": "machado_serra", "bonus": {"dano": 6, "vida": 10}, "cor": [210, 90, 60], "visual": {"modelo": "models/weapons/machado_ferrugem.glb", "postura": "Sword_Idle", "golpe": "Sword_Attack"}},
-    {"id": "clava_quebra_montes", "nome": "Clava Quebra-Montes", "tipo": "arma", "slot": "arma", "raridade": "epico", "descricao": "Pedra de montanha presa a um tronco de pinheiro. Ghorak a ergueu por anos; só mãos muito fortes aguentam o peso.", "peso": 11.0, "valor": 1500, "requisitos": {"nivel": 10, "atributos": {"forca": 8}}, "combate": "martelo_runico", "bonus": {"dano": 10, "defesa": 2}, "cor": [190, 170, 140], "visual": {"modelo": "models/weapons/martelo_runico.glb", "postura": "Sword_Idle", "golpe": "Sword_Attack"}},
+    {"id": "machado_garra_rubra", "nome": "Machado da Garra-Rubra", "tipo": "arma", "slot": "arma", "raridade": "raro", "mundo": "eldoria", "categoria": "pesada", "descricao": "Machado do capitão renegado de Garra-Rubra. O cabo foi enrolado com couro de lobo; o fio, afiado por quem nunca perdoou o clã.", "peso": 6.0, "valor": 620, "requisitos": {"atributos": {"forca": 7}}, "combate": "machado_garra_rubra", "bonus": {"dano": 6, "vida": 10}, "cor": [210, 90, 60], "visual": {"modelo": "models/weapons/machado_garra_rubra.glb", "postura": "Sword_Idle", "golpe": "Sword_Attack"}},
+    {"id": "clava_quebra_montes", "nome": "Clava Quebra-Montes", "tipo": "arma", "slot": "arma", "raridade": "epico", "mundo": "eldoria", "categoria": "pesada", "descricao": "Pedra de montanha presa a um tronco de pinheiro. Ghorak a ergueu por anos; só mãos muito fortes aguentam o peso.", "peso": 11.0, "valor": 1500, "requisitos": {"nivel": 10, "atributos": {"forca": 8}}, "combate": "clava_montanha", "bonus": {"dano": 10, "defesa": 2}, "cor": [190, 170, 140], "visual": {"modelo": "models/weapons/clava_quebra_montes.glb", "postura": "Sword_Idle", "golpe": "Sword_Attack"}},
     {"id": "manto_seda_lunar", "nome": "Manto de Seda Lunar", "tipo": "armadura", "slot": "torso", "raridade": "raro", "descricao": "Tecido fino que reflete a luz das sete luas. Leve como névoa, resistente como corda.", "peso": 1.0, "valor": 540, "bonus": {"defesa": 3, "energia": 15, "velocidade": 0.04}, "cor": [190, 205, 255]},
     {"id": "elmo_pedra_viva", "nome": "Elmo de Pedra-Viva", "tipo": "armadura", "slot": "cabeca", "raridade": "raro", "descricao": "Casco lapidado de um golem de Pedrafunda. As runas continuam acesas por dentro.", "peso": 3.5, "valor": 560, "bonus": {"defesa": 6, "vida": 12}, "cor": [200, 170, 130]},
     {"id": "pingente_do_espirito", "nome": "Pingente do Espírito do Bosque", "tipo": "acessorio", "slot": "acessorio", "raridade": "raro", "descricao": "Gota de essência presa num aro de raiz. Quem a usa sente o bosque respirar junto.", "peso": 0.1, "valor": 480, "bonus": {"vida": 15, "energia": 15}, "cor": [120, 255, 170]},
