@@ -55,6 +55,8 @@ const char* mobTypeLabel(MobType t) {
     case MobType::Drone: return "Drone";
     case MobType::Robo: return "Robô";
     case MobType::Mutante: return "Mutante";
+    case MobType::Fera: return "Fera";
+    case MobType::Humanoide: return "Humanoide";
     }
     return "";
 }
@@ -123,6 +125,7 @@ std::vector<GlossaryEntry> Glossary::entries(const GameData& data, GlossaryCateg
             e.detalhes.emplace_back("Tipo", mobTypeLabel(m.tipo));
             e.detalhes.emplace_back("Origem", mobOriginLabel(m.origem));  // [fendas]
             const District* d = data.cidade.findDistrict(m.distrito);
+            if (!d) d = data.eldoria.cidade.findDistrict(m.distrito);  // [#82] regiões de Eldoria
             e.detalhes.emplace_back("Distrito", d ? d->nome : m.distrito);
             std::vector<std::string> fraquezas, resistencias;
             if (const RaceDef* r = data.racas.find(m.raca)) {
@@ -133,6 +136,14 @@ std::vector<GlossaryEntry> Glossary::entries(const GameData& data, GlossaryCateg
             }
             e.detalhes.emplace_back("Fraquezas", joinList(fraquezas, "nenhuma"));
             e.detalhes.emplace_back("Resistências", joinList(resistencias, "nenhuma"));
+            // [#82] como ele luta: arma, alcance e o que muda no comportamento
+            if (const WeaponDef* w = data.combate.find(m.arma)) {
+                std::string ataque = w->nome + " (" + damageTypeName(w->tipo) + ")";
+                if (w->alcance >= 5.0f) ataque += ", à distância";
+                else if (w->impulso > 0.0f) ataque += ", investe contra o alvo";
+                e.detalhes.emplace_back("Ataque", ataque);
+            }
+            if (m.defesa > 0.0f) e.detalhes.emplace_back("Defesa", std::to_string(static_cast<int>(m.defesa)));
             std::vector<std::string> drops;
             int ocultos = 0;
             if (const DropTable* t = data.drops.find(m.drops)) {
