@@ -185,7 +185,7 @@ TEST_CASE("save v4 guarda o mundo em extra e relê") {
     w.setData(&data);
     w.spawnCharacter("Viajante", "elfo", EntityKind::Player, {4, 0, 5}, 0.5f);
     SaveData s = captureSave(w, &data.faccoes);
-    CHECK(s.versao == 4);
+    CHECK(s.versao == kSaveVersao);
     RealmTravel t;
     t.reset("eldoria");
     s.extra["mundos"] = t.toJson();

@@ -66,6 +66,7 @@ public:
 
     const Stats& stats() const { return stats_; }
     const ArcanoLayout& layout() const { return layout_; }
+    ArcanoLayout& layoutMutavel() { return layout_; }  // [portais] aparência dos portais por estado
 
 private:
     struct View {

@@ -50,6 +50,8 @@ struct Portal {
     Rgb corB;
     float fase = 0.0f;
     int distrito = 0;
+    float instavel = 0.0f;   // [portais] 0..1: tremor do brilho (portal instável)
+    bool selado = false;     // [portais] apagado: sem vórtice nem brilho forte
 };
 
 // Tudo o que a camada arcana põe na cidade, gerado só do seed (sem raylib).
