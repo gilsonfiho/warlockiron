@@ -200,6 +200,14 @@ bool Game::continueGame() {
     // applySave já cria o jogador com nome, raça e facção do save. Antes o jogador era
     // recriado de novo com referências ao antigo (já removido): raça vazia = humano sem roupa.
     applySave(world_, *s, &data_.faccoes);
+    if (Entity* p = world_.player()) {  // posição fora do mapa ou dentro de prédio: volta ao ponto de partida
+        const Vec3 segura = layout().posicaoSegura(p->pos);
+        if (segura.x != p->pos.x || segura.z != p->pos.z) {
+            TraceLog(LOG_WARNING, "save: posição inválida no mundo atual, voltando ao ponto de partida");
+            p->pos = Vec3{segura.x, p->pos.y > 3.0f ? p->pos.y : 0.15f, segura.z};
+            p->vel = Vec3{};
+        }
+    }
     rift_.setFechadas(s->extra.value("fendas", Json::object()).value("fechadas", 0));  // [fendas]
     setupPlayerCamera();
     if (Entity* p = world_.player()) {  // nível, inventário, vida e energia do save

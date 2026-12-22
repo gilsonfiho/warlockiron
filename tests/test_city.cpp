@@ -191,3 +191,26 @@ TEST_CASE("Prédios não se sobrepõem e cabem nos quarteirões") {
         }
     }
 }
+
+TEST_CASE("posicaoSegura mantém ponto válido e devolve o spawn para posição inválida") {
+    const CityLayout city = generateCity(5, cityData().cidade);
+    const Vec3 spawn = city.spawnPoint();
+    const Vec3 ok = city.posicaoSegura(spawn);
+    CHECK(ok.x == doctest::Approx(spawn.x));
+    CHECK(ok.z == doctest::Approx(spawn.z));
+    const Vec3 fora = city.posicaoSegura({1e5f, 0.0f, -1e5f});
+    CHECK(fora.x == doctest::Approx(spawn.x));
+    CHECK(fora.z == doctest::Approx(spawn.z));
+    const Vec3 nan = city.posicaoSegura({std::nanf(""), 0.0f, 0.0f});
+    CHECK(nan.x == doctest::Approx(spawn.x));
+    // dentro de um prédio, no chão, também volta ao spawn; voando por cima, não
+    for (const auto& inst : city.instancias) {
+        if (!inst.colide) continue;
+        const Vec3 c = inst.colisao.center();
+        const Vec3 dentro = city.posicaoSegura({c.x, 0.0f, c.z});
+        CHECK(dentro.x == doctest::Approx(spawn.x));
+        const Vec3 voando = city.posicaoSegura({c.x, 20.0f, c.z});
+        CHECK(voando.x == doctest::Approx(c.x));
+        break;
+    }
+}

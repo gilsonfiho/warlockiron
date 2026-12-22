@@ -123,6 +123,11 @@ public:
     // Ponto andável (calçada ou parque) do distrito, livre de colisão.
     Vec3 randomWalkablePoint(const std::string& distritoId, Random& rng) const;
 
+    // Posição de um save: devolve p se estiver dentro do mapa e livre; fora do mapa ou dentro de
+    // um prédio (save de versão antiga, mapa que mudou, arquivo editado) volta ao ponto de partida.
+    // Acima do chão (voo/montaria voadora) só confere os limites do mapa.
+    Vec3 posicaoSegura(const Vec3& p) const;
+
     // true se um círculo de raio r em p não toca nenhum collider.
     bool isFree(const Vec3& p, float raio) const;
     // Caixas de colisão (prédios e props sólidos) para World::addCollider.

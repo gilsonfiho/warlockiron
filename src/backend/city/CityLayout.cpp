@@ -59,6 +59,13 @@ bool CityLayout::isFree(const Vec3& p, float raio) const {
     return true;
 }
 
+Vec3 CityLayout::posicaoSegura(const Vec3& p) const {
+    const bool valido = std::isfinite(p.x) && std::isfinite(p.y) && std::isfinite(p.z);
+    if (!valido || !limites.containsXZ(p)) return spawnPoint();
+    if (p.y > 3.0f) return p;
+    return isFree(p, 0.3f) ? p : spawnPoint();
+}
+
 std::vector<AABB> CityLayout::colliders() const {
     std::vector<AABB> out;
     for (const Placement& inst : instancias) {
