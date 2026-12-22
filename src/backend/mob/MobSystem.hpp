@@ -20,6 +20,7 @@ struct MobReward {
     EntityId matador = kInvalidEntity;
     int xp = 0;
     std::vector<DropRoll> itens;
+    bool chefe = false;  // [#95]
     Vec3 pos;
 };
 
@@ -42,6 +43,8 @@ public:
         mobs_ = mobs;
         drops_ = drops;
     }
+    // [#95] Contador de pity do jogador (abates sem raro); o Game guarda no save.
+    void setPity(DropPity* pity) { pity_ = pity; }
     void setPointFn(DistrictPointFn fn) { escolherPonto_ = std::move(fn); }
     // [eldoria] Mundo atual: só as áreas desse mundo (campo "mundo" em
     // mobs.json > areas, padrão "nexo") ganham mobs.
@@ -93,6 +96,7 @@ private:
 
     const MobDatabase* mobs_ = nullptr;
     const DropDatabase* drops_ = nullptr;
+    DropPity* pity_ = nullptr;
     DistrictPointFn escolherPonto_;
     std::string mundo_ = "nexo";
     Vec3 seguro_;

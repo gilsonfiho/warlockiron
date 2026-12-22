@@ -173,6 +173,7 @@ void Game::startNewGame(const std::string& nome, const std::string& raca) {
     hud_.reset();
     resetMissoes(Json());  // [missoes]
     resetProgressao({});  // [progressao]
+    dropPity_.clear();  // [#95]
     distritoAtual_.clear();
     if (flow_.current() != Screen::Jogo) {
         if (flow_.current() == Screen::MenuPrincipal) flow_.handle(FlowEvent::Continuar);
@@ -213,6 +214,7 @@ bool Game::continueGame() {
     if (Entity* p = world_.player()) {  // nível, inventário, vida e energia do save
         restoreProgress(*p, s->progresso, &data_);  // [progressao]
         glossario_.fromJson(s->extra.value("glossario", Json::object()));  // [glossario]
+        dropPity_.fromJson(s->extra.value("drops", Json::object()));  // [#95] save antigo: começa em zero
         loadInventory(s->inventario);  // [inventario] antes da vida: o equipamento muda a vida máxima
         if (s->vida > 0.0f) p->stats.vida = std::min(s->vida, p->stats.vidaMax);
         p->stats.energia = std::min(s->energia, p->stats.energiaMax);
@@ -244,6 +246,7 @@ bool Game::saveGame(std::string* mensagem) {
     s.inventario = inventario_.toJson();  // [inventario]
     s.extra["glossario"] = glossario_.toJson();  // [glossario]
     s.extra["fendas"] = Json{{"fechadas", rift_.fechadas()}};  // [fendas]
+    s.extra["drops"] = dropPity_.toJson();  // [#95] pity: abates sem raro
     s.descobertas.assign(descobertas_.begin(), descobertas_.end());  // [progressao]
     std::string err;
     const bool ok = writeSave(savePath_, s, &err);
@@ -564,6 +567,10 @@ ui::Hud::Info Game::hudInfo() const {
     } else if (const GroundItem* g = alvoChao_ ? chao_.find(alvoChao_) : nullptr) {  // [chao]
         const ItemDef* d = data_.itens.find(g->item);
         in.prompt = "Pegar " + (d ? d->nome : g->item) + (g->qtd > 1 ? " x" + std::to_string(g->qtd) : std::string());
+        if (const Entity* jog = world_.player()) {  // [#95] vários itens ao alcance: R pega tudo
+            const size_t n = chao_.allNear(jog->pos, data_.itens.config().raioColeta, world_.playerId()).size();
+            if (n > 1) in.prompt += "   ·   R: pegar tudo (" + std::to_string(n) + ")";
+        }
     } else if (alvoInteracao_ != kInvalidEntity && !conversa_.active()) {
         if (const Entity* n = world_.get(alvoInteracao_)) in.prompt = "Falar com " + n->nome;
     } else if (fauna_.tame().ativa) {  // [fauna]

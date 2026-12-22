@@ -1,5 +1,6 @@
 #include "glossary/Glossary.hpp"
 
+#include <algorithm>
 #include <cstdio>
 
 #include "core/Utf8.hpp"
@@ -48,13 +49,9 @@ std::string luasDaEspecie(const FaunaSpec& f, const LunarCycle& ciclo) {
     return out;
 }
 
-bool dropsItem(const DropDatabase& drops, const std::string& tabela, const std::string& item) {
-    const DropTable* t = drops.find(tabela);
-    if (!t) return false;
-    for (const DropEntry& e : t->itens) {
-        if (e.item == item) return true;
-    }
-    return false;
+bool dropsItem(const DropDatabase& drops, const std::string& tabela, const std::string& item, const std::string& origem) {
+    const std::vector<std::string> v = drops.possibleItems(tabela, origem);  // [#95] grupos, camadas e formato antigo
+    return std::find(v.begin(), v.end(), item) != v.end();
 }
 } // namespace
 
@@ -182,13 +179,11 @@ std::vector<GlossaryEntry> Glossary::entries(const GameData& data, GlossaryCateg
             if (m.defesa > 0.0f) e.detalhes.emplace_back("Defesa", std::to_string(static_cast<int>(m.defesa)));
             std::vector<std::string> drops;
             int ocultos = 0;
-            if (const DropTable* t = data.drops.find(m.drops)) {
-                for (const DropEntry& de : t->itens) {
-                    const ItemDef* it = data.itens.find(de.item);
-                    if (!it) continue;
-                    if (knowsItem(de.item)) drops.push_back(it->nome);
-                    else ++ocultos;
-                }
+            for (const std::string& itemId : data.drops.possibleItems(m.drops, mobOriginName(m.origem))) {
+                const ItemDef* it = data.itens.find(itemId);
+                if (!it) continue;
+                if (knowsItem(itemId)) drops.push_back(it->nome);
+                else ++ocultos;
             }
             if (ocultos > 0) drops.push_back(std::to_string(ocultos) + " desconhecido" + (ocultos > 1 ? "s" : ""));
             e.detalhes.emplace_back("Drops", joinList(drops, "nenhum"));
@@ -238,12 +233,19 @@ std::vector<GlossaryEntry> Glossary::entries(const GameData& data, GlossaryCateg
             std::vector<std::string> quem;
             bool algumOculto = false;
             for (const MobDef* m : todosMobs(data)) {
-                if (!dropsItem(data.drops, m->drops, it.id)) continue;
+                if (!dropsItem(data.drops, m->drops, it.id, mobOriginName(m->origem))) continue;
                 if (knowsMob(m->id)) quem.push_back(m->nome);
                 else algumOculto = true;
             }
             if (algumOculto) quem.push_back("???");
             e.detalhes.emplace_back("Derrubado por", joinList(quem, "nenhum mob"));
+            // [#95] recompensa de fenda (itens exclusivos e materiais de portal)
+            std::vector<std::string> fendas;
+            for (const RiftDef& f : data.eventos.all()) {
+                if (f.recompensa.drops.empty() || !dropsItem(data.drops, f.recompensa.drops, it.id, "")) continue;
+                if (std::find(fendas.begin(), fendas.end(), f.nome) == fendas.end()) fendas.push_back(f.nome);
+            }
+            if (!fendas.empty()) e.detalhes.emplace_back("Recompensa de fenda", joinList(fendas, ""));
             if (passa(e)) out.push_back(std::move(e));
         }
     }

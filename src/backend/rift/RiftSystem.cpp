@@ -132,7 +132,20 @@ void RiftSystem::update(World& world, MobSystem& mobs, NpcSystem& npcs, float dt
             if (venceu) {
                 ev.tipo = RiftEvent::Tipo::Fechou;
                 ev.xp = a.def->recompensa.xp;
-                if (drops_ && !a.def->recompensa.drops.empty()) ev.itens = drops_->roll(a.def->recompensa.drops, rng_);
+                if (drops_ && !a.def->recompensa.drops.empty()) {
+                    // [#95] a fenda paga conforme o tipo, o mundo, o nível da onda e a pressa: fechar
+                    // com tempo de sobra liberta o bônus de conclusão rápida das tabelas fenda_*.
+                    DropContext ctx;
+                    ctx.mundo = a.def->mundo;
+                    ctx.origem = mobOriginName(a.def->origem);
+                    ctx.distrito = a.site.distrito;
+                    ctx.nivel = 1;
+                    for (const RiftWaveEntry& w : a.def->onda) {
+                        if (const MobDef* m = mobs_->find(w.mob)) ctx.nivel = std::max(ctx.nivel, m->nivel);
+                    }
+                    ctx.tempoRestante = g.duracao > 0.0f ? clampf(a.restante / g.duracao, 0.0f, 1.0f) : 0.0f;
+                    ev.itens = drops_->roll(a.def->recompensa.drops, ctx, rng_, pity_);
+                }
                 ++fechadas_;
             } else {
                 ev.tipo = RiftEvent::Tipo::Expirou;

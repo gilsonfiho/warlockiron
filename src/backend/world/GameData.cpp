@@ -191,6 +191,13 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
             if (errors) errors->push_back("mobs.json: área '" + a.id + "' em mundo inexistente: " + a.mundo);
         }
     }
+    // [#95] materiais temáticos e itens exclusivos de fenda/chefe (mesmo formato de itens.json)
+    err.clear();
+    Json saqueRoot;
+    if (!loadJsonFile(dataPath("itens_saque.json"), saqueRoot, &err) || !itens.appendFromJson(saqueRoot, &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
     // [fauna] animais de Eldoria: arma, saque, isca, montaria, mundo e distrito precisam existir
     err.clear();
     Json faunaRoot;
@@ -232,6 +239,12 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
                 if (errors) errors->push_back("fauna.json: '" + s.id + "' em distrito inexistente: " + h.distrito);
             }
         }
+    }
+    // [#95] todo item de drops.json precisa existir em itens.json (raridade e tipo vêm de lá)
+    err.clear();
+    if (!drops.bind(itens, &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
     }
     return ok;
 }

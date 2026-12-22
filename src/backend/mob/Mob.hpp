@@ -9,6 +9,7 @@
 #include "core/Random.hpp"
 #include "data/Json.hpp"
 #include "npc/Npc.hpp"
+#include "mob/Drops.hpp"
 #include "race/Race.hpp"
 
 namespace warlock {
@@ -66,6 +67,7 @@ struct MobDef {
     // Recompensa
     int xp = 10;             // XP com o jogador no mesmo nível (progressao.json ajusta pela diferença)
     std::string drops;       // id da tabela em drops.json
+    bool chefe = false;      // [#95] chefe: tabela exclusiva (chefe: true em drops.json) e conjunto temático garantido
 
     // [fauna] Animal do mundo (fauna.json): a IA é do FaunaSystem, não dos NPCs hostis.
     bool fauna = false;
@@ -131,39 +133,6 @@ private:
     MobRules regras_;
 };
 
-// Tabelas de saque (drops.json). Cada item rola a própria chance.
-struct DropEntry {
-    std::string item;
-    float chance = 1.0f;
-    int min = 1;
-    int max = 1;
-};
-
-struct DropTable {
-    std::string id;
-    std::vector<DropEntry> itens;
-};
-
-// Um item sorteado (id em itens.json).
-struct DropRoll {
-    std::string item;
-    int quantidade = 0;
-};
-
-class DropDatabase {
-public:
-    bool loadFromFile(const std::string& path, std::string* err = nullptr);
-    bool loadFromJson(const Json& root, std::string* err = nullptr);
-
-    // [fauna] Acrescenta as tabelas de `root.tabelas` (mesmo formato de drops.json; ids novos).
-    bool appendFromJson(const Json& root, std::string* err = nullptr);
-
-    const DropTable* find(const std::string& id) const;
-    const std::vector<DropTable>& all() const { return tabelas_; }
-    std::vector<DropRoll> roll(const std::string& tabela, Random& rng) const;
-
-private:
-    std::vector<DropTable> tabelas_;
-};
+// Tabelas de saque: ver mob/Drops.hpp.
 
 } // namespace warlock

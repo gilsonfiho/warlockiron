@@ -102,6 +102,7 @@ MobDef parseMobDef(const Json& j) {
     m.percepcao = j.value("percepcao", m.percepcao);
     m.xp = j.value("xp", m.xp);
     m.drops = j.value("drops", std::string());
+    m.chefe = j.value("chefe", false);  // [#95] chefe: tabela própria, conjunto garantido e mais de um equipamento
     if (m.nivel < 1 || m.vida <= 0.0f || m.escala <= 0.0f || m.xp < 0) {
         throw std::runtime_error("nível, vida, escala ou xp inválidos");
     }
@@ -220,74 +221,6 @@ NpcDef MobDatabase::toNpcDef(const MobDef& m) const {
     n.agressivo = m.agressivo;
     n.raioAgressao = m.percepcao;
     return n;
-}
-
-// ---------------------------------------------------------------------------
-
-bool DropDatabase::loadFromFile(const std::string& path, std::string* err) {
-    Json root;
-    if (!loadJsonFile(path, root, err)) return false;
-    return loadFromJson(root, err);
-}
-
-bool DropDatabase::loadFromJson(const Json& root, std::string* err) {
-    DropDatabase d;
-    try {
-        for (const Json& j : root.at("tabelas")) {
-            DropTable t;
-            t.id = j.at("id").get<std::string>();
-            for (const Json& i : j.at("itens")) {
-                DropEntry e;
-                e.item = i.at("item").get<std::string>();
-                e.chance = i.value("chance", e.chance);
-                e.min = i.value("min", e.min);
-                e.max = i.value("max", std::max(e.min, e.max));
-                if (e.chance < 0.0f || e.chance > 1.0f || e.min < 1 || e.max < e.min) {
-                    throw std::runtime_error("tabela '" + t.id + "': item '" + e.item + "' com chance ou quantidade inválida");
-                }
-                t.itens.push_back(std::move(e));
-            }
-            if (d.find(t.id)) throw std::runtime_error("tabela duplicada: " + t.id);
-            d.tabelas_.push_back(std::move(t));
-        }
-    } catch (const std::exception& e) {
-        if (err) *err = std::string("drops.json inválido: ") + e.what();
-        return false;
-    }
-    *this = std::move(d);
-    return true;
-}
-
-bool DropDatabase::appendFromJson(const Json& root, std::string* err) {
-    if (!root.contains("tabelas")) return true;
-    DropDatabase extra;
-    if (!extra.loadFromJson(root, err)) return false;
-    for (const DropTable& t : extra.tabelas_) {
-        if (find(t.id)) {
-            if (err) *err = "drops extras: tabela duplicada: " + t.id;
-            return false;
-        }
-    }
-    for (DropTable& t : extra.tabelas_) tabelas_.push_back(std::move(t));
-    return true;
-}
-
-const DropTable* DropDatabase::find(const std::string& id) const {
-    for (const auto& t : tabelas_) {
-        if (t.id == id) return &t;
-    }
-    return nullptr;
-}
-
-std::vector<DropRoll> DropDatabase::roll(const std::string& tabela, Random& rng) const {
-    std::vector<DropRoll> out;
-    const DropTable* t = find(tabela);
-    if (!t) return out;
-    for (const DropEntry& e : t->itens) {
-        if (!rng.chance(e.chance)) continue;
-        out.push_back({e.item, rng.rangeInt(e.min, e.max)});
-    }
-    return out;
 }
 
 } // namespace warlock

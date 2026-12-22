@@ -2,11 +2,16 @@
 
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 namespace warlock {
 
-uint32_t GroundLoot::drop(const std::string& item, int qtd, const Vec3& centro, float espalhar) {
+uint32_t GroundLoot::drop(const std::string& item, int qtd, const Vec3& centro, float espalhar, float duracaoMult,
+                          EntityId dono, float prioridade) {
     GroundItem g;
+    g.duracaoMult = std::max(0.1f, duracaoMult);
+    g.dono = dono;
+    g.prioridade = std::max(0.0f, prioridade);
     g.id = proximo_++;
     g.item = item;
     g.qtd = std::max(1, qtd);
@@ -20,15 +25,22 @@ uint32_t GroundLoot::drop(const std::string& item, int qtd, const Vec3& centro, 
 void GroundLoot::update(float dt, float duracao) {
     for (GroundItem& g : itens_) g.idade += dt;
     if (duracao <= 0.0f) return;
-    itens_.erase(std::remove_if(itens_.begin(), itens_.end(), [&](const GroundItem& g) { return g.idade >= duracao; }),
+    itens_.erase(std::remove_if(itens_.begin(), itens_.end(),
+                                [&](const GroundItem& g) { return g.idade >= duracao * g.duracaoMult; }),
                  itens_.end());
 }
 
-const GroundItem* GroundLoot::nearest(const Vec3& pos, float raio) const {
+bool GroundLoot::canPickUp(const GroundItem& g, EntityId quem) const {
+    if (quem == kInvalidEntity || g.dono == kInvalidEntity || g.dono == quem) return true;
+    return g.idade >= g.prioridade;
+}
+
+const GroundItem* GroundLoot::nearest(const Vec3& pos, float raio, EntityId quem) const {
     const GroundItem* melhor = nullptr;
     float melhorD = raio;
     for (const GroundItem& g : itens_) {
         if (std::fabs(g.pos.y - pos.y) > 1.5f) continue;
+        if (!canPickUp(g, quem)) continue;
         const float d = distanceXZ(g.pos, pos);
         if (d <= melhorD) {
             melhor = &g;
@@ -36,6 +48,19 @@ const GroundItem* GroundLoot::nearest(const Vec3& pos, float raio) const {
         }
     }
     return melhor;
+}
+
+std::vector<uint32_t> GroundLoot::allNear(const Vec3& pos, float raio, EntityId quem) const {
+    std::vector<std::pair<float, uint32_t>> v;
+    for (const GroundItem& g : itens_) {
+        if (std::fabs(g.pos.y - pos.y) > 1.5f || !canPickUp(g, quem)) continue;
+        const float d = distanceXZ(g.pos, pos);
+        if (d <= raio) v.emplace_back(d, g.id);
+    }
+    std::sort(v.begin(), v.end());
+    std::vector<uint32_t> out;
+    for (const auto& p : v) out.push_back(p.second);
+    return out;
 }
 
 const GroundItem* GroundLoot::find(uint32_t id) const {

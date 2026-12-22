@@ -186,6 +186,17 @@ private:
     fe::ui::RiftHud::Info riftHudInfo() const;
     // [fendas] fim
     void pickUpLoot();         // [chao] E perto de um item caído
+    void debugLoot();          // [#95] WARLOCK_DEBUG_LOOT=1: um item de cada raridade no chão
+    void pickUpAllLoot();      // [#95] R: pega tudo o que está ao alcance (respeita espaço e peso)
+    // [#95] Solta o saque no chão com o brilho, a duração e a prioridade da raridade de cada item e
+    // devolve as linhas do aviso (ordenadas da maior raridade para a menor).
+    struct SaqueSolto {
+        std::vector<fe::LinhaSaque> linhas;
+        int melhor = -1;         // maior raridade que caiu (-1 = nada)
+        bool semEspaco = false;  // a mochila não comporta tudo
+    };
+    SaqueSolto soltarSaque(const std::vector<DropRoll>& itens, const Vec3& pos, EntityId dono);
+    int coletarDoChao(uint32_t id, std::vector<fe::LinhaSaque>& linhas);  // quanto coube; 0 = mochila cheia
     void drawGroundLoot();     // [chao] itens no chão (modelo ou cristal, brilho da raridade)
     // [mobs] fim
     // [arcano]
@@ -297,6 +308,7 @@ private:
     fe::NpcOverlay npcOverlay_;
     EntityId alvoInteracao_ = kInvalidEntity;
     GroundLoot chao_;          // [chao] saque caído esperando o E
+    DropPity dropPity_;        // [#95] abates sem raro (vai no save em extra["drops"])
     uint32_t alvoChao_ = 0;    // [chao] item ao alcance do jogador (0 = nenhum)
     float distanciaDesenho_ = 45.0f;  // m: personagens além disso não animam nem desenham
     // [npcs] fim
