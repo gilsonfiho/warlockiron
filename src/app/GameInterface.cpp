@@ -194,6 +194,7 @@ bool Game::continueGame() {
     characters_.setShader(env_.litShader());
     montariasFx_.setShader(env_.litShader());  // [montarias]
     resetRealms();
+    portalNet_.clear();  // [portais] refaz a rede com as descobertas do save
     realm_.fromJson(s->extra.value("mundos", Json()), data_.mundos);  // [eldoria] saves antigos abrem no Nexo
     buildWorld(s->seedMundo);  // mesmo seed = mesma cidade
     // applySave já cria o jogador com nome, raça e facção do save. Antes o jogador era
@@ -536,7 +537,9 @@ ui::Hud::Info Game::hudInfo() const {
         in.corDistrito = districtColor(*d);
     }
     if (alvoPortal_ >= 0 && !realm_.traveling() && alvoChao_ == 0 && alvoInteracao_ == kInvalidEntity) {  // [eldoria]
-        in.prompt = emEldoria() ? data_.mundos.texts().promptVoltar : data_.mundos.texts().promptAtravessar;
+        const PortalInfo* po = portalNet_.find(realm_.current(), alvoPortal_);  // [portais]
+        if (po && po->estado == PortalState::Selado) in.prompt = data_.portais.texts().promptSelado;
+        else in.prompt = emEldoria() ? data_.mundos.texts().promptVoltar : data_.mundos.texts().promptAtravessar;
     } else if (conduzindo_.active()) {  // [pilotar] parado, lembra como sair
         const Vehicle* v = traffic_.find(conduzindo_.id);
         if (v && std::fabs(v->vel) < 1.0f) {
@@ -588,6 +591,16 @@ ui::Hud::Info Game::hudInfo() const {
         const bool alvo = s.entity == alvoInteracao_;
         in.pontos.push_back({e->pos.x, e->pos.z, alvo ? Color{255, 255, 255, 255} : ui::cor::Magenta, alvo ? 1.6f : 1.0f});
     }
+    // [portais] ícone dos portais descobertos no minimapa (cor do estado)
+    for (const PortalInfo& po : portalNet_.realm(realm_.current())) {
+        if (!realm_.discovered(po.mundo, po.indice)) continue;
+        Color c = Color{155, 107, 255, 255};
+        if (po.estado == PortalState::Instavel) c = Color{255, 77, 109, 255};
+        else if (po.estado == PortalState::Selado) c = Color{120, 128, 160, 255};
+        ui::Minimap::Dot d{po.pos.x, po.pos.z, c, 1.0f};
+        d.portal = true;
+        in.pontos.push_back(d);
+    }
     return in;
 }
 
@@ -621,6 +634,7 @@ void Game::drawInterface() {
         if (!conversa_.active() && !ficha_.isOpen() && atual != Screen::Inventario) xpHud_.draw(fonts_, xpHudInfo());  // [progressao]
         if (!conversa_.active() && !ficha_.isOpen() && atual != Screen::Inventario) missoesHud_.draw(fonts_, missoesHudInfo());  // [missoes]
         drawNpcUi();
+        drawPortalMenu();  // [portais]
         ficha_.draw(fonts_, fichaInfo());  // [progressao]
         if (atual == Screen::Inventario) {  // [inventario]
             if (diarioAberto_) diario_.draw(fonts_, diarioContext());  // [missoes]

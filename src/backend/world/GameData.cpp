@@ -153,6 +153,11 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
         ok = false;
         if (errors) errors->push_back(err);
     }
+    err.clear();
+    if (!portais.loadFromFile(dataPath("portais.json"), &err)) {  // [portais]
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
     for (const RealmDef& m : mundos.all()) {
         if (m.gerador != "eldoria") continue;
         err.clear();

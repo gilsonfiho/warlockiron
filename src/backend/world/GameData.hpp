@@ -14,6 +14,7 @@
 #include "progression/Progression.hpp"
 #include "quest/Quest.hpp"
 #include "race/Race.hpp"
+#include "portal/Portal.hpp"
 #include "realm/Realm.hpp"
 #include "realm/EldoriaGenerator.hpp"
 #include "traffic/Traffic.hpp"
@@ -36,6 +37,7 @@ struct GameData {
     TrafficDefs veiculos;
     QuestDatabase missoes;  // [missoes] missoes/*.json: diário e campanha
     LoreDatabase lore;  // [lore] lore.json: cânone dos dois mundos
+    PortalDefs portais;        // [portais] portais.json: estados, custo e textos (#46)
     RealmDatabase mundos;      // [eldoria] mundos.json: Nexo e Eldoria
     EldoriaDefs eldoria;     // [eldoria] eldoria.json (gerador do mundo arcano)
     Json arcano;               // [eldoria] arcano.json bruto (base do arcano de cada mundo)

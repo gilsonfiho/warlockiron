@@ -19,7 +19,11 @@ class FactionSystem;
 // visitados; ver RealmTravel). Saves antigos continuam abrindo: o que faltar
 // volta ao padrão (sem extra["mundos"] = começa no Nexo). Em v4, seedMundo é
 // sempre o seed da cidade, e posicao é a posição no mundo atual.
-constexpr int kSaveVersao = 4;
+// 5 = [portais] extra["mundos"]["portais"] guarda os portais descobertos (por
+// proximidade ou travessia) e vale para a viagem rápida; o estado de cada
+// portal é refeito do seed (portais.json), não vai no save. Saves v4 abrem:
+// só os portais já atravessados contam como descobertos.
+constexpr int kSaveVersao = 5;
 
 struct SaveData {
     int versao = kSaveVersao;
