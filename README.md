@@ -172,6 +172,12 @@ Tudo o que você encontra (raças, facções, mobs, itens) fica registrado no gl
 
 ![Aba Crônicas do glossário aberta em A Convergência](docs/images/cronicas.jpg)
 
+### Missões e diário
+
+Os NPCs oferecem missões nas conversas: matar mobs, coletar e entregar itens, falar com alguém ou chegar a um lugar. O **diário** (J) lista o que está em andamento e o histórico, e a missão acompanhada aparece num marcador abaixo do minimapa. O progresso entra no save. Cada distrito do Nexo tem uma missão de exemplo (Circuitos sem Origem, O Compressor de Brokk e Luz sem Voz). O formato e como criar novas está em [docs/missoes.md](docs/missoes.md).
+
+![Diário de missões](docs/images/diario_missoes.jpg)
+
 ### Cidade viva e áudio
 
 NPCs com rotinas (parados, vagando ou patrulhando), diálogos ramificados com escolhas que mudam a relação com as facções, chuva, chão molhado, letreiros neon, camada arcana com runas e cristais, trilha e efeitos sonoros com volume ajustável nas Opções.
@@ -193,6 +199,7 @@ NPCs com rotinas (parados, vagando ou patrulhando), diálogos ramificados com es
 | Escolher opção do diálogo | 1-9, setas + Enter ou mouse | |
 | Inventário | I | |
 | Glossário (dentro do inventário) | G | |
+| Diário de missões | J | |
 | Ficha do personagem | C | |
 | Entrar / sair de um veículo | F | |
 | Dirigir: acelerar, frear e ré / virar | W e S / A e D | RT e LT / analógico esquerdo |
@@ -281,7 +288,7 @@ Próximos passos, todos ligados ao mistério dos portais:
 - [#50](https://github.com/gilsonfiho/warlockiron/issues/50) Missões principais: arco da Convergência
 - [#51](https://github.com/gilsonfiho/warlockiron/issues/51) Tecnomagia: itens híbridos e fragmentos de portal
 - [#52](https://github.com/gilsonfiho/warlockiron/issues/52) Bestiário e códice da lore
-- [#9](https://github.com/gilsonfiho/warlockiron/issues/9) Sistema de missões e [#12](https://github.com/gilsonfiho/warlockiron/issues/12) campanha principal com final
+- [#12](https://github.com/gilsonfiho/warlockiron/issues/12) Campanha principal com final (o sistema de missões, #9, já existe)
 - [#10](https://github.com/gilsonfiho/warlockiron/issues/10) Servidor headless e multiplayer (futuro)
 
 ## Licenças e créditos

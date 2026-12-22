@@ -3,6 +3,7 @@
 ## [Não lançado]
 
 ### Adicionado
+- Sistema de missões (#9): missões em `assets/data/missoes/*.json` com objetivos de falar, matar, coletar, entregar e chegar, requisitos por nível, flags e missões concluídas, recompensas de XP, itens, relações e flags, e falha por flag. Os diálogos oferecem, entregam e concluem missões (`iniciar_missao`, `concluir_missao`, condições `missao_*`). Diário de missões (J) e marcador do objetivo atual no HUD. Progresso em `extra["missoes"]` do save (saves antigos abrem sem missões). Três missões de exemplo, uma por distrito. Formato em `docs/missoes.md`.
 - Eldoria, o mundo arcano (#78): os portais do Nexo levam a um mapa próprio (clareira com o portal de chegada, floresta ancestral, fortaleza anã em terraços, estepe orc e ruínas élficas) gerado por seed e dirigido por dados (`assets/data/mundos.json` e `eldoria.json`). E perto de um portal atravessa, com vórtice, tela de carregamento e clarão; o portal da clareira volta ao mesmo ponto do Nexo.
 - Céu de Eldoria com sete luas, estrelas, terraços físicos e chão de relva; música, ambiente e passos por região em `audio.json`.
 - Quatro mobs arcanos (lobo espectral, goblin saqueador, esqueleto rúnico, filhote de dragão) com XP e saque, três NPCs (Ilmaré, Durgan e Grushna) com diálogos, e itens novos.

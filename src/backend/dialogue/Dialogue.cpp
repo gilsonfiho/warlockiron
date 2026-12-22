@@ -48,6 +48,11 @@ std::vector<DialogueCondition> parseConditions(const Json& arr) {
         else if (k == "atitude") dc.tipo = DialogueCondition::Tipo::Atitude;
         else if (k == "flag") dc.tipo = DialogueCondition::Tipo::Flag;
         else if (k == "sem_flag") dc.tipo = DialogueCondition::Tipo::SemFlag;
+        else if (k == "missao_disponivel") dc.tipo = DialogueCondition::Tipo::MissaoDisponivel;
+        else if (k == "missao_ativa") dc.tipo = DialogueCondition::Tipo::MissaoAtiva;
+        else if (k == "missao_pronta") dc.tipo = DialogueCondition::Tipo::MissaoPronta;
+        else if (k == "missao_concluida") dc.tipo = DialogueCondition::Tipo::MissaoConcluida;
+        else if (k == "missao_falha") dc.tipo = DialogueCondition::Tipo::MissaoFalha;
         else throw std::runtime_error("condição desconhecida: " + k);
         dc.valores = stringList(it.value());
         if (dc.tipo == DialogueCondition::Tipo::Atitude) {
@@ -83,6 +88,15 @@ std::vector<DialogueAction> parseActions(const Json& arr) {
             da.alvo = it.value().get<std::string>();
         } else if (k == "remover_flag") {
             da.tipo = DialogueAction::Tipo::RemoverFlag;
+            da.alvo = it.value().get<std::string>();
+        } else if (k == "iniciar_missao") {
+            da.tipo = DialogueAction::Tipo::IniciarMissao;
+            da.alvo = it.value().get<std::string>();
+        } else if (k == "concluir_missao") {
+            da.tipo = DialogueAction::Tipo::ConcluirMissao;
+            da.alvo = it.value().get<std::string>();
+        } else if (k == "falhar_missao") {
+            da.tipo = DialogueAction::Tipo::FalharMissao;
             da.alvo = it.value().get<std::string>();
         } else {
             throw std::runtime_error("ação desconhecida: " + k);
@@ -203,6 +217,21 @@ bool checkCondition(const DialogueCondition& c, const DialogueContext& ctx) {
             if (ctx.flags->count(v)) return false;
         }
         return true;
+    case T::MissaoDisponivel:
+    case T::MissaoAtiva:
+    case T::MissaoPronta:
+    case T::MissaoConcluida:
+    case T::MissaoFalha:
+        if (!ctx.missoes) return false;
+        for (const auto& v : c.valores) {
+            const bool ok = c.tipo == T::MissaoDisponivel ? ctx.missoes->available(v)
+                            : c.tipo == T::MissaoAtiva    ? ctx.missoes->active(v)
+                            : c.tipo == T::MissaoPronta   ? ctx.missoes->ready(v)
+                            : c.tipo == T::MissaoConcluida ? ctx.missoes->completed(v)
+                                                           : ctx.missoes->failed(v);
+            if (!ok) return false;
+        }
+        return true;
     }
     return false;
 }
@@ -226,6 +255,15 @@ void applyAction(const DialogueAction& a, DialogueContext& ctx) {
         break;
     case T::RemoverFlag:
         if (ctx.flags) ctx.flags->erase(a.alvo);
+        break;
+    case T::IniciarMissao:
+        if (ctx.missoes) ctx.missoes->start(a.alvo);
+        break;
+    case T::ConcluirMissao:
+        if (ctx.missoes) ctx.missoes->complete(a.alvo);
+        break;
+    case T::FalharMissao:
+        if (ctx.missoes) ctx.missoes->fail(a.alvo);
         break;
     }
 }

@@ -62,6 +62,8 @@
 #include "ui/InventoryScreen.hpp"
 #include "glossary/Glossary.hpp"  // [glossario]
 #include "ui/GlossaryScreen.hpp"
+#include "quest/Quest.hpp"  // [missoes]
+#include "ui/Missoes.hpp"
 // [inventario] fim
 // [audio]
 #include "audio/AudioSystem.hpp"
@@ -183,6 +185,17 @@ private:
     void discoverMob(const std::string& id, const Vec3& pos);
     void updateGlossaryDiscovery(float dt);
     // [inventario] fim
+    // [missoes] diário, marcador e gatilhos (GameMissoes.cpp)
+    void initMissoes();                    // liga o QuestLog ao inventário, às flags e ao nível
+    void resetMissoes(const Json& salvo);  // novo jogo (nulo) ou save carregado
+    void updateMissoes(float dt);          // varredura, avisos e recompensas
+    void openDiario();
+    void updateDiario(float dt);
+    fe::ui::QuestHud::Info missoesHudInfo() const;
+    fe::ui::QuestScreen::Context diarioContext() const;
+    std::string nomeNpc(const std::string& id) const;
+    std::string nomeDistrito(const std::string& id) const;
+    // [missoes] fim
     // [progressao] nível e XP (GameProgressao.cpp)
 public:
     // Soma XP ao jogador (abate, missão, descoberta...) e avisa na tela.
@@ -293,6 +306,13 @@ private:
     Inventory inventario_;
     fe::ui::InventoryScreen inventarioUi_;
     // [inventario] fim
+    // [missoes]
+    QuestLog missoes_;
+    fe::ui::QuestHud missoesHud_;
+    fe::ui::QuestScreen diario_;
+    bool diarioAberto_ = false;
+    float missoesVarredura_ = 0.0f;
+    // [missoes] fim
     // [glossario]
     Glossary glossario_;
     fe::ui::GlossaryScreen glossarioUi_;

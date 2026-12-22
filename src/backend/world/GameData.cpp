@@ -101,6 +101,31 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
             if (errors) errors->push_back("veiculos.json: distrito inexistente: " + d.distrito);
         }
     }
+    // [missoes] ids de mob, item e facção citados precisam existir (NPCs e distritos são conferidos nos testes)
+    err.clear();
+    {
+        std::vector<std::string> erros;
+        if (!missoes.loadDirectory(dataPath("missoes"), &erros)) ok = false;
+        if (errors) errors->insert(errors->end(), erros.begin(), erros.end());
+    }
+    for (const QuestDef& q : missoes.all()) {
+        auto falta = [&](const std::string& msg) {
+            ok = false;
+            if (errors) errors->push_back("missoes: '" + q.id + "' " + msg);
+        };
+        for (const QuestObjective& o : q.objetivos) {
+            if (o.tipo == ObjectiveType::Matar && !mobs.find(o.alvo)) falta("mata mob inexistente: " + o.alvo);
+            if ((o.tipo == ObjectiveType::Coletar || o.tipo == ObjectiveType::Entregar) && !itens.find(o.alvo)) {
+                falta("usa item inexistente: " + o.alvo);
+            }
+        }
+        for (const QuestItemReward& i : q.recompensa.itens) {
+            if (!itens.find(i.item)) falta("recompensa com item inexistente: " + i.item);
+        }
+        for (const QuestRelationReward& r : q.recompensa.relacoes) {
+            if (!faccoes.find(r.faccao)) falta("recompensa com facção inexistente: " + r.faccao);
+        }
+    }
     // [lore] cânone: ids citados precisam existir nos outros arquivos
     err.clear();
     if (!lore.loadFromFile(dataPath("lore.json"), &err)) {

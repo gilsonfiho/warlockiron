@@ -3,6 +3,7 @@
   "inicio": "abertura",
   "entradas": [
     { "no": "hostil", "condicoes": [{ "atitude": "hostil" }] },
+    { "no": "circuitos_entrega", "condicoes": [{ "missao_pronta": "circuitos_sem_origem" }] },
     { "no": "sintetico", "condicoes": [{ "raca_jogador": ["androide", "robo", "ia_holografica"] }] }
   ],
   "nos": {
@@ -11,6 +12,8 @@
       "opcoes": [
         { "texto": "Esses implantes são seguros?", "proximo": "seguranca" },
         { "texto": "Ouvi dizer que você compra peças sem perguntar a origem.", "proximo": "origem" },
+        { "texto": "Você parece precisar de ajuda com alguma coisa.", "condicoes": [{ "missao_disponivel": "circuitos_sem_origem" }], "proximo": "circuitos_pedido" },
+        { "texto": "Sobre os circuitos do seu lote...", "condicoes": [{ "missao_ativa": "circuitos_sem_origem" }], "proximo": "circuitos_lembrete" },
         { "texto": "Só olhando.", "proximo": "fim" }
       ]
     },
@@ -33,6 +36,23 @@
       "opcoes": [
         { "texto": "Ofensa registrada.", "acoes": [{ "ajustar_relacao": -5 }], "proximo": "fim" },
         { "texto": "Mostre o catálogo.", "proximo": "abertura" }
+      ]
+    },
+    "circuitos_pedido": {
+      "texto": "Ajuda? Que palavra feia. Digamos que um lote de circuitos meu foi... apreendido pelos drones de vigilância. Traga dois circuitos queimados de volta, tanto faz de qual drone ou androide, e eu esqueço que a gente se conhece. Dois drones vigia no caminho, de brinde.",
+      "opcoes": [
+        { "texto": "Fechado. Dois drones, dois circuitos.", "acoes": [{ "iniciar_missao": "circuitos_sem_origem" }], "proximo": "fim" },
+        { "texto": "Não me meto nos seus negócios.", "proximo": "fim" }
+      ]
+    },
+    "circuitos_lembrete": {
+      "texto": "Dois drones vigia no chão, dois circuitos queimados no bolso e depois você me procura. Simples. Eu não pago adiantado.",
+      "opcoes": [{ "texto": "Já volto.", "proximo": "fim" }]
+    },
+    "circuitos_entrega": {
+      "texto": "Opa, opa. Isso aqui sobrou do meu lote? Eu não lembro de ter pedido nada a ninguém, mas aceito de bom grado. Tome o seu pagamento, querido, e esqueça meu endereço.",
+      "opcoes": [
+        { "texto": "Foi um prazer não fazer negócios com você.", "acoes": [{ "concluir_missao": "circuitos_sem_origem" }], "proximo": "fim" }
       ]
     },
     "hostil": {
