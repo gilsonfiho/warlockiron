@@ -157,6 +157,20 @@ bool ItemRegistry::loadFromJson(const Json& root, std::string* err) {
     }
 }
 
+bool ItemRegistry::appendFromJson(const Json& root, std::string* err) {
+    if (!root.contains("itens")) return true;
+    ItemRegistry extra;
+    if (!extra.loadFromJson(root, err)) return false;
+    for (const ItemDef& d : extra.itens_) {
+        if (find(d.id)) {
+            if (err) *err = "itens extras: id duplicado: " + d.id;
+            return false;
+        }
+    }
+    for (ItemDef& d : extra.itens_) itens_.push_back(std::move(d));
+    return true;
+}
+
 const ItemDef* ItemRegistry::find(const std::string& id) const {
     for (const ItemDef& d : itens_) {
         if (d.id == id) return &d;

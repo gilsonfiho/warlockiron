@@ -87,6 +87,8 @@ class ItemRegistry {
 public:
     bool loadFromFile(const std::string& path, std::string* err = nullptr);
     bool loadFromJson(const Json& root, std::string* err = nullptr);
+    // [fauna] Acrescenta os itens de `root.itens` (mesmo formato de itens.json; ids novos).
+    bool appendFromJson(const Json& root, std::string* err = nullptr);
 
     const ItemDef* find(const std::string& id) const;
     const std::vector<ItemDef>& all() const { return itens_; }

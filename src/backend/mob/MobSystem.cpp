@@ -110,6 +110,18 @@ void MobSystem::update(World& world, NpcSystem& npcs, float dt) {
     }
 }
 
+bool MobSystem::despawn(World& world, NpcSystem& npcs, EntityId id) {
+    for (size_t i = 0; i < mobsVivos_.size(); ++i) {
+        if (mobsVivos_[i].entity != id) continue;
+        world.remove(id);
+        npcs.remove(id);
+        removidos_.push_back(id);
+        mobsVivos_.erase(mobsVivos_.begin() + static_cast<std::ptrdiff_t>(i));
+        return true;
+    }
+    return false;
+}
+
 bool MobSystem::onDeath(World& world, const CombatEvent& ev) {
     if (ev.tipo != CombatEventType::Morte || !mobs_) return false;
     const MobInstance* inst = find(ev.alvo);

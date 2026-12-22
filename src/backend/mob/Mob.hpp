@@ -66,7 +66,14 @@ struct MobDef {
     // Recompensa
     int xp = 10;             // XP com o jogador no mesmo nível (progressao.json ajusta pela diferença)
     std::string drops;       // id da tabela em drops.json
+
+    // [fauna] Animal do mundo (fauna.json): a IA é do FaunaSystem, não dos NPCs hostis.
+    bool fauna = false;
 };
+
+// Lê um mob de um objeto JSON (mesmo formato de mobs.json; fauna.json reaproveita).
+// Lança std::exception se algum campo for inválido.
+MobDef parseMobDef(const Json& j);
 
 // Uma área de spawn: um distrito com uma lista sorteada de mobs.
 struct MobAreaEntry {
@@ -98,8 +105,14 @@ public:
     bool loadFromFile(const std::string& path, std::string* err = nullptr);
     bool loadFromJson(const Json& root, std::string* err = nullptr);
 
+    // Acha em mobs.json e na fauna ([fauna]).
     const MobDef* find(const std::string& id) const;
+    // Só os mobs de mobs.json; a fauna fica em fauna().
     const std::vector<MobDef>& all() const { return mobs_; }
+    const std::vector<MobDef>& fauna() const { return fauna_; }
+    // [fauna] Registra um animal (id novo; vira MobDef::fauna). false + err se o id já existir.
+    bool addFauna(MobDef def, std::string* err = nullptr);
+    void clearFauna() { fauna_.clear(); }
     const std::vector<MobArea>& areas() const { return areas_; }
     const MobRules& regras() const { return regras_; }
     size_t size() const { return mobs_.size(); }
@@ -113,6 +126,7 @@ public:
 
 private:
     std::vector<MobDef> mobs_;
+    std::vector<MobDef> fauna_;  // [fauna]
     std::vector<MobArea> areas_;
     MobRules regras_;
 };
@@ -140,6 +154,9 @@ class DropDatabase {
 public:
     bool loadFromFile(const std::string& path, std::string* err = nullptr);
     bool loadFromJson(const Json& root, std::string* err = nullptr);
+
+    // [fauna] Acrescenta as tabelas de `root.tabelas` (mesmo formato de drops.json; ids novos).
+    bool appendFromJson(const Json& root, std::string* err = nullptr);
 
     const DropTable* find(const std::string& id) const;
     const std::vector<DropTable>& all() const { return tabelas_; }
