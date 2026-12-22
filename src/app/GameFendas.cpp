@@ -29,6 +29,7 @@ std::string tempoTexto(float s) {
 // (portalNet_), que só fica pronta no primeiro quadro do mundo: os pontos entram em updateRifts.
 void Game::initRifts() {
     rift_.setData(&data_.eventos, &data_.mobs, &data_.drops);
+    rift_.setPity(&dropPity_);  // [#95]
     rift_.setRealm(realm_.current());
     rift_.setSites({});
     riftSitesProntos_ = false;
@@ -113,15 +114,11 @@ void Game::updateRifts(float dt) {
             riftFaixaDetalhe_ = tx.fechadaDetalhe;
             grantXp(ev.xp, tx.fechada);
             const Vec3 pos{ev.site.pos.x, world_.groundHeight(ev.site.pos), ev.site.pos.z + 2.0f};
-            std::vector<std::string> itens;
-            for (const DropRoll& s : ev.itens) {
-                const ItemDef* def = data_.itens.find(s.item);
-                if (!def) continue;
-                chao_.drop(s.item, s.quantidade, pos);
-                itens.push_back(std::to_string(s.quantidade) + "x " + def->nome);
-            }
-            combatFx_.pushReward(pos, ev.def->nome, ev.xp, itens);
+            SaqueSolto saque = soltarSaque(ev.itens, pos, world_.playerId());  // [#95]
+            if (saque.semEspaco) saque.linhas.push_back({"Mochila cheia: libere espaço para pegar tudo", Color{255, 170, 80, 255}, false});
+            combatFx_.pushReward(pos, ev.def->nome, ev.xp, saque.linhas);
             audio_.play("fenda_fecha");
+            if (saque.melhor >= 0) audio_.play(data_.drops.regras().feedback[static_cast<size_t>(saque.melhor)].som);
             break;
         }
         case RiftEvent::Tipo::Expirou:

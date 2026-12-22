@@ -122,7 +122,7 @@ TEST_CASE("Eldoria: todo mob tem modelo, arma, drops, XP, descrição e entrada 
         CHECK(d.combate.find(m->arma) != nullptr);
         const DropTable* t = d.drops.find(m->drops);
         REQUIRE(t);
-        CHECK(!t->itens.empty());
+        CHECK(!d.drops.possibleItems(t->id, mobOriginName(m->origem)).empty());
         if (!m->modelo.empty()) {
             CHECK_MESSAGE(std::filesystem::exists(std::string(WARLOCK_TEST_ASSETS) + "/" + m->modelo), m->modelo);
         }
@@ -143,12 +143,10 @@ TEST_CASE("Eldoria: todo mob tem modelo, arma, drops, XP, descrição e entrada 
 TEST_CASE("Eldoria: drops só citam itens e armas que existem, e cada chefe tem drop exclusivo") {
     const GameData& d = dados();
     for (const DropTable& t : d.drops.all()) {
-        for (const DropEntry& e : t.itens) {
-            INFO("tabela " << t.id << " item " << e.item);
-            const ItemDef* it = d.itens.find(e.item);
+        for (const std::string& item : d.drops.possibleItems(t.id)) {
+            INFO("tabela " << t.id << " item " << item);
+            const ItemDef* it = d.itens.find(item);
             REQUIRE(it);
-            CHECK(e.chance > 0.0f);
-            CHECK(e.chance <= 1.0f);
             if (it->tipo == ItemType::Arma) CHECK(d.combate.find(it->armaCombate) != nullptr);
         }
     }
@@ -161,8 +159,8 @@ TEST_CASE("Eldoria: drops só citam itens e armas que existem, e cada chefe tem 
         for (const std::string& item : itens) {
             INFO(mob << " / " << item);
             for (const DropTable& t : d.drops.all()) {
-                bool tem = false;
-                for (const DropEntry& e : t.itens) tem = tem || e.item == item;
+                const std::vector<std::string> v = d.drops.possibleItems(t.id);
+                const bool tem = std::find(v.begin(), v.end(), item) != v.end();
                 CHECK(tem == (t.id == m->drops));
             }
         }

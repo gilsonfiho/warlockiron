@@ -54,6 +54,7 @@ public:
         mobs_ = mobs;
         drops_ = drops;
     }
+    void setPity(DropPity* pity) { pity_ = pity; }  // [#95]
     // Mundo atual: só as fendas dele (campo "mundo" em eventos.json) abrem.
     void setRealm(const std::string& mundo) { mundo_ = mundo; }
     const std::string& realm() const { return mundo_; }
@@ -90,6 +91,7 @@ private:
     const RiftDatabase* rifts_ = nullptr;
     const MobDatabase* mobs_ = nullptr;
     const DropDatabase* drops_ = nullptr;
+    DropPity* pity_ = nullptr;
     std::string mundo_ = "nexo";
     std::vector<RiftSite> sites_;
     std::vector<ActiveRift> ativas_;

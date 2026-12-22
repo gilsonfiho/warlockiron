@@ -105,6 +105,7 @@ void Game::update(float dt) {
     if (jogando) {
         debugNpcs();
         debugCombat();  // [combate]
+        debugLoot();    // [#95]
         updateNpcs(dt);  // diálogo e tecla E (antes do input: pode travar o jogador)
 
         // [cidade] depuração: F2 mostra colisões, F4 alterna a câmera de inspeção
@@ -224,7 +225,7 @@ void Game::fixedUpdate(float dt) {
     chao_.update(dt, inv.duracaoChao);
     const Entity* jogador = world_.player();
     const GroundItem* g = jogador && jogador->combate.vivo && !conversa_.active()
-                              ? chao_.nearest(jogador->pos, inv.raioColeta) : nullptr;
+                              ? chao_.nearest(jogador->pos, inv.raioColeta, world_.playerId()) : nullptr;
     alvoChao_ = g ? g->id : 0;
     // [pilotar] dirigindo não fala nem pega itens; a pé, o veículo mais perto vira alvo do F
     alvoVeiculo_ = 0;
@@ -264,6 +265,7 @@ void Game::loadContent() {
     itemIcons_.setAssetsDir(assetsDir_);  // [inventario]
     characters_.setMobs(&data_.mobs);  // [mobs] visual dos mobs (modelo, escala e tinta)
     mobs_.setData(&data_.mobs, &data_.drops);
+    mobs_.setPity(&dropPity_);  // [#95]
     glossario_.setVisitedRealms(&realm_.visitedRealms());  // [eldoria]
     mobs_.setPointFn([this](const std::string& d, Random& r) { return layout().randomWalkablePoint(d, r); });
     // [cidade] iluminação compartilhada pela cidade e pelos personagens
@@ -428,6 +430,10 @@ void Game::updateNpcs(float dt) {
         pickUpLoot();
         return;
     }
+    if (IsKeyPressed(KEY_R) && alvoChao_ != 0 && p && p->combate.vivo) {  // [#95] pegar tudo
+        pickUpAllLoot();
+        return;
+    }
     if (IsKeyPressed(KEY_E) && alvoInteracao_ != kInvalidEntity && p && p->combate.vivo &&
         conversa_.begin(world_, npcs_, dialogos_, alvoInteracao_, &data_.faccoes, &flags_, &missoes_)) {
         dialogueUi_.reset();
@@ -516,6 +522,33 @@ void Game::handleCombatEvents() {
             camera_.setEnabled(true);
         }
     }
+}
+
+// [#95] WARLOCK_DEBUG_LOOT=1 (com WARLOCK_DEBUG_SHOT e WARLOCK_CAM): solta lado a lado, a partir do jogador e ao
+// longo do eixo X, um item de cada raridade (comum a lendário) e mostra o aviso de abate com eles.
+void Game::debugLoot() {
+    static const bool ligado = std::getenv("WARLOCK_DEBUG_LOOT") != nullptr;
+    static bool feito = false;
+    if (!ligado || feito || elapsed_ < 0.5f) return;
+    const Entity* p = world_.player();
+    if (!p) return;
+    feito = true;
+    TraceLog(LOG_INFO, "[#95] loot de teste em %.2f %.2f %.2f", p->pos.x, p->pos.y, p->pos.z);
+    const char* itens[] = {"espada_neon", "pistola_neon", "katana_monofilamento", "sobretudo_runico", "lamina_eclipse"};
+    std::vector<DropRoll> v;
+    for (int i = 0; i < 5; ++i) {
+        const Vec3 pos{p->pos.x + 3.0f, p->pos.y, p->pos.z - 3.2f + 1.6f * static_cast<float>(i)};
+        chao_.drop(itens[i], 1, pos, 0.0f, 1.0f, world_.playerId(), 15.0f);
+        v.push_back({itens[i], 1});
+    }
+    SaqueSolto s = soltarSaque({}, p->pos, world_.playerId());
+    for (const DropRoll& r : v) {
+        const ItemDef* d = data_.itens.find(r.item);
+        const DropFeedback& fb = data_.drops.regras().feedback[static_cast<size_t>(d->raridade)];
+        s.linhas.push_back({"1x " + d->nome, fe::ui::rarityColor(d->raridade), fb.destaque});
+    }
+    std::reverse(s.linhas.begin(), s.linhas.end());
+    combatFx_.pushReward(p->pos, "Goblin Saqueador", 22, s.linhas);
 }
 
 // WARLOCK_DEBUG_COMBATE=1 (com WARLOCK_DEBUG_GOLPES, golpes fortes e combos): põe o jogador diante do NPC hostil mais próximo e
@@ -632,15 +665,10 @@ void Game::updateMobs(float dt) {
         missoes_.onKill(r.mob);  // [missoes]
         grantXp(r.xp, r.nome);  // [progressao]
         // [chao] o saque cai no chão em volta do corpo; pega com E.
-        std::vector<std::string> itens;
-        for (const DropRoll& s : r.itens) {
-            const ItemDef* def = data_.itens.find(s.item);
-            if (!def) continue;
-            chao_.drop(s.item, s.quantidade, r.pos);
-            itens.push_back(std::to_string(s.quantidade) + "x " + def->nome);
-        }
-        combatFx_.pushReward(r.pos, r.nome, r.xp, itens);
-        if (!itens.empty()) audio_.play("saque");  // [audio]
+        SaqueSolto saque = soltarSaque(r.itens, r.pos, r.matador);
+        if (saque.semEspaco) saque.linhas.push_back({"Mochila cheia: libere espaço para pegar tudo", Color{255, 170, 80, 255}, false});
+        combatFx_.pushReward(r.pos, r.nome, r.xp, saque.linhas);
+        if (saque.melhor >= 0) audio_.play(data_.drops.regras().feedback[static_cast<size_t>(saque.melhor)].som);  // [audio] por raridade
     }
 }
 // [mobs] fim

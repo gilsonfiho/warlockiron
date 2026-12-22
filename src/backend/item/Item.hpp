@@ -105,6 +105,7 @@ struct ItemDef {
     bool temTintaBase = false;                    // [roupas] variante de cor do modelo compartilhado
     std::array<uint8_t, 3> tintaBase{255, 255, 255};
     std::string conjunto;     // [roupas] id do conjunto a que a peça pertence (preenchido por conjuntos.json)
+    std::string categoria;  // [#94] armas: espada | adaga | lanca | pesada | pistola | fuzil | escopeta | arco | cajado | punho
     std::string armaCombate;  // [armas] id em combate.json (só armas); vazio = arma da raça
     WeaponVisual visual;      // [armas] modelo na mão e clipes (só armas)
 

@@ -157,9 +157,9 @@ TEST_CASE("mob agressivo persegue e ataca; o passivo só revida") {
 
 TEST_CASE("todo item de drops.json existe em itens.json") {
     for (const DropTable& t : data().drops.all()) {
-        for (const DropEntry& e : t.itens) {
-            INFO("tabela " << t.id << " item " << e.item);
-            CHECK(data().itens.find(e.item) != nullptr);
+        for (const std::string& item : data().drops.possibleItems(t.id)) {
+            INFO("tabela " << t.id << " item " << item);
+            CHECK(data().itens.find(item) != nullptr);
         }
     }
 }

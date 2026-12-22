@@ -1,10 +1,13 @@
 #include "ui/InventoryScreen.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 
 #include "progression/Progression.hpp"
+#include "ui/WeaponIcon.hpp"
 
 namespace warlock::fe::ui {
 
@@ -65,6 +68,58 @@ struct Linha {
     std::string valor;
 };
 
+// [#94] Bloco de arma do tooltip: categoria e mundo, dano, alcance, recarga, DPS (com a diferença para
+// a arma equipada), tipo de dano, golpes do estilo e efeitos com a chance de cada um.
+std::string cap(std::string t) {
+    if (!t.empty()) t[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(t[0])));
+    return t;
+}
+
+float weaponDps(const CombatDefs& cd, const ItemDef& d) {
+    const WeaponDef* w = cd.find(d.armaCombate);
+    return w && w->recarga > 0.0f ? (w->dano + d.bonus.dano) / w->recarga : 0.0f;
+}
+
+void weaponLines(const Fonts& fonts, const CombatDefs& cd, const ItemDef& d, const ItemDef* equipada, float s, float largura,
+                 std::vector<Linha>& out) {
+    const WeaponDef* w = cd.find(d.armaCombate);
+    if (!w) return;
+    std::string quem = cap(d.categoria);
+    if (d.mundo == ItemWorld::Vertice) quem += "  ·  Vértice";
+    else if (d.mundo == ItemWorld::Eldoria) quem += "  ·  Eldoria";
+    else if (d.mundo == ItemWorld::Hibrido) quem += "  ·  Híbrida";
+    out.push_back({&fonts.negrito, quem, 16 * s, cor::Texto, 3 * s});
+    out.push_back({&fonts.texto, "Dano " + num(w->dano + d.bonus.dano) + "  ·  Alcance " + num(w->alcance) + " m  ·  Recarga " +
+                                     num(std::round(w->recarga * 100.0f) / 100.0f) + " s",
+                   15 * s, cor::Texto, 2 * s});
+    const float dps = weaponDps(cd, d);
+    std::string linhaDps = "DPS " + num(std::round(dps * 10.0f) / 10.0f);
+    Color cdps = cor::Texto;
+    if (equipada && equipada != &d) {
+        const float delta = dps - weaponDps(cd, *equipada);
+        linhaDps += std::string("  (") + (delta >= 0 ? "+" : "") + num(std::round(delta * 10.0f) / 10.0f) + " em relação à equipada)";
+        cdps = delta >= 0.05f ? cor::Ok : delta <= -0.05f ? cor::Erro : cor::TextoFraco;
+    }
+    out.push_back({&fonts.negrito, linhaDps, 17 * s, cdps, 2 * s});
+    const Color ct = w->tipo == "energia" ? cor::Ciano : w->tipo == "arcano" ? cor::Violeta : cor::Texto;
+    out.push_back({&fonts.texto, "Dano " + w->tipo, 15 * s, ct, 2 * s});
+    if (const StrikeStyle* st = cd.findStyle(w->estilo)) {
+        const StrikeDef* leve = cd.findStrike(st->regras.leve);
+        const StrikeDef* forte = cd.findStrike(st->regras.forte);
+        out.push_back({&fonts.texto, "Golpes: " + (leve ? leve->nome : std::string("-")) + " / " + (forte ? forte->nome : std::string("-")),
+                       15 * s, cor::TextoFraco, 2 * s});
+    }
+    for (const WeaponEffect& we : w->efeitos) {
+        const EffectDef* e = cd.findEffect(we.id);
+        if (!e) continue;
+        out.push_back({&fonts.negrito, e->nome + "  " + std::to_string(static_cast<int>(std::round(we.chance * 100.0f))) + "%", 16 * s,
+                       Color{e->cor[0], e->cor[1], e->cor[2], 255}, 1 * s});
+        for (const std::string& t : wrap(fonts.texto, e->descricao, 14 * s, largura)) {
+            out.push_back({&fonts.texto, t, 14 * s, cor::TextoFraco, 1 * s});
+        }
+    }
+    out.back().depois = 10 * s;
+}
 Color deltaColor(float d) { return d > 0.0f ? cor::Ok : d < 0.0f ? cor::Erro : cor::TextoFraco; }
 } // namespace
 
@@ -128,6 +183,7 @@ void drawItemIcon(const ItemDef& d, Rectangle r, float alpha) {
 
     switch (d.tipo) {
     case ItemType::Arma: {
+        if (drawWeaponIcon(d, r, alpha, static_cast<float>(GetTime()))) break;  // [#94] ícone por categoria
         const Vector2 a = P(-0.62f, 0.62f);
         const Vector2 b = P(0.62f, -0.62f);
         const Vector2 guarda = P(-0.28f, 0.28f);
@@ -227,6 +283,12 @@ void InventoryScreen::enter() {
     tempo_ = 0.0f;
     aviso_ = 0.0f;
     ultimoMouse_ = GetMousePosition();
+    // Depuração (prints): WARLOCK_DEBUG_INV_SEL=<espaço da mochila> abre o inventário já com o tooltip dele.
+    if (const char* sel = std::getenv("WARLOCK_DEBUG_INV_SEL")) {
+        sel_ = std::max(0, std::atoi(sel));
+        focoEquip_ = false;
+        mostrarTooltip_ = true;
+    }
     modal_ = Modal::Nenhum;
     buscando_ = false;
     arrasta_ = arrastaEquip_ = -1;
@@ -1140,6 +1202,9 @@ void InventoryScreen::drawTooltip(const Fonts& fonts, const Context& c, const It
         linhas.push_back({&fonts.texto, t, 16 * s, cor::Texto, 1 * s});
     }
     linhas.back().depois = 10 * s;
+    if (d.tipo == ItemType::Arma && c.combate) {  // [#94]
+        weaponLines(fonts, *c.combate, d, equipado ? nullptr : equippedFor(inv, d), s, texto, linhas);
+    }
 
     // Bônus. Equipável fora do corpo: compara com o que está no mesmo slot (seta e delta por atributo).
     const ItemDef* atual = equipado ? nullptr : equippedFor(inv, d);
