@@ -386,7 +386,11 @@ void Game::initNpcs() {
     Random rng(world_.seed() ^ 0x4E5043u);
     NpcSpawner::spawnAll(npcDb_, world_, npcs_,
                          [this](const std::string& d, Random& r) { return layout().randomWalkablePoint(d, r); },
-                         rng, &erros, realm_.current());
+                         rng, &erros, realm_.current(),
+                         [this](const NpcDef& def, Random& r, Vec3& out) {  // [eldoria] perto de uma estrutura
+                             return layout().pointNearModel(def.distrito, def.pertoDe, def.pertoIndice,
+                                                            def.pertoMin, def.pertoMax, r, out);
+                         });
     for (const auto& e : erros) TraceLog(LOG_WARNING, "[npcs] %s", e.c_str());
 }
 

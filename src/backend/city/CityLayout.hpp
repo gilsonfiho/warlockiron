@@ -128,6 +128,12 @@ public:
     // Acima do chão (voo/montaria voadora) só confere os limites do mapa.
     Vec3 posicaoSegura(const Vec3& p) const;
 
+    // [eldoria] Ponto livre em volta de uma estrutura do distrito (a `indice`-ésima de `modelo`,
+    // em módulo), a `distMin`..`distMax` metros da borda dela. Devolve false se não há a estrutura
+    // ou nenhum ponto livre (o chamador então cai no ponto aleatório do distrito).
+    bool pointNearModel(const std::string& distritoId, const std::string& modelo, int indice,
+                        float distMin, float distMax, Random& rng, Vec3& out) const;
+
     // true se um círculo de raio r em p não toca nenhum collider.
     bool isFree(const Vec3& p, float raio) const;
     // Caixas de colisão (prédios e props sólidos) para World::addCollider.
