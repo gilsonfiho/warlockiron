@@ -356,14 +356,16 @@ TEST_CASE("missoes: dados do jogo são consistentes") {
         INFO("missão " << q.id);
         CHECK_FALSE(q.titulo.empty());
         CHECK_FALSE(q.descricao.empty());
-        CHECK(d.cidade.findDistrict(q.distrito) != nullptr);
+        CHECK((d.cidade.findDistrict(q.distrito) != nullptr || d.eldoria.cidade.findDistrict(q.distrito) != nullptr));  // [eldoria] ou região de Eldoria
         distritos.insert(q.distrito);
         if (!q.entrega.empty()) CHECK(npcs.find(q.entrega) != nullptr);
         for (const auto& o : q.objetivos) {
             CHECK_FALSE(o.descricao.empty());
             if (o.tipo == ObjectiveType::Falar) CHECK(npcs.find(o.alvo) != nullptr);
             if (o.tipo == ObjectiveType::Entregar) CHECK(npcs.find(o.npc) != nullptr);
-            if (o.tipo == ObjectiveType::Chegar && !o.alvo.empty()) CHECK(d.cidade.findDistrict(o.alvo) != nullptr);
+            if (o.tipo == ObjectiveType::Chegar && !o.alvo.empty()) {
+                CHECK((d.cidade.findDistrict(o.alvo) != nullptr || d.eldoria.cidade.findDistrict(o.alvo) != nullptr));
+            }
         }
         for (const auto& c : q.requisitos.concluidas) CHECK(d.missoes.find(c) != nullptr);
     }
