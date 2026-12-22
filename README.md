@@ -154,7 +154,7 @@ Cavalo Baio Biônico, Raptor de Sela, Corcel Cibernético, Hipogrifo Dourado e D
 
 ### Eldoria, o mundo arcano
 
-Os portais de vórtice do Nexo agora levam a algum lugar. Chegue perto do anel de um portal e aperte **E** (a dica "Atravessar portal" aparece no HUD): o vórtice te engole, uma tela de carregamento conta uma frase do mundo e você chega a **Eldoria**, um mapa próprio de céu noturno com as sete luas, estrelas e cenário medieval: a Clareira do Portal onde você chega, a Floresta Ancestral, a Fortaleza de Pedrafunda (vila anã em terraços), a Estepe do Clã Garra Rubra e as Ruínas Élficas. Lá vivem lobos espectrais, goblins saqueadores, esqueletos rúnicos e filhotes de dragão, e três NPCs (a elfa Ilmaré, o anão Durgan e a orc Grushna) com diálogos próprios. O portal da clareira leva de volta ao mesmo ponto do Nexo.
+Os portais de vórtice do Nexo agora levam a algum lugar. Chegue perto do anel de um portal e aperte **E** (a dica "Atravessar portal" aparece no HUD): o vórtice te engole, uma tela de carregamento conta uma frase do mundo e você chega a **Eldoria**, um mapa próprio de céu noturno com as sete luas, estrelas e cenário medieval: a Clareira do Portal onde você chega, a Floresta Ancestral, a Fortaleza de Pedrafunda (vila anã em terraços), a Estepe do Clã Garra Rubra e as Ruínas Élficas. Lá vivem lobos espectrais, goblins saqueadores, esqueletos rúnicos e filhotes de dragão, e dezessete NPCs com diálogos próprios, pelo menos dois em cada região: guia e mercador na clareira, guardião das raízes, herbalista e um androide ermitão na floresta, arquivista, acendedor de runas e um saqueador arrependido nas ruínas, ferreira, mineradora e taverneiro em Pedrafunda, domador, caçador e xamã na estepe, além de Ilmaré, Durgan e Grushna. As conversas mudam com a sua raça e com a atitude da facção, e seis missões de exemplo ligam as regiões. O portal da clareira leva de volta ao mesmo ponto do Nexo.
 
 Você leva nível, inventário, habilidades e a montaria; veículos ficam para trás (você desce e segue a pé). Morrer em Eldoria renasce no portal da clareira. O jogo salva em qual mundo você está, e saves antigos abrem no Nexo. A aba Crônicas do glossário marca Eldoria como visitada.
 
@@ -174,7 +174,7 @@ Tudo o que você encontra (raças, facções, mobs, itens) fica registrado no gl
 
 ### Missões e diário
 
-Os NPCs oferecem missões nas conversas: matar mobs, coletar e entregar itens, falar com alguém ou chegar a um lugar. O **diário** (J) lista o que está em andamento e o histórico, e a missão acompanhada aparece num marcador abaixo do minimapa. O progresso entra no save. Cada distrito do Nexo tem uma missão de exemplo (Circuitos sem Origem, O Compressor de Brokk e Luz sem Voz). O formato e como criar novas está em [docs/missoes.md](docs/missoes.md).
+Os NPCs oferecem missões nas conversas: matar mobs, coletar e entregar itens, falar com alguém ou chegar a um lugar. O **diário** (J) lista o que está em andamento e o histórico, e a missão acompanhada aparece num marcador abaixo do minimapa. O progresso entra no save. Cada distrito do Nexo tem uma missão de exemplo (Circuitos sem Origem, O Compressor de Brokk e Luz sem Voz), e Eldoria tem seis (Fios do Portal, Febre de Mana, Os Anais Partidos, Runas para Quem Ficou, O Peso na Bagagem e Aço de Pedrafunda). O formato e como criar novas está em [docs/missoes.md](docs/missoes.md).
 
 ![Diário de missões](docs/images/diario_missoes.jpg)
 
