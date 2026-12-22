@@ -58,7 +58,8 @@ AbilityResult AbilitySystem::use(World& world, CombatSystem& combat, EntityId id
     const AbilityDatabase* d = db(world);
     if (!e || !d) return AbilityResult::Inexistente;
     const AbilityDef* a = d->find(habId);
-    if (!a || a->raca != e->racaId) return AbilityResult::Inexistente;
+    // raca "item": habilidade disparada por um consumível (sem custo nem recarga própria)
+    if (!a || (a->raca != e->racaId && a->raca != AbilityDatabase::kRacaItem)) return AbilityResult::Inexistente;
     if (a->tipo == AbilityKind::Passiva) return AbilityResult::Passiva;
     if (!e->combate.vivo) return AbilityResult::Morto;
     if (e->progresso.nivel < a->nivel) return AbilityResult::Bloqueada;

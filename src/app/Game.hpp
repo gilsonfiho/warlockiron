@@ -306,6 +306,7 @@ private:
     AbilitySystem habilidades_;   // [habilidades] habilidades de raça (teclas 1 a 4)
     fe::AbilityFx habilidadeFx_;  // [habilidades] efeitos visuais
     int habilidadePedida_ = -1;   // tecla lida no frame, aplicada no passo fixo
+    std::vector<std::string> habilidadesItem_;  // [inventario] consumíveis usados, aplicados no passo fixo
     std::vector<Placement> estacionados_;  // [pilotar] carros parados da cidade (viram veículos)
     TrafficSystem traffic_;            // [veiculos] tráfego ambiente
     // [pilotar] dirigir os veículos do tráfego (F entra/sai)
@@ -367,6 +368,7 @@ private:
     // [inventario]
     Inventory inventario_;
     fe::ui::InventoryScreen inventarioUi_;
+    mutable fe::ui::ItemIcons itemIcons_;  // [inventario] miniaturas 3D (cache na GPU)
     // [inventario] fim
     // [missoes]
     QuestLog missoes_;

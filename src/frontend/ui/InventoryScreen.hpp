@@ -4,19 +4,23 @@
 #include <string>
 #include <vector>
 
+#include "ability/Ability.hpp"
 #include "item/Inventory.hpp"
+#include "item/ItemView.hpp"
 #include "race/Race.hpp"
 #include "raylib.h"
+#include "ui/ItemIcons.hpp"
 #include "ui/UiKit.hpp"
 #include "ui/Widgets.hpp"
 
 namespace warlock::fe::ui {
 
-// Tela de inventário (tecla I): equipamento à esquerda, mochila em grade à
-// direita, peso e créditos, e um tooltip com os detalhes do item em foco.
-// Mouse: passar por cima seleciona, clique equipa/usa/desequipa.
-// Teclado: setas/WASD navegam, Tab troca mochila/equipamento, Enter/E age,
-// X descarta, G abre o glossário. A tela só pede ações; quem altera o inventário é o Game.
+// Tela de inventário (tecla I): equipamento à esquerda; à direita, abas de categoria (1-7) e de receitas (8),
+// busca, ordenação e a mochila em grade com miniaturas 3D; barras de peso e de espaços; tooltip que compara
+// com o equipado. A tela só pede ações; quem altera o inventário é o Game.
+// Mouse: passar por cima seleciona, clique equipa/usa/desequipa, arrastar move/equipa, Shift+clique divide a
+// pilha. Teclado: setas/WASD navegam, Tab troca mochila/equipamento, Enter/E age, X descarta (Shift+X a pilha
+// toda), F favorita, O organiza, / busca, 1-8 abas, G glossário.
 class InventoryScreen {
 public:
     struct Context {
@@ -25,13 +29,18 @@ public:
         EquipContext quem;
         std::string nomeJogador;
         const CombatDefs* combate = nullptr;  // [#94] números da arma no tooltip e comparação com a equipada
+        const AbilityDatabase* habilidades = nullptr;  // descreve buffs e granadas dos consumíveis
+        ItemIcons* icons = nullptr;                    // miniaturas 3D (opcional)
     };
 
     struct Action {
-        enum class Tipo { Nenhuma, Fechar, Usar, Equipar, Desequipar, Descartar, Glossario };
+        enum class Tipo { Nenhuma, Fechar, Usar, Equipar, Desequipar, Descartar, Glossario, Mover, Dividir, Favoritar, Organizar, Criar };
         Tipo tipo = Tipo::Nenhuma;
         int espaco = -1;                     // mochila
         EquipSlot slot = EquipSlot::Nenhum;  // equipamento
+        int destino = -1;                    // Mover/Dividir/Desequipar: espaço de destino
+        int qtd = 1;                         // Descartar/Dividir
+        std::string id;                      // Favoritar (item) e Criar (receita)
     };
 
     void enter();
@@ -39,34 +48,80 @@ public:
     void draw(const Fonts& fonts, const Context& c) const;
     // Mensagem curta no rodapé (ok = verde; senão vermelho).
     void notify(const std::string& msg, bool ok);
+    // Esc: fecha a confirmação, o divisor de pilha ou a busca. true = consumiu o Esc (a tela não fecha).
+    bool escape();
+
+    // Estado da apresentação (testes e prints).
+    ViewQuery& query() { return query_; }
+    void setTab(int aba);  // 0..6 = Categoria, 7 = Receitas
 
 private:
+    static constexpr int kColunas = 7;
+    static constexpr int kAbas = kCategorias + 1;
+    enum class Modal { Nenhum, Descartar, Dividir };
+
     struct Layout {
         Rectangle painel{};
-        std::vector<Rectangle> grade;
+        std::vector<Rectangle> celulas;  // uma por espaço exibido
+        std::vector<Rectangle> receitas;
+        Rectangle abas[kAbas]{};
+        Rectangle busca{};
+        Rectangle ordem{};
+        Rectangle organizar{};
         Rectangle equip[kEquipSlots]{};
         Rectangle peso{};
+        Rectangle espacos{};
         Rectangle abaGlossario{};  // [glossario]
+        Rectangle modal{};
+        Rectangle modalOk{};
+        Rectangle modalCancela{};
+        Rectangle modalMenos{};
+        Rectangle modalMais{};
         float s = 1.0f;
     };
-    Layout layout(int capacidade) const;
+    Layout layout(int nCelulas, int nReceitas) const;
+    // Espaços da mochila na ordem em que aparecem na grade (todos, na vista normal; só os que passam
+    // no filtro, nas outras).
+    std::vector<int> celulas(const Inventory& inv) const;
+    int posicaoDe(const std::vector<int>& cels, int espaco) const;
     Action actionFor(const Context& c) const;
+    Action tentaDescartar(const Context& c, int espaco, int qtd);
     void drawTooltip(const Fonts& fonts, const Context& c, const ItemDef& d, int qtd, Rectangle ancora,
                      bool equipado) const;
+    void drawCelula(const Fonts& fonts, const Context& c, Rectangle r, int espaco, bool foco, bool alvoDrop, float a) const;
+    void drawIcone(const Context& c, const ItemDef& d, Rectangle r, float a) const;
+    void drawReceitas(const Fonts& fonts, const Context& c, const Layout& l, float dy, float a) const;
+    void drawModal(const Fonts& fonts, const Context& c, const Layout& l, float a) const;
+    void typeSearch();
 
     float tempo_ = 0.0f;
     bool focoEquip_ = false;
-    int sel_ = 0;       // espaço da mochila em foco
+    int sel_ = 0;       // espaço da mochila escolhido (fica guardado mesmo que o filtro o esconda)
     int selEquip_ = 0;  // slot de equipamento em foco
+    int aba_ = 0;       // 0..6 categorias, 7 receitas
+    int selReceita_ = 0;
+    ViewQuery query_;
+    bool buscando_ = false;
+    Modal modal_ = Modal::Nenhum;
+    int modalEspaco_ = -1;
+    int modalQtd_ = 1;
     float aviso_ = 0.0f;
     bool avisoOk_ = true;
     std::string avisoTexto_;
     Vector2 ultimoMouse_{};
     bool mostrarTooltip_ = true;
+    // Arrastar e soltar: origem (espaço da mochila ou slot de equipamento) e ponto onde o botão desceu.
+    int arrasta_ = -1;
+    int arrastaEquip_ = -1;
+    Vector2 arrastaDe_{};
+    bool arrastando_ = false;
+    bool desceuNaCelula_ = false;
 };
 
-// Ícone vetorial do item (arma, armadura, consumível...) dentro de `r`.
+// Ícone vetorial do item (arma, armadura, consumível...) dentro de `r`. Reserva dos itens sem modelo 3D.
 void drawItemIcon(const ItemDef& d, Rectangle r, float alpha = 1.0f);
 Color rarityColor(Rarity r);
+// Símbolo da raridade (forma, não só cor): círculo, losango, triângulo, hexágono e estrela.
+void drawRaritySymbol(Rarity r, Vector2 centro, float raio, Color c);
 
 } // namespace warlock::fe::ui

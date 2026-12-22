@@ -108,6 +108,7 @@ private:
     Vec3 respawn_;
     float respawnYaw_ = 0.0f;
     std::vector<CombatEvent> eventos_;
+    mutable uint32_t sorteio_ = 2463534242u;  // [inventario] sorteio do golpe crítico (xorshift)
     std::string golpeNome_;  // [golpes] nome do golpe em curso (vai no evento de acerto)
 };
 

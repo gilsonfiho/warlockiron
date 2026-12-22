@@ -74,7 +74,7 @@ TEST_CASE("[#94] catálogo: 24+ armas, nenhuma entrada de combate repetida, 8+ t
     CHECK(armas.size() >= 24);
     std::map<std::string, std::string> usada;
     std::set<std::string> categorias;
-    std::map<std::string, int> mundos;
+    std::map<ItemWorld, int> mundos;
     for (const ItemDef* d : armas) {
         CHECK_MESSAGE(dados().combate.find(d->armaCombate), d->id);
         const auto [it, novo] = usada.emplace(d->armaCombate, d->id);
@@ -85,9 +85,9 @@ TEST_CASE("[#94] catálogo: 24+ armas, nenhuma entrada de combate repetida, 8+ t
         CHECK_MESSAGE(!d->descricao.empty(), d->id);
     }
     CHECK(categorias.size() >= 8);
-    CHECK(mundos["vertice"] >= 6);
-    CHECK(mundos["eldoria"] >= 6);
-    CHECK(mundos["hibrido"] >= 4);
+    CHECK(mundos[ItemWorld::Vertice] >= 6);
+    CHECK(mundos[ItemWorld::Eldoria] >= 6);
+    CHECK(mundos[ItemWorld::Hibrido] >= 4);
 }
 
 TEST_CASE("[#94] saves antigos: os ids das armas anteriores continuam existindo") {
