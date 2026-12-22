@@ -24,15 +24,15 @@
     "curar_ao_voltar": true
   },
   "efeitos": [
-    {"id": "queimadura", "nome": "Queimadura", "efeito": "dano", "tipo": "arcano", "duracao": 4.0, "tick": 1.0, "dano": 0.12, "cor": [255, 130, 40]},
-    {"id": "sangramento", "nome": "Sangramento", "efeito": "dano", "tipo": "fisico", "duracao": 5.0, "tick": 1.0, "dano": 0.1, "cor": [200, 30, 40]},
-    {"id": "choque", "nome": "Choque", "efeito": "choque", "tipo": "energia", "dano": 0.35, "forca": 0.6, "cor": [90, 210, 255]},
-    {"id": "dreno_energia", "nome": "Dreno de Energia", "efeito": "dreno", "tipo": "energia", "duracao": 4.0, "tick": 1.0, "forca": 5.0, "cor": [150, 120, 255]},
-    {"id": "impacto", "nome": "Impacto", "efeito": "impacto", "tipo": "fisico", "dano": 0.2, "forca": 0.5, "impulso": 7.0, "cor": [230, 200, 150]},
-    {"id": "quebra_defesa", "nome": "Defesa Perfurada", "efeito": "quebra_defesa", "tipo": "fisico", "duracao": 6.0, "forca": 0.6, "cor": [190, 200, 210]},
-    {"id": "explosao", "nome": "Explosão", "efeito": "area", "tipo": "energia", "dano": 0.55, "raio": 2.5, "cor": [255, 170, 70]},
-    {"id": "eclipse", "nome": "Eclipse", "efeito": "area", "tipo": "arcano", "dano": 0.75, "raio": 3.2, "cor": [255, 200, 70]},
-    {"id": "brasa_ancia", "nome": "Brasa Ancestral", "efeito": "dano", "tipo": "arcano", "duracao": 6.0, "tick": 1.0, "dano": 0.2, "cor": [255, 110, 30]}
+    {"id": "queimadura", "nome": "Queimadura", "descricao": "Incendeia o alvo: 12% do golpe a cada segundo, por 4 s. Arcano: elfos resistem.", "efeito": "dano", "tipo": "arcano", "duracao": 4.0, "tick": 1.0, "dano": 0.12, "cor": [255, 130, 40]},
+    {"id": "sangramento", "nome": "Sangramento", "descricao": "Abre um corte que sangra: 10% do golpe por segundo, por 5 s. Anões e orcs aguentam mais.", "efeito": "dano", "tipo": "fisico", "duracao": 5.0, "tick": 1.0, "dano": 0.1, "cor": [200, 30, 40]},
+    {"id": "choque", "nome": "Choque", "descricao": "Descarga extra de energia (35% do golpe) e atordoa por um instante. Androides e robôs sentem mais.", "efeito": "choque", "tipo": "energia", "dano": 0.35, "forca": 0.6, "cor": [90, 210, 255]},
+    {"id": "dreno_energia", "nome": "Dreno de Energia", "descricao": "Rouba 5 de energia por segundo do alvo durante 4 s e a entrega a você.", "efeito": "dreno", "tipo": "energia", "duracao": 4.0, "tick": 1.0, "forca": 5.0, "cor": [150, 120, 255]},
+    {"id": "impacto", "nome": "Impacto", "descricao": "Empurra o alvo para longe, causa 20% de dano extra e o atordoa. Anões quase não saem do lugar.", "efeito": "impacto", "tipo": "fisico", "dano": 0.2, "forca": 0.5, "impulso": 7.0, "cor": [230, 200, 150]},
+    {"id": "quebra_defesa", "nome": "Defesa Perfurada", "descricao": "Perfura a armadura: o alvo perde 60% da defesa por 6 s.", "efeito": "quebra_defesa", "tipo": "fisico", "duracao": 6.0, "forca": 0.6, "cor": [190, 200, 210]},
+    {"id": "explosao", "nome": "Explosão", "descricao": "Explode ao acertar: 55% do golpe para todos os inimigos em 2,5 m do alvo.", "efeito": "area", "tipo": "energia", "dano": 0.55, "raio": 2.5, "cor": [255, 170, 70]},
+    {"id": "eclipse", "nome": "Eclipse", "descricao": "ÚNICO: a luz em volta apaga e uma onda de eclipse fere tudo em 3,2 m (75% do golpe, arcano).", "efeito": "area", "tipo": "arcano", "dano": 0.75, "raio": 3.2, "cor": [255, 200, 70]},
+    {"id": "brasa_ancia", "nome": "Brasa Ancestral", "descricao": "ÚNICO: a brasa do último dragão queima o alvo por 6 s (20% do golpe por segundo, arcano).", "efeito": "dano", "tipo": "arcano", "duracao": 6.0, "tick": 1.0, "dano": 0.2, "cor": [255, 110, 30]}
   ],
   "raridades": [
     {"id": "comum", "dps_min": 10, "dps_max": 36, "efeitos_max": 0, "valor_min": 40, "valor_max": 200, "nivel_max": 1},

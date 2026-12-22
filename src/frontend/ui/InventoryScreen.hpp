@@ -1,5 +1,6 @@
 #pragma once
 
+#include "combat/CombatDefs.hpp"
 #include <string>
 #include <vector>
 
@@ -23,6 +24,7 @@ public:
         const RaceRegistry* racas = nullptr;
         EquipContext quem;
         std::string nomeJogador;
+        const CombatDefs* combate = nullptr;  // [#94] números da arma no tooltip e comparação com a equipada
     };
 
     struct Action {

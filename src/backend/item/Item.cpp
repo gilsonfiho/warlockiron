@@ -131,6 +131,7 @@ bool ItemRegistry::loadFromJson(const Json& root, std::string* err) {
                 d.visual.postura = v.value("postura", std::string());
                 d.visual.golpe = v.value("golpe", std::string());
                 d.visual.cor = d.cor;
+                d.visual.raridade = static_cast<uint8_t>(d.raridade);  // [#94]
             }
             if (d.equipavel()) d.pilha = 1;  // equipamento não empilha
             loaded.push_back(std::move(d));

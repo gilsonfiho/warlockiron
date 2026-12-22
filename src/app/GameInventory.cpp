@@ -1,5 +1,6 @@
 // [inventario] Inventário do jogador: kit inicial, save, tela (tecla I) e
 // bônus do equipamento na ficha. A lógica fica em backend/item.
+#include <sstream>
 #include "Game.hpp"
 
 #include <algorithm>
@@ -21,7 +22,8 @@ EquipContext Game::equipContext() const {
 }
 
 void Game::newInventory(const std::string& raca) {
-    inventario_ = Inventory(&data_.itens);
+    // [#94] WARLOCK_DEBUG_ARMA: mochila maior e sem limite de peso, para caber todas as armas nos prints
+    inventario_ = std::getenv("WARLOCK_DEBUG_ARMA") ? Inventory(&data_.itens, 42, 999.0f) : Inventory(&data_.itens);
     inventario_.giveStarterKit(raca);
     // Começa vestindo o que o kit trouxe.
     const EquipContext ctx = equipContext();
@@ -29,6 +31,37 @@ void Game::newInventory(const std::string& raca) {
         const ItemStack& st = inventario_.slot(i);
         const ItemDef* d = st.empty() ? nullptr : data_.itens.find(st.id);
         if (d && d->equipavel() && inventario_.equipped(d->slot).empty()) inventario_.equip(i, ctx);
+    }
+    // [#94] Depuração (prints): WARLOCK_DEBUG_ARMA=id1,id2 põe as armas na mochila e equipa a primeira;
+    // =todas põe todas as armas (equipa a primeira).
+    if (const char* dbg = std::getenv("WARLOCK_DEBUG_ARMA")) {
+        std::vector<std::string> ids;
+        if (std::string(dbg) == "todas") {
+            for (const ItemDef& d : data_.itens.all()) {
+                if (d.tipo == ItemType::Arma) ids.push_back(d.id);
+            }
+        } else {
+            for (std::stringstream ss(dbg); ss.good();) {
+                std::string id;
+                std::getline(ss, id, ',');
+                if (data_.itens.find(id)) ids.push_back(id);
+            }
+        }
+        for (const std::string& id : ids) inventario_.add(id);
+        const ItemStack& atual = inventario_.equipped(EquipSlot::Arma);
+        if (!ids.empty() && !atual.empty()) inventario_.unequip(EquipSlot::Arma);
+        EquipContext folgado = ctx;  // depuração: ignora raça, nível e atributos exigidos
+        folgado.nivel = 99;
+        folgado.atributos = Attributes{20, 20, 20, 20, 20, 20};
+        if (const ItemDef* alvo = ids.empty() ? nullptr : data_.itens.find(ids.front())) {
+            if (!alvo->requisitos.racas.empty()) folgado.racaId = alvo->requisitos.racas.front();
+        }
+        for (int i = 0; i < inventario_.capacidade() && !ids.empty(); ++i) {
+            if (inventario_.slot(i).id == ids.front()) {
+                inventario_.equip(i, folgado);
+                break;
+            }
+        }
     }
     applyEquipment(true);
     syncGlossaryInventory();  // [glossario]
@@ -69,6 +102,15 @@ void Game::applyEquipment(bool encher) {
     const ItemDef* d = arma.empty() ? nullptr : data_.itens.find(arma.id);
     p->combate.arma = d ? d->armaCombate : std::string();
     p->empunhada = d ? d->visual : WeaponVisual{};
+    if (d) {  // [#94] rastro e disparo na cor do tipo de dano, misturada com a cor da arma
+        const WeaponDef* w = data_.combate.find(d->armaCombate);
+        const std::array<uint8_t, 3> t = !w || w->tipo == "fisico" ? std::array<uint8_t, 3>{235, 238, 250}
+                                         : w->tipo == "energia"    ? std::array<uint8_t, 3>{60, 230, 255}
+                                                                   : std::array<uint8_t, 3>{175, 105, 255};
+        for (size_t i = 0; i < 3; ++i) {
+            p->empunhada.cor[i] = static_cast<uint8_t>((static_cast<int>(d->cor[i]) + static_cast<int>(t[i]) * 2) / 3);
+        }
+    }
     p->vestes = inventario_.outfit();  // [roupas] roupas e armaduras aparecem no corpo
     p->combate.comboSeq.clear();  // trocar de arma zera o combo em andamento
     p->combate.comboTempo = 0.0f;
@@ -87,6 +129,7 @@ fe::ui::InventoryScreen::Context Game::inventoryContext() const {
     fe::ui::InventoryScreen::Context c;
     c.inv = &inventario_;
     c.racas = &data_.racas;
+    c.combate = &data_.combate;  // [#94]
     c.quem = equipContext();
     if (const Entity* p = world_.player()) c.nomeJogador = p->nome;
     return c;

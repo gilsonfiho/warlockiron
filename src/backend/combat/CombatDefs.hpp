@@ -24,6 +24,7 @@ bool effectKindFromId(const std::string& id, EffectKind* out);
 struct EffectDef {
     std::string id;
     std::string nome;
+    std::string descricao;        // texto do tooltip (dados)
     EffectKind tipoEfeito = EffectKind::Dano;
     std::string tipo = "fisico";  // tipo de dano (casa com a resistência do alvo)
     float duracao = 0.0f;         // s que o efeito dura (0 = instantâneo)

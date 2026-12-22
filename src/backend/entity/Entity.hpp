@@ -51,6 +51,7 @@ struct WeaponVisual {
     std::string postura;  // ex.: Sword_Idle (só o braço da arma)
     std::string golpe;    // ex.: Sword_Attack
     std::array<uint8_t, 3> cor{255, 255, 255};  // brilho do rastro e do disparo
+    uint8_t raridade = 0;  // [#94] Rarity do item (0 comum .. 4 lendário): brilho da arma na mão
     bool empty() const { return modelo.empty(); }
 };
 

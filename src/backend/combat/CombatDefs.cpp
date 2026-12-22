@@ -153,6 +153,7 @@ bool CombatDefs::loadFromJson(const Json& root, std::string* err) {
                 EffectDef e;
                 e.id = j.at("id").get<std::string>();
                 e.nome = j.value("nome", e.id);
+                e.descricao = j.value("descricao", std::string());
                 const std::string kind = j.value("efeito", std::string("dano"));
                 if (!effectKindFromId(kind, &e.tipoEfeito)) {
                     if (err) *err = "combate.json: efeito '" + e.id + "' com tipo desconhecido: " + kind;
