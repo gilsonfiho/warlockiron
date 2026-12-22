@@ -638,6 +638,10 @@ void CharacterRenderer::update(const Entity& e, float dt) {
         case StrikeAnim::CorteGiratorio: s.ritmoArma = 1.15f; break;
         case StrikeAnim::Estocada: s.ritmoArma = 1.6f; break;
         case StrikeAnim::Tiro: s.ritmoArma = 1.5f; break;
+        case StrikeAnim::Facada: s.ritmoArma = 2.1f; break;    // [#94] adagas: golpes curtos e rápidos
+        case StrikeAnim::Esmagar: s.ritmoArma = 0.85f; break;  // pesada: levanta devagar, bate de uma vez
+        case StrikeAnim::Rajada: s.ritmoArma = 2.6f; break;    // fuzil: disparo repetido
+        case StrikeAnim::Feitico: s.ritmoArma = 1.15f; break;  // cajado: gesto lento e amplo
         default: s.ritmoArma = 1.35f; break;
         }
         // [#60] clipe da arma (ou o soco, sem clipe de arma) cabe na recarga
@@ -1408,30 +1412,101 @@ void CharacterRenderer::drawWeapon(const Entity& e, const RaceVisualState& r, co
         return Vector3Add(centro, Vector3Add(Vector3Scale(X, x * k), Vector3Add(Vector3Scale(Y, y * k), Vector3Scale(Z, z * k))));
     };
 
-    // Disparo: clarão na boca do cano e um traço reto para a frente.
-    if (golpeando && golpe == StrikeAnim::Tiro) {
+    // [#94] Brilho da raridade: esferas aditivas ao longo da maior dimensão da arma (comum não brilha).
+    const int rar = e.empunhada.raridade;
+    if (rar >= 1 && e.combate.vivo) {
+        const Vector3 ext = Vector3Subtract(w.caixa.max, w.caixa.min);
+        const Vector3 c0 = Vector3Scale(Vector3Add(w.caixa.min, w.caixa.max), 0.5f);
+        const int eixo = ext.y >= ext.z && ext.y >= ext.x ? 1 : ext.z >= ext.x ? 2 : 0;
+        const float comp = eixo == 1 ? ext.y : eixo == 2 ? ext.z : ext.x;
+        const float pulso = rar >= 4 ? 0.7f + 0.3f * std::sin(static_cast<float>(GetTime()) * 3.0f) : 1.0f;
+        const int n = 4;
+        BeginBlendMode(BLEND_ADDITIVE);
+        rlDisableDepthMask();
+        for (int i = 0; i < n; ++i) {
+            const float f = (static_cast<float>(i) + 0.5f) / static_cast<float>(n) - 0.5f;
+            const Vector3 q = local(c0.x + (eixo == 0 ? f * comp : 0.0f), c0.y + (eixo == 1 ? f * comp : 0.0f),
+                                    c0.z + (eixo == 2 ? f * comp : 0.0f));
+            const float raio = std::max(0.05f, comp / static_cast<float>(n) * 0.55f) * k;
+            DrawSphere(q, raio, withAlphaF(cor, (0.035f + 0.03f * static_cast<float>(rar)) * pulso));
+        }
+        rlEnableDepthMask();
+        EndBlendMode();
+    }
+
+    // Disparo: clarão na boca do cano e um traço reto para a frente. [#94] Rajada: quatro
+    // tiros em sequência; Feitiço: orbe que sai da ponta do cajado e voa para a frente.
+    if (golpeando && (golpe == StrikeAnim::Tiro || golpe == StrikeAnim::Rajada || golpe == StrikeAnim::Feitico)) {
         const float dur = clipLength(r, s, Clip::ArmaGolpe) / std::max(0.1f, s.ritmoArma);
         const float tiro = s.time / std::max(0.1f, s.ritmoArma);
         const float disparo = std::min(0.22f, dur * 0.3f);  // instante do tiro no clipe
-        const float dt = tiro - disparo;
-        if (dt >= 0.0f && dt < kTracoVida) {
+        const Vector3 frente{std::sin(yaw), 0.0f, std::cos(yaw)};
+        if (golpe == StrikeAnim::Feitico) {
+            const float dt = tiro - disparo;
+            const Vector3 ponta = local(0.0f, w.caixa.max.y, 0.0f);
+            const Vector3 boca = s.armaMao == 0 ? ponta : centro;
+            if (dt >= 0.0f && dt < 0.55f) {
+                const float vida = 1.0f - dt / 0.55f;
+                const Vector3 orbe = Vector3Add(boca, Vector3Scale(frente, dt * 16.0f));
+                BeginBlendMode(BLEND_ADDITIVE);
+                rlDisableDepthMask();
+                for (int i = 0; i < 5; ++i) {  // cauda do orbe
+                    const Vector3 q = Vector3Subtract(orbe, Vector3Scale(frente, 0.12f * static_cast<float>(i)));
+                    DrawSphere(q, (0.11f - 0.016f * static_cast<float>(i)) * (0.6f + 0.4f * vida), withAlphaF(cor, (0.8f - 0.14f * static_cast<float>(i)) * vida));
+                }
+                DrawSphere(boca, 0.14f * vida + 0.03f, withAlphaF(cor, 0.5f * vida));
+                rlEnableDepthMask();
+                EndBlendMode();
+            }
+            return;
+        }
+        const int tiros = golpe == StrikeAnim::Rajada ? 4 : 1;
+        for (int i = 0; i < tiros; ++i) {
+            const float dt = tiro - disparo - 0.065f * static_cast<float>(i);
+            if (dt < 0.0f || dt >= kTracoVida) continue;
             const float vida = 1.0f - dt / kTracoVida;
             const Vector3 boca = s.armaMao == 0 ? local(0.0f, w.caixa.max.y * 0.85f, w.caixa.max.z) : centro;
-            const Vector3 frente{std::sin(yaw), 0.0f, std::cos(yaw)};
+            const Vector3 desvio = Vector3Scale(Vector3{std::cos(yaw), 0.0f, -std::sin(yaw)}, 0.03f * (static_cast<float>(i % 3) - 1.0f));
+            const Vector3 b2 = Vector3Add(boca, desvio);
             BeginBlendMode(BLEND_ADDITIVE);
             rlDisableDepthMask();
-            DrawSphere(boca, 0.06f * vida + 0.02f, withAlphaF(cor, vida));
-            DrawCylinderEx(boca, Vector3Add(boca, Vector3Scale(frente, 9.0f)), 0.012f * vida, 0.004f, 6, withAlphaF(cor, 0.8f * vida));
+            DrawSphere(b2, 0.06f * vida + 0.02f, withAlphaF(cor, vida));
+            DrawCylinderEx(b2, Vector3Add(b2, Vector3Scale(frente, 9.0f)), 0.012f * vida, 0.004f, 6, withAlphaF(cor, 0.8f * vida));
             rlEnableDepthMask();
             EndBlendMode();
         }
         return;
     }
 
+    // [#94] Esmagar (armas pesadas): onda de choque no chão, na frente de quem bate, no ponto do golpe.
+    if (golpeando && golpe == StrikeAnim::Esmagar) {
+        const float dur = clipLength(r, s, Clip::ArmaGolpe) / std::max(0.1f, s.ritmoArma);
+        const float impacto = dur * 0.5f;
+        const float dt = s.time / std::max(0.1f, s.ritmoArma) - impacto;
+        if (dt >= 0.0f && dt < 0.4f) {
+            const float u = dt / 0.4f;
+            const Vector3 frente{std::sin(yaw), 0.0f, std::cos(yaw)};
+            const Vector3 c0{pos.x + frente.x * 1.2f, pos.y + 0.04f, pos.z + frente.z * 1.2f};
+            BeginBlendMode(BLEND_ADDITIVE);
+            rlDisableDepthMask();
+            for (int i = 0; i < 3; ++i) {
+                DrawCircle3D(c0, 0.35f + u * 1.6f + 0.05f * static_cast<float>(i), Vector3{1, 0, 0}, 90.0f,
+                             withAlphaF(cor, (1.0f - u) * (0.9f - 0.25f * static_cast<float>(i))));
+            }
+            for (int i = 0; i < 8; ++i) {  // pedras que saltam
+                const float a = 0.785f * static_cast<float>(i);
+                const float rr = 0.3f + u * 1.2f;
+                DrawSphere(Vector3{c0.x + std::cos(a) * rr, c0.y + std::sin(u * 3.14f) * 0.35f, c0.z + std::sin(a) * rr}, 0.04f, withAlphaF(cor, 1.0f - u));
+            }
+            rlEnableDepthMask();
+            EndBlendMode();
+        }
+    }
+
     // Rastro da lâmina durante o golpe (cortes): faixa que some em kRastroVida.
     std::deque<TrailPoint>& rastro = rastros_[e.id];
     while (!rastro.empty() && agora - rastro.front().t > kRastroVida) rastro.pop_front();
-    if (golpeando && golpe != StrikeAnim::Tiro && (rastro.empty() || rastro.back().t < agora)) {
+    if (golpeando && (rastro.empty() || rastro.back().t < agora)) {
         const float base0 = std::max(0.12f, w.caixa.max.y * 0.25f);
         rastro.push_back({local(0.0f, base0, 0.0f), local(0.0f, w.caixa.max.y, 0.0f), agora});
     }

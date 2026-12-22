@@ -37,3 +37,10 @@ Carros (`models/vehicles`): car_sedan, car_compact, car_suv, car_police, car_tax
 2. Aplique escala/rotação (Ctrl+A), pés na origem, Y para cima na exportação.
 3. Exporte como **glTF Binary (.glb)** em `assets/models/<categoria>/`, com animações nomeadas.
 4. Registre a fonte e a licença em `assets/CREDITS.md`.
+
+## Armas (#94)
+
+- Catálogo: `assets/data/itens.json` (armas originais) e `assets/data/armas.json` (armas novas, mesmo formato). Cada arma aponta para uma entrada própria em `combate.json` (`combate`), com `mundo` (vertice | eldoria | hibrido) e `categoria` (espada, adaga, lança, pesada, pistola, fuzil, escopeta, arco, cajado, punho).
+- Modelos em `assets/models/weapons/*.glb`: os dez originais vêm do Blender (`tools/blender/criar_armas.py`); os dezesseis novos são **criação própria**, gerados por `python3 tools/modelos/criar_armas_novas.py assets/models/weapons` (só Python 3 + numpy, biblioteca em `tools/modelos/glb_lib.py`). Sem texturas externas nem modelos de terceiros: licença do próprio projeto. Convenção: punho na origem, lâmina/haste em +Y, cano ou cabeça em +Z, metros. Materiais com `emissiveFactor` (neon, runas, cristais) brilham, e a raridade aparece no modelo (anel de luz no incomum, gema no raro, ornamentos no épico, cristais flutuando no lendário).
+- Efeitos, estilos de golpe e faixas de raridade: `combate.json` (`efeitos`, `estilos`, `raridades`), documentados na nota do arquivo. Os testes de `tests/test_armas_94.cpp` conferem o equilíbrio por raridade, um teste por efeito, o tamanho dos `.glb` e o acesso a cada arma por saque ou kit.
+- Depuração para prints: `WARLOCK_DEBUG_ARMA=<id,id|todas>` põe as armas na mochila (sem limite de peso) e equipa a primeira, ignorando requisitos; `WARLOCK_DEBUG_INV_SEL=<espaço>` abre o inventário com o tooltip desse espaço.

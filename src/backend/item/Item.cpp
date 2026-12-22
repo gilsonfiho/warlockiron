@@ -223,6 +223,7 @@ ItemDef parseItem(const Json& j) {
         for (int i = 0; i < 3; ++i) d.cor[i] = static_cast<uint8_t>(j["cor"][i].get<int>());
     }
     // [armas] arma de combate e visual na mão
+    d.categoria = j.value("categoria", std::string());  // [#94]
     d.armaCombate = j.value("combate", std::string());
     if (j.contains("visual")) {
         const Json& v = j["visual"];
@@ -232,6 +233,7 @@ ItemDef parseItem(const Json& j) {
         d.visual.postura = v.value("postura", std::string());
         d.visual.golpe = v.value("golpe", std::string());
         d.visual.cor = d.cor;
+        d.visual.raridade = static_cast<uint8_t>(d.raridade);  // [#94]
     }
     if (d.equipavel()) d.pilha = 1;  // equipamento não empilha
     if (d.chave()) d.peso = 0.0f;    // item de missão não pesa
