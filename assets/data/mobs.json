@@ -1,5 +1,5 @@
 {
-  "// nota": "Mobs do mundo aberto. raca: raça base (altura, colisão, resistências e animações). modelo (opcional): .glb relativo a assets/; anim (opcional): nomes das animações desse modelo (sem anim, usa os nomes UAL). escala e tinta (RGB) mudam só o visual e o tamanho. vida e dano valem no nível 1; regras.escala_*_nivel sobem os dois por nível. dano multiplica o dano da arma (id em combate.json). comportamento: parado | vagando | patrulha (pontos relativos ao nascimento). agressivo=false só revida. percepcao: raio de agressão em metros (0 = o de combate.json). xp: experiência ao derrotar. drops: id da tabela em drops.json. areas: spawn por distrito (campo mundo, padrão nexo: só as áreas do mundo atual ficam ativas) com limite (max, contando corpos), tempo de respawn (s) e distância mínima do jogador (m).",
+  "// nota": "Mobs do mundo aberto. raca: raça base (altura, colisão, resistências e animações). modelo (opcional): .glb relativo a assets/; anim (opcional): nomes das animações desse modelo (sem anim, usa os nomes UAL). escala e tinta (RGB) mudam só o visual e o tamanho. vida e dano valem no nível 1; regras.escala_*_nivel sobem os dois por nível. dano multiplica o dano da arma (id em combate.json). comportamento: parado | vagando | patrulha (pontos relativos ao nascimento). agressivo=false só revida. defesa (opcional): pontos de defesa do mob, como os do equipamento (pedra e armadura seguram dano). voo (opcional): m de elevação só visual, para quem paira (gárgula). tipo: criatura_magica | drone | robo | mutante | fera | humanoide. percepcao: raio de agressão em metros (0 = o de combate.json). xp: experiência ao derrotar. drops: id da tabela em drops.json. areas: spawn por distrito (campo mundo, padrão nexo: só as áreas do mundo atual ficam ativas) com limite (max, contando corpos), tempo de respawn (s) e distância mínima do jogador (m).",
   "regras": {
     "escala_vida_nivel": 0.15,
     "escala_dano_nivel": 0.08,
@@ -214,6 +214,149 @@
       "raca": "humano", "modelo": "models/characters/technomage.glb", "escala": 1.45, "tinta": [255, 90, 220],
       "vida": 330, "energia": 140, "dano": 1.3, "arma": "pulso_holografico", "velocidade": 3.8,
       "comportamento": "parado", "percepcao": 13, "xp": 240, "drops": "tecnomago_rompido"
+    },
+    {
+      "id": "gosma_runica", "origem": "arcano", "nome": "Gosma Rúnica", "tipo": "criatura_magica", "distrito": "estepe_orc", "nivel": 1,
+      "descricao": "Mana que escorreu dos portais e ganhou corpo. Rasteja pelo capim da estepe atrás de qualquer coisa quente, e ainda é fraca demais para entender o que é.",
+      "raca": "orc", "modelo": "models/creatures/gosma_runica.glb",
+      "anim": { "parado": "Slime_Idle", "andar": "Slime_Walk", "correr": "Slime_Walk", "atacar": "Slime_Walk", "dano": "Slime_Idle", "morrer": "Slime_Death" },
+      "escala": 0.3, "tinta": [140, 255, 200],
+      "vida": 32, "energia": 40, "dano": 0.8, "arma": "toque_gosma", "velocidade": 2.4,
+      "comportamento": "vagando", "raio_vagar": 6, "ritmo": 0.3,
+      "percepcao": 6, "xp": 10, "drops": "gosma_runica"
+    },
+    {
+      "id": "javali_de_guerra", "origem": "arcano", "nome": "Javali de Guerra", "tipo": "fera", "distrito": "estepe_orc", "nivel": 3,
+      "descricao": "Javali que os clãs de Garra-Rubra criam para a guerra e nunca conseguiram domar. Cava o chão, baixa as presas e investe em linha reta: quem sai do caminho a tempo ainda ganha um golpe de volta.",
+      "raca": "orc", "modelo": "models/creatures/javali.glb",
+      "anim": { "parado": "Idle", "andar": "Idle", "correr": "Jump", "atacar": "Jump", "dano": "Idle", "morrer": "Idle" },
+      "escala": 0.9, "tinta": [150, 105, 80],
+      "vida": 85, "energia": 70, "dano": 1.0, "arma": "presas_javali", "velocidade": 5.8,
+      "comportamento": "vagando", "raio_vagar": 9, "ritmo": 0.35,
+      "percepcao": 11, "xp": 34, "drops": "javali"
+    },
+    {
+      "id": "aranha_lunar", "origem": "arcano", "nome": "Aranha Lunar", "tipo": "fera", "distrito": "floresta_ancestral", "nivel": 4,
+      "descricao": "Tece a teia só nas noites de lua cheia e passa o resto do tempo caçando. Morde rápido, em rajadas curtas, e a seda que deixa para trás brilha como prata fria.",
+      "raca": "orc", "modelo": "models/creatures/aranha_lunar.glb",
+      "anim": { "parado": "Spider_Idle", "andar": "Spider_Walk", "correr": "Spider_Walk", "atacar": "Spider_Attack", "dano": "Spider_Idle", "morrer": "Spider_Death" },
+      "escala": 0.95, "tinta": [200, 210, 255],
+      "vida": 55, "energia": 60, "dano": 0.9, "arma": "ferrao_lunar", "velocidade": 5.4,
+      "comportamento": "vagando", "raio_vagar": 7, "ritmo": 0.45,
+      "percepcao": 11, "xp": 46, "drops": "aranha_lunar"
+    },
+    {
+      "id": "bandido_das_estepes", "origem": "arcano", "nome": "Bandido das Estepes", "tipo": "humanoide", "distrito": "estepe_orc", "nivel": 4,
+      "descricao": "Gente sem clã que vive de tomar o que os caravaneiros trazem do Nexo. Anda de capuz, em patrulha curta, e quase sempre larga a bolsa antes de largar a cimitarra.",
+      "raca": "humano", "modelo": "models/creatures/bandido.glb",
+      "anim": { "parado": "Idle", "andar": "Walking_A", "correr": "Running_A", "atacar": "1H_Melee_Attack_Slice_Diagonal", "dano": "Hit_A", "morrer": "Death_A" },
+      "escala": 0.95, "tinta": [225, 195, 165],
+      "vida": 90, "energia": 80, "dano": 1.0, "arma": "cimitarra_bandido", "velocidade": 4.4,
+      "comportamento": "patrulha", "patrulha": [[0, 0, 0], [6, 0, 2], [8, 0, 8], [0, 0, 6]], "ritmo": 0.45,
+      "percepcao": 12, "xp": 52, "drops": "bandido"
+    },
+    {
+      "id": "espirito_do_bosque", "origem": "arcano", "nome": "Espírito do Bosque", "tipo": "criatura_magica", "distrito": "floresta_ancestral", "nivel": 5,
+      "descricao": "Luz verde com forma de mulher que passeia entre os troncos. Não ataca ninguém e não admite ser atacada: quem a fere descobre depressa que o bosque inteiro está do lado dela.",
+      "raca": "ia_holografica", "modelo": "models/characters/hologram_ai_female.glb", "escala": 1.0, "tinta": [120, 255, 170],
+      "vida": 120, "energia": 100, "dano": 1.2, "arma": "toque_do_bosque", "velocidade": 4.0,
+      "comportamento": "vagando", "raio_vagar": 8, "ritmo": 0.25,
+      "agressivo": false, "xp": 66, "drops": "espirito_bosque"
+    },
+    {
+      "id": "driade_corrompida", "origem": "arcano", "nome": "Dríade Corrompida", "tipo": "criatura_magica", "distrito": "floresta_ancestral", "nivel": 6,
+      "descricao": "Guardiã de uma árvore que a Convergência deixou de pé e doente. Patrulha o que sobrou da clareira e açoita com cipós espinhosos de longe, para que ninguém chegue perto da raiz.",
+      "raca": "elfo", "modelo": "models/characters/druid_elf.glb", "escala": 1.05, "tinta": [130, 190, 105],
+      "vida": 130, "energia": 100, "dano": 1.1, "arma": "cipo_espinhoso", "velocidade": 4.2,
+      "comportamento": "patrulha", "patrulha": [[0, 0, 0], [5, 0, 4], [0, 0, 8], [-5, 0, 4]], "ritmo": 0.4,
+      "percepcao": 11, "xp": 82, "drops": "driade"
+    },
+    {
+      "id": "xama_goblin", "origem": "arcano", "nome": "Xamã Goblin", "tipo": "humanoide", "distrito": "estepe_orc", "nivel": 6,
+      "descricao": "Aprendeu três feitiços com a sorte e nenhum com os mestres. Fica longe do corpo a corpo e dispara raios de cajado de trás dos bandos, trocando de lugar quando alguém chega perto.",
+      "raca": "orc", "modelo": "models/creatures/mago.glb",
+      "anim": { "parado": "Idle", "andar": "Walking_A", "correr": "Running_A", "atacar": "Spellcast_Shoot", "dano": "Hit_A", "morrer": "Death_A" },
+      "escala": 0.62, "tinta": [150, 225, 110],
+      "vida": 70, "energia": 120, "dano": 1.0, "arma": "cajado_goblin", "velocidade": 4.4,
+      "comportamento": "patrulha", "patrulha": [[0, 0, 0], [4, 0, 3], [2, 0, 7], [-3, 0, 4]], "ritmo": 0.4,
+      "percepcao": 13, "xp": 78, "drops": "xama_goblin"
+    },
+    {
+      "id": "sentinela_de_pedra", "origem": "arcano", "nome": "Sentinela de Pedra", "tipo": "criatura_magica", "distrito": "ruinas_elficas", "nivel": 7,
+      "descricao": "Estátua de guarda que o Círculo Élfico animou antes da Convergência e nunca mandou parar. É lenta e quase não sente golpes comuns, mas só se mexe quando alguém passa do círculo de runas.",
+      "raca": "humano", "modelo": "models/characters/arcane_warden.glb", "escala": 1.5, "tinta": [140, 150, 175],
+      "vida": 200, "energia": 100, "dano": 1.1, "arma": "punhos_de_pedra", "velocidade": 2.8, "defesa": 24,
+      "comportamento": "parado", "percepcao": 8, "xp": 105, "drops": "sentinela_pedra"
+    },
+    {
+      "id": "mago_espectral", "origem": "arcano", "nome": "Mago Espectral", "tipo": "criatura_magica", "distrito": "ruinas_elficas", "nivel": 8,
+      "descricao": "Um dos magos de Ael'Thirien que ficaram a meio caminho do portal na Noite dos Portais. Metade dele ainda lança o feitiço que começou há 42 anos, e o raio chega de longe, sem aviso.",
+      "raca": "elfo", "modelo": "models/creatures/mago.glb",
+      "anim": { "parado": "Idle", "andar": "Walking_A", "correr": "Running_A", "atacar": "Spellcast_Shoot", "dano": "Hit_A", "morrer": "Death_A" },
+      "escala": 1.0, "tinta": [150, 255, 235],
+      "vida": 100, "energia": 140, "dano": 1.1, "arma": "raio_espectral", "velocidade": 3.8,
+      "comportamento": "patrulha", "patrulha": [[0, 0, 0], [7, 0, 0], [7, 0, 5], [0, 0, 5]], "ritmo": 0.35,
+      "percepcao": 14, "xp": 118, "drops": "mago_espectral"
+    },
+    {
+      "id": "capitao_orc_renegado", "origem": "arcano", "nome": "Varruk, o Capitão Renegado", "tipo": "humanoide", "distrito": "estepe_orc", "nivel": 8,
+      "descricao": "Capitão de Garra-Rubra que quebrou a palavra dada e foi expulso do clã. Levou o machado, os javalis de guerra e meia dúzia de bandidos, e agora cobra pedágio no covil do morro. Quem o desafia ganha uma investida primeiro.",
+      "raca": "orc", "modelo": "models/creatures/capitao_orc.glb",
+      "anim": { "parado": "Idle", "andar": "Walking_A", "correr": "Running_A", "atacar": "2H_Melee_Attack_Chop", "dano": "Hit_A", "morrer": "Death_A" },
+      "escala": 1.25, "tinta": [150, 200, 120],
+      "vida": 340, "energia": 120, "dano": 1.15, "arma": "machado_renegado", "velocidade": 4.2, "defesa": 6,
+      "comportamento": "parado", "percepcao": 13, "xp": 260, "drops": "capitao_renegado"
+    },
+    {
+      "id": "gargula_de_pedra", "origem": "arcano", "nome": "Gárgula de Pedra", "tipo": "criatura_magica", "distrito": "serra_pedrafunda", "nivel": 9,
+      "descricao": "Vigia esculpida nas torres de Pedrafunda que acordou quando as primeiras luas se alinharam. Paira acima das trilhas e mergulha de garras abertas sobre quem anda sozinho.",
+      "raca": "humano", "modelo": "models/creatures/gargula.glb",
+      "anim": { "parado": "Bat_Flying", "andar": "Bat_Flying", "correr": "Bat_Flying", "atacar": "Bat_Attack", "dano": "Bat_Hit", "morrer": "Bat_Death" },
+      "escala": 0.8, "tinta": [165, 172, 195], "voo": 1.2,
+      "vida": 120, "energia": 90, "dano": 1.1, "arma": "garras_gargula", "velocidade": 5.6, "defesa": 12,
+      "comportamento": "vagando", "raio_vagar": 9, "ritmo": 0.45,
+      "percepcao": 14, "xp": 130, "drops": "gargula"
+    },
+    {
+      "id": "golem_de_rocha", "origem": "arcano", "nome": "Golem de Rocha", "tipo": "criatura_magica", "distrito": "serra_pedrafunda", "nivel": 10,
+      "descricao": "Pedra, raiz e uma runa de comando que ninguém lembra de ter escrito. Os mineiros anões o usavam para carregar minério; agora ele só obedece a quem chegar perto demais.",
+      "raca": "humano", "modelo": "models/characters/arcane_warden.glb", "escala": 2.0, "tinta": [150, 130, 110],
+      "vida": 280, "energia": 100, "dano": 1.15, "arma": "punho_de_rocha", "velocidade": 2.6, "defesa": 30,
+      "comportamento": "vagando", "raio_vagar": 4, "ritmo": 0.3,
+      "percepcao": 9, "xp": 160, "drops": "golem_rocha"
+    },
+    {
+      "id": "campeao_esqueletico", "origem": "arcano", "nome": "Campeão Esquelético", "tipo": "criatura_magica", "distrito": "ruinas_elficas", "nivel": 11,
+      "descricao": "Campeão da guarda real de Ael'Thirien, levantado outra vez por runas de comando mais fortes que as dos soldados comuns. Empunha um espadão de osso e defende o salão das torres.",
+      "raca": "humano", "modelo": "models/characters/skeleton_warrior.glb",
+      "anim": { "parado": "Idle", "andar": "Walking_A", "correr": "Running_A", "atacar": "2H_Melee_Attack_Slice", "dano": "Hit_A", "morrer": "Death_A" },
+      "escala": 1.35, "tinta": [200, 170, 235],
+      "vida": 190, "energia": 110, "dano": 1.2, "arma": "espadao_de_ossos", "velocidade": 4.0, "defesa": 10,
+      "comportamento": "patrulha", "patrulha": [[0, 0, 0], [6, 0, 2], [6, 0, 8], [0, 0, 6]], "ritmo": 0.4,
+      "percepcao": 11, "xp": 175, "drops": "campeao_esqueletico"
+    },
+    {
+      "id": "troll_da_montanha", "origem": "arcano", "nome": "Troll da Montanha", "tipo": "humanoide", "distrito": "serra_pedrafunda", "nivel": 12,
+      "descricao": "Desceu dos picos atrás do barulho das forjas. Cicatriza sozinho, arrasta uma clava de pinheiro e dá um passo largo para acertar quem achava que estava a salvo.",
+      "raca": "orc", "escala": 1.5, "tinta": [150, 170, 140],
+      "vida": 300, "energia": 120, "dano": 1.15, "arma": "clava_troll", "velocidade": 4.0, "defesa": 8,
+      "comportamento": "vagando", "raio_vagar": 8, "ritmo": 0.35,
+      "percepcao": 12, "xp": 210, "drops": "troll"
+    },
+    {
+      "id": "troll_arremessador", "origem": "arcano", "nome": "Troll Arremessador", "tipo": "humanoide", "distrito": "serra_pedrafunda", "nivel": 13,
+      "descricao": "Troll mais magro e mais esperto que os outros: aprendeu que pedra solta vale mais que clava. Fica no alto da encosta e arremessa blocos em quem sobe a trilha.",
+      "raca": "orc", "escala": 1.35, "tinta": [140, 155, 185],
+      "vida": 230, "energia": 130, "dano": 1.15, "arma": "pedra_arremessada", "velocidade": 4.2,
+      "comportamento": "patrulha", "patrulha": [[0, 0, 0], [4, 0, 4], [0, 0, 8], [-4, 0, 4]], "ritmo": 0.35,
+      "percepcao": 15, "xp": 240, "drops": "troll_arremessador"
+    },
+    {
+      "id": "ghorak_quebra_montes", "origem": "arcano", "nome": "Ghorak Quebra-Montes", "tipo": "humanoide", "distrito": "serra_pedrafunda", "nivel": 14,
+      "descricao": "O maior troll de que se tem notícia. Dizem que arrancou o próprio pico para fazer a clava e que as pedras da serra obedecem ao seu rugido. Guarda as galerias abandonadas de Pedrafunda e não cede o caminho.",
+      "raca": "orc", "escala": 1.95, "tinta": [125, 140, 115],
+      "vida": 580, "energia": 150, "dano": 1.2, "arma": "clava_quebra_montes", "velocidade": 3.9, "defesa": 14,
+      "comportamento": "parado", "percepcao": 14, "xp": 650, "drops": "ghorak"
     }
   ],
   "areas": [
@@ -230,20 +373,32 @@
       "mobs": [ { "id": "vagalume_runico", "peso": 3 }, { "id": "druida_corrompido", "peso": 1.5 }, { "id": "guardiao_musgo", "peso": 1 } ]
     },
     {
-      "id": "eldoria_floresta", "mundo": "eldoria", "distrito": "floresta_ancestral", "max": 8, "respawn": 35,
-      "mobs": [ { "id": "lobo_espectral", "peso": 3 }, { "id": "goblin_saqueador", "peso": 1 } ]
+      "id": "eldoria_floresta", "mundo": "eldoria", "distrito": "floresta_ancestral", "max": 9, "respawn": 35,
+      "mobs": [ { "id": "lobo_espectral", "peso": 3 }, { "id": "goblin_saqueador", "peso": 1.5 }, { "id": "aranha_lunar", "peso": 2 }, { "id": "espirito_do_bosque", "peso": 1 }, { "id": "driade_corrompida", "peso": 1 } ]
     },
     {
-      "id": "eldoria_estepe", "mundo": "eldoria", "distrito": "estepe_orc", "max": 5, "respawn": 40,
-      "mobs": [ { "id": "goblin_saqueador", "peso": 3 }, { "id": "lobo_espectral", "peso": 1 } ]
+      "id": "eldoria_estepe", "mundo": "eldoria", "distrito": "estepe_orc", "max": 8, "respawn": 40,
+      "mobs": [ { "id": "gosma_runica", "peso": 2 }, { "id": "goblin_saqueador", "peso": 3 }, { "id": "javali_de_guerra", "peso": 2 }, { "id": "bandido_das_estepes", "peso": 2 }, { "id": "xama_goblin", "peso": 1 }, { "id": "lobo_espectral", "peso": 1 } ]
     },
     {
-      "id": "eldoria_ruinas", "mundo": "eldoria", "distrito": "ruinas_elficas", "max": 5, "respawn": 45,
-      "mobs": [ { "id": "esqueleto_runico", "peso": 3 }, { "id": "lobo_espectral", "peso": 1 } ]
+      "id": "eldoria_ruinas", "mundo": "eldoria", "distrito": "ruinas_elficas", "max": 7, "respawn": 45,
+      "mobs": [ { "id": "esqueleto_runico", "peso": 3 }, { "id": "sentinela_de_pedra", "peso": 1.5 }, { "id": "mago_espectral", "peso": 1.5 }, { "id": "campeao_esqueletico", "peso": 1 }, { "id": "lobo_espectral", "peso": 0.5 } ]
+    },
+    {
+      "id": "eldoria_serra", "mundo": "eldoria", "distrito": "serra_pedrafunda", "max": 8, "respawn": 50,
+      "mobs": [ { "id": "gargula_de_pedra", "peso": 2 }, { "id": "golem_de_rocha", "peso": 1.5 }, { "id": "troll_da_montanha", "peso": 1.5 }, { "id": "troll_arremessador", "peso": 1 } ]
     },
     {
       "id": "eldoria_covil", "mundo": "eldoria", "distrito": "estepe_orc", "max": 1, "respawn": 420, "distancia_min_jogador": 40,
       "mobs": [ { "id": "filhote_dragao", "peso": 1 } ]
+    },
+    {
+      "id": "eldoria_covil_capitao", "mundo": "eldoria", "distrito": "estepe_orc", "max": 1, "respawn": 360, "distancia_min_jogador": 40,
+      "mobs": [ { "id": "capitao_orc_renegado", "peso": 1 } ]
+    },
+    {
+      "id": "eldoria_covil_ghorak", "mundo": "eldoria", "distrito": "serra_pedrafunda", "max": 1, "respawn": 600, "distancia_min_jogador": 45,
+      "mobs": [ { "id": "ghorak_quebra_montes", "peso": 1 } ]
     }
   ]
 }
