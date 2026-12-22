@@ -83,6 +83,7 @@ bool CombatDefs::loadFromJson(const Json& root, std::string* err) {
             g.atacarNeutros = r.value("atacar_neutros", g.atacarNeutros);
             g.defesaPorPonto = r.value("defesa_por_ponto", g.defesaPorPonto);  // [armas]
             g.defesaMax = r.value("defesa_max", g.defesaMax);
+            g.criticoMult = std::max(1.0f, r.value("critico_mult", g.criticoMult));  // [inventario]
             g.ritmoAcoes = std::max(0.1f, r.value("ritmo_acoes", g.ritmoAcoes));  // [#60]
         }
         if (root.contains("ia_hostil")) {

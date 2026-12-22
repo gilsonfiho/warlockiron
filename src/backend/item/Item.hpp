@@ -11,7 +11,12 @@
 
 namespace warlock {
 
-enum class ItemType { Arma, Armadura, Implante, Acessorio, Consumivel, Material };
+// Chave = item de missão (não se descarta, não se vende e não pesa); Tecnomagia = item híbrido
+// que mistura Vértice e Eldoria (#51). Os dois novos ficam no fim: a ordem é o índice em kTipos.
+enum class ItemType { Arma, Armadura, Implante, Acessorio, Consumivel, Material, Chave, Tecnomagia };
+
+// De que mundo o item vem (filtro e tooltip). Nenhum = neutro/sem origem marcada.
+enum class ItemWorld { Nenhum, Vertice, Eldoria, Hibrido };
 
 // Onde o item vai no corpo. Nenhum = não equipável.
 enum class EquipSlot { Arma, Cabeca, Torso, Pernas, Implante, Acessorio, Nenhum };
@@ -19,22 +24,56 @@ constexpr int kEquipSlots = 6;
 
 enum class Rarity { Comum, Incomum, Raro, Epico, Lendario };
 
-// Bônus que o item dá enquanto equipado. velocidade é fração (0.05 = +5%).
+// Cada atributo que um item pode alterar (ordem = ordem do tooltip).
+enum class Stat { Dano, Defesa, Vida, Energia, Velocidade, Critico, Regeneracao, ResFisico, ResEnergia, ResArcano };
+constexpr int kStats = 10;
+const char* statName(Stat s);
+bool statIsPercent(Stat s);  // fração mostrada em % (velocidade, crítico, resistências)
+
+// Bônus que o item dá enquanto equipado. velocidade, critico e resistências são frações (0.05 = +5%);
+// regeneracao é vida por segundo; resFisico/resEnergia/resArcano somam à resistência da raça.
 struct ItemBonus {
     float vida = 0.0f;
     float energia = 0.0f;
     float dano = 0.0f;
     float defesa = 0.0f;
     float velocidade = 0.0f;
+    float critico = 0.0f;      // chance de golpe crítico
+    float regeneracao = 0.0f;  // vida/s
+    float resFisico = 0.0f;
+    float resEnergia = 0.0f;
+    float resArcano = 0.0f;
 
     ItemBonus& operator+=(const ItemBonus& o);
     bool empty() const;
+    float get(Stat s) const;
+    void set(Stat s, float v);
 };
 
-// Efeito de um consumível ao ser usado.
+// Efeito de um consumível ao ser usado. cura instantânea (vida/energia) e, opcionalmente,
+// uma habilidade de item de habilidades.json (raca "item"): buff temporário, cura gradual,
+// granada. antidoto tira marca e atordoamento. recarga = s até poder usar o mesmo item de novo.
 struct ItemEffect {
     float vida = 0.0f;
     float energia = 0.0f;
+    float recarga = 0.0f;
+    std::string habilidade;
+    bool antidoto = false;
+    std::string som;  // id em audio.json (vazio = som padrão)
+    bool vazio() const { return vida == 0.0f && energia == 0.0f && habilidade.empty() && !antidoto; }
+};
+
+struct ItemQuantity {
+    std::string id;
+    int qtd = 1;
+};
+
+// Receita de criação: consome as entradas e entrega a saída.
+struct ItemRecipe {
+    std::string id;
+    std::string nome;
+    std::vector<ItemQuantity> entradas;
+    ItemQuantity saida;
 };
 
 struct ItemRequirements {
@@ -53,6 +92,7 @@ struct ItemDef {
     float peso = 0.0f;  // kg
     int valor = 0;      // créditos
     int pilha = 1;      // máximo por espaço do inventário
+    ItemWorld mundo = ItemWorld::Nenhum;
     ItemRequirements requisitos;
     ItemBonus bonus;
     ItemEffect efeito;
@@ -62,11 +102,10 @@ struct ItemDef {
 
     bool equipavel() const { return slot != EquipSlot::Nenhum; }
     bool consumivel() const { return tipo == ItemType::Consumivel; }
-};
-
-struct ItemQuantity {
-    std::string id;
-    int qtd = 1;
+    bool chave() const { return tipo == ItemType::Chave; }  // item de missão
+    // Item de missão não se descarta nem se vende.
+    bool descartavel() const { return !chave(); }
+    float pesoEfetivo() const { return chave() ? 0.0f : peso; }  // chave não pesa
 };
 
 // Configuração do inventário que vem junto de itens.json.
@@ -76,6 +115,9 @@ struct InventoryConfig {
     int moedaInicial = 0;
     float raioColeta = 1.6f;    // [chao] m: alcance do E para pegar item do chão
     float duracaoChao = 180.0f; // [chao] s até o item caído sumir (0 = nunca)
+    float fracaoVenda = 0.5f;   // [inventario] fração do valor paga ao vender
+    float pesoAviso = 0.8f;     // [inventario] acima disso a barra de peso/espaços fica amarela
+    float pesoCritico = 0.95f;  // [inventario] e acima disso, vermelha
     std::vector<ItemQuantity> kitPadrao;
     std::vector<std::pair<std::string, std::vector<ItemQuantity>>> kitPorRaca;
 
@@ -87,16 +129,26 @@ class ItemRegistry {
 public:
     bool loadFromFile(const std::string& path, std::string* err = nullptr);
     bool loadFromJson(const Json& root, std::string* err = nullptr);
-    // [fauna] Acrescenta os itens de `root.itens` (mesmo formato de itens.json; ids novos).
+    // Acrescenta os itens, receitas e "mundos" de `root` (mesmo formato de itens.json; ids novos).
+    // "mundos": { id: "vertice|eldoria|hibrido" } marca o mundo de itens que já existem.
     bool appendFromJson(const Json& root, std::string* err = nullptr);
+    // Itens extras em arquivo (fauna.json, itens_inventario.json...).
+    bool appendFromFile(const std::string& path, std::string* err = nullptr);
 
     const ItemDef* find(const std::string& id) const;
     const std::vector<ItemDef>& all() const { return itens_; }
+    const std::vector<ItemRecipe>& receitas() const { return receitas_; }
+    const ItemRecipe* findRecipe(const std::string& id) const;
+    // Receitas que gastam `id` (para a linha "usado em" do tooltip) e que o produzem.
+    std::vector<const ItemRecipe*> recipesUsing(const std::string& id) const;
+    std::vector<const ItemRecipe*> recipesMaking(const std::string& id) const;
     bool empty() const { return itens_.empty(); }
     const InventoryConfig& config() const { return config_; }
 
 private:
+    bool finish(const Json& root, std::string* err);  // receitas, mundos e conferência
     std::vector<ItemDef> itens_;
+    std::vector<ItemRecipe> receitas_;
     InventoryConfig config_;
 };
 
@@ -106,6 +158,8 @@ const char* itemTypeName(ItemType t);
 const char* equipSlotId(EquipSlot s);
 const char* equipSlotName(EquipSlot s);
 const char* rarityName(Rarity r);
+const char* itemWorldId(ItemWorld w);
+const char* itemWorldName(ItemWorld w);
 EquipSlot equipSlotFromId(const std::string& id);
 
 } // namespace warlock
