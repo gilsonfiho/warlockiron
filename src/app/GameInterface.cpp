@@ -423,6 +423,36 @@ void Game::updateInterface(float dt) {
     if (!debugScreenDone_ && debugScreen_ == "inventario" && elapsed_ > debugShotTime_ * 0.4f &&
         flow_.current() == Screen::Jogo) {
         debugScreenDone_ = true;
+        // [inventario] prints: WARLOCK_DEBUG_ITENS=amostra (ou id,id,...) enche a mochila; WARLOCK_DEBUG_INVENTARIO=aba[,busca]
+        if (const char* ids = std::getenv("WARLOCK_DEBUG_ITENS")) {
+            std::string lista = ids;
+            if (lista == "amostra") {
+                lista = "lamina_eclipse,katana_monofilamento,sabre_runico,pistola_neon,jaqueta_kevlar,sobretudo_runico,visor_hud,tiara_runica,"
+                        "nucleo_limiar,estilhaco_do_entremundo,anel_das_sete_luas,cristal_de_convergencia,bateria_de_mana,lente_de_runas,"
+                        "nanogel_regenerador:4,granada_de_fenda:2,antidoto_universal:3,frasco_de_luz_lunar,cartao_acesso_limiar,fragmento_do_rito,"
+                        "fio_cobre:6,circuito_queimado:3,cristal_arcano:2,fragmento_de_fenda:2,sucata_cromo:5";
+            }
+            size_t ini = 0;
+            while (ini <= lista.size()) {
+                size_t fim = lista.find(',', ini);
+                if (fim == std::string::npos) fim = lista.size();
+                std::string item = lista.substr(ini, fim - ini);
+                int qtd = 1;
+                if (const size_t dp = item.find(':'); dp != std::string::npos) {
+                    qtd = std::max(1, std::atoi(item.c_str() + dp + 1));
+                    item.resize(dp);
+                }
+                if (!item.empty()) inventario_.add(item, qtd);
+                ini = fim + 1;
+            }
+            if (std::getenv("WARLOCK_DEBUG_FAVORITO")) inventario_.setFavorite("sobretudo_runico", true);
+        }
+        if (const char* v = std::getenv("WARLOCK_DEBUG_INVENTARIO")) {
+            const std::string spec = v;
+            const size_t vg = spec.find(',');
+            inventarioUi_.setTab(std::atoi(spec.substr(0, vg).c_str()));
+            if (vg != std::string::npos) inventarioUi_.query().busca = spec.substr(vg + 1);
+        }
         openInventory();
     }
     // [glossario] WARLOCK_DEBUG_SCREEN=glossario abre o glossário; WARLOCK_DEBUG_GLOSSARIO=id,id

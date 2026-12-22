@@ -90,6 +90,15 @@ struct CombatState {
     float multDano = 1.0f;       // [mobs] multiplicador extra do dano causado (nível do mob)
     float bonusDano = 0.0f;      // [armas] somado ao dano da arma (equipamento)
     float defesa = 0.0f;         // [armas] reduz o dano recebido (equipamento)
+    // [inventario] bônus do equipamento: chance de crítico, vida/s e resistência extra por tipo de dano
+    float critico = 0.0f;
+    float regenEquip = 0.0f;
+    float resFisico = 0.0f;
+    float resEnergia = 0.0f;
+    float resArcano = 0.0f;
+    float resistenciaExtra(const std::string& tipo) const {
+        return tipo == "fisico" ? resFisico : tipo == "energia" ? resEnergia : tipo == "arcano" ? resArcano : 0.0f;
+    }
     // [golpes] último golpe e combo em andamento
     std::string golpe;                // id do último golpe (combate.json, "golpes")
     uint8_t golpeAnim = 0;            // StrikeAnim do último golpe (o frontend escolhe a pose)

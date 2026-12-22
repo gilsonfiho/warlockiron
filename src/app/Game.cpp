@@ -49,6 +49,7 @@ Game::Game() {
 Game::~Game() {
     // Recursos de GPU antes de fechar a janela.
     audio_.unload();         // [audio]
+    itemIcons_.unload();     // [inventario]
     shutdownInterface();     // [interface]
     characters_.unload();    // [jogabilidade]
     montariasFx_.unload();   // [montarias]
@@ -91,6 +92,8 @@ void Game::update(float dt) {
             dialogueUi_.reset();
         } else if (ficha_.isOpen()) {  // [progressao] Esc fecha a ficha
             ficha_.close();
+        } else if (flow_.current() == Screen::Inventario && !glossarioAberto_ && !diarioAberto_ && inventarioUi_.escape()) {
+            // [inventario] Esc fechou a confirmação, o divisor de pilha ou a busca
         } else {
             handleEscape();
         }
@@ -199,6 +202,15 @@ void Game::fixedUpdate(float dt) {
         }
         habilidadePedida_ = -1;
     }
+    // [inventario] habilidades de consumíveis (buff, cura gradual, granada) e recarga entre usos
+    inventario_.tick(dt);
+    if (!habilidadesItem_.empty()) {
+        if (const Entity* p = world_.player()) {
+            const float mira = camera_.yaw();
+            for (const std::string& id : habilidadesItem_) habilidades_.use(world_, combat_, p->id, id, &mira);
+        }
+        habilidadesItem_.clear();
+    }
     habilidades_.update(world_, dt);
     combat_.update(world_, dt);
     fixedDriving(dt);   // [pilotar] antes da física: o jogador vai junto com o veículo
@@ -227,6 +239,11 @@ void Game::fixedUpdate(float dt) {
 
 // [jogabilidade] ------------------------------------------------------------
 void Game::readDebugEnv() {
+    // [inventario] WARLOCK_DEBUG_RES=1280x720 muda o tamanho da janela (prints de interface)
+    if (const char* res = std::getenv("WARLOCK_DEBUG_RES")) {
+        int w = 0, h = 0;
+        if (std::sscanf(res, "%dx%d", &w, &h) == 2 && w > 320 && h > 240) SetWindowSize(w, h);
+    }
     if (const char* raca = std::getenv("WARLOCK_DEBUG_RACE")) debugRace_ = raca;
     if (const char* shot = std::getenv("WARLOCK_DEBUG_SHOT")) debugShot_ = shot;
     if (const char* t = std::getenv("WARLOCK_DEBUG_SHOT_TIME")) debugShotTime_ = static_cast<float>(std::atof(t));
@@ -245,6 +262,7 @@ void Game::loadContent() {
     world_.setData(&data_);
     npcs_.setCombat(&combat_);  // [combate] NPCs hostis perseguem e atacam
     characters_.load(assetsDir_, data_.racas);
+    itemIcons_.setAssetsDir(assetsDir_);  // [inventario]
     characters_.setMobs(&data_.mobs);  // [mobs] visual dos mobs (modelo, escala e tinta)
     mobs_.setData(&data_.mobs, &data_.drops);
     mobs_.setPity(&dropPity_);  // [#95]

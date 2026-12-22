@@ -1,5 +1,5 @@
 {
-  "// nota": "Itens do jogo. tipo: arma, armadura, implante, acessorio, consumivel, material. slot (só equipáveis): arma, cabeca, torso, pernas, implante, acessorio. raridade: comum, incomum, raro, epico, lendario. peso em kg, valor em créditos, pilha = máximo por espaço (equipamento é sempre 1). requisitos: racas (vazio = todas), nivel e atributos mínimos. bonus vale enquanto equipado (velocidade é fração: 0.05 = +5%). efeito é aplicado ao usar um consumível. cor: tom do ícone na interface. raio_coleta (m) e duracao_chao (s): o saque dos mobs cai no chão e é pego com E dentro do raio; some depois da duração (0 = nunca). combate (só armas): id da arma em combate.json (dano base, alcance e estilo de golpes). visual (só armas): modelo .glb da arma (relativo a assets/), mao (direita | esquerda), postura (clipe do personagem segurando a arma, só o braço) e golpe (clipe tocado nos golpes da arma).",
+  "// nota": "Itens do jogo. tipo: arma, armadura, implante, acessorio, consumivel, material, chave (item de missão), tecnomagia (híbrido, #51; ver itens_inventario.json, que também traz receitas e o campo mundo). slot (só equipáveis): arma, cabeca, torso, pernas, implante, acessorio. raridade: comum, incomum, raro, epico, lendario. peso em kg, valor em créditos, pilha = máximo por espaço (equipamento é sempre 1). requisitos: racas (vazio = todas), nivel e atributos mínimos. bonus vale enquanto equipado (velocidade é fração: 0.05 = +5%). efeito é aplicado ao usar um consumível (vida, energia, recarga em s, habilidade de item, antidoto). cor: tom do ícone na interface. raio_coleta (m) e duracao_chao (s): o saque dos mobs cai no chão e é pego com E dentro do raio; some depois da duração (0 = nunca). combate (só armas): id da arma em combate.json (dano base, alcance e estilo de golpes). visual (só armas): modelo .glb da arma (relativo a assets/), mao (direita | esquerda), postura (clipe do personagem segurando a arma, só o braço) e golpe (clipe tocado nos golpes da arma).",
   "inventario": {
     "capacidade": 24,
     "peso_max": 45,
@@ -186,32 +186,32 @@
     {
       "id": "nanomedkit", "nome": "Nanomedkit", "tipo": "consumivel", "raridade": "comum",
       "descricao": "Enxame de nanorrobôs que fecha ferimentos em segundos. Restaura 40 de vida.",
-      "peso": 0.3, "valor": 45, "pilha": 10, "efeito": { "vida": 40 }, "cor": [255, 50, 98]
+      "peso": 0.3, "valor": 45, "pilha": 10, "efeito": { "vida": 40, "recarga": 6}, "cor": [255, 50, 98]
     },
     {
       "id": "celula_energia", "nome": "Célula de Energia", "tipo": "consumivel", "raridade": "comum",
       "descricao": "Bateria de íons para implantes e chassis. Restaura 35 de energia.",
-      "peso": 0.4, "valor": 40, "pilha": 10, "efeito": { "energia": 35 }, "cor": [0, 214, 255]
+      "peso": 0.4, "valor": 40, "pilha": 10, "efeito": { "energia": 35, "recarga": 6}, "cor": [0, 214, 255]
     },
     {
       "id": "elixir_arcano", "nome": "Elixir Arcano Neon", "tipo": "consumivel", "raridade": "incomum",
       "descricao": "Destilado de cristal arcano em gel luminoso. Restaura 25 de vida e 25 de energia.",
-      "peso": 0.3, "valor": 120, "pilha": 5, "efeito": { "vida": 25, "energia": 25 }, "cor": [140, 80, 255]
+      "peso": 0.3, "valor": 120, "pilha": 5, "efeito": { "vida": 25, "energia": 25, "recarga": 10}, "cor": [140, 80, 255]
     },
     {
       "id": "estimulante_neural", "nome": "Estimulante Neural", "tipo": "consumivel", "raridade": "comum",
       "descricao": "Injeção de cafeína sintética e nanoglicose. Restaura 20 de energia e 10 de vida.",
-      "peso": 0.1, "valor": 35, "pilha": 10, "efeito": { "vida": 10, "energia": 20 }, "cor": [255, 220, 60]
+      "peso": 0.1, "valor": 35, "pilha": 10, "efeito": { "vida": 10, "energia": 20, "recarga": 12}, "cor": [255, 220, 60]
     },
     {
       "id": "bandagem_sintetica", "nome": "Bandagem Sintética", "tipo": "consumivel", "raridade": "comum",
       "descricao": "Gaze com gel coagulante. Restaura 20 de vida.",
-      "peso": 0.1, "valor": 20, "pilha": 15, "efeito": { "vida": 20 }, "cor": [240, 240, 240]
+      "peso": 0.1, "valor": 20, "pilha": 15, "efeito": { "vida": 20, "recarga": 4}, "cor": [240, 240, 240]
     },
     {
       "id": "kit_reparo", "nome": "Kit de Reparo de Chassi", "tipo": "consumivel", "raridade": "incomum",
       "descricao": "Solda a frio e placas adesivas. Restaura 50 de vida.",
-      "peso": 0.8, "valor": 110, "pilha": 5, "efeito": { "vida": 50 }, "cor": [170, 190, 220]
+      "peso": 0.8, "valor": 110, "pilha": 5, "efeito": { "vida": 50, "recarga": 8}, "cor": [170, 190, 220]
     },
     {
       "id": "sucata_cromo", "nome": "Sucata de Cromo", "tipo": "material", "raridade": "comum",
