@@ -110,6 +110,9 @@ public:
     TravelPhase phase() const { return fase_; }
     bool traveling() const { return fase_ != TravelPhase::Nenhuma; }
     const std::string& destination() const { return destino_; }
+    // true na travessia que só teleporta dentro do mesmo mundo (viagem rápida). Não dá para
+    // comparar destination() com current(): ao devolver Trocar, o mundo atual já é o destino.
+    bool sameWorldTravel() const { return mesmoMundo_; }
     float phaseProgress() const;  // 0..1 dentro da fase atual
     // Opacidade do clarão/tela (0..1): sobe na saída, 1 no carregamento, desce na chegada.
     float overlay() const;
@@ -137,6 +140,7 @@ public:
 private:
     std::string atual_ = "nexo";
     std::string destino_;
+    bool mesmoMundo_ = false;
     TravelPhase fase_ = TravelPhase::Nenhuma;
     float tempo_ = 0.0f;
     float durSaida_ = 0.7f, durCarregando_ = 1.1f, durChegada_ = 1.0f;
