@@ -200,6 +200,7 @@ void Game::fixedUpdate(float dt) {
     traffic_.update(dt, &world_);  // [veiculos] depois da física: empurra quem encostou
     handleCombatEvents();  // [combate]
     updateMobs(dt);        // [mobs] corpos somem, vagas renascem, recompensas
+    updateRifts(dt);       // [fendas] timer, ondas e recompensa dos eventos de fenda
     alvoInteracao_ = conversa_.active() ? kInvalidEntity : interacao_.findTarget(world_, npcs_);  // [npcs]
     // [chao] itens caídos envelhecem e o mais perto do jogador vira alvo do E
     const InventoryConfig& inv = data_.itens.config();
@@ -540,6 +541,7 @@ void Game::initMobs() {
     mobs_.reseed(world_.seed() ^ 0x4D4F42u);
     mobs_.populate(world_, npcs_);
     TraceLog(LOG_INFO, "[mobs] %d mobs no mundo", static_cast<int>(mobs_.instances().size()));
+    initRifts();  // [fendas] portais deste mundo e timer da primeira fenda
 }
 
 void Game::updateMobs(float dt) {
@@ -613,6 +615,12 @@ void Game::updateArcano(float dt) {
         arcano_.endCast();
     }
     arcano_.update(dt, activeCamera(), elapsed_);
+    // [fendas] o portal da fenda aberta fica instável (cor, pulso e luz)
+    std::vector<fe::ArcanoRenderer::PortalAlert> alertas;
+    for (const ActiveRift& a : rift_.ativas()) {
+        alertas.push_back({a.site.portal, Color{a.def->cor[0], a.def->cor[1], a.def->cor[2], 255}, 1.0f});
+    }
+    arcano_.setPortalAlerts(alertas);
 }
 
 // WARLOCK_DEBUG_BENCH: grava <print>.txt com o tempo médio de frame.

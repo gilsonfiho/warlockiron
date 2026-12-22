@@ -138,6 +138,22 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
             eldoria.cidade.mundo.ambiente = m.ambiente;  // céu, luas, nevoa e chão do mundo
         }
     }
+    // [fendas] eventos de fenda: mobs (validados na leitura), mundos e tabelas de saque existentes
+    err.clear();
+    if (!eventos.loadFromFile(dataPath("eventos.json"), mobs, &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
+    for (const RiftDef& f : eventos.all()) {
+        if (!mundos.find(f.mundo)) {
+            ok = false;
+            if (errors) errors->push_back("eventos.json: fenda '" + f.id + "' em mundo inexistente: " + f.mundo);
+        }
+        if (!f.recompensa.drops.empty() && !drops.find(f.recompensa.drops)) {
+            ok = false;
+            if (errors) errors->push_back("eventos.json: fenda '" + f.id + "' com tabela de saque inexistente: " + f.recompensa.drops);
+        }
+    }
     // Áreas de mob e NPCs precisam apontar para um mundo que existe.
     for (const MobArea& a : mobs.areas()) {
         if (!mundos.find(a.mundo)) {

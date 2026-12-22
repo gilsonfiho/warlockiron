@@ -45,6 +45,8 @@
     "dialogo_opcao": { "arquivos": ["efeitos/dialogo_opcao.ogg"], "volume": 0.35 },
     "saque": { "arquivos": ["efeitos/saque_0.ogg", "efeitos/saque_1.ogg"], "volume": 0.55 },
     "nivel": { "arquivos": ["efeitos/nivel.ogg"], "volume": 0.6 },
+    "fenda_abre": { "arquivos": ["efeitos/choque_0.ogg", "efeitos/queda_0.ogg"], "volume": 0.8, "variacao_tom": 0.05 },
+    "fenda_fecha": { "arquivos": ["efeitos/renascer.ogg"], "volume": 0.6 },
     "equipar": { "arquivos": ["efeitos/equipar_0.ogg"], "volume": 0.55 },
     "equipar_lamina": { "arquivos": ["efeitos/equipar_lamina.ogg"], "volume": 0.55 },
     "veiculo_eletrico": { "arquivos": ["efeitos/veiculo_eletrico.ogg"], "volume": 0.35 },

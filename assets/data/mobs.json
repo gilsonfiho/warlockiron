@@ -10,7 +10,7 @@
   },
   "mobs": [
     {
-      "id": "drone_vigia", "nome": "Drone Vigia", "tipo": "drone", "distrito": "centro_neon", "nivel": 2,
+      "id": "drone_vigia", "origem": "tecnologico", "nome": "Drone Vigia", "tipo": "drone", "distrito": "centro_neon", "nivel": 2,
       "descricao": "Olho voador das corporações. Patrulha as avenidas e dá choque em quem chega perto demais.",
       "raca": "robo", "modelo": "models/characters/robot_eyedrone.glb",
       "anim": { "parado": "Idle", "andar": "Idle", "correr": "Charging", "atacar": "Attack", "dano": "Hit", "morrer": "Hit" },
@@ -20,7 +20,7 @@
       "percepcao": 12, "xp": 18, "drops": "drone_vigia"
     },
     {
-      "id": "androide_desertor", "nome": "Androide Desertor", "tipo": "robo", "distrito": "centro_neon", "nivel": 3,
+      "id": "androide_desertor", "origem": "tecnologico", "nome": "Androide Desertor", "tipo": "robo", "distrito": "centro_neon", "nivel": 3,
       "descricao": "Androide que fugiu da linha de montagem com o firmware corrompido. Ataca qualquer um que pareça humano.",
       "raca": "androide", "tinta": [255, 160, 160],
       "vida": 70, "energia": 70, "dano": 0.9, "arma": "choque_servo",
@@ -28,7 +28,7 @@
       "percepcao": 9, "xp": 28, "drops": "androide"
     },
     {
-      "id": "espectro_neon", "nome": "Espectro de Neon", "tipo": "criatura_magica", "distrito": "centro_neon", "nivel": 4,
+      "id": "espectro_neon", "origem": "hibrido", "nome": "Espectro de Neon", "tipo": "criatura_magica", "distrito": "centro_neon", "nivel": 4,
       "descricao": "Eco mágico preso nos letreiros. Aparece onde a energia arcana vaza pelos cabos.",
       "raca": "ia_holografica", "tinta": [255, 90, 220],
       "vida": 55, "energia": 90, "dano": 1.1, "arma": "pulso_holografico",
@@ -36,7 +36,7 @@
       "percepcao": 10, "xp": 36, "drops": "espectro"
     },
     {
-      "id": "robo_carga", "nome": "Robô de Carga", "tipo": "robo", "distrito": "zona_industrial", "nivel": 4,
+      "id": "robo_carga", "origem": "tecnologico", "nome": "Robô de Carga", "tipo": "robo", "distrito": "zona_industrial", "nivel": 4,
       "descricao": "Carregador pesado dos galpões. Ignora quem passa, mas revida com o punho hidráulico.",
       "raca": "robo", "escala": 1.35, "tinta": [255, 205, 70],
       "vida": 120, "energia": 80, "dano": 1.0, "arma": "punho_hidraulico", "velocidade": 3.0,
@@ -44,7 +44,7 @@
       "agressivo": false, "xp": 40, "drops": "robo_carga"
     },
     {
-      "id": "mutante_ferrugem", "nome": "Mutante da Ferrugem", "tipo": "mutante", "distrito": "zona_industrial", "nivel": 5,
+      "id": "mutante_ferrugem", "origem": "hibrido", "nome": "Mutante da Ferrugem", "tipo": "mutante", "distrito": "zona_industrial", "nivel": 5,
       "descricao": "Orc exposto aos tanques de resíduo. A pele virou casca de ferrugem e as garras cortam metal.",
       "raca": "orc", "escala": 1.1, "tinta": [150, 200, 110],
       "vida": 95, "energia": 80, "dano": 1.1, "arma": "garras_ferrugem",
@@ -52,7 +52,7 @@
       "percepcao": 10, "xp": 52, "drops": "mutante"
     },
     {
-      "id": "drone_solda", "nome": "Drone de Solda", "tipo": "drone", "distrito": "zona_industrial", "nivel": 6,
+      "id": "drone_solda", "origem": "tecnologico", "nome": "Drone de Solda", "tipo": "drone", "distrito": "zona_industrial", "nivel": 6,
       "descricao": "Drone de manutenção com o maçarico desregulado. Rápido e teimoso.",
       "raca": "robo", "modelo": "models/characters/robot_eyedrone.glb",
       "anim": { "parado": "Idle", "andar": "Idle", "correr": "Charging", "atacar": "Attack", "dano": "Hit", "morrer": "Hit" },
@@ -62,7 +62,7 @@
       "percepcao": 13, "xp": 60, "drops": "drone_industrial"
     },
     {
-      "id": "vagalume_runico", "nome": "Vagalume Rúnico", "tipo": "criatura_magica", "distrito": "bosque_sintetico", "nivel": 5,
+      "id": "vagalume_runico", "origem": "hibrido", "nome": "Vagalume Rúnico", "tipo": "criatura_magica", "distrito": "bosque_sintetico", "nivel": 5,
       "descricao": "Constructo bioluminescente que os elfos soltaram no bosque. Brilha antes de atacar.",
       "raca": "robo", "modelo": "models/characters/robot_eyedrone.glb",
       "anim": { "parado": "Idle", "andar": "Look", "correr": "Charging", "atacar": "Attack", "dano": "Hit", "morrer": "Hit" },
@@ -72,7 +72,7 @@
       "percepcao": 11, "xp": 48, "drops": "bioluminescente"
     },
     {
-      "id": "druida_corrompido", "nome": "Druida Corrompido", "tipo": "mutante", "distrito": "bosque_sintetico", "nivel": 7,
+      "id": "druida_corrompido", "origem": "hibrido", "nome": "Druida Corrompido", "tipo": "mutante", "distrito": "bosque_sintetico", "nivel": 7,
       "descricao": "Elfo que fundiu a própria magia com implantes clandestinos. Guarda as clareiras com uma lâmina rúnica.",
       "raca": "elfo", "modelo": "models/characters/druid_elf.glb", "tinta": [190, 140, 255],
       "vida": 110, "energia": 100, "dano": 1.15, "arma": "lamina_runica",
@@ -80,14 +80,14 @@
       "percepcao": 10, "xp": 75, "drops": "druida"
     },
     {
-      "id": "guardiao_musgo", "nome": "Guardião de Musgo", "tipo": "criatura_magica", "distrito": "bosque_sintetico", "nivel": 8,
+      "id": "guardiao_musgo", "origem": "hibrido", "nome": "Guardião de Musgo", "tipo": "criatura_magica", "distrito": "bosque_sintetico", "nivel": 8,
       "descricao": "Sentinela antiga coberta de musgo luminoso. Fica imóvel até alguém invadir o seu círculo.",
       "raca": "humano", "modelo": "models/characters/arcane_warden.glb", "escala": 1.3, "tinta": [110, 230, 140],
       "vida": 160, "energia": 100, "dano": 1.2, "arma": "martelo_forja", "velocidade": 3.4,
       "comportamento": "parado", "percepcao": 8, "xp": 95, "drops": "guardiao"
     },
     {
-      "id": "lobo_espectral", "nome": "Lobo Espectral", "tipo": "criatura_magica", "distrito": "floresta_ancestral", "nivel": 3,
+      "id": "lobo_espectral", "origem": "arcano", "nome": "Lobo Espectral", "tipo": "criatura_magica", "distrito": "floresta_ancestral", "nivel": 3,
       "descricao": "Lobo de névoa e luar. Caça em silêncio pelas trilhas da floresta ancestral e some quando a lua baixa.",
       "raca": "orc", "modelo": "models/characters/fox.glb",
       "anim": { "parado": "Survey", "andar": "Walk", "correr": "Run", "atacar": "Run", "dano": "Survey", "morrer": "Survey" },
@@ -95,13 +95,13 @@
       "comportamento": "vagando", "raio_vagar": 10, "ritmo": 0.5, "percepcao": 12, "xp": 30, "drops": "lobo_espectral"
     },
     {
-      "id": "goblin_saqueador", "nome": "Goblin Saqueador", "tipo": "criatura_magica", "distrito": "estepe_orc", "nivel": 2,
+      "id": "goblin_saqueador", "origem": "arcano", "nome": "Goblin Saqueador", "tipo": "criatura_magica", "distrito": "estepe_orc", "nivel": 2,
       "descricao": "Pequeno, verde e muito rápido. Rouba o que os clãs deixam fora das tendas e foge antes que alguém conte as luas.",
       "raca": "orc", "escala": 0.6, "tinta": [130, 200, 90], "vida": 38, "energia": 60, "dano": 0.9, "arma": "adaga_goblin", "velocidade": 5.2,
       "comportamento": "patrulha", "patrulha": [[0, 0, 0], [5, 0, 2], [3, 0, 7], [-3, 0, 4]], "ritmo": 0.55, "percepcao": 10, "xp": 22, "drops": "goblin"
     },
     {
-      "id": "esqueleto_runico", "nome": "Esqueleto Rúnico", "tipo": "criatura_magica", "distrito": "ruinas_elficas", "nivel": 5,
+      "id": "esqueleto_runico", "origem": "arcano", "nome": "Esqueleto Rúnico", "tipo": "criatura_magica", "distrito": "ruinas_elficas", "nivel": 5,
       "descricao": "Guardião de Ael'Thirien que as runas mantêm de pé. Defende as ruínas de quem não conhece a palavra de passagem.",
       "raca": "humano", "modelo": "models/characters/skeleton_warrior.glb",
       "anim": { "parado": "Idle", "andar": "Walking_A", "correr": "Running_A", "atacar": "1H_Melee_Attack_Chop", "dano": "Hit_A", "morrer": "Death_A" },
@@ -109,12 +109,111 @@
       "comportamento": "patrulha", "patrulha": [[0, 0, 0], [6, 0, 0], [6, 0, 6], [0, 0, 6]], "ritmo": 0.4, "percepcao": 9, "xp": 55, "drops": "esqueleto_runico"
     },
     {
-      "id": "filhote_dragao", "nome": "Filhote de Dragão Rubro", "tipo": "criatura_magica", "distrito": "estepe_orc", "nivel": 9,
+      "id": "filhote_dragao", "origem": "arcano", "nome": "Filhote de Dragão Rubro", "tipo": "criatura_magica", "distrito": "estepe_orc", "nivel": 9,
       "descricao": "Filhote que ficou para trás na Noite dos Portais. Os clãs orcs o chamam de Brasa-da-Estepe e o evitam: ele ainda não aprendeu a poupar quem chega perto do covil.",
       "raca": "orc", "modelo": "models/mounts/dragon.glb",
       "anim": { "parado": "Idle", "andar": "Walk", "correr": "Run", "atacar": "Run", "dano": "Idle", "morrer": "Idle" },
       "escala": 0.8, "vida": 380, "energia": 120, "dano": 1.2, "arma": "sopro_draconico", "velocidade": 4.2,
       "comportamento": "vagando", "raio_vagar": 5, "ritmo": 0.35, "percepcao": 11, "xp": 260, "drops": "filhote_dragao"
+    },
+    {
+      "id": "goblin_incendiario", "origem": "arcano", "nome": "Goblin Incendiário", "tipo": "criatura_magica", "distrito": "estepe_orc", "nivel": 4,
+      "descricao": "Goblin que roubou uma tocha rúnica e agora ataca qualquer coisa que brilhe. Cai das fendas em bandos e estranha os letreiros de neon.",
+      "raca": "orc", "escala": 0.62, "tinta": [255, 140, 60],
+      "vida": 48, "energia": 60, "dano": 1.0, "arma": "adaga_goblin", "velocidade": 5.4,
+      "comportamento": "vagando", "raio_vagar": 6, "ritmo": 0.55,
+      "percepcao": 11, "xp": 34, "drops": "goblin"
+    },
+    {
+      "id": "cavaleiro_de_ossos", "origem": "arcano", "nome": "Cavaleiro de Ossos", "tipo": "criatura_magica", "distrito": "ruinas_elficas", "nivel": 7,
+      "descricao": "Oficial de Ael'Thirien que as runas levantam outra vez. Sai das fendas em marcha, sem entender por que o chão agora é de asfalto.",
+      "raca": "humano", "modelo": "models/characters/skeleton_warrior.glb",
+      "anim": { "parado": "Idle", "andar": "Walking_A", "correr": "Running_A", "atacar": "1H_Melee_Attack_Chop", "dano": "Hit_A", "morrer": "Death_A" },
+      "escala": 1.2, "tinta": [200, 210, 255],
+      "vida": 150, "energia": 90, "dano": 1.15, "arma": "lamina_runica", "velocidade": 3.8,
+      "comportamento": "vagando", "raio_vagar": 5, "ritmo": 0.4,
+      "percepcao": 10, "xp": 80, "drops": "esqueleto_runico"
+    },
+    {
+      "id": "lobo_alfa_espectral", "origem": "arcano", "nome": "Lobo Alfa Espectral", "tipo": "criatura_magica", "distrito": "floresta_ancestral", "nivel": 6,
+      "descricao": "O líder da matilha de névoa. Uiva quando a fenda se abre e os outros lobos respondem de qualquer lugar.",
+      "raca": "orc", "modelo": "models/characters/fox.glb",
+      "anim": { "parado": "Survey", "andar": "Walk", "correr": "Run", "atacar": "Run", "dano": "Survey", "morrer": "Survey" },
+      "escala": 0.8, "tinta": [190, 160, 255],
+      "vida": 120, "energia": 80, "dano": 1.15, "arma": "mordida_espectral", "velocidade": 5.6,
+      "comportamento": "vagando", "raio_vagar": 8, "ritmo": 0.5,
+      "percepcao": 14, "xp": 70, "drops": "lobo_espectral"
+    },
+    {
+      "id": "arauto_runico", "origem": "arcano", "nome": "Arauto Rúnico", "tipo": "criatura_magica", "distrito": "ruinas_elficas", "nivel": 10,
+      "descricao": "Guardião de fenda feito de pedra e runa viva. Enquanto ele estiver de pé, o portal continua aberto.",
+      "raca": "humano", "modelo": "models/characters/arcane_warden.glb", "escala": 1.6, "tinta": [170, 120, 255],
+      "vida": 340, "energia": 120, "dano": 1.3, "arma": "lamina_runica", "velocidade": 3.6,
+      "comportamento": "parado", "percepcao": 12, "xp": 220, "drops": "arauto_runico"
+    },
+    {
+      "id": "drone_cacador", "origem": "tecnologico", "nome": "Drone Caçador", "tipo": "drone", "distrito": "centro_neon", "nivel": 5,
+      "descricao": "Drone de perseguição das corporações, afinado para rastrear assinaturas arcanas. Quando uma fenda abre, ele já está a caminho.",
+      "raca": "robo", "modelo": "models/characters/robot_eyedrone.glb",
+      "anim": { "parado": "Idle", "andar": "Idle", "correr": "Charging", "atacar": "Attack", "dano": "Hit", "morrer": "Hit" },
+      "escala": 1.0, "tinta": [255, 70, 80],
+      "vida": 62, "energia": 80, "dano": 1.0, "arma": "choque_servo", "velocidade": 6.0,
+      "comportamento": "vagando", "raio_vagar": 9, "ritmo": 0.6,
+      "percepcao": 15, "xp": 50, "drops": "drone_vigia"
+    },
+    {
+      "id": "cao_de_caca", "origem": "tecnologico", "nome": "Cão de Caça Cibernético", "tipo": "robo", "distrito": "zona_industrial", "nivel": 4,
+      "descricao": "Quadrúpede de segurança com mandíbula de aço. Atravessa as fendas atrás do cheiro de magia, que ele confunde com vazamento de energia.",
+      "raca": "robo", "escala": 0.85, "tinta": [120, 255, 240],
+      "vida": 75, "energia": 70, "dano": 1.0, "arma": "garras_ferrugem", "velocidade": 6.0,
+      "comportamento": "vagando", "raio_vagar": 8, "ritmo": 0.55,
+      "percepcao": 13, "xp": 40, "drops": "drone_industrial"
+    },
+    {
+      "id": "mecha_corrompido", "origem": "tecnologico", "nome": "Mecha Corrompido", "tipo": "robo", "distrito": "zona_industrial", "nivel": 7,
+      "descricao": "Mecha de carga com o firmware devorado por runas. Pesado, lento e muito, muito forte.",
+      "raca": "robo", "escala": 1.6, "tinta": [255, 100, 60],
+      "vida": 190, "energia": 90, "dano": 1.2, "arma": "punho_hidraulico", "velocidade": 3.2,
+      "comportamento": "vagando", "raio_vagar": 5, "ritmo": 0.35,
+      "percepcao": 10, "xp": 90, "drops": "robo_carga"
+    },
+    {
+      "id": "sentinela_da_fenda", "origem": "tecnologico", "nome": "Sentinela da Fenda", "tipo": "robo", "distrito": "zona_industrial", "nivel": 10,
+      "descricao": "Colosso de segurança que o Projeto Limiar enviou para lacrar a fenda à força. Só para quando o portal fecha, ou quando ele cai.",
+      "raca": "robo", "escala": 2.1, "tinta": [255, 70, 70],
+      "vida": 360, "energia": 120, "dano": 1.3, "arma": "punho_hidraulico", "velocidade": 3.4,
+      "comportamento": "parado", "percepcao": 12, "xp": 230, "drops": "sentinela_da_fenda"
+    },
+    {
+      "id": "golem_sucata_runica", "origem": "hibrido", "nome": "Golem de Sucata Rúnica", "tipo": "mutante", "distrito": "zona_industrial", "nivel": 6,
+      "descricao": "Montanha de chapas e fios que as runas animaram. Nasceu da fusão dos dois mundos e não pertence a nenhum deles.",
+      "raca": "robo", "escala": 1.7, "tinta": [190, 140, 255],
+      "vida": 170, "energia": 90, "dano": 1.15, "arma": "martelo_forja", "velocidade": 3.0,
+      "comportamento": "vagando", "raio_vagar": 5, "ritmo": 0.35,
+      "percepcao": 9, "xp": 75, "drops": "mutante"
+    },
+    {
+      "id": "elemental_neon", "origem": "hibrido", "nome": "Elemental de Neon", "tipo": "criatura_magica", "distrito": "centro_neon", "nivel": 5,
+      "descricao": "Luz de letreiro que ganhou vontade própria ao tocar uma runa. Estala, pisca e queima quem chega perto.",
+      "raca": "ia_holografica", "escala": 1.15, "tinta": [255, 60, 200],
+      "vida": 80, "energia": 100, "dano": 1.1, "arma": "pulso_holografico", "velocidade": 4.6,
+      "comportamento": "vagando", "raio_vagar": 8, "ritmo": 0.45,
+      "percepcao": 12, "xp": 58, "drops": "espectro"
+    },
+    {
+      "id": "cavaleiro_cromado", "origem": "hibrido", "nome": "Cavaleiro Cromado", "tipo": "mutante", "distrito": "bosque_sintetico", "nivel": 8,
+      "descricao": "Androide que jurou lealdade a um rito antigo e empunha uma lâmina de runas sobre o chassi cromado.",
+      "raca": "androide", "escala": 1.15, "tinta": [200, 235, 255],
+      "vida": 140, "energia": 100, "dano": 1.2, "arma": "lamina_runica", "velocidade": 4.0,
+      "comportamento": "patrulha", "patrulha": [[0, 0, 0], [5, 0, 0], [5, 0, 5], [0, 0, 5]], "ritmo": 0.4,
+      "percepcao": 11, "xp": 95, "drops": "druida"
+    },
+    {
+      "id": "tecnomago_rompido", "origem": "hibrido", "nome": "Tecnomago Rompido", "tipo": "mutante", "distrito": "centro_neon", "nivel": 10,
+      "descricao": "Mago-hacker preso entre os dois mundos: cada feitiço dele é metade código, metade rito. Guarda a fenda com os dois.",
+      "raca": "humano", "modelo": "models/characters/technomage.glb", "escala": 1.45, "tinta": [255, 90, 220],
+      "vida": 330, "energia": 140, "dano": 1.3, "arma": "pulso_holografico", "velocidade": 3.8,
+      "comportamento": "parado", "percepcao": 13, "xp": 240, "drops": "tecnomago_rompido"
     }
   ],
   "areas": [

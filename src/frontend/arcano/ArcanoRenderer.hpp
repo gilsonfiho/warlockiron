@@ -41,6 +41,14 @@ public:
         int luzes = 0;
     };
 
+    // [fendas] Portal instável: o anel pulsa e brilha na cor da fenda. `portal` é o índice em
+    // layout().portais; intensidade vai de 0 (calmo) a 1 (fenda recém-aberta).
+    struct PortalAlert {
+        int portal = -1;
+        Color cor{255, 80, 80, 255};
+        float intensidade = 1.0f;
+    };
+
     ArcanoRenderer() = default;
     ~ArcanoRenderer();
     ArcanoRenderer(const ArcanoRenderer&) = delete;
@@ -56,6 +64,8 @@ public:
     void update(float dt, const Camera3D& cam, float tempo);
     // Fontes de aura de NPC deste frame (já filtradas por quem tem aura).
     void setAuras(const std::vector<AuraSource>& auras) { auras_ = auras; }
+    // [fendas] Portais instáveis deste frame (vazio = todos calmos).
+    void setPortalAlerts(const std::vector<PortalAlert>& alertas) { alertas_ = alertas; }
     // Círculo de runas + surto de partículas ao abrir um diálogo; endCast faz o fade.
     void beginCast(Vector3 pos, Color a, Color b);
     void endCast();
@@ -93,6 +103,8 @@ private:
     const CityLayout* city_ = nullptr;
     ArcanoDefs defs_;
     ArcanoLayout layout_;
+    std::vector<PortalAlert> alertas_;  // [fendas]
+    const PortalAlert* alertaDe(size_t portal) const;
     ArcanoTextures tex_;
     ArcaneParticles particles_;
     Mesh cristalMesh_{};

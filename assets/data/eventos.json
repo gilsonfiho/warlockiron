@@ -1,0 +1,86 @@
+{
+  "// nota": "Eventos de fenda (issue #47): de tempos em tempos um portal instável se abre e uma onda de mobs do outro mundo atravessa. regras: primeira_espera = s depois de entrar no mundo até o primeiro sorteio; intervalo_min/max = s entre sorteios; chance = probabilidade de o sorteio abrir mesmo uma fenda; duracao = s até a fenda se fechar sozinha (sem recompensa); raio_onda = m em volta do portal onde a onda aparece; distancia_min/max_jogador = m do jogador ao portal escolhido (max 0 = sem limite); max_simultaneas = fendas abertas ao mesmo tempo. textos: {distrito}, {n} e {tempo} são trocados na tela. fendas: mundo = onde ela abre (nexo | eldoria); origem = lado de onde vêm os mobs (arcano | tecnologico | hibrido); cor = brilho do portal enquanto instável; peso = chance relativa de ser sorteada; onda = lista de mobs (id em mobs.json) e quantidade (min-max); guardiao = mob chefe da fenda (id) e chance de aparecer; recompensa = xp extra, tabela em drops.json e quantas fendas fechadas contam no glossário.",
+  "regras": {
+    "primeira_espera": 150,
+    "intervalo_min": 240,
+    "intervalo_max": 480,
+    "chance": 0.75,
+    "duracao": 180,
+    "raio_onda": 8.0,
+    "distancia_min_jogador": 25.0,
+    "distancia_max_jogador": 0,
+    "max_simultaneas": 1
+  },
+  "textos": {
+    "aviso": "Uma fenda se abriu em {distrito}",
+    "aviso_detalhe": "Criaturas {origem} atravessam o portal. Derrote a onda para fechá-lo.",
+    "guardiao": "O guardião da fenda apareceu",
+    "fechada": "Fenda fechada",
+    "fechada_detalhe": "O portal se desfez e deixou um fragmento para trás.",
+    "expirou": "A fenda se fechou sozinha",
+    "expirou_detalhe": "As criaturas que sobraram se perderam no portal.",
+    "hud_titulo": "FENDA ABERTA",
+    "hud_restantes": "{n} restantes",
+    "hud_guardiao": "Guardião vivo",
+    "hud_tempo": "{tempo}",
+    "origem_arcano": "arcanas",
+    "origem_tecnologico": "tecnológicas",
+    "origem_hibrido": "híbridas"
+  },
+  "fendas": [
+    {
+      "id": "fenda_arcana", "nome": "Fenda Arcana", "mundo": "nexo", "origem": "arcano",
+      "cor": [170, 110, 255], "peso": 2,
+      "onda": [
+        { "mob": "goblin_incendiario", "min": 3, "max": 4 },
+        { "mob": "lobo_alfa_espectral", "min": 1, "max": 1 },
+        { "mob": "cavaleiro_de_ossos", "min": 1, "max": 2 }
+      ],
+      "guardiao": { "mob": "arauto_runico", "chance": 0.35 },
+      "recompensa": { "xp": 120, "drops": "fenda_arcana" }
+    },
+    {
+      "id": "fenda_arcana_eterea", "nome": "Fenda de Lobos", "mundo": "nexo", "origem": "arcano",
+      "cor": [140, 180, 255], "peso": 1,
+      "onda": [
+        { "mob": "lobo_espectral", "min": 3, "max": 4 },
+        { "mob": "lobo_alfa_espectral", "min": 1, "max": 1 }
+      ],
+      "guardiao": { "mob": "filhote_dragao", "chance": 0.08 },
+      "recompensa": { "xp": 100, "drops": "fenda_arcana" }
+    },
+    {
+      "id": "fenda_tecnologica", "nome": "Fenda de Ferro", "mundo": "eldoria", "origem": "tecnologico",
+      "cor": [80, 230, 255], "peso": 2,
+      "onda": [
+        { "mob": "drone_cacador", "min": 2, "max": 3 },
+        { "mob": "cao_de_caca", "min": 2, "max": 3 },
+        { "mob": "mecha_corrompido", "min": 1, "max": 1 }
+      ],
+      "guardiao": { "mob": "sentinela_da_fenda", "chance": 0.35 },
+      "recompensa": { "xp": 130, "drops": "fenda_tecnologica" }
+    },
+    {
+      "id": "fenda_hibrida_nexo", "nome": "Fenda de Fusão", "mundo": "nexo", "origem": "hibrido",
+      "cor": [255, 80, 210], "peso": 1,
+      "onda": [
+        { "mob": "elemental_neon", "min": 2, "max": 3 },
+        { "mob": "golem_sucata_runica", "min": 1, "max": 1 },
+        { "mob": "cavaleiro_cromado", "min": 1, "max": 1 }
+      ],
+      "guardiao": { "mob": "tecnomago_rompido", "chance": 0.3 },
+      "recompensa": { "xp": 150, "drops": "fenda_hibrida" }
+    },
+    {
+      "id": "fenda_hibrida_eldoria", "nome": "Fenda de Fusão", "mundo": "eldoria", "origem": "hibrido",
+      "cor": [255, 80, 210], "peso": 1,
+      "onda": [
+        { "mob": "elemental_neon", "min": 2, "max": 3 },
+        { "mob": "golem_sucata_runica", "min": 1, "max": 1 },
+        { "mob": "cavaleiro_cromado", "min": 1, "max": 1 }
+      ],
+      "guardiao": { "mob": "tecnomago_rompido", "chance": 0.3 },
+      "recompensa": { "xp": 150, "drops": "fenda_hibrida" }
+    }
+  ]
+}

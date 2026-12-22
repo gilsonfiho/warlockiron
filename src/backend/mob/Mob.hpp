@@ -19,6 +19,12 @@ enum class MobType { CriaturaMagica, Drone, Robo, Mutante };
 const char* mobTypeName(MobType t);
 bool parseMobType(const std::string& s, MobType& out);
 
+// [fendas] Lado de onde o mob vem: o mundo arcano, o tecnológico ou a fusão dos dois.
+enum class MobOrigin { Arcano, Tecnologico, Hibrido };
+
+const char* mobOriginName(MobOrigin o);   // id em JSON: arcano | tecnologico | hibrido
+bool parseMobOrigin(const std::string& s, MobOrigin& out);
+
 // Definição de um mob, lida de assets/data/mobs.json. O corpo (física e
 // resistências) vem da raça base; vida, dano, velocidade e visual são do mob.
 struct MobDef {
@@ -26,6 +32,7 @@ struct MobDef {
     std::string nome;
     std::string descricao;
     MobType tipo = MobType::CriaturaMagica;
+    MobOrigin origem = MobOrigin::Hibrido;  // [fendas] arcano | tecnologico | hibrido
     std::string distrito;    // centro_neon | zona_industrial | bosque_sintetico
     int nivel = 1;
 

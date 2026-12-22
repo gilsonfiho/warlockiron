@@ -24,6 +24,7 @@ void Game::resetRealms() {
     realm_.reset(data_.mundos.initial());
     alvoPortal_ = -1;
     avisoChegada_ = 0.0f;
+    rift_.setFechadas(0);  // [fendas] novo jogo
 }
 
 // Gera (uma vez) e carrega o cenário do mundo atual; trocar de mundo só religa

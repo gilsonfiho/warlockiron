@@ -198,6 +198,7 @@ bool Game::continueGame() {
     // applySave já cria o jogador com nome, raça e facção do save. Antes o jogador era
     // recriado de novo com referências ao antigo (já removido): raça vazia = humano sem roupa.
     applySave(world_, *s, &data_.faccoes);
+    rift_.setFechadas(s->extra.value("fendas", Json::object()).value("fechadas", 0));  // [fendas]
     setupPlayerCamera();
     if (Entity* p = world_.player()) {  // nível, inventário, vida e energia do save
         restoreProgress(*p, s->progresso, &data_);  // [progressao]
@@ -230,6 +231,7 @@ bool Game::saveGame(std::string* mensagem) {
     s.extra["flags"] = Json(std::vector<std::string>(flags_.begin(), flags_.end()));
     s.inventario = inventario_.toJson();  // [inventario]
     s.extra["glossario"] = glossario_.toJson();  // [glossario]
+    s.extra["fendas"] = Json{{"fechadas", rift_.fechadas()}};  // [fendas]
     s.descobertas.assign(descobertas_.begin(), descobertas_.end());  // [progressao]
     std::string err;
     const bool ok = writeSave(savePath_, s, &err);
@@ -575,6 +577,10 @@ ui::Hud::Info Game::hudInfo() const {
         const bool alvo = s.entity == alvoInteracao_;
         in.pontos.push_back({e->pos.x, e->pos.z, alvo ? Color{255, 255, 255, 255} : ui::cor::Magenta, alvo ? 1.6f : 1.0f});
     }
+    for (const ActiveRift& r : rift_.ativas()) {  // [fendas] ícone pulsante do portal instável no minimapa
+        in.pontos.push_back({r.site.pos.x, r.site.pos.z, Color{r.def->cor[0], r.def->cor[1], r.def->cor[2], 255},
+                             2.4f + 0.5f * std::sin(static_cast<float>(elapsed_) * 6.0f)});
+    }
     return in;
 }
 
@@ -605,6 +611,7 @@ void Game::drawInterface() {
     } else {
         drawCityScene();
         if (!conversa_.active() && !ficha_.isOpen() && atual != Screen::Inventario) hud_.draw(fonts_, hudInfo());  // [progressao] ficha esconde o HUD
+        if (!conversa_.active() && !ficha_.isOpen() && atual != Screen::Inventario) riftHud_.draw(fonts_, riftHudInfo(), static_cast<float>(elapsed_));  // [fendas]
         if (!conversa_.active() && !ficha_.isOpen() && atual != Screen::Inventario) xpHud_.draw(fonts_, xpHudInfo());  // [progressao]
         drawNpcUi();
         ficha_.draw(fonts_, fichaInfo());  // [progressao]

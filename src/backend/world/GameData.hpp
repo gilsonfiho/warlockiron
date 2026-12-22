@@ -14,6 +14,7 @@
 #include "progression/Progression.hpp"
 #include "race/Race.hpp"
 #include "realm/Realm.hpp"
+#include "rift/Rift.hpp"
 #include "realm/EldoriaGenerator.hpp"
 #include "traffic/Traffic.hpp"
 
@@ -31,6 +32,7 @@ struct GameData {
     CombatDefs combate;  // combate.json: armas, regras e IA hostil
     MobDatabase mobs;    // mobs.json: mobs, níveis e áreas de spawn
     DropDatabase drops;  // drops.json: tabelas de saque
+    RiftDatabase eventos;  // [fendas] eventos.json: eventos de fenda
     AbilityDatabase habilidades;  // [habilidades] habilidades.json
     TrafficDefs veiculos;
     LoreDatabase lore;  // [lore] lore.json: cânone dos dois mundos

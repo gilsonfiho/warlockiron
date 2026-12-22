@@ -62,6 +62,8 @@ private:
 
 // Nome da família do mob para a tela ("Criatura mágica", "Robô"...).
 const char* mobTypeLabel(MobType t);
+// [fendas] Origem do mob para a tela ("Arcano", "Tecnológico", "Híbrido").
+const char* mobOriginLabel(MobOrigin o);
 
 // Texto em minúsculas e sem acentos (para a busca).
 std::string foldSearch(const std::string& s);

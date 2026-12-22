@@ -23,6 +23,22 @@ bool parseMobType(const std::string& s, MobType& out) {
     return false;
 }
 
+const char* mobOriginName(MobOrigin o) {
+    switch (o) {
+    case MobOrigin::Arcano: return "arcano";
+    case MobOrigin::Tecnologico: return "tecnologico";
+    case MobOrigin::Hibrido: return "hibrido";
+    }
+    return "hibrido";
+}
+
+bool parseMobOrigin(const std::string& s, MobOrigin& out) {
+    if (s == "arcano") { out = MobOrigin::Arcano; return true; }
+    if (s == "tecnologico") { out = MobOrigin::Tecnologico; return true; }
+    if (s == "hibrido") { out = MobOrigin::Hibrido; return true; }
+    return false;
+}
+
 namespace {
 
 RaceAnimNames readAnim(const Json& a) {
@@ -45,6 +61,8 @@ MobDef readMob(const Json& j) {
     m.descricao = j.value("descricao", std::string());
     const std::string tipo = j.value("tipo", std::string("criatura_magica"));
     if (!parseMobType(tipo, m.tipo)) throw std::runtime_error("tipo desconhecido: " + tipo);
+    const std::string origem = j.value("origem", std::string(mobOriginName(m.origem)));
+    if (!parseMobOrigin(origem, m.origem)) throw std::runtime_error("origem desconhecida: " + origem);
     m.distrito = j.value("distrito", std::string());
     m.nivel = j.value("nivel", m.nivel);
     m.raca = j.at("raca").get<std::string>();
