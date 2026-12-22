@@ -228,7 +228,7 @@ void Game::buildPortalNet() {
         if (const PortalInfo* info = portalNet_.find(atual, static_cast<int>(i))) applyPortalLook(pd, *info, visuais[i]);
     }
     for (const PortalInfo& i : portalNet_.realm(atual)) {
-        TraceLog(LOG_INFO, "[portais] %s "%s" (%s) em (%.0f, %.0f)", i.id.c_str(), i.nome.c_str(),
+        TraceLog(LOG_INFO, "[portais] %s '%s' (%s) em (%.0f, %.0f)", i.id.c_str(), i.nome.c_str(),
                  portalStateId(i.estado), i.pos.x, i.pos.z);
     }
     for (const RealmDef& m : data_.mundos.all()) {
