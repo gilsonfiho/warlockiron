@@ -144,8 +144,8 @@ void RealmTravel::reset(const std::string& mundoInicial) {
     visitados_.insert(mundoInicial);
 }
 
-bool RealmTravel::begin(const std::string& destino, const RealmRules& regras) {
-    if (traveling() || destino.empty() || destino == atual_) return false;
+bool RealmTravel::begin(const std::string& destino, const RealmRules& regras, bool mesmoMundo) {
+    if (traveling() || destino.empty() || (destino == atual_ && !mesmoMundo)) return false;
     destino_ = destino;
     durSaida_ = regras.duracaoSaida;
     durCarregando_ = regras.duracaoCarregando;

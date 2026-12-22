@@ -15,6 +15,8 @@ struct RiftSite {
     Vec3 pos;
     std::string distrito;  // nome mostrado no aviso
     int portal = -1;       // índice do portal no mundo atual (o frontend acende o anel)
+    bool instavel = false; // portal instável (#46): é o preferido para abrir uma fenda
+    bool selado = false;   // portal selado nunca abre fenda
 };
 
 // Fenda aberta agora.

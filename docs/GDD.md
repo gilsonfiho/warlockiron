@@ -116,6 +116,8 @@ A cidade é neon e chuva, mas a magia é parte da infraestrutura: runas holográ
 
 Os portais do Nexo atravessam para Eldoria (E perto do anel). É um mapa noturno de sete luas, sem ruas: clareira de chegada com o portal-âncora, floresta ancestral, a Fortaleza de Pedrafunda em terraços, a estepe do clã orc e ruínas élficas. Tem mobs e NPCs próprios (anão, elfa e orc) e o portal de volta leva ao mesmo ponto do Nexo. Tudo vem de `mundos.json` e `eldoria.json`.
 
+Os portais têm estado (estável, instável ou selado) e se descobrem ao chegar perto. Com portais descobertos, E num portal estável abre a lista de destinos (viagem rápida, gasta energia); o instável treme e só atravessa para o mundo ligado; o selado não atravessa. Dados em `portais.json`.
+
 ## Nível e XP
 
 Regras em `assets/data/progressao.json`; lógica em `src/backend/progression/` (testada em `tests/test_progression.cpp`). A campanha e as missões usam estas regras.

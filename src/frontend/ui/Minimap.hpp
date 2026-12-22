@@ -21,6 +21,7 @@ public:
         float x, z;
         Color cor;
         float raio = 1.0f;  // multiplicador
+        bool portal = false;  // [portais] anel em vez de ponto
     };
 
     float alcance = 90.0f;  // metros do centro à borda

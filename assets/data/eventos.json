@@ -1,5 +1,5 @@
 {
-  "// nota": "Eventos de fenda (issue #47): de tempos em tempos um portal instável se abre e uma onda de mobs do outro mundo atravessa. regras: primeira_espera = s depois de entrar no mundo até o primeiro sorteio; intervalo_min/max = s entre sorteios; chance = probabilidade de o sorteio abrir mesmo uma fenda; duracao = s até a fenda se fechar sozinha (sem recompensa); raio_onda = m em volta do portal onde a onda aparece; distancia_min/max_jogador = m do jogador ao portal escolhido (max 0 = sem limite); max_simultaneas = fendas abertas ao mesmo tempo. textos: {distrito}, {n} e {tempo} são trocados na tela. fendas: mundo = onde ela abre (nexo | eldoria); origem = lado de onde vêm os mobs (arcano | tecnologico | hibrido); cor = brilho do portal enquanto instável; peso = chance relativa de ser sorteada; onda = lista de mobs (id em mobs.json) e quantidade (min-max); guardiao = mob chefe da fenda (id) e chance de aparecer; recompensa = xp extra, tabela em drops.json e quantas fendas fechadas contam no glossário.",
+  "// nota": "Eventos de fenda (issue #47): de tempos em tempos um portal instável se abre e uma onda de mobs do outro mundo atravessa. regras: primeira_espera = s depois de entrar no mundo até o primeiro sorteio; intervalo_min/max = s entre sorteios; chance = probabilidade de o sorteio abrir mesmo uma fenda; duracao = s até a fenda se fechar sozinha (sem recompensa); raio_onda = m em volta do portal onde a onda aparece; distancia_min/max_jogador = m do jogador ao portal escolhido (max 0 = sem limite); max_simultaneas = fendas abertas ao mesmo tempo; preferencia_instavel = chance de a fenda abrir num portal instável (portais.json, #46) quando houver algum livre (portais selados nunca abrem fenda). textos: {distrito}, {n} e {tempo} são trocados na tela. fendas: mundo = onde ela abre (nexo | eldoria); origem = lado de onde vêm os mobs (arcano | tecnologico | hibrido); cor = brilho do portal enquanto instável; peso = chance relativa de ser sorteada; onda = lista de mobs (id em mobs.json) e quantidade (min-max); guardiao = mob chefe da fenda (id) e chance de aparecer; recompensa = xp extra, tabela em drops.json e quantas fendas fechadas contam no glossário.",
   "regras": {
     "primeira_espera": 150,
     "intervalo_min": 240,
@@ -9,7 +9,8 @@
     "raio_onda": 8.0,
     "distancia_min_jogador": 25.0,
     "distancia_max_jogador": 0,
-    "max_simultaneas": 1
+    "max_simultaneas": 1,
+    "preferencia_instavel": 0.85
   },
   "textos": {
     "aviso": "Uma fenda se abriu em {distrito}",

@@ -42,7 +42,7 @@ int RiftSystem::escolherSite(const World& world) {
     for (int i = 0; i < static_cast<int>(sites_.size()); ++i) {
         bool ocupado = false;
         for (const ActiveRift& a : ativas_) ocupado = ocupado || a.site.portal == sites_[static_cast<size_t>(i)].portal;
-        if (ocupado) continue;
+        if (ocupado || sites_[static_cast<size_t>(i)].selado) continue;
         if (p) {
             const float d = distanceXZ(sites_[static_cast<size_t>(i)].pos, p->pos);
             if (d < g.distanciaMinJogador) continue;
@@ -51,6 +51,13 @@ int RiftSystem::escolherSite(const World& world) {
         bons.push_back(i);
     }
     if (bons.empty()) return -1;
+    // Portais instáveis (#46) são os preferidos; os estáveis só entram se não houver nenhum
+    // ou se o sorteio de preferência falhar (Eldoria só tem o portal-âncora, que é estável).
+    std::vector<int> instaveis;
+    for (int i : bons) {
+        if (sites_[static_cast<size_t>(i)].instavel) instaveis.push_back(i);
+    }
+    if (!instaveis.empty() && rng_.chance(g.preferenciaInstavel)) bons = std::move(instaveis);
     return bons[static_cast<size_t>(rng_.rangeInt(0, static_cast<int>(bons.size()) - 1))];
 }
 

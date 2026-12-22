@@ -42,6 +42,12 @@ void Minimap::draw(const Fonts& fonts, Rectangle area, float px, float pz, float
     }
     for (const Dot& d : pontos) {
         const Vector2 p = toScreen(d.x, d.z);
+        if (d.portal) {  // [portais] anel colorido com ponto no centro
+            DrawCircleV(p, 6.2f * s * d.raio, withAlpha(BLACK, 0.6f));
+            DrawRing(p, 3.6f * s * d.raio, 5.2f * s * d.raio, 0.0f, 360.0f, 24, d.cor);
+            DrawCircleV(p, 1.6f * s * d.raio, d.cor);
+            continue;
+        }
         DrawCircleV(p, 3.2f * s * d.raio, withAlpha(BLACK, 0.6f));
         DrawCircleV(p, 2.4f * s * d.raio, d.cor);
     }

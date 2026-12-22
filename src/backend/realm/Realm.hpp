@@ -101,8 +101,9 @@ public:
     void setCurrent(const std::string& id) { atual_ = id; }
 
     // Começa a travessia para `destino`. Falha se já estiver atravessando ou se
-    // o destino for o mundo atual.
-    bool begin(const std::string& destino, const RealmRules& regras);
+    // o destino for o mundo atual (a menos que `mesmoMundo`: viagem rápida
+    // entre dois portais do mesmo mundo, só teleporta o jogador).
+    bool begin(const std::string& destino, const RealmRules& regras, bool mesmoMundo = false);
     // Avança a travessia. Devolve Trocar uma vez (hora de carregar o destino) e
     // Terminou quando o clarão acaba.
     TravelStep update(float dt);

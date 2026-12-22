@@ -81,7 +81,9 @@ void Game::update(float dt) {
     elapsed_ += std::min(dt, 0.1f);  // o primeiro quadro (carregamento) não conta como tempo de tela
     // [interface] Esc: fecha o diálogo, senão navega entre as telas (jogo <-> pausa...)
     if (IsKeyPressed(KEY_ESCAPE)) {
-        if (conversa_.active()) {
+        if (portalMenu_) {  // [portais] Esc fecha o menu de destinos
+            portalMenu_ = false;
+        } else if (conversa_.active()) {
             conversa_.end(npcs_);
             dialogueUi_.reset();
         } else if (ficha_.isOpen()) {  // [progressao] Esc fecha a ficha
@@ -116,8 +118,8 @@ void Game::update(float dt) {
 
     // [jogabilidade] input -> MoveInput (antes do passo fixo), câmera e animação.
     // [interface] menus, pausa e diálogo bloqueiam o movimento e soltam o cursor.
-    const bool controla = jogando && !conversa_.active() && !inspecting_ && !ficha_.isOpen() && !realm_.traveling();
-    camera_.setCursorLocked(jogando && !inspecting_ && !conversa_.active() && !ficha_.isOpen());
+    const bool controla = jogando && !conversa_.active() && !inspecting_ && !ficha_.isOpen() && !realm_.traveling() && !portalMenu_;
+    camera_.setCursorLocked(jogando && !inspecting_ && !conversa_.active() && !ficha_.isOpen() && !portalMenu_);
     camera_.setEnabled(controla);
     if (jogando) updateDriving(dt, controla);  // [pilotar] F entra/sai; dirigindo, guia e segue o veículo
     if (Entity* p = world_.player(); p && flow_.inGame() && !conduzindo_.active()) {
@@ -299,6 +301,7 @@ void Game::draw() {
 
 // [cidade] ------------------------------------------------------------------
 void Game::buildWorld(uint64_t seed) {
+    seedCidade_ = seed;  // [portais] o Nexo continua existindo (e com portais) quando se está em Eldoria
     resetDriving();  // [pilotar]
     conversa_.end(npcs_);
     dialogueUi_.reset();
@@ -582,6 +585,7 @@ void Game::initArcano() {
     else arcano_.load(city_, arcanoDefs_, city_.seed, env_);
     portaisPos_.clear();
     for (const Portal& po : arcano_.layout().portais) portaisPos_.push_back(po.pos);
+    buildPortalNet();  // [portais] estado e nome de cada portal; tinge os instáveis e apaga os selados
 }
 
 void Game::updateArcano(float dt) {
@@ -615,12 +619,7 @@ void Game::updateArcano(float dt) {
         arcano_.endCast();
     }
     arcano_.update(dt, activeCamera(), elapsed_);
-    // [fendas] o portal da fenda aberta fica instável (cor, pulso e luz)
-    std::vector<fe::ArcanoRenderer::PortalAlert> alertas;
-    for (const ActiveRift& a : rift_.ativas()) {
-        alertas.push_back({a.site.portal, Color{a.def->cor[0], a.def->cor[1], a.def->cor[2], 255}, 1.0f});
-    }
-    arcano_.setPortalAlerts(alertas);
+    updateRiftPortals();  // [fendas] o portal da fenda aberta fica instável (cor, tremor e luz)
 }
 
 // WARLOCK_DEBUG_BENCH: grava <print>.txt com o tempo médio de frame.

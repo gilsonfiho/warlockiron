@@ -211,13 +211,16 @@ Matrix modelMatrix(float escala, Vector3 euler, Vector3 pos) {
 
 float pulse(float t, float fase, float vel = 1.6f) { return 0.78f + 0.22f * std::sin(t * vel + fase); }
 
-// [fendas] mistura de duas cores (k = 0 devolve a, 1 devolve b).
-Color mixColor(Color a, Color b, float k) {
-    k = std::clamp(k, 0.0f, 1.0f);
-    auto m = [k](unsigned char x, unsigned char y) {
-        return static_cast<unsigned char>(static_cast<float>(x) + (static_cast<float>(y) - static_cast<float>(x)) * k);
-    };
-    return Color{m(a.r, b.r), m(a.g, b.g), m(a.b, b.b), a.a};
+// [portais] Brilho de um portal: o pulso normal; o instável tremula em
+// falhas rápidas e o selado fica quase apagado.
+float portalPulse(const Portal& po, float t, float vel) {
+    float k = pulse(t, po.fase, vel);
+    if (po.selado) return k * 0.15f;
+    if (po.instavel > 0.0f) {
+        const float tremor = 0.5f + 0.5f * std::sin(t * 23.0f + po.fase) * std::sin(t * 7.3f + po.fase * 2.0f);
+        k *= 1.0f - po.instavel * std::clamp(tremor, 0.0f, 1.0f) * 0.9f;
+    }
+    return k;
 }
 
 } // namespace
@@ -471,13 +474,8 @@ void ArcanoRenderer::pushLights(Environment& env, const Camera3D& cam, float tem
     for (const Crystal& k : layout_.cristais) {
         add({k.pos.x, k.pos.y, k.pos.z}, toColor(k.cor), 7.5f, 1.15f * pulse(tempo, k.fase, 1.9f));
     }
-    for (size_t i = 0; i < layout_.portais.size(); ++i) {
-        const Portal& p = layout_.portais[i];
-        const PortalAlert* al = alertaDe(i);  // [fendas] portal instável: luz maior, mais forte e na cor da fenda
-        const float k = al ? al->intensidade : 0.0f;
-        const Color cor = al ? mixColor(toColor(p.corA), al->cor, 0.8f) : toColor(p.corA);
-        add({p.pos.x, p.pos.y, p.pos.z}, cor, 15.0f + 10.0f * k,
-            (1.8f + 2.4f * k) * pulse(tempo, p.fase, 2.3f + 5.0f * k));
+    for (const Portal& p : layout_.portais) {
+        add({p.pos.x, p.pos.y, p.pos.z}, toColor(p.corA), 15.0f, 1.8f * portalPulse(p, tempo, 2.3f));
     }
     if (cast_.existe) {
         const float k = cast_.ativo ? 1.0f : 1.0f - cast_.saida / std::max(0.01f, defs_.interacao.fadeSaida);
@@ -526,16 +524,12 @@ void ArcanoRenderer::drawSolid(const Camera3D& cam, Environment& env, float temp
 
     env.setEmissive(1.9f);
     rlDisableBackfaceCulling();
-    for (size_t i = 0; i < layout_.portais.size(); ++i) {
-        const Portal& po = layout_.portais[i];
+    for (const Portal& po : layout_.portais) {
         const Vector3 c{po.pos.x, po.pos.y, po.pos.z};
         if (fadeDist(c, v, defs_.desempenho.distPortais, po.raio) <= 0.0f) continue;
         ++stats_.portais;
-        const PortalAlert* al = alertaDe(i);  // [fendas] anel na cor da fenda, pulsando mais rápido
-        const float k = al ? al->intensidade : 0.0f;
-        const Color base = al ? mixColor(toColor(po.corA), al->cor, 0.85f * k) : toColor(po.corA);
-        tinta = scaled(base, pulse(tempo, po.fase, 2.0f + 6.0f * k) * (1.05f + 0.5f * k));
-        DrawMesh(toroMesh_, material_, modelMatrix(po.raio * (1.0f + 0.06f * k * std::sin(tempo * 9.0f)), {0.0f, po.yaw, 0.0f}, c));
+        tinta = scaled(toColor(po.corA), portalPulse(po, tempo, 2.0f) * 1.05f);
+        DrawMesh(toroMesh_, material_, modelMatrix(po.raio, {0.0f, po.yaw, 0.0f}, c));
     }
     rlEnableBackfaceCulling();
     // Oito cristais pequenos no aro de cada portal.
@@ -689,16 +683,12 @@ void ArcanoRenderer::drawBillboards(const View& v, float tempo) {
         planeQuad(c, v.right, v.up, k.escala * 1.1f, 0.0f,
                   withAlpha(toColor(k.cor), 0.5f * f * pulse(tempo, k.fase, 1.9f)));
     }
-    for (size_t i = 0; i < layout_.portais.size(); ++i) {
-        const Portal& po = layout_.portais[i];
+    for (const Portal& po : layout_.portais) {
         const Vector3 c{po.pos.x, po.pos.y, po.pos.z};
         const float f = fadeDist(c, v, defs_.desempenho.distPortais, po.raio);
         if (f <= 0.0f) continue;
-        const PortalAlert* al = alertaDe(i);  // [fendas] halo maior e na cor da fenda
-        const float k = al ? al->intensidade : 0.0f;
-        const Color base = al ? mixColor(toColor(po.corA), al->cor, 0.85f * k) : toColor(po.corA);
-        planeQuad(c, v.right, v.up, po.raio * (2.0f + 1.4f * k), 0.0f,
-                  withAlpha(base, (0.3f + 0.25f * k) * f * pulse(tempo, po.fase, 2.3f + 6.0f * k)));
+        planeQuad(c, v.right, v.up, po.raio * 2.0f, 0.0f,
+                  withAlpha(toColor(po.corA), 0.3f * f * portalPulse(po, tempo, 2.3f)));
     }
     rlEnd();
     // Coroa de runas girando no plano de cada portal.
@@ -719,34 +709,24 @@ void ArcanoRenderer::drawBillboards(const View& v, float tempo) {
     }
 }
 
-const ArcanoRenderer::PortalAlert* ArcanoRenderer::alertaDe(size_t portal) const {
-    for (const PortalAlert& a : alertas_) {
-        if (a.portal == static_cast<int>(portal) && a.intensidade > 0.0f) return &a;
-    }
-    return nullptr;
-}
-
 void ArcanoRenderer::drawPortalVortex(const View& v, Environment& env, float tempo) {
     (void)env;
     BeginShaderMode(portalShader_);
     SetShaderValue(portalShader_, locPortalView_, &v.pos, SHADER_UNIFORM_VEC3);
     SetShaderValue(portalShader_, locPortalTime_, &tempo, SHADER_UNIFORM_FLOAT);
-    for (size_t i = 0; i < layout_.portais.size(); ++i) {
-        const Portal& po = layout_.portais[i];
+    for (const Portal& po : layout_.portais) {
         const Vector3 c{po.pos.x, po.pos.y, po.pos.z};
         const float f = fadeDist(c, v, defs_.desempenho.distPortais, po.raio);
-        if (f <= 0.0f) continue;
-        const PortalAlert* al = alertaDe(i);  // [fendas] vórtice na cor da fenda
-        const Color cb = al ? mixColor(toColor(po.corB), al->cor, 0.9f * al->intensidade) : toColor(po.corB);
-        const Vector3 b{static_cast<float>(cb.r) / 255.0f, static_cast<float>(cb.g) / 255.0f,
-                        static_cast<float>(cb.b) / 255.0f};
+        if (f <= 0.0f || po.selado) continue;  // [portais] selado não tem vórtice
+        const float vivo = po.instavel > 0.0f ? portalPulse(po, tempo, 2.3f) / pulse(tempo, po.fase, 2.3f) : 1.0f;
+        const Vector3 b{static_cast<float>(po.corB.r) / 255.0f, static_cast<float>(po.corB.g) / 255.0f,
+                        static_cast<float>(po.corB.b) / 255.0f};
         SetShaderValue(portalShader_, locPortalB_, &b, SHADER_UNIFORM_VEC3);
         SetShaderValue(portalShader_, locPortalFase_, &po.fase, SHADER_UNIFORM_FLOAT);
         const Vector3 dr{std::cos(po.yaw), 0.0f, -std::sin(po.yaw)};
         rlSetTexture(0);
         rlBegin(RL_QUADS);
-        planeQuad(c, dr, {0.0f, 1.0f, 0.0f}, po.raio * 0.96f, 0.0f,
-                  withAlpha(al ? mixColor(toColor(po.corA), al->cor, 0.85f * al->intensidade) : toColor(po.corA), f));
+        planeQuad(c, dr, {0.0f, 1.0f, 0.0f}, po.raio * 0.96f, 0.0f, withAlpha(toColor(po.corA), f * std::clamp(vivo, 0.2f, 1.0f)));
         rlEnd();
         rlDrawRenderBatchActive();  // o uniforme do próximo portal só vale depois deste desenho
     }

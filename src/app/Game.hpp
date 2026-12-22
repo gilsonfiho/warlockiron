@@ -103,7 +103,18 @@ private:
     fe::CityRenderer& renderer();         // cenário do mundo atual
     void loadRealmScenery();              // gera e carrega o cenário do mundo atual, se preciso
     void updateRealms(float dt);          // avança a travessia e acha o portal ao alcance
-    void startTravel();                   // E perto de um portal
+    void startTravel();                   // E perto de um portal: viagem rápida ou travessia
+    void crossPortal(const PortalInfo* info);  // atravessa para o mundo ligado
+    // [portais] rede de portais, descoberta e viagem rápida (#46)
+    void buildPortalNet();                // portais de todos os mundos (estado, nome, posição)
+    void discoverNearbyPortals();         // chegar perto de um portal o descobre
+    bool updatePortalMenuFrame();         // W/S e E no menu de destinos
+    void teleportToPending();             // fim da viagem rápida no mesmo mundo
+    void leaveVehicleForTravel();
+    void openPortalMenu(const PortalInfo& origem, const std::vector<TravelOption>& opcoes);
+    void startFastTravel(const std::string& origemId, const std::string& destinoId);
+    void updatePortalSound(float dt);     // zumbido dos portais instáveis
+    void drawPortalMenu() const;
     void switchRealm(const std::string& destino);
     void drawTravelOverlay() const;
     void debugRealms();  // WARLOCK_DEBUG_MUNDO / WARLOCK_DEBUG_PORTAL (prints)
@@ -162,6 +173,7 @@ private:
     // [fendas] eventos de fenda (GameFendas.cpp)
     void initRifts();
     void updateRifts(float dt);
+    void updateRiftPortals();  // tinge e faz tremer o portal da fenda aberta (usa o visual dos portais da #46)
     void debugRifts();  // WARLOCK_DEBUG_FENDA=<id|1>: abre uma fenda e leva o jogador perto (prints)
     fe::ui::RiftHud::Info riftHudInfo() const;
     // [fendas] fim
@@ -233,6 +245,20 @@ private:
     std::string cenaMundo_;            // mundo cujo ambiente/arcano está carregado
     std::vector<Vec3> portaisPos_;     // portais do mundo atual (centro do anel)
     int alvoPortal_ = -1;              // portal ao alcance do E (-1 = nenhum)
+    struct PortalMenuItem {
+        std::string destinoId;         // vazio = atravessar para o mundo ligado
+        std::string rotulo;
+        std::string detalhe;           // custo ou motivo de não poder
+        bool ativo = true;
+    };
+    PortalNetwork portalNet_;          // [portais] todos os portais conhecidos, por mundo
+    uint64_t seedCidade_ = 0;          // seed da cidade (o Nexo existe mesmo estando em Eldoria)
+    bool portalMenu_ = false;
+    int portalSel_ = 0;
+    std::string portalOrigem_;
+    std::vector<PortalMenuItem> portalItens_;
+    ReturnPoint chegadaPendente_;      // onde surgir ao terminar a viagem rápida (valido = usa)
+    float somInstavel_ = 0.0f;
     std::string fraseCarregando_;
     float avisoChegada_ = 0.0f;        // s restantes do título de chegada
     fe::Environment env_;
@@ -290,6 +316,13 @@ private:
     // [fendas]
     RiftSystem rift_;
     fe::ui::RiftHud riftHud_;
+    bool riftSitesProntos_ = false;         // os portais (estado da #46) já alimentaram o RiftSystem
+    struct RiftLook {                       // aparência original do portal enquanto a fenda o tinge
+        int portal = -1;
+        Rgb corA, corB;
+        float instavel = 0.0f;
+    };
+    std::vector<RiftLook> riftLooks_;
     float riftBlend_ = 0.0f;                // 0..1: o céu e o portal reagem enquanto a fenda está aberta
     Color riftCor_{170, 110, 255, 255};
     float riftFaixaT_ = -1.0f;              // tempo da faixa de aviso (<0 = nenhuma)

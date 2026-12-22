@@ -44,7 +44,8 @@ bool RiftDatabase::loadFromJson(const Json& root, const MobDatabase& mobs, std::
             g.distanciaMinJogador = r.value("distancia_min_jogador", g.distanciaMinJogador);
             g.distanciaMaxJogador = r.value("distancia_max_jogador", g.distanciaMaxJogador);
             g.maxSimultaneas = r.value("max_simultaneas", g.maxSimultaneas);
-            if (g.intervaloMin <= 0.0f || g.intervaloMax < g.intervaloMin || g.chance < 0.0f || g.chance > 1.0f ||
+            g.preferenciaInstavel = r.value("preferencia_instavel", g.preferenciaInstavel);
+            if (g.intervaloMin <= 0.0f || g.intervaloMax < g.intervaloMin || g.chance < 0.0f || g.chance > 1.0f || g.preferenciaInstavel < 0.0f || g.preferenciaInstavel > 1.0f ||
                 g.duracao <= 0.0f || g.raioOnda <= 0.0f || g.maxSimultaneas < 1) {
                 throw std::runtime_error("regras inválidas (intervalo, chance, duração, raio ou simultâneas)");
             }

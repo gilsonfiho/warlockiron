@@ -25,21 +25,14 @@ std::string tempoTexto(float s) {
 }
 } // namespace
 
-// Chamado a cada mundo novo (buildWorld): os portais do arcano viram os pontos onde uma fenda pode abrir.
+// Chamado a cada mundo novo (buildWorld). Os portais (estado, nome, distrito) vêm da rede da #46
+// (portalNet_), que só fica pronta no primeiro quadro do mundo: os pontos entram em updateRifts.
 void Game::initRifts() {
     rift_.setData(&data_.eventos, &data_.mobs, &data_.drops);
     rift_.setRealm(realm_.current());
-    std::vector<RiftSite> sites;
-    const auto& portais = arcano_.layout().portais;
-    for (size_t i = 0; i < portais.size(); ++i) {
-        RiftSite s;
-        s.pos = portais[i].pos;
-        s.portal = static_cast<int>(i);
-        const District* d = layout().districtAt(portais[i].pos);
-        s.distrito = d ? d->nome : std::string("uma região distante");
-        sites.push_back(std::move(s));
-    }
-    rift_.setSites(std::move(sites));
+    rift_.setSites({});
+    riftSitesProntos_ = false;
+    riftLooks_.clear();  // o arcano foi recarregado junto: aparência original de volta
     rift_.reset(world_.seed() ^ 0xF3DA0u);
     riftBlend_ = 0.0f;
     riftFaixaT_ = -1.0f;
@@ -48,8 +41,59 @@ void Game::initRifts() {
     rift_.setEnabled(std::getenv("WARLOCK_DEBUG_FENDA") == nullptr);
 }
 
+// Pontos onde uma fenda pode abrir = portais do mundo atual (PortalNetwork da #46). Portal instável é
+// o preferido; selado nunca abre fenda.
+static std::vector<RiftSite> sitesFromPortals(const std::vector<PortalInfo>& portais) {
+    std::vector<RiftSite> sites;
+    for (const PortalInfo& info : portais) {
+        RiftSite s;
+        s.pos = info.pos;
+        s.portal = info.indice;
+        s.distrito = info.distrito.empty() ? std::string("uma região distante") : info.distrito;
+        s.instavel = info.estado == PortalState::Instavel;
+        s.selado = info.estado == PortalState::Selado;
+        sites.push_back(std::move(s));
+    }
+    return sites;
+}
+
+// O portal da fenda aberta tinge de cor da fenda e treme (Portal::instavel da #46); ao fechar, volta ao normal.
+void Game::updateRiftPortals() {
+    auto& visuais = arcano_.layoutMutavel().portais;
+    for (size_t i = 0; i < riftLooks_.size();) {
+        bool ativa = false;
+        for (const ActiveRift& a : rift_.ativas()) ativa = ativa || a.site.portal == riftLooks_[i].portal;
+        if (ativa) {
+            ++i;
+            continue;
+        }
+        const RiftLook& l = riftLooks_[i];
+        if (l.portal >= 0 && l.portal < static_cast<int>(visuais.size())) {
+            Portal& v = visuais[static_cast<size_t>(l.portal)];
+            v.corA = l.corA;
+            v.corB = l.corB;
+            v.instavel = l.instavel;
+        }
+        riftLooks_.erase(riftLooks_.begin() + static_cast<std::ptrdiff_t>(i));
+    }
+    for (const ActiveRift& a : rift_.ativas()) {
+        if (a.site.portal < 0 || a.site.portal >= static_cast<int>(visuais.size())) continue;
+        Portal& v = visuais[static_cast<size_t>(a.site.portal)];
+        const bool novo = std::none_of(riftLooks_.begin(), riftLooks_.end(), [&](const RiftLook& l) { return l.portal == a.site.portal; });
+        if (novo) riftLooks_.push_back({a.site.portal, v.corA, v.corB, v.instavel});
+        const Rgb cor{a.def->cor[0], a.def->cor[1], a.def->cor[2]};
+        v.corA = cor;
+        v.corB = Rgb{static_cast<uint8_t>(cor.r / 2 + 100), static_cast<uint8_t>(cor.g / 2 + 100), static_cast<uint8_t>(cor.b / 2 + 100)};
+        v.instavel = std::max(v.instavel, 0.7f);
+    }
+}
+
 void Game::updateRifts(float dt) {
     const RiftTexts& tx = data_.eventos.textos();
+    if (!riftSitesProntos_ && portalNet_.hasRealm(realm_.current())) {
+        rift_.setSites(sitesFromPortals(portalNet_.realm(realm_.current())));
+        riftSitesProntos_ = true;
+    }
     rift_.update(world_, mobs_, npcs_, dt);
     for (const RiftEvent& ev : rift_.takeEvents()) {
         const Color cor = corDaFenda(*ev.def);

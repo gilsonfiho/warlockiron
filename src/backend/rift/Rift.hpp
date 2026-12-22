@@ -22,6 +22,7 @@ struct RiftRules {
     float distanciaMinJogador = 25.0f;
     float distanciaMaxJogador = 0.0f;  // 0 = sem limite
     int maxSimultaneas = 1;
+    float preferenciaInstavel = 0.85f;  // chance de escolher um portal instável (#46) quando há algum
 };
 
 struct RiftTexts {

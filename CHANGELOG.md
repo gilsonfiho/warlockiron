@@ -9,8 +9,13 @@
 - Modelos CC0 do KayKit (Medieval Hexagon e Skeletons) e a raposa da Khronos (base do lobo), com créditos em `assets/CREDITS.md`.
 - O glossário marca o mundo como visitado na aba Crônicas.
 
+- Portais como mecânica (#46): `assets/data/portais.json` dá a cada portal um estado (estável, instável ou selado, sorteado pelo seed), nome e custo. Chegar a 14 m de um portal o descobre (faixa com o nome, ícone no minimapa); E num portal com destinos descobertos abre o menu de viagem rápida (W/S, E, Esc), que gasta energia pela distância ou entre mundos. Instável treme, fica vermelho, zumbe e só atravessa para o mundo ligado (10 de energia); selado não atravessa. API reutilizável em `src/backend/portal/` para as fendas (#47).
+
+- Fendas (#47): de tempos em tempos um portal do mundo atual (de preferência um instável) abre uma fenda: faixa "Uma fenda se abriu em <distrito>", painel com criaturas restantes, tempo e seta para o portal, ícone pulsante no minimapa, aurora e portal tingidos na cor da fenda. Uma onda de mobs do outro mundo atravessa (arcanos no Nexo, tecnológicos em Eldoria, híbridos nos dois); derrotar a onda ou o guardião fecha a fenda com XP e saque (Fragmento de Fenda), e se o tempo acabar ela se fecha sozinha. Tudo em `assets/data/eventos.json`.
+- Mobs ganham `origem` (arcano, tecnológico ou híbrido), mostrada no glossário; 12 mobs novos (3 por origem mais um guardião de fenda por origem) com saque em `drops.json`.
+
 ### Alterado
-- O save passa à versão 4: guarda o mundo atual, o portal de retorno, os portais descobertos e os mundos visitados em `extra["mundos"]`. Saves antigos abrem no Nexo.
+- O save passa à versão 5 (portais descobertos valem para a viagem rápida; saves v4 abrem normalmente). Desde a versão 4 guarda o mundo atual, o portal de retorno, os portais descobertos e os mundos visitados em `extra["mundos"]`. Saves antigos abrem no Nexo.
 - Mobs e NPCs têm o campo `mundo` (padrão `nexo`); só nascem os do mundo atual.
 - Cenário do mundo arcano chama-se Eldoria em todo o repositório (antes Valdúria nos primeiros rascunhos).
 

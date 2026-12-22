@@ -258,3 +258,39 @@ TEST_CASE("glossário mostra a origem de cada criatura") {
     CHECK(origem["lobo_espectral"] == "Arcano");
     CHECK(origem["elemental_neon"] == "Híbrido");
 }
+
+TEST_CASE("portais instáveis são os preferidos e os selados nunca abrem fenda") {
+    Cena c;
+    c.rift.setRealm("nexo");
+    c.rift.setEnabled(false);
+    RiftDatabase db;
+    std::string err;
+    REQUIRE(db.loadFromJson(Json::parse(R"({"regras":{"preferencia_instavel":1,"max_simultaneas":1},
+        "fendas":[{"id":"x","mundo":"nexo","onda":[{"mob":"goblin_incendiario"}]}]})"), data().mobs, &err));
+    c.rift.setData(&db, &data().mobs, &data().drops);
+    RiftSite estavel{{300, 1, 0}, "A", 0};
+    RiftSite instavel{{-300, 1, 0}, "B", 1};
+    instavel.instavel = true;
+    RiftSite selado{{0, 1, 300}, "C", 2};
+    selado.selado = true;
+    for (int i = 0; i < 12; ++i) {
+        Cena d;
+        d.rift.setRealm("nexo");
+        d.rift.setEnabled(false);
+        d.rift.setData(&db, &data().mobs, &data().drops);
+        d.rift.reset(100 + static_cast<uint64_t>(i));
+        d.rift.setSites({estavel, instavel, selado});
+        REQUIRE(d.rift.open(d.world, d.mobs, d.npcs, "x"));
+        CHECK(d.rift.ativas().front().site.portal == 1);
+    }
+    // Sem instável livre, abre no estável; só com selado, não abre.
+    c.rift.setSites({estavel, selado});
+    c.rift.reset(3);
+    REQUIRE(c.rift.open(c.world, c.mobs, c.npcs, "x"));
+    CHECK(c.rift.ativas().front().site.portal == 0);
+    Cena e;
+    e.rift.setRealm("nexo");
+    e.rift.setData(&db, &data().mobs, &data().drops);
+    e.rift.setSites({selado});
+    CHECK_FALSE(e.rift.open(e.world, e.mobs, e.npcs, "x"));
+}
