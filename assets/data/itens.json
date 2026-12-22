@@ -262,6 +262,11 @@
       "id": "escama_draconica", "nome": "Escama Dracônica", "tipo": "material", "raridade": "epico",
       "descricao": "Escama de filhote, quente ao toque. Os grandes dragões sumiram na Noite dos Portais, mas este deixou rastro.",
       "peso": 0.5, "valor": 900, "pilha": 5, "cor": [255, 110, 60]
+    },
+    {
+      "id": "fragmento_de_fenda", "nome": "Fragmento de Fenda", "tipo": "material", "raridade": "raro",
+      "descricao": "Estilhaço de um portal que se fechou à força. Vibra entre o zumbido de um servidor e o canto de uma runa.",
+      "peso": 0.3, "valor": 160, "pilha": 20, "cor": [200, 150, 255]
     }
   ]
 }

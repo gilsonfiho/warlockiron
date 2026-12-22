@@ -40,6 +40,15 @@ bool dropsItem(const DropDatabase& drops, const std::string& tabela, const std::
 }
 } // namespace
 
+const char* mobOriginLabel(MobOrigin o) {
+    switch (o) {
+    case MobOrigin::Arcano: return "Arcano";
+    case MobOrigin::Tecnologico: return "Tecnológico";
+    case MobOrigin::Hibrido: return "Híbrido";
+    }
+    return "Híbrido";
+}
+
 const char* mobTypeLabel(MobType t) {
     switch (t) {
     case MobType::CriaturaMagica: return "Criatura mágica";
@@ -112,6 +121,7 @@ std::vector<GlossaryEntry> Glossary::entries(const GameData& data, GlossaryCateg
             e.descricao = m.descricao;
             e.detalhes.emplace_back("Nível", std::to_string(m.nivel));
             e.detalhes.emplace_back("Tipo", mobTypeLabel(m.tipo));
+            e.detalhes.emplace_back("Origem", mobOriginLabel(m.origem));  // [fendas]
             const District* d = data.cidade.findDistrict(m.distrito);
             e.detalhes.emplace_back("Distrito", d ? d->nome : m.distrito);
             std::vector<std::string> fraquezas, resistencias;

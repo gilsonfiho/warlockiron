@@ -100,6 +100,42 @@
       { "item": "martelo_runico", "chance": 0.1 },
       { "item": "talisma_forja", "chance": 0.08 },
       { "item": "coroa_aurora", "chance": 0.04 }
+    ] },
+    { "id": "arauto_runico", "itens": [
+      { "item": "cristal_arcano", "chance": 1.0, "min": 2, "max": 3 },
+      { "item": "osso_runico", "chance": 0.8, "min": 1, "max": 3 },
+      { "item": "elixir_arcano", "chance": 0.4 },
+      { "item": "sabre_runico", "chance": 0.08 },
+      { "item": "tiara_runica", "chance": 0.06 }
+    ] },
+    { "id": "sentinela_da_fenda", "itens": [
+      { "item": "nucleo_reator", "chance": 0.6 },
+      { "item": "sucata_cromo", "chance": 1.0, "min": 3, "max": 5 },
+      { "item": "celula_energia", "chance": 0.6, "min": 1, "max": 2 },
+      { "item": "couraca_reator", "chance": 0.07 },
+      { "item": "capacete_neural", "chance": 0.08 }
+    ] },
+    { "id": "tecnomago_rompido", "itens": [
+      { "item": "cristal_arcano", "chance": 0.8, "min": 1, "max": 2 },
+      { "item": "circuito_queimado", "chance": 0.9, "min": 1, "max": 3 },
+      { "item": "nucleo_overclock", "chance": 0.06 },
+      { "item": "amuleto_runa_neon", "chance": 0.06 },
+      { "item": "elixir_arcano", "chance": 0.3 }
+    ] },
+    { "id": "fenda_arcana", "itens": [
+      { "item": "fragmento_de_fenda", "chance": 1.0, "min": 1, "max": 2 },
+      { "item": "cristal_arcano", "chance": 0.5 },
+      { "item": "elixir_arcano", "chance": 0.2 }
+    ] },
+    { "id": "fenda_tecnologica", "itens": [
+      { "item": "fragmento_de_fenda", "chance": 1.0, "min": 1, "max": 2 },
+      { "item": "nucleo_reator", "chance": 0.3 },
+      { "item": "nanomedkit", "chance": 0.25 }
+    ] },
+    { "id": "fenda_hibrida", "itens": [
+      { "item": "fragmento_de_fenda", "chance": 1.0, "min": 2, "max": 3 },
+      { "item": "cristal_arcano", "chance": 0.35 },
+      { "item": "nucleo_reator", "chance": 0.2 }
     ] }
   ]
 }

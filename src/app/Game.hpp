@@ -41,6 +41,7 @@
 // [progressao]
 #include "progression/Progression.hpp"
 #include "ui/Progressao.hpp"
+#include "ui/RiftHud.hpp"
 // [progressao] fim
 // [combate]
 #include "combat/CombatOverlay.hpp"
@@ -51,6 +52,7 @@
 #include "ability/AbilitySystem.hpp"
 #include "combat/CombatSystem.hpp"
 #include "mob/MobSystem.hpp"
+#include "rift/RiftSystem.hpp"
 // [combate] fim
 // [arcano]
 #include "arcano/ArcanoDefs.hpp"
@@ -170,6 +172,13 @@ private:
     void debugDriving();  // WARLOCK_DEBUG_DIRIGIR: entra no veículo mais perto e acelera (prints)
     void initMobs();
     void updateMobs(float dt);
+    // [fendas] eventos de fenda (GameFendas.cpp)
+    void initRifts();
+    void updateRifts(float dt);
+    void updateRiftPortals();  // tinge e faz tremer o portal da fenda aberta (usa o visual dos portais da #46)
+    void debugRifts();  // WARLOCK_DEBUG_FENDA=<id|1>: abre uma fenda e leva o jogador perto (prints)
+    fe::ui::RiftHud::Info riftHudInfo() const;
+    // [fendas] fim
     void pickUpLoot();         // [chao] E perto de um item caído
     void drawGroundLoot();     // [chao] itens no chão (modelo ou cristal, brilho da raridade)
     // [mobs] fim
@@ -317,6 +326,22 @@ private:
     // [mobs]
     MobSystem mobs_;
     // [mobs] fim
+    // [fendas]
+    RiftSystem rift_;
+    fe::ui::RiftHud riftHud_;
+    bool riftSitesProntos_ = false;         // os portais (estado da #46) já alimentaram o RiftSystem
+    struct RiftLook {                       // aparência original do portal enquanto a fenda o tinge
+        int portal = -1;
+        Rgb corA, corB;
+        float instavel = 0.0f;
+    };
+    std::vector<RiftLook> riftLooks_;
+    float riftBlend_ = 0.0f;                // 0..1: o céu e o portal reagem enquanto a fenda está aberta
+    Color riftCor_{170, 110, 255, 255};
+    float riftFaixaT_ = -1.0f;              // tempo da faixa de aviso (<0 = nenhuma)
+    std::string riftFaixaTitulo_, riftFaixaDetalhe_;
+    Color riftFaixaCor_{170, 110, 255, 255};
+    // [fendas] fim
     // [arcano]
     ArcanoDefs arcanoDefs_;
     fe::ArcanoRenderer arcano_;
