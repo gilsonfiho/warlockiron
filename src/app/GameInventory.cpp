@@ -65,6 +65,11 @@ void Game::applyEquipment(bool encher) {
     // [armas] a arma equipada vale no combate (dano, alcance, golpes) e aparece na mão
     p->combate.bonusDano = b.dano;
     p->combate.defesa = b.defesa;
+    p->combate.critico = b.critico;  // [inventario]
+    p->combate.regenEquip = b.regeneracao;
+    p->combate.resFisico = b.resFisico;
+    p->combate.resEnergia = b.resEnergia;
+    p->combate.resArcano = b.resArcano;
     const ItemStack& arma = inventario_.equipped(EquipSlot::Arma);
     const ItemDef* d = arma.empty() ? nullptr : data_.itens.find(arma.id);
     p->combate.arma = d ? d->armaCombate : std::string();
@@ -88,6 +93,8 @@ fe::ui::InventoryScreen::Context Game::inventoryContext() const {
     c.inv = &inventario_;
     c.racas = &data_.racas;
     c.quem = equipContext();
+    c.habilidades = &data_.habilidades;
+    c.icons = &itemIcons_;
     if (const Entity* p = world_.player()) c.nomeJogador = p->nome;
     return c;
 }
@@ -140,32 +147,89 @@ void Game::updateInventory(float dt) {
     }
     case Tipo::Desequipar: {
         const std::string id = inventario_.equipped(acao.slot).id;
-        const bool ok = inventario_.unequip(acao.slot);
+        const bool ok = inventario_.unequip(acao.slot, acao.destino);
         inventarioUi_.notify(ok ? nome(id) + " guardado na mochila" : describe(EquipResult::SemEspaco), ok);
         if (ok) applyEquipment();
         ok ? sons_.confirm() : sons_.back();
         break;
     }
     case Tipo::Usar: {
-        const std::string id = inventario_.slot(acao.espaco).id;
-        ItemEffect ef;
+        const ItemStack stack = inventario_.slot(acao.espaco);
+        const ItemDef* d = stack.empty() ? nullptr : data_.itens.find(stack.id);
         Entity* p = world_.player();
-        if (p && inventario_.use(acao.espaco, &ef)) {
-            p->stats.vida = std::min(p->stats.vidaMax, p->stats.vida + ef.vida);
-            p->stats.energia = std::min(p->stats.energiaMax, p->stats.energia + ef.energia);
-            inventarioUi_.notify(nome(id) + " usado", true);
-            sons_.confirm();
-        } else if (const ItemDef* d = inventario_.registry() ? inventario_.registry()->find(id) : nullptr;
-                   d && (d->efeito.tinge || d->efeito.limpaTinta)) {
-            inventarioUi_.notify(d->efeito.tinge ? "Vista uma peça de armadura para tingir" : "Nenhuma peça tingida", false);
+        if (!d || !p) break;
+        const float espera = inventario_.cooldown(d->id);
+        if (espera > 0.0f) {  // recarga entre usos: não gasta o item
+            inventarioUi_.notify(nome(d->id) + " em recarga: " + std::to_string(static_cast<int>(std::ceil(espera))) + " s", false);
             sons_.back();
+            break;
         }
+        ItemEffect ef;
+        if (!inventario_.use(acao.espaco, &ef)) {
+            if (d->efeito.tinge || d->efeito.limpaTinta) {  // [roupas] nada vestido para pintar/limpar
+                inventarioUi_.notify(d->efeito.tinge ? "Vista uma peça de armadura para tingir" : "Nenhuma peça tingida", false);
+                sons_.back();
+            }
+            break;
+        }
+        p->stats.vida = std::min(p->stats.vidaMax, p->stats.vida + ef.vida);
+        p->stats.energia = std::min(p->stats.energiaMax, p->stats.energia + ef.energia);
+        if (ef.antidoto) {  // remove marca e atordoamento
+            p->combate.marca = 0.0f;
+            p->combate.marcaTempo = 0.0f;
+            p->combate.atordoado = 0.0f;
+            p->combate.travaGolpe = 0.0f;
+        }
+        if (!ef.habilidade.empty()) habilidadesItem_.push_back(ef.habilidade);  // buff, cura gradual ou granada no passo fixo
+        inventarioUi_.notify(nome(d->id) + " usado", true);
+        audio_.play(ef.som.empty() ? "equipar" : ef.som);
+        combatFx_.pushNotice(p->pos, nome(d->id), {ef.habilidade.empty() ? "usado" : "efeito ativo"});
         break;
     }
     case Tipo::Descartar: {
         const std::string id = inventario_.slot(acao.espaco).id;
-        if (inventario_.removeAt(acao.espaco, 1) > 0) {
+        DiscardResult motivo = DiscardResult::Ok;
+        if (inventario_.discard(acao.espaco, acao.qtd, &motivo) > 0) {
             inventarioUi_.notify(nome(id) + " descartado", true);
+            sons_.back();
+        } else {
+            inventarioUi_.notify(describe(motivo), false);
+            sons_.back();
+        }
+        break;
+    }
+    case Tipo::Mover:
+        if (inventario_.moveSlot(acao.espaco, acao.destino)) sons_.hover();
+        break;
+    case Tipo::Dividir: {
+        const std::string id = inventario_.slot(acao.espaco).id;
+        const int para = inventario_.splitStack(acao.espaco, acao.qtd, acao.destino);
+        inventarioUi_.notify(para >= 0 ? "Pilha de " + nome(id) + " dividida" : "Sem espaço livre para dividir", para >= 0);
+        para >= 0 ? sons_.confirm() : sons_.back();
+        break;
+    }
+    case Tipo::Favoritar: {
+        const bool fav = inventario_.toggleFavorite(acao.id);
+        inventarioUi_.notify(nome(acao.id) + (fav ? " favoritado" : " não é mais favorito"), true);
+        sons_.confirm();
+        break;
+    }
+    case Tipo::Organizar:
+        inventario_.organize();
+        inventarioUi_.notify("Mochila organizada", true);
+        sons_.confirm();
+        break;
+    case Tipo::Criar: {
+        const ItemRecipe* r = data_.itens.findRecipe(acao.id);
+        if (!r) break;
+        const CraftResult res = inventario_.craft(*r);
+        const bool ok = res == CraftResult::Ok;
+        inventarioUi_.notify(ok ? nome(r->saida.id) + " criado" : describe(res), ok);
+        if (ok) {
+            glossario_.discoverItem(r->saida.id);  // [glossario]
+            audio_.play("saque");
+            sons_.confirm();
+        } else {
             sons_.back();
         }
         break;
