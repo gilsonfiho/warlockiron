@@ -186,6 +186,15 @@
         { "malha": "chifre", "cor": [190, 200, 215] },
         { "malha": "garras", "cor": [190, 200, 215] }
       ]
+    },
+    {
+      "id": "unicornio_lunar", "nome": "Unicórnio Lunar", "nivel": 4, "exige_doma": true,
+      "lore": "Unicórnio das clareiras de Eldoria, domado com paciência e uma fruta de luar. Só obedece a quem já ficou quieto diante dele. Leva o cavaleiro com a leveza de quem pisa em névoa, e o chifre acende em quem merece a confiança.",
+      "modelo": "models/fauna/unicornio.glb", "comprimento": 2.8,
+      "velocidade": 8.5, "mult_corrida": 1.9, "aceleracao": 10.0, "pulo": 8.0, "raio": 0.65,
+      "sela": [0.0, 1.6, -0.1], "ritmo": 1.0,
+      "anim": { "parado": "Idle", "andar": "Walk", "correr": "Gallop" },
+      "brilho": [200, 185, 255]
     }
   ]
 }

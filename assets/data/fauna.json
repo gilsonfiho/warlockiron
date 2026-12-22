@@ -1,0 +1,267 @@
+{
+  "// nota": "Fauna mística de Eldoria (issue #84). 'especies' usa o mesmo formato de mobs.json (raca, modelo, anim, escala, tinta, vida, dano, arma, velocidade, ritmo, raio_vagar, xp, drops, descricao, nivel) mais o bloco 'fauna': comportamento (pacifico: pasta, vigia e foge; neutro: ignora, mas revida e persegue se atacado; territorial: defende o ninho, avisa e ataca; hostil: ataca ao perceber), habitats (distrito, max vivos, respawn em s, bando = [min, max] nascem juntos), luas (ids de 'ciclo_lunar'; vazio = aparece sempre), alerta (m: para e vigia), fuga (m: foge), fuga_corrida (x o raio se o jogador corre), fuga_fim (para de fugir a fuga x isto), territorio (m do ninho), aviso (s de rosnado), perseguir (m), memoria (s que lembra de quem o feriu), pastar (chance de pastar a cada pausa), pastar_min/pastar_max (s), voa/altura_voo (foge decolando), mult_corrida, brilho [r,g,b] + brilho_forca (0..1) + brilho_raio (m): halo de luz, habito (texto do glossário), aviso_aparece (texto quando a lua certa chega). doma: montaria (id em montarias.json, com exige_doma), isca (item consumido ao domar), nivel_min, tempo (s calmo perto do bicho), alcance (m), velocidade_max (m/s do jogador; acima disso assusta), tolerancia (s fora das condições antes de falhar), fuga_com_isca (m: com a isca e passo lento o bicho deixa chegar), recarga (s sem aceitar doma depois de um susto) e as frases. 'ciclo_lunar': a cada 'duracao' s a lua em vigília muda, pela ordem da lista; 'indice' é a posição da lua em mundos.json > eldoria > ambiente > luas. 'itens' e 'tabelas' acrescentam itens e tabelas de saque (mesmo formato de itens.json e drops.json) para não misturar com os dos mobs.",
+  "regras": {
+    "distancia_min_jogador": 22,
+    "tentativas_ponto": 14,
+    "raio_recolher": 34,
+    "graca": 30,
+    "raio_ativo": 140,
+    "cura": 1.0
+  },
+  "ciclo_lunar": {
+    "duracao": 150,
+    "aviso": "{lua} em vigília",
+    "luas": [
+      { "id": "alva", "indice": 0, "nome": "Lua Alva", "cor": [244, 241, 224],
+        "descricao": "A maior das sete. Quando ela vigia, os unicórnios saem da mata para beber o orvalho da clareira." },
+      { "id": "gelida", "indice": 1, "nome": "Lua Gélida", "cor": [207, 224, 255],
+        "descricao": "Azul e fria. Os espíritos das ruínas aproveitam o frio para tomar forma." },
+      { "id": "ambar", "indice": 2, "nome": "Lua de Âmbar", "cor": [255, 214, 160],
+        "descricao": "Luz de brasa. As raposas de duas caudas deixam as tocas para caçar vagalumes." },
+      { "id": "violeta", "indice": 3, "nome": "Lua Violeta", "cor": [217, 194, 255],
+        "descricao": "A lua dos feitiços. A mana corre mais forte e a pelagem das raposas arcanas acende." },
+      { "id": "jade", "indice": 4, "nome": "Lua de Jade", "cor": [191, 232, 216],
+        "descricao": "Esverdeada e serena. Dizem os elfos que é nela que os mortos de Ael'Thirien passeiam entre as colunas." },
+      { "id": "rubra", "indice": 5, "nome": "Lua Rubra", "cor": [255, 184, 184],
+        "descricao": "A pequena lua vermelha. Os caçadores orcs contam as noites dela, e os animais, mesmo os mansos, dormem de olho aberto." },
+      { "id": "prata", "indice": 6, "nome": "Lua Prata", "cor": [232, 236, 255],
+        "descricao": "Branca e quase imóvel. Sob ela o unicórnio arisco se deixa ver, se você souber chegar devagar." }
+    ]
+  },
+  "especies": [
+    {
+      "id": "cervo_de_luz", "nome": "Cervo de Luz", "tipo": "criatura_magica", "origem": "arcano",
+      "distrito": "clareira_portal", "nivel": 2,
+      "descricao": "Cervo de pelagem prateada cujas galhadas guardam a luz das sete luas. Pasta na relva em volta do portal-âncora e some entre as árvores ao menor ruído.",
+      "raca": "orc", "modelo": "models/fauna/cervo.glb",
+      "anim": { "parado": "Idle", "andar": "Walk", "correr": "Gallop", "atacar": "Attack_Headbutt", "dano": "Idle_HitReact1", "morrer": "Death", "pastar": "Eating" },
+      "escala": 0.9, "vida": 70, "energia": 60, "dano": 0.6, "velocidade": 4.2, "ritmo": 0.5, "raio_vagar": 11,
+      "xp": 22, "drops": "cervo_de_luz",
+      "fauna": {
+        "comportamento": "pacifico",
+        "habitats": [
+          { "distrito": "clareira_portal", "max": 3, "respawn": 40 },
+          { "distrito": "floresta_ancestral", "max": 2, "respawn": 50 }
+        ],
+        "alerta": 20, "fuga": 12, "fuga_corrida": 1.5, "fuga_fim": 1.8, "mult_corrida": 2.0,
+        "pastar": 0.65, "pastar_min": 4, "pastar_max": 9,
+        "brilho": [150, 230, 255], "brilho_forca": 0.45, "brilho_raio": 1.8,
+        "habito": "Pasta nas clareiras e bebe nas poças de mana em volta do portal. Corre em zigue-zague e quase nunca é alcançado a pé: quem quer a galhada espera de longe, de arco na mão."
+      }
+    },
+    {
+      "id": "unicornio_arisco", "nome": "Unicórnio Arisco", "tipo": "criatura_magica", "origem": "arcano",
+      "distrito": "floresta_ancestral", "nivel": 6,
+      "descricao": "Branco como a Lua Prata e tão desconfiado quanto belo. O chifre espiralado só acende perto de quem não quer lhe fazer mal. Foge de qualquer passo apressado.",
+      "raca": "orc", "modelo": "models/fauna/unicornio.glb",
+      "anim": { "parado": "Idle", "andar": "Walk", "correr": "Gallop", "atacar": "Attack_Headbutt", "dano": "Idle_HitReact1", "morrer": "Death", "pastar": "Eating" },
+      "escala": 1.0, "vida": 160, "energia": 90, "dano": 0.8, "velocidade": 4.8, "ritmo": 0.45, "raio_vagar": 9,
+      "xp": 90, "drops": "unicornio_arisco",
+      "fauna": {
+        "comportamento": "pacifico",
+        "habitats": [ { "distrito": "floresta_ancestral", "max": 1, "respawn": 90, "distancia_min_jogador": 30 } ],
+        "luas": [ "prata", "alva" ],
+        "alerta": 38, "fuga": 26, "fuga_corrida": 1.4, "fuga_fim": 1.6, "mult_corrida": 2.4,
+        "pastar": 0.4, "pastar_min": 3, "pastar_max": 6,
+        "brilho": [200, 185, 255], "brilho_forca": 0.6, "brilho_raio": 2.4,
+        "habito": "Só deixa a mata sob a Lua Prata ou a Lua Alva. Chega-se a ele devagar, sem correr, com uma fruta de luar à vista: o cheiro o acalma. Quem fica quieto o bastante ganha sua confiança e um companheiro de viagem.",
+        "aviso_aparece": "Um relincho claro corta a floresta: o unicórnio saiu da mata.",
+        "doma": {
+          "montaria": "unicornio_lunar", "isca": "fruta_de_luar", "isca_qtd": 1, "nivel_min": 4,
+          "tempo": 7.0, "alcance": 3.6, "velocidade_max": 1.9, "tolerancia": 2.5, "recuo": 0.5,
+          "fuga_com_isca": 6.0, "recarga": 25,
+          "frase_inicio": "O unicórnio inclina a cabeça para a fruta de luar. Fique parado.",
+          "frase_sucesso": "O unicórnio encosta o focinho em você e relincha baixo: agora ele atende ao seu chamado.",
+          "frase_falha": "O unicórnio se assustou e sumiu mata adentro. Espere ele voltar a confiar."
+        }
+      }
+    },
+    {
+      "id": "raposa_de_duas_caudas", "nome": "Raposa de Duas Caudas", "tipo": "criatura_magica", "origem": "arcano",
+      "distrito": "floresta_ancestral", "nivel": 4,
+      "descricao": "Raposa arcana de pelo violeta. Cada cauda pisca num compasso diferente, e dizem que contam quantas luas faltam para o próximo feitiço.",
+      "raca": "orc", "modelo": "models/fauna/raposa.glb",
+      "anim": { "parado": "Idle", "andar": "Walk", "correr": "Gallop", "atacar": "Attack", "dano": "Idle_HitReact1", "morrer": "Death", "pastar": "Eating" },
+      "escala": 0.55, "vida": 50, "energia": 60, "dano": 0.5, "velocidade": 4.6, "ritmo": 0.55, "raio_vagar": 9,
+      "xp": 40, "drops": "raposa_de_duas_caudas",
+      "fauna": {
+        "comportamento": "pacifico",
+        "habitats": [ { "distrito": "floresta_ancestral", "max": 3, "respawn": 40, "bando": [1, 2] } ],
+        "luas": [ "violeta", "ambar" ],
+        "alerta": 18, "fuga": 9, "fuga_corrida": 1.6, "fuga_fim": 2.0, "mult_corrida": 2.0,
+        "pastar": 0.3, "pastar_min": 2, "pastar_max": 4,
+        "brilho": [185, 120, 255], "brilho_forca": 0.55, "brilho_raio": 1.3,
+        "habito": "Caça vagalumes sob a Lua Violeta e a Lua de Âmbar. É curiosa: encara quem chega perto antes de decidir correr. Guarda frutas de luar em tocas pelo bosque.",
+        "aviso_aparece": "Duas caudas luminosas piscam entre as raízes: as raposas acordaram."
+      }
+    },
+    {
+      "id": "bisao_da_estepe", "nome": "Bisão da Estepe", "tipo": "criatura_magica", "origem": "arcano",
+      "distrito": "estepe_orc", "nivel": 7,
+      "descricao": "Bisão de lombo rubro que os clãs orcs criam solto na estepe. Pasta em manada, tolera visitas e responde a quem o fere com uma investida que derruba um cavalo.",
+      "raca": "orc", "modelo": "models/fauna/bisao.glb",
+      "anim": { "parado": "Idle", "andar": "Walk", "correr": "Gallop", "atacar": "Attack_Headbutt", "dano": "Idle_HitReact1", "morrer": "Death", "pastar": "Eating" },
+      "escala": 1.15, "vida": 240, "energia": 90, "dano": 1.2, "arma": "chifrada_bisao", "velocidade": 3.4, "ritmo": 0.4, "raio_vagar": 12,
+      "xp": 85, "drops": "bisao_da_estepe",
+      "fauna": {
+        "comportamento": "neutro",
+        "habitats": [ { "distrito": "estepe_orc", "max": 5, "respawn": 60, "bando": [2, 3] } ],
+        "alerta": 14, "perseguir": 30, "memoria": 10, "mult_corrida": 2.4,
+        "pastar": 0.75, "pastar_min": 5, "pastar_max": 12,
+        "habito": "Vive em manadas de duas ou três cabeças. Levanta a cabeça quando alguém se aproxima, mas só ataca se for ferido, e então a manada inteira defende o ferido. Os orcs de Garra-Rubra tiram dele couro, carne e chifre."
+      }
+    },
+    {
+      "id": "raptor_selvagem", "nome": "Raptor Selvagem", "tipo": "criatura_magica", "origem": "arcano",
+      "distrito": "estepe_orc", "nivel": 8,
+      "descricao": "Lagarto de corrida de crista âmbar, parente livre dos raptores de sela dos clãs. Marca o ninho com arranhões nas pedras e não deixa ninguém chegar perto.",
+      "raca": "orc", "modelo": "models/fauna/raptor.glb",
+      "anim": { "parado": "Idle_Loop", "andar": "Walk_Loop", "correr": "Trot_Loop", "atacar": "Trot_Loop", "dano": "Idle_Loop", "morrer": "Death" },
+      "escala": 0.85, "tinta": [200, 215, 150], "vida": 170, "energia": 100, "dano": 1.3, "arma": "investida_raptor", "velocidade": 4.4, "ritmo": 0.5, "raio_vagar": 8,
+      "xp": 120, "drops": "raptor_selvagem",
+      "fauna": {
+        "comportamento": "territorial",
+        "habitats": [ { "distrito": "estepe_orc", "max": 2, "respawn": 90, "distancia_min_jogador": 28 } ],
+        "territorio": 15, "aviso": 1.8, "alerta": 22, "perseguir": 34, "memoria": 10, "mult_corrida": 2.0,
+        "pastar": 0.35, "pastar_min": 2, "pastar_max": 5,
+        "habito": "Defende um território de uns quinze metros em volta do ninho. Quem entra ouve o rosnado de aviso: dá tempo de recuar. Quem insiste é perseguido até sair da estepe."
+      }
+    },
+    {
+      "id": "hipogrifo_selvagem", "nome": "Hipogrifo Selvagem", "tipo": "criatura_magica", "origem": "arcano",
+      "distrito": "vila_ana", "nivel": 8,
+      "descricao": "Metade águia, metade cavalo, sem sela nem dono. Os anões de Pedrafunda o veem sobre os picos e o chamam de \"relâmpago de penas\": decola antes de qualquer um chegar a trinta passos.",
+      "raca": "orc", "modelo": "models/fauna/hipogrifo.glb",
+      "anim": { "parado": "Idle_Loop", "andar": "Walk_Loop", "correr": "Fly_Loop", "atacar": "Trot_Loop", "dano": "Idle_Loop", "morrer": "Death" },
+      "escala": 0.8, "vida": 150, "energia": 100, "dano": 1.0, "velocidade": 4.0, "ritmo": 0.45, "raio_vagar": 10,
+      "xp": 110, "drops": "hipogrifo_selvagem",
+      "fauna": {
+        "comportamento": "pacifico",
+        "habitats": [ { "distrito": "vila_ana", "max": 2, "respawn": 100, "distancia_min_jogador": 26 } ],
+        "alerta": 30, "fuga": 18, "fuga_corrida": 1.4, "fuga_fim": 1.7, "mult_corrida": 2.2,
+        "voa": true, "altura_voo": 7.0,
+        "pastar": 0.5, "pastar_min": 3, "pastar_max": 7,
+        "brilho": [255, 214, 120], "brilho_forca": 0.2, "brilho_raio": 2.0,
+        "habito": "Pousa nos terraços de Pedrafunda ao amanhecer da última lua e foge voando assim que sente alguém. Os ferreiros anões pagam bem pelas penas douradas."
+      }
+    },
+    {
+      "id": "cervo_espectral", "nome": "Cervo Espectral", "tipo": "criatura_magica", "origem": "arcano",
+      "distrito": "ruinas_elficas", "nivel": 5,
+      "descricao": "O que a Convergência deixou do rebanho sagrado de Ael'Thirien: cervos de névoa verde que andam entre as colunas e atravessam o frio sem deixar pegada.",
+      "raca": "orc", "modelo": "models/fauna/cervo_espectral.glb",
+      "anim": { "parado": "Idle", "andar": "Walk", "correr": "Gallop", "atacar": "Attack_Headbutt", "dano": "Idle_HitReact1", "morrer": "Death", "pastar": "Eating" },
+      "escala": 0.9, "vida": 90, "energia": 80, "dano": 0.7, "velocidade": 3.8, "ritmo": 0.4, "raio_vagar": 10,
+      "xp": 55, "drops": "cervo_espectral",
+      "fauna": {
+        "comportamento": "pacifico",
+        "habitats": [ { "distrito": "ruinas_elficas", "max": 3, "respawn": 50, "bando": [1, 3] } ],
+        "luas": [ "jade", "gelida" ],
+        "alerta": 16, "fuga": 8, "fuga_corrida": 1.5, "fuga_fim": 2.0, "mult_corrida": 1.9,
+        "pastar": 0.55, "pastar_min": 4, "pastar_max": 8,
+        "brilho": [120, 255, 225], "brilho_forca": 0.7, "brilho_raio": 2.1,
+        "habito": "Só se materializa sob a Lua de Jade ou a Lua Gélida. Os elfos do Círculo acendem runas em volta das ruínas para não afastá-los.",
+        "aviso_aparece": "Uma névoa verde toma forma entre as colunas: os cervos espectrais voltaram."
+      }
+    },
+    {
+      "id": "carneiro_de_pedra", "nome": "Carneiro de Pedra", "tipo": "criatura_magica", "origem": "arcano",
+      "distrito": "vila_ana", "nivel": 3,
+      "descricao": "Carneiro de lã cinzenta e dura como granito, criado nos terraços da fortaleza de Pedrafunda. Mansinho, até levar uma pedrada: aí vira uma cabeçada de bigorna.",
+      "raca": "orc", "modelo": "models/fauna/carneiro.glb",
+      "anim": { "parado": "Idle", "andar": "Walk", "correr": "Gallop", "atacar": "Attack_Headbutt", "dano": "Idle_HitReact1", "morrer": "Death", "pastar": "Eating" },
+      "escala": 0.75, "vida": 90, "energia": 60, "dano": 0.9, "arma": "cabecada_carneiro", "velocidade": 3.0, "ritmo": 0.4, "raio_vagar": 9,
+      "xp": 30, "drops": "carneiro_de_pedra",
+      "fauna": {
+        "comportamento": "neutro",
+        "habitats": [ { "distrito": "vila_ana", "max": 5, "respawn": 45, "bando": [2, 4] } ],
+        "alerta": 9, "perseguir": 18, "memoria": 6, "mult_corrida": 2.2,
+        "pastar": 0.8, "pastar_min": 5, "pastar_max": 11,
+        "habito": "Rebanhos de dois a quatro nos terraços de Pedrafunda. Os anões tosquiam a lã de pedra uma vez por lua; quem ataca o rebanho leva a cabeçada de todos."
+      }
+    }
+  ],
+  "itens": [
+    { "id": "fruta_de_luar", "nome": "Fruta de Luar", "tipo": "consumivel", "raridade": "incomum",
+      "descricao": "Fruto prateado que só amadurece sob as sete luas. Os animais arcanos reconhecem o cheiro de longe: é a isca para ganhar a confiança de um unicórnio. Também recupera um pouco de energia.",
+      "peso": 0.2, "valor": 45, "pilha": 10, "efeito": { "energia": 20 }, "cor": [215, 220, 255] },
+    { "id": "po_de_luar", "nome": "Pó de Luar", "tipo": "material", "raridade": "comum",
+      "descricao": "Pó fino que se solta das criaturas luminosas de Eldoria. Brilha por uma noite inteira na palma da mão.",
+      "peso": 0.05, "valor": 14, "pilha": 40, "cor": [170, 215, 255] },
+    { "id": "galhada_luminosa", "nome": "Galhada Luminosa", "tipo": "material", "raridade": "raro",
+      "descricao": "Galhada de cervo de luz. Guarda uma lua inteira dentro dos ramos e serve de núcleo para focos arcanos.",
+      "peso": 1.2, "valor": 210, "pilha": 5, "cor": [150, 230, 255] },
+    { "id": "crina_prismatica", "nome": "Crina Prismática", "tipo": "material", "raridade": "raro",
+      "descricao": "Fio de crina de unicórnio que muda de cor conforme a lua. Os tecelões élficos pagam o peso em prata.",
+      "peso": 0.1, "valor": 320, "pilha": 5, "cor": [200, 170, 255] },
+    { "id": "cauda_lunar", "nome": "Cauda Lunar", "tipo": "material", "raridade": "incomum",
+      "descricao": "Uma das duas caudas da raposa arcana: ainda pisca, mesmo longe do corpo.",
+      "peso": 0.2, "valor": 75, "pilha": 10, "cor": [185, 120, 255] },
+    { "id": "couro_de_bisao", "nome": "Couro de Bisão", "tipo": "material", "raridade": "comum",
+      "descricao": "Couro grosso do lombo rubro, curtido pelos clãs de Garra-Rubra. Aguenta a estepe e a chuva ácida do Nexo.",
+      "peso": 2.0, "valor": 30, "pilha": 20, "cor": [150, 90, 55] },
+    { "id": "chifre_de_bisao", "nome": "Chifre de Bisão", "tipo": "material", "raridade": "incomum",
+      "descricao": "Chifre curvo e pesado, polido pelo uso. Vira apito de caça, cabo de machado ou taça de brinde.",
+      "peso": 0.8, "valor": 70, "pilha": 10, "cor": [225, 205, 150] },
+    { "id": "carne_defumada", "nome": "Carne Defumada", "tipo": "consumivel", "raridade": "comum",
+      "descricao": "Carne defumada à moda dos clãs orcs. Restaura 35 de vida.",
+      "peso": 0.5, "valor": 25, "pilha": 10, "efeito": { "vida": 35 }, "cor": [190, 80, 60] },
+    { "id": "garra_de_raptor", "nome": "Garra de Raptor", "tipo": "material", "raridade": "incomum",
+      "descricao": "Garra curva do raptor selvagem. Os ferreiros a usam como molde para ganchos de escalada.",
+      "peso": 0.3, "valor": 85, "pilha": 10, "cor": [220, 190, 110] },
+    { "id": "couro_escamoso", "nome": "Couro Escamoso", "tipo": "material", "raridade": "comum",
+      "descricao": "Pele de lagarto de corrida: escamas finas, resistentes e leves.",
+      "peso": 1.0, "valor": 40, "pilha": 20, "cor": [140, 170, 90] },
+    { "id": "pena_de_hipogrifo", "nome": "Pena de Hipogrifo", "tipo": "material", "raridade": "raro",
+      "descricao": "Pena dourada do hipogrifo selvagem. Os anões de Pedrafunda a usam para temperar lâminas que \"lembram do vento\".",
+      "peso": 0.05, "valor": 260, "pilha": 10, "cor": [255, 214, 120] },
+    { "id": "la_de_pedra", "nome": "Lã de Pedra", "tipo": "material", "raridade": "comum",
+      "descricao": "Lã cinzenta, áspera e quase impossível de rasgar. Tosquiada uma vez por lua nos terraços de Pedrafunda.",
+      "peso": 0.6, "valor": 22, "pilha": 20, "cor": [160, 160, 168] },
+    { "id": "fragmento_espectral", "nome": "Fragmento Espectral", "tipo": "material", "raridade": "incomum",
+      "descricao": "Lasca de névoa solidificada que sobra quando um cervo espectral se desfaz. Gela a mão, mas não derrete.",
+      "peso": 0.1, "valor": 90, "pilha": 10, "cor": [120, 255, 225] }
+  ],
+  "tabelas": [
+    { "id": "cervo_de_luz", "itens": [
+      { "item": "po_de_luar", "chance": 0.8, "min": 1, "max": 3 },
+      { "item": "fruta_de_luar", "chance": 0.3 },
+      { "item": "galhada_luminosa", "chance": 0.08 }
+    ] },
+    { "id": "unicornio_arisco", "itens": [
+      { "item": "crina_prismatica", "chance": 0.6 },
+      { "item": "po_de_luar", "chance": 1.0, "min": 2, "max": 4 },
+      { "item": "cristal_arcano", "chance": 0.4 }
+    ] },
+    { "id": "raposa_de_duas_caudas", "itens": [
+      { "item": "cauda_lunar", "chance": 0.55, "min": 1, "max": 2 },
+      { "item": "fruta_de_luar", "chance": 0.4 },
+      { "item": "po_de_luar", "chance": 0.4 }
+    ] },
+    { "id": "bisao_da_estepe", "itens": [
+      { "item": "couro_de_bisao", "chance": 0.9, "min": 1, "max": 3 },
+      { "item": "carne_defumada", "chance": 0.7, "min": 1, "max": 2 },
+      { "item": "chifre_de_bisao", "chance": 0.3 }
+    ] },
+    { "id": "raptor_selvagem", "itens": [
+      { "item": "couro_escamoso", "chance": 0.8, "min": 1, "max": 2 },
+      { "item": "garra_de_raptor", "chance": 0.5, "min": 1, "max": 2 },
+      { "item": "bandagem_sintetica", "chance": 0.1 }
+    ] },
+    { "id": "hipogrifo_selvagem", "itens": [
+      { "item": "pena_de_hipogrifo", "chance": 0.7, "min": 1, "max": 2 },
+      { "item": "fruta_de_luar", "chance": 0.2 },
+      { "item": "elixir_arcano", "chance": 0.1 }
+    ] },
+    { "id": "cervo_espectral", "itens": [
+      { "item": "fragmento_espectral", "chance": 0.7, "min": 1, "max": 2 },
+      { "item": "essencia_espectral", "chance": 0.15 },
+      { "item": "po_de_luar", "chance": 0.5 }
+    ] },
+    { "id": "carneiro_de_pedra", "itens": [
+      { "item": "la_de_pedra", "chance": 0.9, "min": 1, "max": 3 },
+      { "item": "carne_defumada", "chance": 0.25 },
+      { "item": "fruta_de_luar", "chance": 0.1 }
+    ] }
+  ]
+}
