@@ -14,7 +14,8 @@
 namespace warlock {
 
 // Família do mob (para descrição, glossário e futuras fraquezas).
-enum class MobType { CriaturaMagica, Drone, Robo, Mutante };
+// [#82] Fera = animal bravo; Humanoide = gente de armas (bandido, xamã, capitão).
+enum class MobType { CriaturaMagica, Drone, Robo, Mutante, Fera, Humanoide };
 
 const char* mobTypeName(MobType t);
 bool parseMobType(const std::string& s, MobType& out);
@@ -51,6 +52,8 @@ struct MobDef {
     float dano = 1.0f;       // multiplicador do dano da arma
     std::string arma;        // id em combate.json; vazio = arma da raça
     float velocidade = 0.0f; // m/s; 0 = da raça
+    float defesa = 0.0f;     // [#82] pontos de defesa (como a do equipamento): pedra e armadura seguram dano
+    float voo = 0.0f;        // [#82] m de elevação só visual (gárgula e bichos que pairam)
 
     // Comportamento
     NpcBehavior comportamento = NpcBehavior::Vagando;

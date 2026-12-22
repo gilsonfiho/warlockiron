@@ -11,6 +11,8 @@ const char* mobTypeName(MobType t) {
     case MobType::Drone: return "drone";
     case MobType::Robo: return "robo";
     case MobType::Mutante: return "mutante";
+    case MobType::Fera: return "fera";
+    case MobType::Humanoide: return "humanoide";
     }
     return "criatura_magica";
 }
@@ -20,6 +22,8 @@ bool parseMobType(const std::string& s, MobType& out) {
     if (s == "drone") { out = MobType::Drone; return true; }
     if (s == "robo") { out = MobType::Robo; return true; }
     if (s == "mutante") { out = MobType::Mutante; return true; }
+    if (s == "fera") { out = MobType::Fera; return true; }
+    if (s == "humanoide") { out = MobType::Humanoide; return true; }
     return false;
 }
 
@@ -82,6 +86,8 @@ MobDef readMob(const Json& j) {
     m.dano = j.value("dano", m.dano);
     m.arma = j.value("arma", std::string());
     m.velocidade = j.value("velocidade", m.velocidade);
+    m.defesa = std::max(0.0f, j.value("defesa", m.defesa));
+    m.voo = std::max(0.0f, j.value("voo", m.voo));
     const std::string comp = j.value("comportamento", std::string("vagando"));
     if (!parseBehavior(comp, m.comportamento)) throw std::runtime_error("comportamento desconhecido: " + comp);
     m.raioVagar = j.value("raio_vagar", m.raioVagar);

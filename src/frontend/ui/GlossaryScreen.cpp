@@ -23,6 +23,8 @@ Color mobColor(MobType t) {
     case MobType::Drone: return cor::Ciano;
     case MobType::Robo: return cor::Ambar;
     case MobType::Mutante: return cor::Ok;
+    case MobType::Fera: return cor::Ambar;
+    case MobType::Humanoide: return cor::Ciano;
     }
     return cor::Texto;
 }
@@ -71,6 +73,24 @@ void drawMobIcon(const MobDef& m, Rectangle r, float alpha, float t) {
         DrawCircleV(P(0.22f, -0.1f), k * 0.08f, claro);
         DrawLineEx(P(-0.3f, 0.25f), P(0.3f, 0.3f), k * 0.07f, escuro);
         for (float x : {-0.18f, 0.0f, 0.18f}) DrawLineEx(P(x, 0.22f), P(x + 0.03f, 0.36f), k * 0.04f, claro);
+        break;
+    }
+    case MobType::Fera: {  // [#82] pata com três garras
+        DrawCircleV(P(0, 0.22f), k * 0.34f, base);
+        for (float x : {-0.5f, -0.18f, 0.18f, 0.5f}) {
+            const float y = (x < -0.3f || x > 0.3f) ? -0.12f : -0.38f;
+            DrawCircleV(P(x, y), k * 0.15f, base);
+        }
+        for (float x : {-0.12f, 0.0f, 0.12f}) DrawLineEx(P(x, 0.1f), P(x * 1.6f, 0.45f), k * 0.045f, escuro);
+        break;
+    }
+    case MobType::Humanoide: {  // [#82] elmo com viseira
+        const Vector2 elmo[] = {P(-0.5f, 0.55f), P(-0.55f, -0.15f), P(-0.25f, -0.65f), P(0.25f, -0.65f),
+                                P(0.55f, -0.15f), P(0.5f, 0.55f)};
+        fillConvex(elmo, 6, base);
+        DrawRectangleRec(Rectangle{cx - 0.4f * k, cy - 0.18f * k, 0.8f * k, 0.14f * k}, escuro);
+        DrawLineEx(P(0, -0.65f), P(0, -0.2f), k * 0.06f, claro);
+        DrawLineEx(P(0, 0.0f), P(0, 0.5f), k * 0.06f, claro);
         break;
     }
     case MobType::CriaturaMagica: {

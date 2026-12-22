@@ -1493,7 +1493,7 @@ void CharacterRenderer::draw(const Entity& e) const {
     if (auto it = states_.find(e.id); it != states_.end() && it->second.racaId == r->id) {
         s = it->second;
     }
-    const Vector3 pos{e.pos.x, e.pos.y, e.pos.z};
+    const Vector3 pos{e.pos.x, e.pos.y + e.elevacao, e.pos.z};
     if (r->asset < 0 || r->clips[static_cast<int>(Clip::Parado)] < 0) {
         if (r->asset >= 0) {
             drawModel(*r, PoseRequest{}, pos, e.yaw, &e.vestes);

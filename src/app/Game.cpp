@@ -4,6 +4,8 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -501,6 +503,39 @@ void Game::debugCombat() {
     if (!posicionado) {
         posicionado = true;
         camera_.setEnabled(false);
+        // [#82] WARLOCK_DEBUG_QUIETO=1 com WARLOCK_DEBUG_MOB=id1,id2,...: enfileira os mobs a 10 m do ponto de
+        // chegada, afasta o jogador e fixa uma câmera de frente (print da formação).
+        if (std::getenv("WARLOCK_DEBUG_QUIETO") && mobAlvo && std::strchr(mobAlvo, ',')) {
+            std::vector<std::string> ids;
+            for (std::stringstream ss(mobAlvo); ss.good();) {
+                std::string id;
+                std::getline(ss, id, ',');
+                if (data_.mobs.find(id)) ids.push_back(id);
+            }
+            // QUIETO=<graus>: direção (yaw absoluto) em que a fila fica em relação ao jogador; a câmera olha de volta.
+            const float giro = static_cast<float>(std::atof(std::getenv("WARLOCK_DEBUG_QUIETO"))) * kPi / 180.0f;
+            const Vec3 dir = directionFromYaw(giro);
+            const Vec3 centro = p->pos + dir * 16.0f;
+            const float espaco = 2.6f;
+            for (size_t i = 0; i < ids.size(); ++i) {
+                const float x = (static_cast<float>(i) - (static_cast<float>(ids.size()) - 1.0f) * 0.5f) * espaco;
+                const Vec3 lado{-dir.z, 0.0f, dir.x};
+                MobDef parado = *data_.mobs.find(ids[i]);  // formação: ficam no lugar e não atacam
+                parado.comportamento = NpcBehavior::Parado;
+                parado.agressivo = false;
+                const EntityId id = mobs_.spawnMob(world_, npcs_, parado, centro + lado * x);
+                if (Entity* m = world_.get(id)) m->yaw = yawFromDirection(dir);  // o modelo olha para -yaw: de frente para a câmera
+            }
+            p->combate.invulneravel = true;
+            const float larg = static_cast<float>(ids.size()) * espaco;
+            inspecting_ = true;
+            inspectView_.fovy = 50.0f;
+            inspectView_.projection = CAMERA_PERSPECTIVE;
+            const Vec3 cam = centro - dir * (larg * 1.05f);
+            inspectCam_.fix(inspectView_, {cam.x, 2.4f, cam.z}, {centro.x, 1.3f, centro.z});
+            p->pos = centro + dir * 70.0f;
+            return;
+        }
         const Entity* melhor = nullptr;
         float melhorDist = 1e9f;
         for (const Entity& e : world_.entities()) {
@@ -512,16 +547,25 @@ void Game::debugCombat() {
                 melhorDist = d;
             }
         }
+        // [#82] Mob pedido por id e ainda sem nenhum vivo por perto: nasce 6 m à frente (prints).
+        if (!melhor && mobAlvo && std::string(mobAlvo) != "1") {
+            if (const MobDef* def = data_.mobs.find(mobAlvo)) {
+                const EntityId id = mobs_.spawnMob(world_, npcs_, *def, p->pos + Vec3{0.0f, 0.0f, 6.0f});
+                melhor = world_.get(id);
+            }
+        }
         if (!melhor) {
             TraceLog(LOG_WARNING, "[combate] nenhum NPC hostil para a raça %s", p->racaId.c_str());
             return;
         }
-        p->pos = melhor->pos + Vec3{1.6f, 0.0f, -1.6f};
+        const bool quieto = std::getenv("WARLOCK_DEBUG_QUIETO") != nullptr;  // [#82] prints: mais longe e de lado
+        p->pos = melhor->pos + (quieto ? Vec3{3.6f, 0.0f, -2.2f} : Vec3{1.6f, 0.0f, -1.6f});
         p->yaw = yawFromDirection(melhor->pos - p->pos);
         camera_.reset(*p);
-        camera_.setYawPitch(p->yaw + 0.5f, 0.28f);
+        camera_.setYawPitch(p->yaw + (quieto ? 0.45f : 0.5f), quieto ? 0.16f : 0.28f);
         return;
     }
+    if (std::getenv("WARLOCK_DEBUG_QUIETO")) return;  // [#82] só posiciona (para ver o mob parado nos prints)
     // [habilidades] WARLOCK_DEBUG_HABILIDADE=N usa a tecla N a cada 2 s.
     static const char* hab = std::getenv("WARLOCK_DEBUG_HABILIDADE");
     if (hab && p->combate.vivo && std::fmod(elapsed_, 2.0f) < GetFrameTime()) habilidadePedida_ = std::atoi(hab) - 1;

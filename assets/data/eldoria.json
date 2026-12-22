@@ -10,19 +10,20 @@
     "EEEFFFRRR",
     "EEEFFFRRR",
     "EEEFFFRRR",
-    "FFFCCCFFF",
-    "FFFCCCFFF",
-    "FFFCCCFFF",
-    "VVVFFFFFF",
-    "VVVFFFFFF",
-    "VVVFFFFFF"
+    "MMMCCCFFF",
+    "MMMCCCFFF",
+    "MMMCCCFFF",
+    "VVVMMMFFF",
+    "VVVMMMFFF",
+    "VVVMMMFFF"
   ],
   "legenda": {
     "C": "clareira_portal",
     "F": "floresta_ancestral",
     "V": "vila_ana",
     "E": "estepe_orc",
-    "R": "ruinas_elficas"
+    "R": "ruinas_elficas",
+    "M": "serra_pedrafunda"
   },
   "portal_ancora": {
     "distrito": "clareira_portal",
@@ -661,6 +662,141 @@
           "chance": 0.5
         }
       }
+    },
+    {
+      "id": "serra_pedrafunda",
+      "nome": "Serra de Pedrafunda",
+      "descricao": "Encostas de pedra nua e pinheiros tortos em volta da fortaleza anã. Os mineiros abandonaram as galerias de cima quando as primeiras pedras começaram a andar, e os trolls dos picos desceram atrás do barulho.",
+      "paleta": {
+        "neon": [
+          "#9fc0ff",
+          "#ffb060"
+        ],
+        "luz_rua": "#a8c4ff",
+        "vegetacao": "#c8d0b8"
+      },
+      "chao": {
+        "quarteirao": "mossy_cobblestone",
+        "calcada": "mossy_cobblestone"
+      },
+      "lotes": "parque",
+      "arvores": [
+        {
+          "modelo": "tree_pine_2",
+          "peso": 3
+        },
+        {
+          "modelo": "tree_twisted_1",
+          "peso": 0.6
+        }
+      ],
+      "geracao": {
+        "arvores": 0.1,
+        "plantas": 0.12,
+        "pedras": 0.9,
+        "plantas_lista": [
+          {
+            "modelo": "fern",
+            "peso": 1
+          },
+          {
+            "modelo": "grass_wispy",
+            "peso": 1
+          }
+        ],
+        "pedras_lista": [
+          {
+            "modelo": "rock_medium_1",
+            "peso": 1
+          },
+          {
+            "modelo": "rock_medium_2",
+            "peso": 1
+          },
+          {
+            "modelo": "vd_rock_single_C",
+            "peso": 1.5
+          },
+          {
+            "modelo": "vd_rock_single_E",
+            "peso": 1.5
+          }
+        ],
+        "terracos": {
+          "niveis": 2,
+          "altura": 0.55,
+          "recuo": 11.0,
+          "textura": "mossy_cobblestone"
+        },
+        "estruturas": [
+          {
+            "modelo": "vd_mine_blue",
+            "quantidade": [
+              1,
+              1
+            ],
+            "escala": 1.0,
+            "centro": true
+          },
+          {
+            "modelo": "vd_destroyed",
+            "quantidade": [
+              2,
+              3
+            ],
+            "escala": 1.0
+          },
+          {
+            "modelo": "vd_tower_A_red",
+            "quantidade": [
+              1,
+              1
+            ],
+            "escala": 1.0
+          },
+          {
+            "modelo": "vd_rock_single_E",
+            "quantidade": [
+              3,
+              5
+            ],
+            "escala": 2.6
+          },
+          {
+            "modelo": "vd_wall_straight",
+            "quantidade": [
+              2,
+              4
+            ],
+            "escala": 1.0
+          }
+        ],
+        "props": [
+          {
+            "modelo": "vd_resource_stone",
+            "peso": 3
+          },
+          {
+            "modelo": "vd_wheelbarrow",
+            "peso": 1
+          },
+          {
+            "modelo": "vd_crate_A_big",
+            "peso": 1
+          },
+          {
+            "modelo": "vd_barrel",
+            "peso": 1
+          }
+        ],
+        "props_por_estrutura": 2,
+        "luzes": {
+          "cor": "#9fc0ff",
+          "raio": 10,
+          "intensidade": 0.9,
+          "chance": 0.3
+        }
+      }
     }
   ],
   "arcano": {
@@ -822,6 +958,38 @@
         "paleta": [
           "ciano",
           "roxo"
+        ]
+      },
+      "serra_pedrafunda": {
+        "runas_chao": {
+          "cruzamento_chance": 0,
+          "pracas": 0,
+          "raio": [
+            3,
+            4
+          ]
+        },
+        "glifos": {
+          "por_letreiro": 0,
+          "por_predio": 0.0
+        },
+        "cristais": {
+          "por_quarteirao": 0.05,
+          "altura": [
+            1.8,
+            3.0
+          ]
+        },
+        "portais": {
+          "total": 0
+        },
+        "particulas": {
+          "vagalumes": 0.05,
+          "poeira": 0.5
+        },
+        "paleta": [
+          "ciano",
+          "dourado"
         ]
       }
     },

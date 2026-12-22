@@ -52,6 +52,8 @@ using Blender 5.3. Some characters were edited: extra weapons/shields removed, a
 
 Notes: Poly Haven textures are the 1k JPG albedo ("Diffuse") and OpenGL-convention normal ("nor_gl") maps. Normal maps are OpenGL (+Y) convention.
 
+Creatures in `models/creatures/` (Eldoria mobs, #82), all CC0 1.0 and prepared by `tools/modelos/preparar_criaturas.py` (animation names, unused weapon meshes removed, color brightening): Spider, Bat and Slime from Quaternius "Animated Monsters" (aranha_lunar, gargula, gosma_runica); Rogue_Hooded, Barbarian and Mage from KayKit "Adventurers Pack" 1.0 by Kay Lousberg (bandido, capitao_orc, mago). The Quaternius "Bestiary" pack was deliberately not used: it is under the Quaternius Asset License, which forbids redistribution.
+
 ## Attribution (CC-BY 3.0 e 4.0)
 
 Attribution (CC-BY 3.0): "Van" by jeremy (https://poly.pizza/m/9hUUD2DWk1v) and "Motorcycle" by Poly by Google (https://poly.pizza/m/dse64pqMKAR), licensed under CC BY 3.0; modified (rescaled, reoriented, merged into one mesh).

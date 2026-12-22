@@ -136,6 +136,120 @@
       { "item": "fragmento_de_fenda", "chance": 1.0, "min": 2, "max": 3 },
       { "item": "cristal_arcano", "chance": 0.35 },
       { "item": "nucleo_reator", "chance": 0.2 }
+    ] },
+    { "id": "gosma_runica", "itens": [
+      { "item": "gosma_runica", "chance": 0.9, "min": 1, "max": 2 },
+      { "item": "cristal_arcano", "chance": 0.08 },
+      { "item": "bandagem_sintetica", "chance": 0.1 }
+    ] },
+    { "id": "lobo_de_guerra", "itens": [
+      { "item": "couro_de_lobo", "chance": 0.9, "min": 1, "max": 2 },
+      { "item": "presa_de_lobo", "chance": 0.3 },
+      { "item": "bandagem_sintetica", "chance": 0.12 },
+      { "item": "colar_presas", "chance": 0.03 }
+    ] },
+    { "id": "aranha_lunar", "itens": [
+      { "item": "seda_lunar", "chance": 0.6, "min": 1, "max": 2 },
+      { "item": "essencia_espectral", "chance": 0.08 },
+      { "item": "elixir_arcano", "chance": 0.06 },
+      { "item": "manto_seda_lunar", "chance": 0.03 }
+    ] },
+    { "id": "bandido", "itens": [
+      { "item": "bolsa_de_bandido", "chance": 0.85, "min": 1, "max": 2 },
+      { "item": "bandagem_sintetica", "chance": 0.25 },
+      { "item": "machado_ferrugem", "chance": 0.04 },
+      { "item": "espada_sucata", "chance": 0.08 },
+      { "item": "colar_presas", "chance": 0.04 },
+      { "item": "estimulante_neural", "chance": 0.08 }
+    ] },
+    { "id": "espirito_bosque", "itens": [
+      { "item": "essencia_do_bosque", "chance": 0.45 },
+      { "item": "cristal_arcano", "chance": 0.6, "min": 1, "max": 2 },
+      { "item": "elixir_arcano", "chance": 0.25 },
+      { "item": "pingente_do_espirito", "chance": 0.04 }
+    ] },
+    { "id": "driade", "itens": [
+      { "item": "seiva_corrompida", "chance": 0.75, "min": 1, "max": 2 },
+      { "item": "cristal_arcano", "chance": 0.5, "min": 1, "max": 2 },
+      { "item": "elixir_arcano", "chance": 0.22 },
+      { "item": "manto_bosque", "chance": 0.05 },
+      { "item": "amuleto_runa_neon", "chance": 0.03 }
+    ] },
+    { "id": "xama_goblin", "itens": [
+      { "item": "totem_de_goblin", "chance": 0.8, "min": 1, "max": 2 },
+      { "item": "tralha_goblin", "chance": 0.7, "min": 1, "max": 3 },
+      { "item": "cristal_arcano", "chance": 0.3 },
+      { "item": "elixir_arcano", "chance": 0.1 },
+      { "item": "tiara_runica", "chance": 0.03 }
+    ] },
+    { "id": "sentinela_pedra", "itens": [
+      { "item": "runa_lascada", "chance": 0.8, "min": 1, "max": 2 },
+      { "item": "cristal_arcano", "chance": 0.4 },
+      { "item": "osso_runico", "chance": 0.2 },
+      { "item": "grevas_titanio", "chance": 0.015 },
+      { "item": "talisma_forja", "chance": 0.04 }
+    ] },
+    { "id": "mago_espectral", "itens": [
+      { "item": "po_espectral", "chance": 0.8, "min": 1, "max": 2 },
+      { "item": "cristal_arcano", "chance": 0.7, "min": 1, "max": 2 },
+      { "item": "elixir_arcano", "chance": 0.3 },
+      { "item": "tiara_runica", "chance": 0.06 },
+      { "item": "sabre_runico", "chance": 0.04 },
+      { "item": "amuleto_runa_neon", "chance": 0.05 }
+    ] },
+    { "id": "capitao_renegado", "itens": [
+      { "item": "machado_garra_rubra", "chance": 0.35 },
+      { "item": "bolsa_de_bandido", "chance": 1.0, "min": 2, "max": 3 },
+      { "item": "couro_de_lobo", "chance": 0.8, "min": 1, "max": 3 },
+      { "item": "colar_presas", "chance": 0.4 },
+      { "item": "elixir_arcano", "chance": 0.5 },
+      { "item": "talisma_forja", "chance": 0.08 }
+    ] },
+    { "id": "gargula", "itens": [
+      { "item": "runa_lascada", "chance": 0.6, "min": 1, "max": 2 },
+      { "item": "olho_de_gargula", "chance": 0.18 },
+      { "item": "cristal_arcano", "chance": 0.5, "min": 1, "max": 2 },
+      { "item": "elixir_arcano", "chance": 0.2 }
+    ] },
+    { "id": "golem_rocha", "itens": [
+      { "item": "coracao_de_pedra", "chance": 0.28 },
+      { "item": "runa_lascada", "chance": 0.9, "min": 1, "max": 3 },
+      { "item": "cristal_arcano", "chance": 0.7, "min": 1, "max": 2 },
+      { "item": "elmo_pedra_viva", "chance": 0.06 },
+      { "item": "martelo_runico", "chance": 0.04 }
+    ] },
+    { "id": "campeao_esqueletico", "itens": [
+      { "item": "osso_runico", "chance": 0.9, "min": 2, "max": 3 },
+      { "item": "runa_lascada", "chance": 0.5 },
+      { "item": "cristal_arcano", "chance": 0.5, "min": 1, "max": 2 },
+      { "item": "elixir_arcano", "chance": 0.25 },
+      { "item": "sabre_runico", "chance": 0.07 },
+      { "item": "tiara_runica", "chance": 0.05 },
+      { "item": "sobretudo_runico", "chance": 0.01 }
+    ] },
+    { "id": "troll", "itens": [
+      { "item": "couro_de_troll", "chance": 0.8, "min": 1, "max": 2 },
+      { "item": "presa_de_troll", "chance": 0.25 },
+      { "item": "bandagem_sintetica", "chance": 0.3 },
+      { "item": "martelo_runico", "chance": 0.04 },
+      { "item": "colar_presas", "chance": 0.08 }
+    ] },
+    { "id": "troll_arremessador", "itens": [
+      { "item": "couro_de_troll", "chance": 0.7, "min": 1, "max": 2 },
+      { "item": "presa_de_troll", "chance": 0.3 },
+      { "item": "olho_de_gargula", "chance": 0.05 },
+      { "item": "cristal_arcano", "chance": 0.4 },
+      { "item": "talisma_forja", "chance": 0.06 }
+    ] },
+    { "id": "ghorak", "itens": [
+      { "item": "pedra_do_rei", "chance": 1.0 },
+      { "item": "clava_quebra_montes", "chance": 0.35 },
+      { "item": "colar_do_quebra_montes", "chance": 0.35 },
+      { "item": "presa_de_troll", "chance": 1.0, "min": 2, "max": 3 },
+      { "item": "couro_de_troll", "chance": 1.0, "min": 2, "max": 3 },
+      { "item": "coracao_de_pedra", "chance": 0.5 },
+      { "item": "coroa_aurora", "chance": 0.05 },
+      { "item": "elixir_arcano", "chance": 0.8, "min": 1, "max": 2 }
     ] }
   ]
 }
