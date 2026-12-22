@@ -97,6 +97,7 @@ struct ItemDef {
     ItemBonus bonus;
     ItemEffect efeito;
     std::array<uint8_t, 3> cor{180, 200, 255};  // cor do ícone
+    std::string categoria;  // [#94] armas: espada | adaga | lanca | pesada | pistola | fuzil | escopeta | arco | cajado | punho
     std::string armaCombate;  // [armas] id em combate.json (só armas); vazio = arma da raça
     WeaponVisual visual;      // [armas] modelo na mão e clipes (só armas)
 

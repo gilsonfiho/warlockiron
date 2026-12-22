@@ -51,6 +51,7 @@ struct WeaponVisual {
     std::string postura;  // ex.: Sword_Idle (só o braço da arma)
     std::string golpe;    // ex.: Sword_Attack
     std::array<uint8_t, 3> cor{255, 255, 255};  // brilho do rastro e do disparo
+    uint8_t raridade = 0;  // [#94] Rarity do item (0 comum .. 4 lendário): brilho da arma na mão
     bool empty() const { return modelo.empty(); }
 };
 
@@ -72,6 +73,16 @@ struct Outfit {
 
 // Estado de combate (vida e energia ficam em Stats). Os contadores só sobem:
 // o frontend compara com o último valor visto para tocar golpe e reação.
+// [#94] Efeito de arma em andamento no alvo (queimadura, sangramento, dreno, quebra de defesa).
+struct StatusEffect {
+    std::string id;         // id em combate.json, "efeitos"
+    float tempo = 0.0f;     // s restantes
+    float proximo = 0.0f;   // s até o próximo passo (dano ou dreno)
+    float dano = 0.0f;      // dano por passo (já com a potência da arma)
+    float forca = 0.0f;     // dreno por passo ou fração de defesa perdida
+    uint32_t fonte = 0;     // EntityId de quem aplicou (recebe o dreno e o crédito da morte)
+};
+
 struct CombatState {
     bool vivo = true;
     std::string arma;            // id em combate.json; vazio = arma padrão da raça
@@ -114,6 +125,9 @@ struct CombatState {
     bool invulneravel = false;        // não recebe dano
     float marca = 0.0f;               // fração de dano extra recebido (Análise de Alvo)
     float marcaTempo = 0.0f;          // s até a marca sumir
+    // [#94] efeitos de arma em andamento e a fração da defesa perdida por eles
+    std::vector<StatusEffect> status;
+    float defesaQuebrada = 0.0f;
 };
 
 // [habilidades] Habilidades de raça do personagem (issue #21).
