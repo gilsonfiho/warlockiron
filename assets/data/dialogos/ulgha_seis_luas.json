@@ -1,0 +1,207 @@
+{
+  "id": "ulgha_seis_luas",
+  "inicio": "abertura",
+  "entradas": [
+    {
+      "no": "hostil",
+      "condicoes": [
+        {
+          "atitude": "hostil"
+        }
+      ]
+    },
+    {
+      "no": "orc",
+      "condicoes": [
+        {
+          "raca_jogador": "orc"
+        }
+      ]
+    },
+    {
+      "no": "sintetico",
+      "condicoes": [
+        {
+          "raca_jogador": [
+            "androide",
+            "robo",
+            "ia_holografica"
+          ]
+        }
+      ]
+    },
+    {
+      "no": "amigo",
+      "condicoes": [
+        {
+          "atitude": "amigavel"
+        }
+      ]
+    }
+  ],
+  "nos": {
+    "abertura": {
+      "texto": "Sente, forasteiro. O fogo gosta de plateia. Meu nome é Ulgha Seis-Luas. Chamam assim porque eu falo das seis que perdemos e da sétima que ficou. Pergunte o que quiser, que as luas não mentem. Só os anciões.",
+      "opcoes": [
+        {
+          "texto": "O que aconteceu com as luas?",
+          "proximo": "luas"
+        },
+        {
+          "texto": "Por que \"seis luas\"?",
+          "proximo": "nome"
+        },
+        {
+          "texto": "O que você vê nas estrelas?",
+          "proximo": "estrelas"
+        },
+        {
+          "texto": "Os mundos se parecem?",
+          "proximo": "nexo"
+        },
+        {
+          "texto": "Prefiro ouvir em silêncio.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "orc": {
+      "texto": "Filho da estepe, sangue de lua. Você ainda sente o chamado, não sente? Mesmo longe, mesmo perdido. Feche os olhos e diga o nome da lua que mais lhe chama. A que se acender na sua mente é a que te guarda.",
+      "opcoes": [
+        {
+          "texto": "Ainda consigo ouvir.",
+          "acoes": [
+            {
+              "ajustar_relacao": 5
+            }
+          ],
+          "proximo": "abertura"
+        },
+        {
+          "texto": "Prefiro falar das luas.",
+          "proximo": "luas"
+        }
+      ]
+    },
+    "sintetico": {
+      "texto": "Você não olha o céu como a gente. Olha como quem calcula. Mas eu já vi máquina chorar e já vi gente chorar sem lágrima, e a diferença é só vocabulário. Sente-se. O fogo não pergunta de que você é feito.",
+      "opcoes": [
+        {
+          "texto": "Obrigado pelo fogo.",
+          "acoes": [
+            {
+              "ajustar_relacao": 3
+            }
+          ],
+          "proximo": "abertura"
+        }
+      ]
+    },
+    "amigo": {
+      "texto": "Você voltou. As luas disseram que voltaria, ou eu apostei, não lembro bem. Sente. Hoje o fogo está falante, e quando o fogo fala, eu traduzo.",
+      "opcoes": [
+        {
+          "texto": "Fale das luas.",
+          "proximo": "luas"
+        },
+        {
+          "texto": "Outra hora.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "luas": {
+      "texto": "Eram sete. Sete que marcavam o tempo, a maré e a caça. Na noite da Convergência, seis se apagaram uma a uma, como velas num vento sem som. A sétima ficou. Os anciões dizem que foi por teimosia. Eu penso que ela ficou para contar o que as outras viram.",
+      "opcoes": [
+        {
+          "texto": "E o que elas viram?",
+          "proximo": "viram"
+        },
+        {
+          "texto": "Onde foram as seis?",
+          "proximo": "onde"
+        }
+      ]
+    },
+    "viram": {
+      "texto": "Não sei. Eu só leio o que a sétima me mostra, e ela é tímida. Cada noite, muda um pouco: mais vermelha, mais pálida, mais perto. Lenda de xamã diz que cada lua perdida está presa entre os mundos, esperando alguém que saiba o nome certo. Eu nunca soube o nome.",
+      "opcoes": [
+        {
+          "texto": "Talvez alguém saiba.",
+          "acoes": [
+            {
+              "definir_flag": "ulgha_luas"
+            }
+          ],
+          "proximo": "fim"
+        },
+        {
+          "texto": "Interessante.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "onde": {
+      "texto": "Os arquivos de Ael'Thirien dizem que foram levadas. Os xamãs dizem que foram escondidas. Os anciões acham que foram esquecidas. Eu só repito o que o fogo me conta: ainda estão no céu, só que olham para o lado errado.",
+      "opcoes": [
+        {
+          "texto": "Que imagem estranha.",
+          "proximo": "fim"
+        },
+        {
+          "texto": "E se olhassem para o lado certo?",
+          "proximo": "viram"
+        }
+      ]
+    },
+    "nome": {
+      "texto": "Meu nome de nascença é outro, mas morreu junto com minha mãe. Seis Luas me chamaram quando eu tinha dez ciclos e li a primeira noite sem sétima. Foi a única vez que o clã inteiro ficou calado. Depois perguntaram como eu soube. Eu disse que só contei as luas que faltavam.",
+      "opcoes": [
+        {
+          "texto": "Bela herança.",
+          "proximo": "fim"
+        },
+        {
+          "texto": "Sinto muito pela sua mãe.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "estrelas": {
+      "texto": "Eu vejo desenhos que ninguém desenhou: um lobo, uma lança, um rosto de criança. Cada desenho muda quando a sétima lua se move. Os anciões dizem que é imaginação. Eu respondo que imaginação também é uma forma de olho.",
+      "opcoes": [
+        {
+          "texto": "Eu gostaria de ver também.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "nexo": {
+      "texto": "Soube que no Nexo o céu é uma aurora que não apaga. Um céu sem lua, sem estrela, só luz roxa e dourada. Meu coração fica pequeno quando penso nisso. Mas me consolo: se o céu de lá não tem lua, talvez seja por isso que as nossas se perderam. Alguém lá estava mais precisado de luz.",
+      "opcoes": [
+        {
+          "texto": "Pode ser.",
+          "acoes": [
+            {
+              "ajustar_relacao": 2
+            }
+          ],
+          "proximo": "fim"
+        },
+        {
+          "texto": "Não é tão simples.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "hostil": {
+      "texto": "O fogo não gosta de você, e eu não vou contradizê-lo. Afaste-se.",
+      "opcoes": [
+        {
+          "texto": "Já estou de saída.",
+          "proximo": "fim"
+        }
+      ]
+    }
+  }
+}

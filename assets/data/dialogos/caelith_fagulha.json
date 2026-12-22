@@ -1,0 +1,270 @@
+{
+  "id": "caelith_fagulha",
+  "inicio": "abertura",
+  "entradas": [
+    {
+      "no": "hostil",
+      "condicoes": [
+        {
+          "atitude": "hostil"
+        }
+      ]
+    },
+    {
+      "no": "entrega",
+      "condicoes": [
+        {
+          "missao_pronta": "runas_para_quem_ficou"
+        }
+      ]
+    },
+    {
+      "no": "elfo",
+      "condicoes": [
+        {
+          "raca_jogador": "elfo"
+        }
+      ]
+    },
+    {
+      "no": "sintetico",
+      "condicoes": [
+        {
+          "raca_jogador": [
+            "androide",
+            "robo",
+            "ia_holografica"
+          ]
+        }
+      ]
+    }
+  ],
+  "nos": {
+    "abertura": {
+      "texto": "Shhh. A torre vai acender daqui a pouco e a runa é tímida. Caelith Fagulha, acendedor. Todas as noites eu percorro as torres e acendo as runas, uma a uma. Alguém do outro lado pode estar olhando.",
+      "opcoes": [
+        {
+          "texto": "Quem estaria olhando?",
+          "proximo": "quem"
+        },
+        {
+          "texto": "Como você acende as runas?",
+          "proximo": "como"
+        },
+        {
+          "texto": "Você parece cansado.",
+          "proximo": "cansado"
+        },
+        {
+          "texto": "Já ouviu falar do Nexo?",
+          "proximo": "nexo"
+        },
+        {
+          "texto": "Posso ajudar com as runas?",
+          "condicoes": [
+            {
+              "missao_disponivel": "runas_para_quem_ficou"
+            }
+          ],
+          "proximo": "pedido"
+        },
+        {
+          "texto": "Sobre os cristais das runas...",
+          "condicoes": [
+            {
+              "missao_ativa": "runas_para_quem_ficou"
+            }
+          ],
+          "proximo": "lembrete"
+        },
+        {
+          "texto": "Não vou atrapalhar.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "elfo": {
+      "texto": "Folha de verdade, caminhando nesta noite. Faz muito tempo que um dos meus não pergunta como eu estou. Estou bem, juro. Um pouco rouco de sussurrar. Se quiser, sente aqui e fique de testemunha enquanto eu acendo. A runa fica mais corajosa com plateia.",
+      "opcoes": [
+        {
+          "texto": "Fico de testemunha.",
+          "acoes": [
+            {
+              "ajustar_relacao": 4
+            }
+          ],
+          "proximo": "abertura"
+        },
+        {
+          "texto": "Prefiro ouvir sobre o ofício.",
+          "proximo": "como"
+        }
+      ]
+    },
+    "sintetico": {
+      "texto": "Você emite luz própria? Que inveja. Eu preciso de cristal, óleo e três tentativas. Se um dia quiser ensinar um acendedor a emitir luz sem fogo, eu pago em histórias, que é a moeda que sobra.",
+      "opcoes": [
+        {
+          "texto": "Não emito luz, mas posso ajudar.",
+          "proximo": "abertura"
+        },
+        {
+          "texto": "Fica para outra hora.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "quem": {
+      "texto": "Os que atravessaram, os que ficaram no outro lado e os que se perderam no meio do caminho. Quando as torres eram inteiras, o fogo das runas era farol. Hoje o caminho é só ruína, mas alguém pode estar procurando um sinal. Eu acendo para que o caminho de volta nunca fique escuro. Meu pai fazia o mesmo.",
+      "opcoes": [
+        {
+          "texto": "Alguém já respondeu?",
+          "proximo": "resposta"
+        },
+        {
+          "texto": "É um belo trabalho.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "resposta": {
+      "texto": "Uma vez. Há dois meses, uma runa do portal acendeu sozinha em resposta. Nada demais, a runa tem memória. Mas eu chorei como criança. Faz quarenta e dois anos que acendo sem retorno, e naquela noite, o retorno veio.",
+      "opcoes": [
+        {
+          "texto": "Talvez fosse o portal despertando.",
+          "proximo": "portal"
+        },
+        {
+          "texto": "Que bonito.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "portal": {
+      "texto": "Os anciões dizem que sim. Dizem que o véu está fino e que as runas respondem. Eu prefiro achar que alguém do outro lado entendeu minha mensagem. Ambas as explicações podem ser verdade ao mesmo tempo, e esse é o único tipo de verdade que me interessa.",
+      "opcoes": [
+        {
+          "texto": "Espero que seja alguém.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "como": {
+      "texto": "Cada runa é um verso. Eu toco com o cristal e digo o verso baixinho para que ela lembre quem ela é. Os cristais acabam rápido: um por torre, e as torres são muitas. Eu já nem lembro quantas vezes disse o mesmo verso. Mas a runa lembra, e é isso que importa.",
+      "opcoes": [
+        {
+          "texto": "De onde você tira os cristais?",
+          "proximo": "cristais"
+        },
+        {
+          "texto": "Belo ofício.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "cristais": {
+      "texto": "Dos guardiões de osso, pasme. As runas gravadas neles carregam um pó de cristal no tutano. Cada um que cai deixa um fragmento. É macabro, eu sei, mas é a única fonte que me sobrou. Eu queria que fosse de outra forma.",
+      "opcoes": [
+        {
+          "texto": "E se eu trouxesse alguns?",
+          "condicoes": [
+            {
+              "missao_disponivel": "runas_para_quem_ficou"
+            }
+          ],
+          "proximo": "pedido"
+        },
+        {
+          "texto": "Entendo.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "nexo": {
+      "texto": "O Nexo? Os viajantes dizem que é uma cidade toda de luz, onde a noite nunca é escura de verdade. Eu daria um ano de vida para acender uma runa lá, só para ver se a chuva apaga. Mas deve haver tanta luz que ninguém repara em mais uma. Talvez seja por isso que eu acendo daqui, onde cada chama conta.",
+      "opcoes": [
+        {
+          "texto": "Aqui ela conta.",
+          "acoes": [
+            {
+              "ajustar_relacao": 2
+            }
+          ],
+          "proximo": "fim"
+        },
+        {
+          "texto": "Lá é diferente.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "cansado": {
+      "texto": "Cansado de fazer a mesma coisa por quarenta e dois anos? Não. Cansado de achar que ninguém repara? Um pouco. Mas aí uma luz acende, e eu esqueço o cansaço. É um ofício viciante.",
+      "opcoes": [
+        {
+          "texto": "Eu reparo.",
+          "acoes": [
+            {
+              "ajustar_relacao": 4
+            }
+          ],
+          "proximo": "fim"
+        },
+        {
+          "texto": "Boa sorte com as luzes.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "pedido": {
+      "texto": "Eu agradeceria, de verdade. Duas runas estão com o pavio quase no fim, e as torres do norte continuam apagadas. Se você trouxer dois cristais arcanos, eu acendo as duas esta noite. É pouco, mas para quem espera do outro lado, pode ser o que falta.",
+      "opcoes": [
+        {
+          "texto": "Trago os dois cristais.",
+          "acoes": [
+            {
+              "iniciar_missao": "runas_para_quem_ficou"
+            }
+          ],
+          "proximo": "fim"
+        },
+        {
+          "texto": "Agora não posso.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "lembrete": {
+      "texto": "Dois cristais arcanos. Se vir um guardião com brilho no peito, o cristal está ali. Seja rápido e seja gentil. Eles só fazem o que lhes foi ensinado.",
+      "opcoes": [
+        {
+          "texto": "Já volto.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "entrega": {
+      "texto": "Dois cristais perfeitos! Veja só como eles acendem sozinhos na minha mão. Duas torres que estavam apagadas há dois ciclos de lua vão brilhar esta noite. Quem estiver do outro lado vai ver. Eu juro que vai ver.",
+      "opcoes": [
+        {
+          "texto": "Fico feliz em ajudar.",
+          "acoes": [
+            {
+              "concluir_missao": "runas_para_quem_ficou"
+            }
+          ],
+          "proximo": "fim"
+        }
+      ]
+    },
+    "hostil": {
+      "texto": "Fale baixo ou fique longe. A runa não gosta de gente armada.",
+      "opcoes": [
+        {
+          "texto": "Já estou de saída.",
+          "proximo": "fim"
+        }
+      ]
+    }
+  }
+}

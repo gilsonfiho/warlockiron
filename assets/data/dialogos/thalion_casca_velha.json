@@ -1,0 +1,189 @@
+{
+  "id": "thalion_casca_velha",
+  "inicio": "abertura",
+  "entradas": [
+    {
+      "no": "hostil",
+      "condicoes": [
+        {
+          "atitude": "hostil"
+        }
+      ]
+    },
+    {
+      "no": "irmao",
+      "condicoes": [
+        {
+          "raca_jogador": "elfo"
+        }
+      ]
+    },
+    {
+      "no": "sintetico",
+      "condicoes": [
+        {
+          "raca_jogador": [
+            "androide",
+            "robo",
+            "ia_holografica"
+          ]
+        }
+      ]
+    },
+    {
+      "no": "amigo",
+      "condicoes": [
+        {
+          "atitude": "amigavel"
+        }
+      ]
+    }
+  ],
+  "nos": {
+    "abertura": {
+      "texto": "Fale baixo. As árvores aqui têm mais de quinhentos anos e todas lembram a noite em que seis luas se apagaram. Eu sou Thalion, guardião das raízes. Meu trabalho é impedir que alguém machuque o que já foi machucado demais.",
+      "opcoes": [
+        {
+          "texto": "Quais árvores você guarda?",
+          "proximo": "arvores"
+        },
+        {
+          "texto": "Os vagalumes brilham de um jeito estranho.",
+          "proximo": "vagalumes"
+        },
+        {
+          "texto": "O que mudou depois da Convergência?",
+          "proximo": "convergencia"
+        },
+        {
+          "texto": "Como é o Bosque Sintético, no Nexo?",
+          "proximo": "nexo"
+        },
+        {
+          "texto": "Desculpe o barulho.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "irmao": {
+      "texto": "Um irmão de folha na minha mata! Não vejo ninguém com essa linhagem andando por aqui há muito tempo. Sente o chão? Ele reconhece você. A raiz é a primeira a distinguir quem veio para guardar e quem veio para colher.",
+      "opcoes": [
+        {
+          "texto": "Fale-me das árvores.",
+          "acoes": [
+            {
+              "ajustar_relacao": 5
+            }
+          ],
+          "proximo": "arvores"
+        },
+        {
+          "texto": "Eu só queria ouvi-lo.",
+          "proximo": "abertura"
+        }
+      ]
+    },
+    "sintetico": {
+      "texto": "Um corpo de metal pisando em raiz de quinhentos anos. Respire fundo, se respirar. A mata não é cruel, mas é cuidadosa. Ande onde eu ando e não encoste nos troncos marcados. Cada marca é um pacto.",
+      "opcoes": [
+        {
+          "texto": "Entendido. Obrigado por avisar.",
+          "acoes": [
+            {
+              "ajustar_relacao": 3
+            }
+          ],
+          "proximo": "abertura"
+        }
+      ]
+    },
+    "amigo": {
+      "texto": "Que bom que voltou, {jogador}. A mata está calma esta noite, e quando ela está calma eu consigo ouvir o que ela quer dizer. Hoje ela parece cansada.",
+      "opcoes": [
+        {
+          "texto": "Cansada de quê?",
+          "proximo": "convergencia"
+        },
+        {
+          "texto": "Até logo.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "arvores": {
+      "texto": "Estas árvores já eram velhas quando os arquimagos começaram a estudar as sete luas. Elas não foram plantadas, nasceram do próprio chão da mana. Cada marca no tronco é um nome: de quem a plantou, de quem a salvou, de quem ela salvou. Tenho nomes para os próximos cem anos, mas só consigo ler nos troncos mais baixos.",
+      "opcoes": [
+        {
+          "texto": "E os vagalumes?",
+          "proximo": "vagalumes"
+        },
+        {
+          "texto": "Que bonito.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "vagalumes": {
+      "texto": "Mana pura em forma de luz. Eles seguem as raízes e as raízes seguem a lua. Quando só uma lua resta, eles ficam mais agitados. Há quem diga que procuram as outras seis. Eu acredito que apenas sentem falta, como qualquer coisa que perdeu um irmão.",
+      "opcoes": [
+        {
+          "texto": "Eles já atacaram alguém?",
+          "proximo": "perigo"
+        },
+        {
+          "texto": "Obrigado por explicar.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "perigo": {
+      "texto": "Os vagalumes, não. O que se alimenta deles, sim. Lobos de névoa gostam de mana pura. Rondam as clareiras à noite. Se você levar luz, leve também uma saída. Eu patrulho para que ninguém aprenda isso do jeito difícil.",
+      "opcoes": [
+        {
+          "texto": "Vou tomar cuidado.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "convergencia": {
+      "texto": "A Convergência arrancou pedaços da floresta e os jogou do outro lado. Eu cresci ouvindo que a floresta é indivisível, e então um dia ela dividiu. O que ficou aqui é o que não quis ir. O que foi, ninguém sabe se ainda respira. Quarenta e dois anos e eu ainda acordo pensando em cada árvore que não consigo mais contar.",
+      "opcoes": [
+        {
+          "texto": "Alguns pedaços estão no Nexo. O Bosque Sintético.",
+          "proximo": "nexo"
+        },
+        {
+          "texto": "Sinto muito.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "nexo": {
+      "texto": "Os sintéticos chamam de bosque o que lá sobrou? Eu soube que o Círculo enxertou fibra óptica nas árvores para mantê-las vivas. Quando ouvi isso, passei uma noite sem dormir. Depois entendi: preferir uma árvore com fio a uma árvore morta não é traição. É teimosia, e teimosia é virtude de elfo.",
+      "opcoes": [
+        {
+          "texto": "Teimosia salvou aquele bosque.",
+          "acoes": [
+            {
+              "ajustar_relacao": 3
+            }
+          ],
+          "proximo": "fim"
+        },
+        {
+          "texto": "Parece estranho para mim também.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "hostil": {
+      "texto": "Pise fora do caminho de novo e as raízes vão cuidar de você. Elas não precisam de espada para isso.",
+      "opcoes": [
+        {
+          "texto": "Já estou de saída.",
+          "proximo": "fim"
+        }
+      ]
+    }
+  }
+}
