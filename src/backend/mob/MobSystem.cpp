@@ -40,6 +40,8 @@ EntityId MobSystem::spawnMob(World& world, NpcSystem& npcs, const MobDef& def, c
     e->escala *= def.escala;
     e->combate.arma = def.arma;
     e->combate.multDano = mobs_->danoNoNivel(def);
+    e->combate.defesa = def.defesa;     // [#82]
+    e->elevacao = def.voo;              // [#82] só visual
     e->combate.renasce = false;  // quem repõe é o spawner, longe do jogador
     mobsVivos_.push_back({id, def.id, area});
     return id;

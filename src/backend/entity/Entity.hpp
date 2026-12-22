@@ -135,6 +135,7 @@ struct Entity {
     float raio = 0.35f;
     float altura = 1.8f;
     float escala = 1.0f;     // multiplicador visual (proporção da raça)
+    float elevacao = 0.0f;   // [#82] m acima do chão só no desenho (mob que paira); não muda a física
     bool pilotando = false;  // [pilotar] dentro de um veículo/montaria: sem física nem desenho próprios
 
     // Movimento
