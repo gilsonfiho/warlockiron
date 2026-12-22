@@ -35,6 +35,10 @@ struct ItemBonus {
 struct ItemEffect {
     float vida = 0.0f;
     float energia = 0.0f;
+    // [roupas] Tintura: pinta as peças de armadura vestidas (ou limpa a tinta).
+    bool tinge = false;
+    std::array<uint8_t, 3> tinta{255, 255, 255};
+    bool limpaTinta = false;
 };
 
 struct ItemRequirements {
@@ -57,6 +61,10 @@ struct ItemDef {
     ItemBonus bonus;
     ItemEffect efeito;
     std::array<uint8_t, 3> cor{180, 200, 255};  // cor do ícone
+    std::string modelo;       // [roupas] pasta em models/outfits com o modelo 3D (vazio = o próprio id)
+    bool temTintaBase = false;                    // [roupas] variante de cor do modelo compartilhado
+    std::array<uint8_t, 3> tintaBase{255, 255, 255};
+    std::string conjunto;     // [roupas] id do conjunto a que a peça pertence (preenchido por conjuntos.json)
     std::string armaCombate;  // [armas] id em combate.json (só armas); vazio = arma da raça
     WeaponVisual visual;      // [armas] modelo na mão e clipes (só armas)
 
@@ -83,12 +91,41 @@ struct InventoryConfig {
     std::vector<ItemQuantity> kitInicial(const std::string& racaId) const;
 };
 
+// [roupas] Conjunto de peças: bônus extras acumulados ao vestir 2, 3... peças do mesmo conjunto.
+struct ItemSetBonus {
+    int pecas = 2;  // vale a partir desta quantidade de peças vestidas
+    ItemBonus bonus;
+};
+struct ItemSetDef {
+    std::string id;
+    std::string nome;
+    std::string estilo;  // ex.: "cyberpunk" ou "arcano"
+    std::string raca;    // raça de afinidade (só informativo)
+    std::string lore;    // texto curto ligado a lore.json
+    std::vector<std::string> pecas;  // ids de itens
+    std::vector<ItemSetBonus> bonus; // em ordem crescente de peças
+};
+// Soma dos bônus de todos os degraus atingidos com `vestidas` peças.
+ItemBonus itemSetBonus(const ItemSetDef& s, int vestidas);
+
+// [roupas] Peça como o corpo a desenha: pasta do modelo, tinta de fábrica e brilho por raridade.
+WornPiece wornPieceFor(const ItemDef& d);
+
 class ItemRegistry {
 public:
     bool loadFromFile(const std::string& path, std::string* err = nullptr);
     bool loadFromJson(const Json& root, std::string* err = nullptr);
     // [fauna] Acrescenta os itens de `root.itens` (mesmo formato de itens.json; ids novos).
     bool appendFromJson(const Json& root, std::string* err = nullptr);
+
+    // [roupas] Lê "conjuntos" (conjuntos.json) e marca `conjunto` nos itens. false se aponta item inexistente.
+    bool appendSetsFromJson(const Json& root, std::string* err = nullptr);
+    const std::vector<ItemSetDef>& sets() const { return conjuntos_; }
+    const ItemSetDef* findSet(const std::string& id) const;
+    // [roupas] Conjuntos que os NPCs de uma raça vestem num mundo (vestes_npc em conjuntos.json).
+    std::vector<std::string> npcSets(const std::string& raca, const std::string& mundo) const;
+    // Roupa de um NPC: escolhe um conjunto da raça/mundo pelo `semente` e devolve as peças. Vazio se não há.
+    Outfit npcOutfit(const std::string& raca, const std::string& mundo, size_t semente) const;
 
     const ItemDef* find(const std::string& id) const;
     const std::vector<ItemDef>& all() const { return itens_; }
@@ -97,6 +134,8 @@ public:
 
 private:
     std::vector<ItemDef> itens_;
+    std::vector<ItemSetDef> conjuntos_;
+    std::vector<std::pair<std::string, std::vector<std::string>>> vestesNpc_;  // "raca|mundo" -> conjuntos
     InventoryConfig config_;
 };
 

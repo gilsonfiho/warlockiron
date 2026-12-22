@@ -155,6 +155,10 @@ void Game::updateInventory(float dt) {
             p->stats.energia = std::min(p->stats.energiaMax, p->stats.energia + ef.energia);
             inventarioUi_.notify(nome(id) + " usado", true);
             sons_.confirm();
+        } else if (const ItemDef* d = inventario_.registry() ? inventario_.registry()->find(id) : nullptr;
+                   d && (d->efeito.tinge || d->efeito.limpaTinta)) {
+            inventarioUi_.notify(d->efeito.tinge ? "Vista uma peça de armadura para tingir" : "Nenhuma peça tingida", false);
+            sons_.back();
         }
         break;
     }

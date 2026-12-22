@@ -80,6 +80,7 @@ int Inventory::freeSlots() const {
 void Inventory::clear() {
     for (ItemStack& s : espacos_) s = {};
     for (ItemStack& s : equipado_) s = {};
+    for (auto& t : tinta_) t = {};  // [roupas]
     moeda_ = 0;
 }
 
@@ -166,6 +167,7 @@ EquipResult Inventory::equip(int slot, const EquipContext& ctx) {
     const std::string id = origem.id;
     removeAt(slot, 1);
     alvo = {id, 1};
+    tinta_[static_cast<size_t>(d->slot)] = {};  // [roupas] peça nova vem sem tinta
     if (!anterior.empty()) {
         ItemStack& destino = espacos_[static_cast<size_t>(slot)];
         if (destino.empty()) {
@@ -190,6 +192,7 @@ bool Inventory::unequip(EquipSlot es) {
         if (s.empty()) {
             s = e;
             e = {};
+            tinta_[static_cast<size_t>(es)] = {};  // [roupas]
             return true;
         }
     }
@@ -201,7 +204,45 @@ ItemBonus Inventory::bonus() const {
     for (const ItemStack& s : equipado_) {
         if (const ItemDef* d = s.empty() ? nullptr : def(s.id)) b += d->bonus;
     }
+    b += setBonus();
     return b;
+}
+
+int Inventory::setCount(const std::string& conjunto) const {
+    int n = 0;
+    if (conjunto.empty()) return 0;
+    for (const ItemStack& s : equipado_) {
+        const ItemDef* d = s.empty() ? nullptr : def(s.id);
+        if (d && d->conjunto == conjunto) ++n;
+    }
+    return n;
+}
+
+ItemBonus Inventory::setBonus() const {
+    ItemBonus b;
+    if (!itens_) return b;
+    for (const ItemSetDef& s : itens_->sets()) b += itemSetBonus(s, setCount(s.id));
+    return b;
+}
+
+bool Inventory::dye(const std::array<uint8_t, 3>& cor) {
+    bool algum = false;
+    for (EquipSlot es : {EquipSlot::Cabeca, EquipSlot::Torso, EquipSlot::Pernas}) {
+        const size_t i = static_cast<size_t>(es);
+        if (equipado_[i].empty()) continue;
+        tinta_[i] = {true, cor};
+        algum = true;
+    }
+    return algum;
+}
+
+bool Inventory::clearDye() {
+    bool algum = false;
+    for (auto& t : tinta_) {
+        algum = algum || t.first;
+        t = {};
+    }
+    return algum;
 }
 
 Outfit Inventory::outfit() const {
@@ -209,8 +250,12 @@ Outfit Inventory::outfit() const {
         WornPiece w;
         const ItemStack& s = equipped(es);
         if (const ItemDef* d = s.empty() ? nullptr : def(s.id)) {
-            w.item = d->id;
-            w.cor = d->cor;
+            w = wornPieceFor(*d);
+            const auto& t = tinta_[static_cast<size_t>(es)];
+            if (t.first) {  // tintura do jogador vence a tinta de fábrica
+                w.tingida = true;
+                w.tinta = t.second;
+            }
         }
         return w;
     };
@@ -226,6 +271,8 @@ bool Inventory::use(int slot, ItemEffect* efeito) {
     if (s.empty()) return false;
     const ItemDef* d = def(s.id);
     if (!d || !d->consumivel()) return false;
+    if (d->efeito.tinge && !dye(d->efeito.tinta)) return false;  // [roupas] nada vestido: não gasta
+    if (d->efeito.limpaTinta && !clearDye()) return false;
     if (efeito) *efeito = d->efeito;
     removeAt(slot, 1);
     return true;
@@ -257,7 +304,16 @@ Json Inventory::toJson() const {
         const ItemStack& s = equipado_[static_cast<size_t>(i)];
         if (!s.empty()) equip[equipSlotId(static_cast<EquipSlot>(i))] = s.id;
     }
-    return Json{{"formato", kFormato}, {"moeda", moeda_}, {"mochila", mochila}, {"equipado", equip}};
+    Json tintas = Json::object();  // [roupas] saves antigos não têm; leitura trata como sem tinta
+    for (int i = 0; i < kEquipSlots; ++i) {
+        const auto& t = tinta_[static_cast<size_t>(i)];
+        if (t.first && !equipado_[static_cast<size_t>(i)].empty()) {
+            tintas[equipSlotId(static_cast<EquipSlot>(i))] = Json::array({t.second[0], t.second[1], t.second[2]});
+        }
+    }
+    Json out{{"formato", kFormato}, {"moeda", moeda_}, {"mochila", mochila}, {"equipado", equip}};
+    if (!tintas.empty()) out["tintas"] = tintas;
+    return out;
 }
 
 bool Inventory::fromJson(const Json& j, std::string* err) {
@@ -270,6 +326,14 @@ bool Inventory::fromJson(const Json& j, std::string* err) {
                 if (es == EquipSlot::Nenhum || !valor.is_string()) continue;
                 const ItemDef* d = def(valor.get<std::string>());
                 if (d && d->slot == es) equipado_[static_cast<size_t>(es)] = {d->id, 1};
+            }
+        }
+        if (j.contains("tintas") && j["tintas"].is_object()) {  // [roupas]
+            for (const auto& [chave, valor] : j["tintas"].items()) {
+                const EquipSlot es = equipSlotFromId(chave);
+                if (es == EquipSlot::Nenhum || !valor.is_array() || valor.size() < 3 || equipado_[static_cast<size_t>(es)].empty()) continue;
+                tinta_[static_cast<size_t>(es)] = {true, {static_cast<uint8_t>(valor[0].get<int>()), static_cast<uint8_t>(valor[1].get<int>()),
+                                                         static_cast<uint8_t>(valor[2].get<int>())}};
             }
         }
         std::vector<ItemStack> sobras;

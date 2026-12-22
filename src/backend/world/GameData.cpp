@@ -199,6 +199,19 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
         ok = false;
         if (errors) errors->push_back(err);
     }
+    // [roupas] peças extras (roupas.json, mesmo formato de itens.json) e conjuntos (conjuntos.json)
+    err.clear();
+    Json roupasRoot;
+    if (!loadJsonFile(dataPath("roupas.json"), roupasRoot, &err) || !itens.appendFromJson(roupasRoot, &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
+    err.clear();
+    Json conjuntosRoot;
+    if (!loadJsonFile(dataPath("conjuntos.json"), conjuntosRoot, &err) || !itens.appendSetsFromJson(conjuntosRoot, &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
     for (const FaunaSpec& s : fauna.all()) {
         const MobDef* m = mobs.find(s.id);
         if (m && !m->arma.empty() && !combate.find(m->arma)) {

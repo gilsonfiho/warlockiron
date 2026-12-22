@@ -72,7 +72,16 @@ public:
     // Devolve o item equipado para a mochila. false se não havia item ou não coube.
     bool unequip(EquipSlot s);
     const ItemStack& equipped(EquipSlot s) const { return equipado_[static_cast<size_t>(s)]; }
-    ItemBonus bonus() const;  // soma dos bônus de tudo que está equipado
+    ItemBonus bonus() const;  // soma dos bônus de tudo que está equipado + bônus de conjunto
+    // [roupas] Quantas peças do conjunto estão vestidas e o bônus extra que isso dá.
+    int setCount(const std::string& conjunto) const;
+    ItemBonus setBonus() const;
+    // [roupas] Tinta da peça vestida no slot (cabeça, torso ou pernas); vazia = cor de fábrica.
+    bool dyed(EquipSlot s) const { return tinta_[static_cast<size_t>(s)].first; }
+    std::array<uint8_t, 3> dyeColor(EquipSlot s) const { return tinta_[static_cast<size_t>(s)].second; }
+    // Pinta todas as peças de armadura vestidas. false se não há nenhuma.
+    bool dye(const std::array<uint8_t, 3>& cor);
+    bool clearDye();
     // [roupas] O que está vestido em cabeça, torso e pernas (id e cor do item).
     Outfit outfit() const;
 
@@ -98,6 +107,7 @@ private:
     const ItemRegistry* itens_ = nullptr;
     std::vector<ItemStack> espacos_;
     std::array<ItemStack, kEquipSlots> equipado_{};
+    std::array<std::pair<bool, std::array<uint8_t, 3>>, kEquipSlots> tinta_{};  // [roupas]
     float pesoMax_ = 45.0f;
     int moeda_ = 0;
 };

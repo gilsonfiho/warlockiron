@@ -1,0 +1,305 @@
+{
+  "// nota": "Conjuntos de armadura (issue #96). pecas: ids de itens de armadura (um por slot). bonus: degraus acumulados; cada degrau soma ao anterior quando há 'pecas' ou mais peças vestidas (dano, defesa, vida, energia, velocidade). estilo: cyberpunk (Vértice), arcano (Eldoria) ou hibrido. lore liga o conjunto a lore.json. vestes_npc: conjuntos que os NPCs de corpo-base vestem por raça e mundo (escolhidos pelo id do NPC); em npcs.json, 'roupa' troca por um conjunto específico ou 'nenhuma'. A peça aparece com o conjunto na descrição do item e o bônus some ao desequipar.",
+  "vestes_npc": {
+    "humano": {
+      "nexo": [
+        "mercenario_neon"
+      ],
+      "eldoria": [
+        "cavaleiro_aurora"
+      ]
+    },
+    "elfo": {
+      "nexo": [
+        "corredor_fibra"
+      ],
+      "eldoria": [
+        "guardiao_raizes"
+      ]
+    },
+    "anao": {
+      "nexo": [
+        "forja_reator"
+      ],
+      "eldoria": [
+        "pedra_viva"
+      ]
+    },
+    "orc": {
+      "nexo": [
+        "horda_ferrugem"
+      ],
+      "eldoria": [
+        "totem_presas"
+      ]
+    }
+  },
+  "conjuntos": [
+    {
+      "id": "mercenario_neon",
+      "nome": "Mercenário Neon",
+      "estilo": "cyberpunk",
+      "raca": "humano",
+      "lore": "Equipamento padrão de quem sobrevive nas vielas do Centro Neon: kevlar, visor e calça tática.",
+      "pecas": [
+        "visor_hud",
+        "jaqueta_kevlar",
+        "calca_tatica"
+      ],
+      "bonus": [
+        {
+          "pecas": 2,
+          "defesa": 2
+        },
+        {
+          "pecas": 3,
+          "defesa": 4,
+          "energia": 10,
+          "vida": 10
+        }
+      ]
+    },
+    {
+      "id": "cavaleiro_aurora",
+      "nome": "Cavaleiro de Aurora",
+      "estilo": "arcano",
+      "raca": "humano",
+      "lore": "Ordem de cavaleiros de Eldoria que cruzou os portais para proteger refugiados dos dois mundos.",
+      "pecas": [
+        "elmo_aurora",
+        "sobretudo_aurora",
+        "grevas_aurora"
+      ],
+      "bonus": [
+        {
+          "pecas": 2,
+          "defesa": 3,
+          "energia": 10
+        },
+        {
+          "pecas": 3,
+          "defesa": 6,
+          "energia": 25,
+          "vida": 20
+        }
+      ]
+    },
+    {
+      "id": "corredor_fibra",
+      "nome": "Corredor de Fibra",
+      "estilo": "cyberpunk",
+      "raca": "elfo",
+      "lore": "Batedores élficos do Bosque Sintético, que correm entre torres de vidro com fibras vivas no corpo.",
+      "pecas": [
+        "visor_folha",
+        "jaqueta_fibra",
+        "botas_fibra"
+      ],
+      "bonus": [
+        {
+          "pecas": 2,
+          "velocidade": 0.03
+        },
+        {
+          "pecas": 3,
+          "velocidade": 0.06,
+          "energia": 18,
+          "defesa": 3
+        }
+      ]
+    },
+    {
+      "id": "guardiao_raizes",
+      "nome": "Guardião das Raízes",
+      "estilo": "arcano",
+      "raca": "elfo",
+      "lore": "Os guardiões do Círculo Élfico vestem o que a floresta oferece; as raízes avisam de quem se aproxima.",
+      "pecas": [
+        "tiara_runica",
+        "manto_bosque",
+        "calca_raizes"
+      ],
+      "bonus": [
+        {
+          "pecas": 2,
+          "energia": 10
+        },
+        {
+          "pecas": 3,
+          "energia": 25,
+          "defesa": 4,
+          "velocidade": 0.04
+        }
+      ]
+    },
+    {
+      "id": "forja_reator",
+      "nome": "Forja-Reator",
+      "estilo": "cyberpunk",
+      "raca": "anao",
+      "lore": "Armadura de trabalho do Clã da Forja: feita para aguentar o calor de um reator aberto.",
+      "pecas": [
+        "elmo_reator",
+        "couraca_reator",
+        "grevas_forja"
+      ],
+      "bonus": [
+        {
+          "pecas": 2,
+          "defesa": 3
+        },
+        {
+          "pecas": 3,
+          "defesa": 7,
+          "vida": 30
+        }
+      ]
+    },
+    {
+      "id": "pedra_viva",
+      "nome": "Pedra-Viva",
+      "estilo": "arcano",
+      "raca": "anao",
+      "lore": "Armadura talhada nas montanhas de Eldoria, da época em que as pedras ainda falavam com os anões.",
+      "pecas": [
+        "elmo_pedra_viva",
+        "couraca_pedra",
+        "grevas_pedra"
+      ],
+      "bonus": [
+        {
+          "pecas": 2,
+          "defesa": 4,
+          "vida": 10
+        },
+        {
+          "pecas": 3,
+          "defesa": 9,
+          "vida": 35
+        }
+      ]
+    },
+    {
+      "id": "horda_ferrugem",
+      "nome": "Horda Ferrugem",
+      "estilo": "cyberpunk",
+      "raca": "orc",
+      "lore": "A Horda Ferrugem veste o que o ferro-velho deixa: bruto, remendado e muito resistente.",
+      "pecas": [
+        "mascara_gas",
+        "colete_sucata",
+        "calca_sucata"
+      ],
+      "bonus": [
+        {
+          "pecas": 2,
+          "vida": 12
+        },
+        {
+          "pecas": 3,
+          "vida": 28,
+          "defesa": 4,
+          "dano": 2
+        }
+      ]
+    },
+    {
+      "id": "totem_presas",
+      "nome": "Totem de Presas",
+      "estilo": "arcano",
+      "raca": "orc",
+      "lore": "Xamãs orcs invocam os ancestrais com ossos, presas e tecidos tingidos de carmesim.",
+      "pecas": [
+        "mascara_presas",
+        "manto_totem",
+        "calca_totem"
+      ],
+      "bonus": [
+        {
+          "pecas": 2,
+          "dano": 2
+        },
+        {
+          "pecas": 3,
+          "dano": 5,
+          "vida": 20,
+          "energia": 12
+        }
+      ]
+    },
+    {
+      "id": "unidade_titanio",
+      "nome": "Unidade Titânio",
+      "estilo": "cyberpunk",
+      "raca": "androide",
+      "lore": "Módulos de blindagem padrão da União Sintética: chassi, crânio e grevas de titânio.",
+      "pecas": [
+        "cranio_titanio",
+        "chassi_reforcado",
+        "grevas_titanio"
+      ],
+      "bonus": [
+        {
+          "pecas": 2,
+          "defesa": 3
+        },
+        {
+          "pecas": 3,
+          "defesa": 8,
+          "vida": 30
+        }
+      ]
+    },
+    {
+      "id": "nucleo_runico",
+      "nome": "Núcleo Rúnico",
+      "estilo": "arcano",
+      "raca": "ia_holografica",
+      "lore": "Sintéticos que aprenderam a rodar feitiços no próprio código. Código e magia se tornam o mesmo idioma.",
+      "pecas": [
+        "diadema_nucleo",
+        "placa_nucleo",
+        "placa_nucleo_pernas"
+      ],
+      "bonus": [
+        {
+          "pecas": 2,
+          "energia": 14
+        },
+        {
+          "pecas": 3,
+          "energia": 35,
+          "dano": 3,
+          "defesa": 4
+        }
+      ]
+    },
+    {
+      "id": "regalia_convergencia",
+      "nome": "Regalia da Convergência",
+      "estilo": "hibrido",
+      "raca": "",
+      "lore": "Três peças lendárias nascidas na noite da Convergência. Quem as reúne carrega os dois céus ao mesmo tempo.",
+      "pecas": [
+        "coroa_convergencia",
+        "manto_convergencia",
+        "botas_convergencia"
+      ],
+      "bonus": [
+        {
+          "pecas": 2,
+          "defesa": 4,
+          "energia": 15
+        },
+        {
+          "pecas": 3,
+          "defesa": 10,
+          "energia": 40,
+          "vida": 40,
+          "dano": 4,
+          "velocidade": 0.05
+        }
+      ]
+    }
+  ]
+}

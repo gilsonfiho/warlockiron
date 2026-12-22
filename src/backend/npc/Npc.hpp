@@ -35,6 +35,7 @@ struct NpcDef {
     std::string distrito;    // centro_neon | zona_industrial | bosque_sintetico
     std::string mundo = "nexo";  // [eldoria] mundo onde o NPC vive (mundos.json)
     std::string descricao;   // personalidade (para quem escreve o roteiro)
+    std::string roupa;       // [roupas] id de um conjunto para vestir; "nenhuma" = sem roupa; vazio = padrão da raça (vestes_npc)
     std::string aura;        // [arcano] "arcana" liga a aura mágica, "nenhuma" desliga, vazio = pela raça
     NpcBehavior comportamento = NpcBehavior::Parado;
 

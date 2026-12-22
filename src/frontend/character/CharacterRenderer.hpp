@@ -224,10 +224,12 @@ private:
         std::vector<int> mapa;  // osso da peça -> osso do corpo (por nome)
         std::vector<Shader> originais;
     };
-    const OutfitModel* outfitModel(const std::string& item, const std::string& raca, const ModelAsset& corpo) const;
+    const OutfitModel* outfitModel(const std::string& item, const std::string& raca, const ModelAsset& corpo,
+                                   const std::array<uint8_t, 3>* tinta = nullptr) const;
     bool drawOutfitModel(const RaceVisualState& r, const ModelAsset& corpo, const WornPiece& peca,
                          const Matrix& transform) const;
     void buildShell(const ModelAsset& a, int regiao) const;  // [roupas]
+    void afundaCorpoSobRoupa(const RaceVisualState& r, const ModelAsset& a, const WornPiece& peca) const;
     void drawOutfit(const RaceVisualState& r, const ModelAsset& a, const Outfit& o, const Matrix& transform) const;
     void drawProcedural(const RaceVisualState& r, Vector3 pos, float yaw, float walkPhase,
                         float swing) const;

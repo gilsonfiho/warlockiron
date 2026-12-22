@@ -1064,6 +1064,7 @@ void CharacterRenderer::drawModel(const RaceVisualState& r, const PoseRequest& p
     skin(a);
 
     const Matrix transform = bodyTransform(r, a, pos, yaw);
+    if (vestes && !vestes->torso.empty()) afundaCorpoSobRoupa(r, a, vestes->torso);  // [roupas] sem pele furando o tecido
 
     if (r.holografico && holoShader_.id > 0) {
         const float t = static_cast<float>(GetTime());
@@ -1086,6 +1087,24 @@ void CharacterRenderer::drawModel(const RaceVisualState& r, const PoseRequest& p
     if (r.holografico && holoShader_.id > 0) {
         rlEnableDepthMask();
         EndBlendMode();
+    }
+}
+
+// [roupas] As omoplatas e os ombros do corpo furam o modelo da roupa (a malha do corpo fica por fora do tecido
+// em alguns pontos e a pele aparecia como buracos nas costas). Com um modelo 3D no torso, a pele da região
+// do torso é recolhida um pouco para dentro, depois do skinning e antes de desenhar o corpo.
+void CharacterRenderer::afundaCorpoSobRoupa(const RaceVisualState& r, const ModelAsset& a, const WornPiece& peca) const {
+    const std::string raca = r.id.substr(0, r.id.find('|'));
+    if (!outfitModel(peca.pasta(), raca, a, peca.tingida ? &peca.tinta : nullptr)) return;
+    OutfitShell& sh = a.vestes[1];
+    if (!sh.pronto) buildShell(a, 1);
+    for (const ShellPart& parte : sh.partes) {
+        Mesh& mesh = a.model.meshes[parte.mesh];
+        if (!mesh.animVertices || !mesh.animNormals) continue;
+        for (const int v : parte.origem) {
+            for (int k = 0; k < 3; ++k) mesh.animVertices[v * 3 + k] -= mesh.animNormals[v * 3 + k] * sh.afasta * 1.4f;
+        }
+        rlUpdateVertexBuffer(mesh.vboId[0], mesh.animVertices, mesh.vertexCount * 3 * static_cast<int>(sizeof(float)), 0);
     }
 }
 
@@ -1188,8 +1207,10 @@ void CharacterRenderer::buildShell(const ModelAsset& a, int regiao) const {
 // carregada uma vez por raça; os ossos são ligados pelo nome ao corpo, que já está
 // na pose do quadro (boneMatrices_). Materiais com emissão (faixas neon) brilham.
 const CharacterRenderer::OutfitModel* CharacterRenderer::outfitModel(const std::string& item, const std::string& raca,
-                                                                     const ModelAsset& corpo) const {
-    const std::string key = item + "|" + raca;
+                                                                     const ModelAsset& corpo,
+                                                                     const std::array<uint8_t, 3>* tinta) const {
+    std::string key = item + "|" + raca;
+    if (tinta) key += "|" + std::to_string((*tinta)[0]) + "," + std::to_string((*tinta)[1]) + "," + std::to_string((*tinta)[2]);
     OutfitModel& om = pecas3d_[key];
     if (om.tentou) return om.ok ? &om : nullptr;
     om.tentou = true;
@@ -1232,6 +1253,44 @@ const CharacterRenderer::OutfitModel* CharacterRenderer::outfitModel(const std::
         }
         if (mesh.vboId && mesh.vboId[3] > 0) rlUpdateVertexBuffer(mesh.vboId[3], mesh.colors, mesh.vertexCount * 4, 0);
     }
+    // [roupas] Tinta (tintura ou variante de cor): refaz a textura na cor pedida, mantendo o relevo de luz e
+    // sombra do pano. Multiplicar não serve: o pano é escuro e só escureceria. Faixas neon ficam como estão.
+    if (tinta) {
+        for (int i = 0; i < om.model.materialCount; ++i) {
+            Material& mat = om.model.materials[i];
+            const Color em = mat.maps[MATERIAL_MAP_EMISSION].color;
+            if (em.r + em.g + em.b > 60) continue;
+            Texture2D& tex = mat.maps[MATERIAL_MAP_DIFFUSE].texture;
+            auto pinta = [&](unsigned char r, unsigned char g, unsigned char b) {
+                const float lum = (0.299f * r + 0.587f * g + 0.114f * b) / 255.0f;
+                const float k = std::min(1.0f, 0.45f + 0.9f * lum);
+                return std::array<unsigned char, 3>{static_cast<unsigned char>((*tinta)[0] * k), static_cast<unsigned char>((*tinta)[1] * k),
+                                                    static_cast<unsigned char>((*tinta)[2] * k)};
+            };
+            if (tex.id > 0 && tex.id != rlGetTextureIdDefault()) {
+                Image img = LoadImageFromTexture(tex);
+                if (img.data) {
+                    ImageFormat(&img, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8);
+                    unsigned char* px = static_cast<unsigned char*>(img.data);
+                    for (int n = 0; n < img.width * img.height; ++n) {
+                        const auto c = pinta(px[n * 4], px[n * 4 + 1], px[n * 4 + 2]);
+                        px[n * 4] = c[0];
+                        px[n * 4 + 1] = c[1];
+                        px[n * 4 + 2] = c[2];
+                    }
+                    const Texture2D nova = LoadTextureFromImage(img);
+                    if (nova.id > 0) {
+                        UnloadTexture(tex);
+                        tex = nova;
+                    }
+                }
+                UnloadImage(img);
+            } else {
+                const auto c = pinta(255, 255, 255);
+                mat.maps[MATERIAL_MAP_DIFFUSE].color = Color{c[0], c[1], c[2], 255};
+            }
+        }
+    }
     om.ok = true;
     return &om;
 }
@@ -1239,7 +1298,7 @@ const CharacterRenderer::OutfitModel* CharacterRenderer::outfitModel(const std::
 bool CharacterRenderer::drawOutfitModel(const RaceVisualState& r, const ModelAsset& corpo, const WornPiece& peca,
                                         const Matrix& transform) const {
     const std::string raca = r.id.substr(0, r.id.find('|'));
-    const OutfitModel* om = outfitModel(peca.item, raca, corpo);
+    const OutfitModel* om = outfitModel(peca.pasta(), raca, corpo, peca.tingida ? &peca.tinta : nullptr);
     if (!om) return false;
     std::vector<Matrix>& ossos = ossosPeca_;
     ossos.assign(om->mapa.size(), MatrixIdentity());
@@ -1259,15 +1318,17 @@ bool CharacterRenderer::drawOutfitModel(const RaceVisualState& r, const ModelAss
         else mat.shader = om->originais[static_cast<size_t>(matIdx)];
         const Color em = mat.maps[MATERIAL_MAP_EMISSION].color;
         const bool neon = em.r + em.g + em.b > 60;
-        if (neon && emissivoLoc >= 0) {
-            const float v = 1.0f;
+        // [roupas] raridade: épico e lendário brilham também fora das faixas neon (lendário pulsa)
+        const float brilho = peca.brilho * (peca.pulsa ? 0.65f + 0.35f * std::sin(static_cast<float>(GetTime()) * 3.0f) : 1.0f);
+        if ((neon || brilho > 0.0f) && emissivoLoc >= 0) {
+            const float v = neon ? 1.0f + brilho : brilho;
             SetShaderValue(sceneShader_, emissivoLoc, &v, SHADER_UNIFORM_FLOAT);
         }
         const Color original = mat.maps[MATERIAL_MAP_DIFFUSE].color;
-        if (holo) mat.maps[MATERIAL_MAP_DIFFUSE].color = ColorTint(original, r.tinta);
+        if (holo) mat.maps[MATERIAL_MAP_DIFFUSE].color = ColorTint(mat.maps[MATERIAL_MAP_DIFFUSE].color, r.tinta);
         DrawMesh(om->model.meshes[i], mat, transform);
         mat.maps[MATERIAL_MAP_DIFFUSE].color = original;
-        if (neon && emissivoLoc >= 0) {
+        if ((neon || brilho > 0.0f) && emissivoLoc >= 0) {
             const float v = 0.0f;
             SetShaderValue(sceneShader_, emissivoLoc, &v, SHADER_UNIFORM_FLOAT);
         }
@@ -1294,7 +1355,7 @@ void CharacterRenderer::drawOutfit(const RaceVisualState& r, const ModelAsset& a
         if (drawOutfitModel(r, a, *pecas[regiao], transform)) continue;  // [roupas] modelo 3D da peça
         OutfitShell& sh = a.vestes[regiao];
         if (!sh.pronto) buildShell(a, regiao);
-        roupaMat_.maps[MATERIAL_MAP_DIFFUSE].color = toColor(pecas[regiao]->cor);
+        roupaMat_.maps[MATERIAL_MAP_DIFFUSE].color = toColor(pecas[regiao]->tingida ? pecas[regiao]->tinta : pecas[regiao]->cor);
         for (ShellPart& parte : sh.partes) {
             const Mesh& src = a.model.meshes[parte.mesh];
             const float* pv = src.animVertices ? src.animVertices : src.vertices;

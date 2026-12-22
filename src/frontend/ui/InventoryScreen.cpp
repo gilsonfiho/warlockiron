@@ -357,7 +357,11 @@ void InventoryScreen::draw(const Fonts& fonts, const Context& c) const {
         strokeChamfer(r, 10 * s, foco ? 2.5f * s : 1.2f * s, withAlpha(foco ? cor::Ciano : destaque, (foco ? 1.0f : 0.55f) * a));
         const Rectangle icone{r.x + 6 * s, r.y + 6 * s, r.height - 12 * s, r.height - 12 * s};
         DrawRectangleRec(icone, withAlpha(Color{0, 0, 0, 255}, 0.35f * a));
-        if (d) drawItemIcon(*d, icone, a);
+        if (d) {  // [roupas] o ícone mostra a tinta aplicada na peça vestida
+            ItemDef pintado = *d;
+            if (inv.dyed(es)) pintado.cor = inv.dyeColor(es);
+            drawItemIcon(pintado, icone, a);
+        }
         text(fonts.texto, equipSlotName(es), Vector2{icone.x + icone.width + 12 * s, r.y + 8 * s}, 14 * s,
              withAlpha(cor::TextoFraco, a));
         text(d ? fonts.negrito : fonts.texto, d ? d->nome : "vazio", Vector2{icone.x + icone.width + 12 * s, r.y + 28 * s},
@@ -496,6 +500,26 @@ void InventoryScreen::drawTooltip(const Fonts& fonts, const Context& c, const It
         linhas.push_back({&fonts.negrito, "Restaura " + num(d.efeito.energia) + " de energia", 17 * s, cor::Energia, 2 * s});
     }
     if (linhas.size() > antesBonus) linhas.back().depois = 10 * s;
+
+    // [roupas] Conjunto: progresso e degraus de bônus (acesos quando atingidos).
+    if (!d.conjunto.empty() && c.inv && c.inv->registry()) {
+        if (const ItemSetDef* cj = c.inv->registry()->findSet(d.conjunto)) {
+            const int tem = c.inv->setCount(cj->id);
+            linhas.push_back({&fonts.negrito, cj->nome + " (" + std::to_string(tem) + "/" + std::to_string(cj->pecas.size()) + ")",
+                              17 * s, rarityColor(Rarity::Raro), 2 * s});
+            for (const ItemSetBonus& g : cj->bonus) {
+                std::vector<Linha> parte;
+                bonusLines(g.bonus, 15 * s, &fonts.texto, parte);
+                std::string t = std::to_string(g.pecas) + " peças:";
+                for (const Linha& p : parte) t += "  " + p.t;
+                linhas.push_back({&fonts.texto, t, 15 * s, tem >= g.pecas ? cor::Ok : cor::TextoFraco, 1 * s});
+            }
+            for (const std::string& t : wrap(fonts.texto, cj->lore, 14 * s, texto)) {
+                linhas.push_back({&fonts.texto, t, 14 * s, cor::TextoFraco, 1 * s});
+            }
+            linhas.back().depois = 10 * s;
+        }
+    }
 
     // Requisitos (vermelho quando o personagem não atende).
     const ItemRequirements& rq = d.requisitos;

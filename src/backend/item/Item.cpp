@@ -84,6 +84,7 @@ bool ItemRegistry::loadFromJson(const Json& root, std::string* err) {
             d.id = j.at("id").get<std::string>();
             d.nome = j.value("nome", d.id);
             d.descricao = j.value("descricao", "");
+            d.modelo = j.value("modelo", std::string());  // [roupas]
             d.tipo = fromId(kTipos, j.value("tipo", "material"), ItemType::Material);
             d.slot = equipSlotFromId(j.value("slot", ""));
             d.raridade = fromId(kRaridades, j.value("raridade", "comum"), Rarity::Comum);
@@ -115,9 +116,18 @@ bool ItemRegistry::loadFromJson(const Json& root, std::string* err) {
             if (j.contains("efeito")) {
                 d.efeito.vida = j["efeito"].value("vida", 0.0f);
                 d.efeito.energia = j["efeito"].value("energia", 0.0f);
+                d.efeito.limpaTinta = j["efeito"].value("limpar_tinta", false);  // [roupas]
+                if (j["efeito"].contains("tinta") && j["efeito"]["tinta"].is_array() && j["efeito"]["tinta"].size() >= 3) {
+                    d.efeito.tinge = true;
+                    for (int i = 0; i < 3; ++i) d.efeito.tinta[i] = static_cast<uint8_t>(j["efeito"]["tinta"][i].get<int>());
+                }
             }
             if (j.contains("cor") && j["cor"].is_array() && j["cor"].size() >= 3) {
                 for (int i = 0; i < 3; ++i) d.cor[i] = static_cast<uint8_t>(j["cor"][i].get<int>());
+            }
+            if (j.contains("tinta_base") && j["tinta_base"].is_array() && j["tinta_base"].size() >= 3) {  // [roupas]
+                d.temTintaBase = true;
+                for (int i = 0; i < 3; ++i) d.tintaBase[i] = static_cast<uint8_t>(j["tinta_base"][i].get<int>());
             }
             // [armas] arma de combate e visual na mão
             d.armaCombate = j.value("combate", std::string());
@@ -169,6 +179,131 @@ bool ItemRegistry::appendFromJson(const Json& root, std::string* err) {
     }
     for (ItemDef& d : extra.itens_) itens_.push_back(std::move(d));
     return true;
+}
+
+ItemBonus itemSetBonus(const ItemSetDef& s, int vestidas) {
+    ItemBonus b;
+    for (const ItemSetBonus& g : s.bonus) {
+        if (vestidas >= g.pecas) b += g.bonus;
+    }
+    return b;
+}
+
+WornPiece wornPieceFor(const ItemDef& d) {
+    WornPiece w;
+    w.item = d.id;
+    w.modelo = d.modelo;
+    w.cor = d.cor;
+    if (d.temTintaBase) {
+        w.tingida = true;
+        w.tinta = d.tintaBase;
+    }
+    if (d.raridade == Rarity::Epico) w.brilho = 0.3f;
+    if (d.raridade == Rarity::Lendario) {
+        w.brilho = 0.35f;
+        w.pulsa = true;
+    }
+    return w;
+}
+
+std::vector<std::string> ItemRegistry::npcSets(const std::string& raca, const std::string& mundo) const {
+    for (const auto& [chave, lista] : vestesNpc_) {
+        if (chave == raca + "|" + mundo) return lista;
+    }
+    return {};
+}
+
+Outfit ItemRegistry::npcOutfit(const std::string& raca, const std::string& mundo, size_t semente) const {
+    Outfit o;
+    const std::vector<std::string> lista = npcSets(raca, mundo);
+    if (lista.empty()) return o;
+    const ItemSetDef* cj = findSet(lista[semente % lista.size()]);
+    if (!cj) return o;
+    for (const std::string& id : cj->pecas) {
+        const ItemDef* d = find(id);
+        if (!d) continue;
+        if (!d->requisitos.racas.empty() &&
+            std::find(d->requisitos.racas.begin(), d->requisitos.racas.end(), raca) == d->requisitos.racas.end()) continue;
+        if (d->slot == EquipSlot::Cabeca) o.cabeca = wornPieceFor(*d);
+        else if (d->slot == EquipSlot::Torso) o.torso = wornPieceFor(*d);
+        else if (d->slot == EquipSlot::Pernas) o.pernas = wornPieceFor(*d);
+    }
+    return o;
+}
+
+bool ItemRegistry::appendSetsFromJson(const Json& root, std::string* err) {
+    if (!root.contains("conjuntos")) return true;
+    try {
+        std::vector<ItemSetDef> novos;
+        for (const Json& j : root["conjuntos"]) {
+            ItemSetDef s;
+            s.id = j.at("id").get<std::string>();
+            s.nome = j.value("nome", s.id);
+            s.estilo = j.value("estilo", std::string());
+            s.raca = j.value("raca", std::string());
+            s.lore = j.value("lore", std::string());
+            s.pecas = j.value("pecas", std::vector<std::string>{});
+            for (const Json& g : j.value("bonus", Json::array())) {
+                ItemSetBonus sb;
+                sb.pecas = g.value("pecas", 2);
+                sb.bonus.vida = g.value("vida", 0.0f);
+                sb.bonus.energia = g.value("energia", 0.0f);
+                sb.bonus.dano = g.value("dano", 0.0f);
+                sb.bonus.defesa = g.value("defesa", 0.0f);
+                sb.bonus.velocidade = g.value("velocidade", 0.0f);
+                s.bonus.push_back(sb);
+            }
+            std::sort(s.bonus.begin(), s.bonus.end(),
+                      [](const ItemSetBonus& a, const ItemSetBonus& b) { return a.pecas < b.pecas; });
+            for (const std::string& p : s.pecas) {
+                const ItemDef* d = find(p);
+                if (!d || !d->equipavel()) {
+                    if (err) *err = "conjuntos.json: '" + s.id + "' usa peça inexistente ou não equipável: " + p;
+                    return false;
+                }
+            }
+            if (findSet(s.id)) {
+                if (err) *err = "conjuntos.json: id duplicado: " + s.id;
+                return false;
+            }
+            novos.push_back(std::move(s));
+        }
+        if (root.contains("vestes_npc") && root["vestes_npc"].is_object()) {
+            for (const auto& [raca, mundos] : root["vestes_npc"].items()) {
+                for (const auto& [mundo, lista] : mundos.items()) {
+                    std::vector<std::string> ids = lista.get<std::vector<std::string>>();
+                    for (const std::string& id : ids) {
+                        bool existe = false;
+                        for (const ItemSetDef& s : novos) existe = existe || s.id == id;
+                        if (!existe && !findSet(id)) {
+                            if (err) *err = "conjuntos.json: vestes_npc usa conjunto inexistente: " + id;
+                            return false;
+                        }
+                    }
+                    vestesNpc_.emplace_back(raca + "|" + mundo, std::move(ids));
+                }
+            }
+        }
+        for (ItemSetDef& s : novos) {
+            for (const std::string& p : s.pecas) {
+                for (ItemDef& d : itens_) {
+                    if (d.id == p) d.conjunto = s.id;
+                }
+            }
+            conjuntos_.push_back(std::move(s));
+        }
+        return true;
+    } catch (const std::exception& e) {
+        if (err) *err = std::string("conjuntos.json: ") + e.what();
+        return false;
+    }
+}
+
+const ItemSetDef* ItemRegistry::findSet(const std::string& id) const {
+    for (const ItemSetDef& s : conjuntos_) {
+        if (s.id == id) return &s;
+    }
+    return nullptr;
 }
 
 const ItemDef* ItemRegistry::find(const std::string& id) const {

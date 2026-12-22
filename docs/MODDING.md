@@ -158,3 +158,10 @@ Um arquivo por NPC ou por tema. O arquivo pode ter um diálogo só (como abaixo)
 | `ajustar_relacao` | `{"ajustar_relacao": 5}` ou `{"ajustar_relacao": {"faccao": "rede_ia", "valor": -10}}` | soma ao valor da relação entre a facção do jogador e a do NPC (ou a indicada) |
 | `definir_flag` | `{"definir_flag": "ajudou_brokk"}` | define a flag |
 | `remover_flag` | `{"remover_flag": "ajudou_brokk"}` | remove a flag |
+
+## Roupas, conjuntos e tinturas (#96)
+
+- `assets/data/roupas.json`: itens extras no formato de `itens.json`. `modelo` aponta a pasta de `models/outfits` usada pela peça (variante de cor de um modelo existente) e `tinta_base` [r,g,b] refaz a textura na cor pedida (faixas neon não mudam). Consumíveis com `efeito: {"tinta": [r,g,b]}` pintam todas as peças vestidas e `{"limpar_tinta": true}` remove a tinta.
+- `assets/data/conjuntos.json`: `conjuntos` (id, nome, estilo, raça, lore, `pecas` e `bonus` por degrau de peças vestidas, acumulados) e `vestes_npc` (conjuntos que NPCs de corpo-base vestem por raça e mundo; em `npcs.json`, `"roupa"` escolhe um conjunto ou `"nenhuma"`).
+- Raridade: épico brilha e lendário pulsa no corpo. Depuração: `WARLOCK_DEBUG_ROUPAS=<conjunto>` veste as peças e `WARLOCK_DEBUG_TINTA=<item de tintura>` pinta.
+- Os modelos de `models/outfits` vêm de `tools/blender/criar_roupas.py` (comando no cabeçalho do script; precisa das peças CC0 "Modular Character Outfits - Fantasy" do Quaternius). Androide e robô ainda usam a casca genérica.
