@@ -145,6 +145,460 @@
       "parametros": { "raio": 4, "espera": [3, 6], "ritmo": 0.4 },
       "dialogo": "grushna_garra_rubra",
       "falas": { "neutro": "Palavra dada não se devolve. Diga a sua.", "amigavel": "Sente no fogo, {jogador}. A estepe te reconhece.", "hostil": "Corra, forasteiro. O clã não corre atrás de quem já perdeu." }
+    },
+    {
+      "id": "davi_lins",
+      "nome": "Davi Lins",
+      "raca": "humano",
+      "faccao": "cidadaos",
+      "mundo": "eldoria",
+      "distrito": "clareira_portal",
+      "comportamento": "parado",
+      "descricao": "Ex-entregador de drones do Centro Neon, chegou há três semanas pelo portal e virou guia informal da clareira. Fala demais quando está nervoso e sente falta da chuva.",
+      "perto_de": {
+        "modelo": "vd_stage_A",
+        "distancia": [
+          2.0,
+          4.0
+        ]
+      },
+      "parametros": {
+        "distancia_olhar": 6
+      },
+      "dialogo": "davi_lins",
+      "falas": {
+        "neutro": "Se perdeu? Eu também me perdi, e agora trabalho nisso.",
+        "amigavel": "Ei, {jogador}! O portal tem se comportado, graças às luas.",
+        "hostil": "Sem briga na clareira, por favor. Eu só entrego recado."
+      }
+    },
+    {
+      "id": "bento_caravela",
+      "nome": "Bento Caravela",
+      "raca": "humano",
+      "faccao": "cidadaos",
+      "mundo": "eldoria",
+      "distrito": "clareira_portal",
+      "comportamento": "parado",
+      "descricao": "Mercador de passagem que leva sal e remédio do Nexo para Eldoria e resina e ferro de volta. Prefere aperto de mão a contrato.",
+      "perto_de": {
+        "modelo": "vd_stage_A",
+        "distancia": [
+          3.5,
+          6.0
+        ],
+        "indice": 0
+      },
+      "parametros": {
+        "distancia_olhar": 5
+      },
+      "dialogo": "bento_caravela",
+      "falas": {
+        "neutro": "Agulha, bússola ou conversa? Tenho as três.",
+        "amigavel": "{jogador}! Meu melhor freguês de passagem.",
+        "hostil": "Sem conversa, sem negócio."
+      }
+    },
+    {
+      "id": "thalion_casca_velha",
+      "nome": "Thalion Casca-Velha",
+      "raca": "elfo",
+      "modelo": "models/characters/druid_elf.glb",
+      "faccao": "circulo_elfico",
+      "mundo": "eldoria",
+      "distrito": "floresta_ancestral",
+      "comportamento": "patrulha",
+      "aura": "arcana",
+      "descricao": "Guardião das raízes mais velhas que a Convergência. Lê nomes nas marcas dos troncos e ronda os vagalumes de mana pura.",
+      "parametros": {
+        "pontos": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            7,
+            0,
+            2
+          ],
+          [
+            9,
+            0,
+            -5
+          ],
+          [
+            2,
+            0,
+            -8
+          ]
+        ],
+        "modo": "loop",
+        "espera": [
+          3,
+          6
+        ],
+        "ritmo": 0.3
+      },
+      "dialogo": "thalion_casca_velha",
+      "falas": {
+        "neutro": "Fale baixo. As árvores escutam.",
+        "amigavel": "A mata está calma, {jogador}. Bom sinal.",
+        "hostil": "Fora do caminho, as raízes cuidam de você."
+      }
+    },
+    {
+      "id": "maelis_orvalho",
+      "nome": "Maelis Orvalho",
+      "raca": "elfo",
+      "modelo": "models/characters/mage_elf_sorceress.glb",
+      "faccao": "cidadaos",
+      "mundo": "eldoria",
+      "distrito": "floresta_ancestral",
+      "comportamento": "vagando",
+      "descricao": "Herbalista que colhe folha-de-lua e raiz-vagalume. Desconfia de quem diz que erva é só mato e sente falta de uma aprendiz que atravessou o portal.",
+      "parametros": {
+        "raio": 7,
+        "espera": [
+          3,
+          7
+        ],
+        "ritmo": 0.3
+      },
+      "dialogo": "maelis_orvalho",
+      "falas": {
+        "neutro": "Cuidado com o orvalho, está cheio de febre de mana.",
+        "amigavel": "{jogador}, venha ver o que floresceu esta noite!",
+        "hostil": "Pise nos meus canteiros e eu escolho a próxima erva para você."
+      }
+    },
+    {
+      "id": "cedro_ermitao",
+      "nome": "Cedro",
+      "raca": "androide",
+      "faccao": "uniao_sintetica",
+      "mundo": "eldoria",
+      "distrito": "floresta_ancestral",
+      "comportamento": "parado",
+      "descricao": "Androide doméstico do Centro Neon levado por uma fresta há dezenove ciclos. Acredita ter sido o primeiro de sua espécie a despertar, graças à mana da floresta.",
+      "parametros": {
+        "distancia_olhar": 5
+      },
+      "dialogo": "cedro_ermitao",
+      "falas": {
+        "neutro": "Sente. A madeira é boa e eu não cobro pelo assento.",
+        "amigavel": "Você voltou. A mata comenta quem volta.",
+        "hostil": "Ande com cuidado. Eu não sou o único que lembra do seu rosto."
+      }
+    },
+    {
+      "id": "ilvaren_tinta_de_lua",
+      "nome": "Ilvaren Tinta-de-Lua",
+      "raca": "elfo",
+      "modelo": "models/characters/arcane_warden.glb",
+      "faccao": "circulo_elfico",
+      "mundo": "eldoria",
+      "distrito": "ruinas_elficas",
+      "comportamento": "parado",
+      "aura": "arcana",
+      "descricao": "Arquivista do Círculo. Guarda o sétimo livro dos anais do Rito das Sete Luas e guarda também as perguntas que os anais não respondem.",
+      "perto_de": {
+        "modelo": "vd_church_green",
+        "distancia": [
+          1.5,
+          3.0
+        ]
+      },
+      "parametros": {
+        "distancia_olhar": 5
+      },
+      "dialogo": "ilvaren_tinta_de_lua",
+      "falas": {
+        "neutro": "Silêncio, por favor. As páginas ainda reagem à luz.",
+        "amigavel": "Ah, {jogador}. Fico feliz que tenha voltado ao pó dos livros.",
+        "hostil": "Eu poderia chamar os guardiões de osso. Prefira sair."
+      }
+    },
+    {
+      "id": "caelith_fagulha",
+      "nome": "Caelith Fagulha",
+      "raca": "elfo",
+      "faccao": "circulo_elfico",
+      "mundo": "eldoria",
+      "distrito": "ruinas_elficas",
+      "comportamento": "patrulha",
+      "aura": "arcana",
+      "descricao": "Acendedor de runas das torres partidas. Acende todas as noites para o caso de alguém do outro lado estar olhando, como o pai fazia.",
+      "perto_de": {
+        "modelo": "vd_tower_B_green",
+        "indice": 0,
+        "distancia": [
+          1.5,
+          3.0
+        ]
+      },
+      "parametros": {
+        "pontos": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            6,
+            0,
+            0
+          ],
+          [
+            6,
+            0,
+            -5
+          ],
+          [
+            0,
+            0,
+            -5
+          ]
+        ],
+        "modo": "loop",
+        "espera": [
+          4,
+          8
+        ],
+        "ritmo": 0.3
+      },
+      "dialogo": "caelith_fagulha",
+      "falas": {
+        "neutro": "Shhh. A runa é tímida.",
+        "amigavel": "Fique de testemunha, {jogador}. Ela fica mais corajosa.",
+        "hostil": "Fale baixo ou vá embora. Runa não gosta de gente armada."
+      }
+    },
+    {
+      "id": "rufus_dalto",
+      "nome": "Rufus Dalto",
+      "raca": "humano",
+      "faccao": "horda_ferrugem",
+      "mundo": "eldoria",
+      "distrito": "ruinas_elficas",
+      "comportamento": "vagando",
+      "descricao": "Saqueador da Horda Ferrugem que atravessou em busca de relíquias e agora carrega a culpa de uma lanterna de runa que acende sozinha.",
+      "perto_de": {
+        "modelo": "vd_destroyed",
+        "distancia": [
+          1.5,
+          3.5
+        ]
+      },
+      "parametros": {
+        "raio": 5,
+        "espera": [
+          3,
+          7
+        ],
+        "ritmo": 0.3
+      },
+      "dialogo": "rufus_dalto",
+      "falas": {
+        "neutro": "Devagar. Eu não mordo mais.",
+        "amigavel": "{jogador}... obrigado por não me ter matado.",
+        "hostil": "Eu não quero briga. Já tenho culpa demais."
+      }
+    },
+    {
+      "id": "brunhild_martelo_frio",
+      "nome": "Brunhild Martelo-Frio",
+      "raca": "anao",
+      "faccao": "cla_forja",
+      "mundo": "eldoria",
+      "distrito": "vila_ana",
+      "comportamento": "parado",
+      "descricao": "Ferreira rúnica de Pedrafunda. Não faz elogio nem desconto: faz lâmina, escudo e runa que esquenta com o ferro.",
+      "perto_de": {
+        "modelo": "vd_blacksmith_blue",
+        "distancia": [
+          1.0,
+          2.5
+        ]
+      },
+      "parametros": {
+        "distancia_olhar": 4
+      },
+      "dialogo": "brunhild_martelo_frio",
+      "falas": {
+        "neutro": "Fale rápido, o ferro esfria.",
+        "amigavel": "Ah, {jogador}. A lâmina certa vem para quem espera.",
+        "hostil": "Fora da frente do fole."
+      }
+    },
+    {
+      "id": "torvi_veia_funda",
+      "nome": "Torvi Veia-Funda",
+      "raca": "anao",
+      "faccao": "cla_forja",
+      "mundo": "eldoria",
+      "distrito": "vila_ana",
+      "comportamento": "vagando",
+      "descricao": "Mineradora de Pedrafunda. Mantém uma lanterna acesa na boca da mina para o irmão que desceu ao Nexo e não voltou.",
+      "perto_de": {
+        "modelo": "vd_home_A_blue",
+        "indice": 1,
+        "distancia": [
+          1.5,
+          3.5
+        ]
+      },
+      "parametros": {
+        "raio": 5,
+        "espera": [
+          3,
+          8
+        ],
+        "ritmo": 0.35
+      },
+      "dialogo": "torvi_veia_funda",
+      "falas": {
+        "neutro": "O eco da mina é rancoroso. Fale baixo.",
+        "amigavel": "{jogador}! Ainda bem que alguém lembra o meu nome.",
+        "hostil": "Dentro da mina, quem grita derruba o teto."
+      }
+    },
+    {
+      "id": "gundar_barril_cheio",
+      "nome": "Gundar Barril-Cheio",
+      "raca": "anao",
+      "faccao": "cla_forja",
+      "mundo": "eldoria",
+      "distrito": "vila_ana",
+      "comportamento": "parado",
+      "descricao": "Dono da Taverna do Barril Cheio, ponto de rumores de Pedrafunda. Cerveja fraca, fofoca forte, lareira boa.",
+      "perto_de": {
+        "modelo": "vd_tavern_blue",
+        "distancia": [
+          1.0,
+          2.5
+        ]
+      },
+      "parametros": {
+        "distancia_olhar": 5
+      },
+      "dialogo": "gundar_barril_cheio",
+      "falas": {
+        "neutro": "Cerveja fraca, rumor forte, lareira boa!",
+        "amigavel": "{jogador}! O primeiro caneco é por minha conta.",
+        "hostil": "Aqui dentro é beber e calar."
+      }
+    },
+    {
+      "id": "rokk_laco_longo",
+      "nome": "Rokk Laço-Longo",
+      "raca": "orc",
+      "mundo": "eldoria",
+      "distrito": "estepe_orc",
+      "comportamento": "vagando",
+      "descricao": "Domador do clã Garra-Rubra. Cuida de cavalos de estepe, lobos e do filhote de dragão que o clã chama de cachorro grande.",
+      "perto_de": {
+        "modelo": "vd_tent",
+        "indice": 2,
+        "distancia": [
+          1.5,
+          3.5
+        ]
+      },
+      "parametros": {
+        "raio": 6,
+        "espera": [
+          3,
+          7
+        ],
+        "ritmo": 0.35
+      },
+      "dialogo": "rokk_laco_longo",
+      "falas": {
+        "neutro": "Voz baixa, mão devagar. Eles sentem o cheiro do medo.",
+        "amigavel": "{jogador}, os bichos já se acostumaram ao seu passo.",
+        "hostil": "Mais um passo e o cercado inteiro sabe o seu cheiro."
+      }
+    },
+    {
+      "id": "zurg_olho_de_corvo",
+      "nome": "Zurg Olho-de-Corvo",
+      "raca": "orc",
+      "mundo": "eldoria",
+      "distrito": "estepe_orc",
+      "comportamento": "patrulha",
+      "descricao": "Caçador do totem. Conta os ossos vazios dos que o portal levou e mantém a ronda desde antes da Convergência ter nome.",
+      "perto_de": {
+        "modelo": "vd_tower_A_red",
+        "indice": 0,
+        "distancia": [
+          1.5,
+          3.0
+        ]
+      },
+      "parametros": {
+        "pontos": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            8,
+            0,
+            3
+          ],
+          [
+            10,
+            0,
+            -4
+          ],
+          [
+            3,
+            0,
+            -8
+          ]
+        ],
+        "modo": "loop",
+        "espera": [
+          2,
+          5
+        ],
+        "ritmo": 0.4
+      },
+      "dialogo": "zurg_olho_de_corvo",
+      "falas": {
+        "neutro": "Passo leve, olho alto, palavra curta.",
+        "amigavel": "Venha, {jogador}. A ronda é melhor com sangue conhecido.",
+        "hostil": "Estrangeiro armado em ronda é alvo."
+      }
+    },
+    {
+      "id": "ulgha_seis_luas",
+      "nome": "Ulgha Seis-Luas",
+      "raca": "orc",
+      "mundo": "eldoria",
+      "distrito": "estepe_orc",
+      "comportamento": "parado",
+      "aura": "arcana",
+      "descricao": "Xamã das luas. Lê no céu as seis que se apagaram e na sétima o que as outras viram.",
+      "perto_de": {
+        "modelo": "vd_tent",
+        "indice": 0,
+        "distancia": [
+          1.5,
+          3.0
+        ]
+      },
+      "parametros": {
+        "distancia_olhar": 5
+      },
+      "dialogo": "ulgha_seis_luas",
+      "falas": {
+        "neutro": "Sente. O fogo gosta de plateia.",
+        "amigavel": "{jogador}, o fogo anunciou que você viria.",
+        "hostil": "O fogo não gosta de você. Eu não vou contradizê-lo."
+      }
     }
   ]
 }

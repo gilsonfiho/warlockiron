@@ -1,0 +1,160 @@
+{
+  "id": "torvi_veia_funda",
+  "inicio": "abertura",
+  "entradas": [
+    {
+      "no": "hostil",
+      "condicoes": [
+        {
+          "atitude": "hostil"
+        }
+      ]
+    },
+    {
+      "no": "anao",
+      "condicoes": [
+        {
+          "raca_jogador": "anao"
+        }
+      ]
+    },
+    {
+      "no": "sintetico",
+      "condicoes": [
+        {
+          "raca_jogador": [
+            "androide",
+            "robo",
+            "ia_holografica"
+          ]
+        }
+      ]
+    }
+  ],
+  "nos": {
+    "abertura": {
+      "texto": "Capacete na cabeça e lanterna na mão, e ainda assim a montanha me assusta todo dia. Torvi Veia-Funda, mineradora. Cuido da mina de Pedrafunda desde que meu irmão desceu e não voltou. Se quiser conversar, converse de fora da boca. O eco aqui é rancoroso.",
+      "opcoes": [
+        {
+          "texto": "Como é a mina?",
+          "proximo": "mina"
+        },
+        {
+          "texto": "Seu irmão desceu para o Nexo?",
+          "proximo": "irmao"
+        },
+        {
+          "texto": "O que os clãs que desceram ao Nexo fazem?",
+          "proximo": "cla"
+        },
+        {
+          "texto": "Já viu criaturas dentro da mina?",
+          "proximo": "criaturas"
+        },
+        {
+          "texto": "Boa sorte.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "anao": {
+      "texto": "Parente! Faz tempo que não escuto um sotaque de montanha de verdade. Aqui os mais novos já falam como o povo das estepes, de tanto negociar com os orcs. Fico triste e orgulhosa ao mesmo tempo.",
+      "opcoes": [
+        {
+          "texto": "Pedrafunda vai continuar.",
+          "acoes": [
+            {
+              "ajustar_relacao": 4
+            }
+          ],
+          "proximo": "abertura"
+        },
+        {
+          "texto": "Fale da mina.",
+          "proximo": "mina"
+        }
+      ]
+    },
+    "sintetico": {
+      "texto": "Você é de metal? Então a mina é boa para você: as paredes são ricas em ferro e isso ajuda a recarregar. Eu só pediria que não arranque os veios. Eles levaram séculos para crescer e eu lhes devo o respeito de quem vive do que eles dão.",
+      "opcoes": [
+        {
+          "texto": "Respeitarei.",
+          "acoes": [
+            {
+              "ajustar_relacao": 3
+            }
+          ],
+          "proximo": "abertura"
+        }
+      ]
+    },
+    "mina": {
+      "texto": "Cristal arcano, ferro, e uma pedra azul que canta quando o martelo bate. Rende pouco desde a Convergência. As veias que levavam ao Nexo fecharam, e as que sobraram são mais finas que um fio de cabelo. A gente tira o que dá e agradece.",
+      "opcoes": [
+        {
+          "texto": "Fecharam para o Nexo?",
+          "proximo": "irmao"
+        },
+        {
+          "texto": "Entendi.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "irmao": {
+      "texto": "Desceu pelo túnel mais fundo, numa manhã de neblina. Os anciões dizem que o túnel ia dar em uma cidade de luz. Ele disse que ia só ver, e voltaria no jantar. Fiz o jantar por um mês. Já deixei de fazer. Mas ainda deixo uma lanterna acesa na boca da mina, para o caso de ele ter pressa.",
+      "opcoes": [
+        {
+          "texto": "Eu posso procurar por ele no Nexo.",
+          "acoes": [
+            {
+              "definir_flag": "torvi_irmao"
+            }
+          ],
+          "proximo": "fim"
+        },
+        {
+          "texto": "Sinto muito.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "cla": {
+      "texto": "Os clãs que desceram viraram engenheiros e ferreiros do Nexo. Fizeram o Clã da Forja. Dizem que iluminam a cidade com o que a gente tira daqui. É estranho pensar que o cristal da minha mina acende o quarto de alguém que nunca vai saber meu nome.",
+      "opcoes": [
+        {
+          "texto": "Eu sei o seu nome.",
+          "acoes": [
+            {
+              "ajustar_relacao": 3
+            }
+          ],
+          "proximo": "fim"
+        },
+        {
+          "texto": "É uma bela corrente.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "criaturas": {
+      "texto": "Eco de coisa andando onde não devia. Os mais velhos dizem que a Convergência acordou algo no fundo, e que as paredes aprenderam a se mexer. Eu acho que é só o vento. Mas desde que ouvi esse boato, eu nunca mais dormi dentro da mina.",
+      "opcoes": [
+        {
+          "texto": "Eu fico de olho.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "hostil": {
+      "texto": "Aqui dentro, quem fala alto desmaba o teto. Saia antes de eu perder a paciência.",
+      "opcoes": [
+        {
+          "texto": "Já estou de saída.",
+          "proximo": "fim"
+        }
+      ]
+    }
+  }
+}

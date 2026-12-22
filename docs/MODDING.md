@@ -90,6 +90,8 @@ Campo opcional `"modelo": "models/characters/<arquivo>.glb"` troca o modelo da r
 | `faccao` | não | id de `faccoes.json`; vazio = facção padrão da raça |
 | `distrito` | sim* | `centro_neon`, `zona_industrial` ou `bosque_sintetico`: o NPC nasce num ponto livre do distrito |
 | `posicao` | não | `[x, y, z]` fixo em metros; se existir, ignora o sorteio no distrito |
+| `mundo` | não | `nexo` (padrão) ou `eldoria`: o NPC só nasce no mundo dele; em Eldoria, `distrito` é uma das 5 regiões de `eldoria.json` |
+| `perto_de` | não | Eldoria: nasce em volta de uma estrutura da região, por id do modelo (`"vd_tavern_blue"`) ou `{"modelo": "vd_tent", "indice": 2, "distancia": [1.5, 3.5]}` (qual das estruturas do modelo e a distância da borda, em metros). Se a estrutura não existir naquele mapa, cai num ponto livre da região |
 | `direcao_graus` | não | para onde o NPC olha parado (0 = +Z) |
 | `comportamento` | não | `parado` (padrão), `vagando` ou `patrulha` |
 | `parametros.raio` | vagando | distância máxima da origem, em metros (padrão 6) |

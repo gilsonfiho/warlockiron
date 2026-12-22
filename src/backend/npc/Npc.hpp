@@ -41,6 +41,12 @@ struct NpcDef {
     bool temPosicao = false; // posição absoluta; senão o Game escolhe no distrito
     Vec3 posicao;
     float yaw = 0.0f;        // direção de descanso (radianos)
+    // [eldoria] Nasce em volta de uma estrutura do distrito (id do modelo, ex. "vd_tavern_blue"),
+    // a distMin..distMax m da borda. `perto_indice` escolhe qual delas quando há várias.
+    std::string pertoDe;
+    int pertoIndice = 0;
+    float pertoMin = 1.5f;
+    float pertoMax = 4.0f;
 
     // Comportamentos
     float raioVagar = 6.0f;              // vagando: distância máxima da origem

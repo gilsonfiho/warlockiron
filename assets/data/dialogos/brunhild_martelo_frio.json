@@ -1,0 +1,222 @@
+{
+  "id": "brunhild_martelo_frio",
+  "inicio": "abertura",
+  "entradas": [
+    {
+      "no": "hostil",
+      "condicoes": [
+        {
+          "atitude": "hostil"
+        }
+      ]
+    },
+    {
+      "no": "entrega",
+      "condicoes": [
+        {
+          "missao_pronta": "aco_de_pedrafunda"
+        }
+      ]
+    },
+    {
+      "no": "anao",
+      "condicoes": [
+        {
+          "raca_jogador": "anao"
+        }
+      ]
+    },
+    {
+      "no": "sintetico",
+      "condicoes": [
+        {
+          "raca_jogador": [
+            "androide",
+            "robo",
+            "ia_holografica"
+          ]
+        }
+      ]
+    }
+  ],
+  "nos": {
+    "abertura": {
+      "texto": "Fale rápido, o ferro esfria. Brunhild Martelo-Frio, ferreira rúnica de Pedrafunda. Faço lâmina, escudo, runa e ponta de lança. Não faço elogio, não faço desconto, e não faço pergunta boba. Escolha.",
+      "opcoes": [
+        {
+          "texto": "O que a ferraria faz?",
+          "proximo": "oficio"
+        },
+        {
+          "texto": "O que é uma runa de forja?",
+          "proximo": "runa"
+        },
+        {
+          "texto": "Como a forja mudou depois da Convergência?",
+          "proximo": "convergencia"
+        },
+        {
+          "texto": "Posso ajudar na forja?",
+          "condicoes": [
+            {
+              "missao_disponivel": "aco_de_pedrafunda"
+            }
+          ],
+          "proximo": "pedido"
+        },
+        {
+          "texto": "Sobre o cristal para a forja...",
+          "condicoes": [
+            {
+              "missao_ativa": "aco_de_pedrafunda"
+            }
+          ],
+          "proximo": "lembrete"
+        },
+        {
+          "texto": "Só estou olhando.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "anao": {
+      "texto": "Parente de montanha! Qual o seu clã? Não, não fale. Eu vejo o clã no jeito que você segura a ferramenta. Entre, sente perto do fole. Aqui ninguém é estranho se sabe o que é o peso de um martelo bem feito.",
+      "opcoes": [
+        {
+          "texto": "Sigo o ofício, mas de outro jeito.",
+          "acoes": [
+            {
+              "ajustar_relacao": 5
+            }
+          ],
+          "proximo": "abertura"
+        },
+        {
+          "texto": "Fale da forja.",
+          "proximo": "oficio"
+        }
+      ]
+    },
+    "sintetico": {
+      "texto": "Um corpo de metal! Eu posso dizer, olhando para você, onde a solda é boa e onde ela vai quebrar. Não é ofensa, é ofício. Se um dia sua articulação reclamar, venha me ver. Eu cobro, mas só do que vale.",
+      "opcoes": [
+        {
+          "texto": "Aceito a avaliação.",
+          "acoes": [
+            {
+              "ajustar_relacao": 3
+            }
+          ],
+          "proximo": "abertura"
+        }
+      ]
+    },
+    "oficio": {
+      "texto": "Metal é paciência. Eu aqueço, bato, dobro, volto a aquecer e deixo descansar. Uma lâmina boa leva três dias. Uma lâmina ótima leva três semanas. Uma lâmina que o dono merece leva uma vida. Eu entrego as ótimas e deixo a vida para quem usar.",
+      "opcoes": [
+        {
+          "texto": "E a runa?",
+          "proximo": "runa"
+        },
+        {
+          "texto": "Entendi.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "runa": {
+      "texto": "Uma runa de forja é um verso de fogo gravado no aço. Quando o ferro esquenta, o verso acorda e dá peso ao golpe. O segredo dos anões é gravar antes de esfriar. Meu pai me ensinou. A mão dele tremia no fim, mas a runa saía firme.",
+      "opcoes": [
+        {
+          "texto": "O que os anões do Nexo fazem com isso?",
+          "proximo": "nexo"
+        },
+        {
+          "texto": "Belo segredo.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "nexo": {
+      "texto": "Meus primos desceram para o Nexo e trocaram forja por reator. Dizem que queimam cristal arcano para dar luz a uma cidade inteira. Tenho orgulho, e tenho ciúme: eu aqui batendo ferro, eles lá iluminando mundos. Mas escuto dizer que o reator não canta como a forja. Isso me consola.",
+      "opcoes": [
+        {
+          "texto": "Um reator não canta, é verdade.",
+          "proximo": "fim"
+        },
+        {
+          "texto": "Talvez um dia eles voltem.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "convergencia": {
+      "texto": "Perdi metade da família para o portal e metade para o silêncio das minas. Os que ficaram aqui ainda batem ferro no mesmo ritmo. É um jeito de dizer que estamos de pé. Quarenta e dois anos depois, o martelo é o único calendário que a gente confia.",
+      "opcoes": [
+        {
+          "texto": "Sinto muito.",
+          "proximo": "fim"
+        },
+        {
+          "texto": "O martelo é um bom calendário.",
+          "acoes": [
+            {
+              "ajustar_relacao": 2
+            }
+          ],
+          "proximo": "fim"
+        }
+      ]
+    },
+    "pedido": {
+      "texto": "Ajudar? Hum. A forja tem fome de cristal, e as minas daqui rendem pouco desde a Convergência. Traga três cristais arcanos e eu esquento a runa de uma lâmina que anda pedindo para ser terminada. Os esqueletos das ruínas guardam bons fragmentos. Não, não precisa perguntar como eu sei.",
+      "opcoes": [
+        {
+          "texto": "Trago os três cristais.",
+          "acoes": [
+            {
+              "iniciar_missao": "aco_de_pedrafunda"
+            }
+          ],
+          "proximo": "fim"
+        },
+        {
+          "texto": "Não sei se consigo.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "lembrete": {
+      "texto": "Três cristais arcanos. Eu esperei quarenta e dois anos por uma runa certa, aguento mais uma tarde. Mas não demore.",
+      "opcoes": [
+        {
+          "texto": "Já volto.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "entrega": {
+      "texto": "Ahá. Cristal limpo, sem rachadura. Isso, sim, é uma matéria prima honesta. Vou acender o fole agora. A lâmina vai ficar pronta amanhã, e você pode vir buscá-la quando quiser. Pega este kit de reparo. Anão não faz presente, faz ferramenta.",
+      "opcoes": [
+        {
+          "texto": "É a melhor ferramenta que já recebi.",
+          "acoes": [
+            {
+              "concluir_missao": "aco_de_pedrafunda"
+            }
+          ],
+          "proximo": "fim"
+        }
+      ]
+    },
+    "hostil": {
+      "texto": "Sai da frente do fole. Eu tenho martelo na mão e paciência no fim.",
+      "opcoes": [
+        {
+          "texto": "Já estou de saída.",
+          "proximo": "fim"
+        }
+      ]
+    }
+  }
+}

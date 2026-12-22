@@ -289,7 +289,8 @@ void NpcSystem::advanceWaypoint(NpcState& s) {
 
 std::vector<EntityId> NpcSpawner::spawnAll(const NpcDatabase& db, World& world, NpcSystem& npcs,
                                            const DistrictPointFn& escolherPonto, Random& rng,
-                                           std::vector<std::string>* avisos, const std::string& mundo) {
+                                           std::vector<std::string>* avisos, const std::string& mundo,
+                                           const AnchorPointFn& pertoDeEstrutura) {
     std::vector<EntityId> ids;
     const GameData* data = world.data();
     for (const NpcDef& def : db.all()) {
@@ -301,7 +302,13 @@ std::vector<EntityId> NpcSpawner::spawnAll(const NpcDatabase& db, World& world, 
         Vec3 pos;
         if (def.temPosicao) {
             pos = def.posicao;
+        } else if (!def.pertoDe.empty() && pertoDeEstrutura && pertoDeEstrutura(def, rng, pos)) {
+            // nasceu em volta da estrutura pedida
         } else if (escolherPonto) {
+            if (!def.pertoDe.empty() && avisos) {
+                avisos->push_back("NPC '" + def.id + "': estrutura '" + def.pertoDe + "' não encontrada em '" +
+                                  def.distrito + "'; usando um ponto do distrito");
+            }
             pos = escolherPonto(def.distrito, rng);
         } else {
             if (avisos) avisos->push_back("NPC '" + def.id + "': sem posição nem escolherPonto");

@@ -1,0 +1,123 @@
+{
+  "_comentario": "Missões de Eldoria (#83): ganchos dos NPCs novos. Cada região tem a sua; nenhuma depende da campanha. 'fios_do_portal' liga três regiões por conversa (sem combate) e deixa a flag carta_para_lethariel para a campanha (#12). Formato no docs/missoes.md.",
+  "missoes": [
+    {
+      "id": "fios_do_portal",
+      "titulo": "Fios do Portal",
+      "distrito": "clareira_portal",
+      "tipo": "secundaria",
+      "descricao": "Antes de atravessar, Lethariel (a elfa do Bosque Sintético, no Nexo) pediu a Davi Lins duas respostas: o que os anais de Ael'Thirien dizem das runas na semana do Rito e se a floresta de Eldoria tem feito silêncio. Davi não sabe a quem perguntar, então pediu a você.",
+      "entrega": "davi_lins",
+      "ordem": "sequencial",
+      "objetivos": [
+        { "tipo": "falar", "alvo": "ilvaren_tinta_de_lua", "descricao": "Pergunte ao arquivista Ilvaren, nas ruínas de Ael'Thirien, sobre as runas na semana do Rito." },
+        { "tipo": "falar", "alvo": "cedro_ermitao", "descricao": "Pergunte a Cedro, o ermitão da Floresta Ancestral, sobre o silêncio da mata." },
+        { "tipo": "falar", "alvo": "davi_lins", "descricao": "Volte à clareira e conte a Davi o que descobriu." }
+      ],
+      "recompensa": {
+        "xp": 90,
+        "itens": [{ "item": "nanomedkit", "quantidade": 1 }],
+        "relacoes": [{ "faccao": "circulo_elfico", "valor": 5 }],
+        "flags": ["carta_para_lethariel"]
+      },
+      "texto_conclusao": "Davi anotou cada palavra de cabeça e mandou o recado de volta ao Nexo. Runas que se aquietam e vagalumes que fazem silêncio por sessenta e três segundos: Lethariel vai querer saber."
+    },
+    {
+      "id": "febre_de_mana",
+      "titulo": "Febre de Mana",
+      "distrito": "floresta_ancestral",
+      "tipo": "secundaria",
+      "descricao": "O véu fino da clareira deixou três pessoas com febre de mana, e os lobos de névoa pisoteiam os canteiros de Maelis Orvalho. Ela precisa de duas presas para o chá que cura e de alguém que afaste os lobos.",
+      "entrega": "maelis_orvalho",
+      "requisitos": { "nivel_min": 2 },
+      "objetivos": [
+        { "tipo": "matar", "alvo": "lobo_espectral", "quantidade": 3, "descricao": "Derrube 3 Lobos Espectrais que rondam os canteiros da Floresta Ancestral." },
+        { "tipo": "coletar", "alvo": "presa_espectral", "quantidade": 2, "descricao": "Reúna 2 Presas Espectrais para o chá de Maelis." },
+        { "tipo": "entregar", "alvo": "presa_espectral", "quantidade": 2, "npc": "maelis_orvalho", "descricao": "Leve as presas a Maelis Orvalho." }
+      ],
+      "recompensa": {
+        "itens": [{ "item": "elixir_arcano", "quantidade": 1 }, { "item": "bandagem_sintetica", "quantidade": 2 }],
+        "relacoes": [{ "faccao": "cidadaos", "valor": 5 }],
+        "flags": ["canteiro_salvo"]
+      },
+      "texto_conclusao": "Maelis moeu as presas com folha-de-lua e o chá amargo saiu para a clareira ainda quente. Três febres baixaram antes do amanhecer."
+    },
+    {
+      "id": "anais_partidos",
+      "titulo": "Os Anais Partidos",
+      "distrito": "ruinas_elficas",
+      "tipo": "secundaria",
+      "descricao": "Oito páginas do sétimo livro dos anais foram partidas pela noite da Convergência, mas a escrita ainda pulsa nos ossos rúnicos dos guardiões de Ael'Thirien. Ilvaren pede três ossos inteiros para copiar o que restou antes que as runas se apaguem.",
+      "entrega": "ilvaren_tinta_de_lua",
+      "requisitos": { "nivel_min": 3 },
+      "objetivos": [
+        { "tipo": "matar", "alvo": "esqueleto_runico", "quantidade": 3, "descricao": "Derrube 3 Esqueletos Rúnicos nas muralhas de Ael'Thirien." },
+        { "tipo": "coletar", "alvo": "osso_runico", "quantidade": 3, "descricao": "Recolha 3 Ossos Rúnicos ainda quentes de runa." },
+        { "tipo": "entregar", "alvo": "osso_runico", "quantidade": 3, "npc": "ilvaren_tinta_de_lua", "descricao": "Entregue os ossos ao arquivista Ilvaren." }
+      ],
+      "recompensa": {
+        "itens": [{ "item": "elixir_arcano", "quantidade": 1 }],
+        "relacoes": [{ "faccao": "circulo_elfico", "valor": 8 }],
+        "flags": ["anais_copiados"]
+      },
+      "texto_conclusao": "Ilvaren leu a frase duas centenas de vezes: \"A sétima lua não se apaga, apenas espera.\" Ele ainda não sabe se é promessa ou ameaça."
+    },
+    {
+      "id": "runas_para_quem_ficou",
+      "titulo": "Runas para Quem Ficou",
+      "distrito": "ruinas_elficas",
+      "tipo": "secundaria",
+      "descricao": "Caelith acende as runas das torres partidas todas as noites, para que quem estiver do outro lado do portal nunca perca o caminho de volta. Duas torres estão com o pavio no fim e faltam dois cristais arcanos.",
+      "entrega": "caelith_fagulha",
+      "objetivos": [
+        { "tipo": "coletar", "alvo": "cristal_arcano", "quantidade": 2, "descricao": "Reúna 2 Cristais Arcanos (os guardiões de osso de Ael'Thirien carregam fragmentos)." },
+        { "tipo": "entregar", "alvo": "cristal_arcano", "quantidade": 2, "npc": "caelith_fagulha", "descricao": "Entregue os cristais a Caelith Fagulha." }
+      ],
+      "recompensa": {
+        "itens": [{ "item": "elixir_arcano", "quantidade": 1 }],
+        "relacoes": [{ "faccao": "circulo_elfico", "valor": 6 }],
+        "flags": ["torres_acesas"]
+      },
+      "texto_conclusao": "Duas torres que estavam apagadas há dois ciclos de lua acenderam naquela noite. Caelith jurou que alguém do outro lado viu."
+    },
+    {
+      "id": "peso_na_bagagem",
+      "titulo": "O Peso na Bagagem",
+      "distrito": "ruinas_elficas",
+      "tipo": "secundaria",
+      "descricao": "Rufus Dalto quer devolver a lanterna de runa que levou das torres, mas goblins acamparam no caminho e ficaram com a bagagem dele. Sem ela, não chega às torres vivo.",
+      "entrega": "rufus_dalto",
+      "requisitos": { "nivel_min": 2 },
+      "objetivos": [
+        { "tipo": "matar", "alvo": "goblin_saqueador", "quantidade": 2, "descricao": "Derrube 2 Goblins Saqueadores que acamparam perto das ruínas." },
+        { "tipo": "coletar", "alvo": "tralha_goblin", "quantidade": 3, "descricao": "Recolha 3 Tralhas de Goblin da bagagem." },
+        { "tipo": "entregar", "alvo": "tralha_goblin", "quantidade": 3, "npc": "rufus_dalto", "descricao": "Leve a bagagem de volta a Rufus Dalto." }
+      ],
+      "recompensa": {
+        "itens": [{ "item": "kit_reparo", "quantidade": 1 }],
+        "relacoes": [{ "faccao": "horda_ferrugem", "valor": 5 }],
+        "flags": ["rufus_redimido"]
+      },
+      "texto_conclusao": "Rufus beijou a lanterna antes de guardá-la. Disse que levaria ao velho Ilvaren de joelhos, se fosse preciso. Não sabe se isso o redime, mas é um jeito de começar."
+    },
+    {
+      "id": "aco_de_pedrafunda",
+      "titulo": "Aço de Pedrafunda",
+      "distrito": "vila_ana",
+      "tipo": "secundaria",
+      "descricao": "A forja de Brunhild Martelo-Frio tem fome de cristal e as minas rendem pouco desde a Convergência. Ela promete esquentar a runa de uma lâmina que espera há anos, se alguém trouxer três cristais arcanos limpos.",
+      "entrega": "brunhild_martelo_frio",
+      "requisitos": { "nivel_min": 3 },
+      "objetivos": [
+        { "tipo": "coletar", "alvo": "cristal_arcano", "quantidade": 3, "descricao": "Reúna 3 Cristais Arcanos limpos, sem rachadura." },
+        { "tipo": "entregar", "alvo": "cristal_arcano", "quantidade": 3, "npc": "brunhild_martelo_frio", "descricao": "Entregue os cristais a Brunhild na ferraria de Pedrafunda." }
+      ],
+      "recompensa": {
+        "itens": [{ "item": "kit_reparo", "quantidade": 2 }],
+        "relacoes": [{ "faccao": "cla_forja", "valor": 8 }],
+        "flags": ["forja_acesa"]
+      },
+      "texto_conclusao": "Brunhild acendeu o fole sem uma palavra. Anão não faz presente, faz ferramenta, e o kit de reparo na sua mão estava ainda quente."
+    }
+  ]
+}

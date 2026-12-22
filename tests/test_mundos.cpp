@@ -417,7 +417,7 @@ TEST_CASE("Eldoria: anão, elfo e orc com diálogo, e NPCs do Nexo ficam de fora
     CHECK(racas.count("anao") == 1);
     CHECK(racas.count("elfo") == 1);
     CHECK(racas.count("orc") == 1);
-    CHECK(racas.size() == 3);
+    CHECK(racas.size() >= 3);  // [#83] também humano e androide (viajantes e ermitão)
 
     // O spawn por mundo separa os NPCs.
     const EldoriaWorld v = generateEldoria(d.eldoria.seed, d.eldoria);
@@ -429,7 +429,10 @@ TEST_CASE("Eldoria: anão, elfo e orc com diálogo, e NPCs do Nexo ficam de fora
     const auto ids = NpcSpawner::spawnAll(
         db, w, npcs, [&](const std::string& dist, Random& r) { return v.layout.randomWalkablePoint(dist, r); }, rng,
         nullptr, "eldoria");
-    CHECK(ids.size() == 3);
+    size_t esperados = 0;
+    for (const NpcDef& n : db.all()) esperados += n.mundo == "eldoria" ? 1 : 0;
+    CHECK(ids.size() == esperados);
+    CHECK(ids.size() >= 17);
     for (EntityId id : ids) {
         const Entity* e = w.get(id);
         REQUIRE(e);

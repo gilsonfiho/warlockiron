@@ -1,0 +1,327 @@
+{
+  "id": "ilvaren_tinta_de_lua",
+  "inicio": "abertura",
+  "entradas": [
+    {
+      "no": "hostil",
+      "condicoes": [
+        {
+          "atitude": "hostil"
+        }
+      ]
+    },
+    {
+      "no": "entrega",
+      "condicoes": [
+        {
+          "missao_pronta": "anais_partidos"
+        }
+      ]
+    },
+    {
+      "no": "fios",
+      "condicoes": [
+        {
+          "missao_ativa": "fios_do_portal"
+        }
+      ]
+    },
+    {
+      "no": "elfo",
+      "condicoes": [
+        {
+          "raca_jogador": "elfo"
+        }
+      ]
+    },
+    {
+      "no": "sintetico",
+      "condicoes": [
+        {
+          "raca_jogador": [
+            "androide",
+            "robo",
+            "ia_holografica"
+          ]
+        }
+      ]
+    }
+  ],
+  "nos": {
+    "abertura": {
+      "texto": "Silêncio, por favor. O que sobrou da biblioteca de Ael'Thirien cabe nesta mesa e na minha memória, e a segunda guarda mais que a primeira. Sou Ilvaren Tinta-de-Lua, arquivista. Guardo os anais do Rito das Sete Luas. Não toque nas páginas.",
+      "opcoes": [
+        {
+          "texto": "O que são esses anais?",
+          "proximo": "anais"
+        },
+        {
+          "texto": "O que aconteceu em Ael'Thirien?",
+          "proximo": "ruinas"
+        },
+        {
+          "texto": "O que o Círculo sabe do Rito?",
+          "proximo": "rito"
+        },
+        {
+          "texto": "Os anais estão incompletos?",
+          "condicoes": [
+            {
+              "missao_disponivel": "anais_partidos"
+            }
+          ],
+          "proximo": "pedido"
+        },
+        {
+          "texto": "Sobre as páginas que faltam...",
+          "condicoes": [
+            {
+              "missao_ativa": "anais_partidos"
+            }
+          ],
+          "proximo": "lembrete"
+        },
+        {
+          "texto": "Prometo não tocar.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "elfo": {
+      "texto": "Alguém de folha. Que bom. Faz tempo que os meus leitores são só pó e ecos. Aprendeu a ler a escrita antiga? Se não, eu ensino uma linha por visita, mas só se prometer não contar para os mais novos que eu ensinei. Eles acham que sou severo, e é bom que continuem achando.",
+      "opcoes": [
+        {
+          "texto": "Prometo. Fale dos anais.",
+          "acoes": [
+            {
+              "ajustar_relacao": 5
+            }
+          ],
+          "proximo": "anais"
+        },
+        {
+          "texto": "Outra hora.",
+          "proximo": "abertura"
+        }
+      ]
+    },
+    "sintetico": {
+      "texto": "Você processa texto, não é? Nunca me ofereceram um copista que não se cansa. A tentação é grande, mas a regra é clara: anais não se copiam por quem não sabe o que cada palavra pesa. Venha conversar, não digitalizar.",
+      "opcoes": [
+        {
+          "texto": "Aceito a regra.",
+          "acoes": [
+            {
+              "ajustar_relacao": 3
+            }
+          ],
+          "proximo": "abertura"
+        },
+        {
+          "texto": "Eu entendo o peso das palavras.",
+          "proximo": "anais"
+        }
+      ]
+    },
+    "anais": {
+      "texto": "Cada ciclo de lua, um escriba anotava o que viu no céu e no chão. Sete luas, sete livros, todos escritos à mão. Seis foram levados pela noite da Convergência junto com as luas que eles descreviam. O sétimo, o desta mesa, sobreviveu porque estava aberto sobre o peitoril. Eu uso isso como argumento contra quem diz que o acaso não tem humor.",
+      "opcoes": [
+        {
+          "texto": "O que o sétimo livro diz do Rito?",
+          "proximo": "rito"
+        },
+        {
+          "texto": "E o que está nas páginas?",
+          "proximo": "paginas"
+        },
+        {
+          "texto": "Entendi.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "rito": {
+      "texto": "O Rito foi um trabalho de sete arquimagos, um para cada lua. Eles buscavam abrir um caminho para longe de uma ameaça que as páginas não nomeiam. Os escribas anotaram o ritual, mas apagaram o motivo. Eu leio isso como uma escolha: ou o motivo era perigoso demais para guardar, ou perigoso demais para ser lembrado.",
+      "opcoes": [
+        {
+          "texto": "Algum arquimago sobreviveu?",
+          "proximo": "sobreviveu"
+        },
+        {
+          "texto": "Os arquivos do Nexo falam de um Projeto Limiar.",
+          "proximo": "limiar"
+        }
+      ]
+    },
+    "sobreviveu": {
+      "texto": "Os anais não dizem. Nenhum dos sete apareceu depois da noite, nem como cinzas. Isso me preocupa menos do que a letra da última página. Ela não é de nenhum escriba que eu conheça. Pode ser a mão de alguém com pressa, pode ser outra mão. Eu guardo as duas hipóteses e rezo para escolher a correta.",
+      "opcoes": [
+        {
+          "texto": "Posso ver essa página?",
+          "proximo": "pagina"
+        },
+        {
+          "texto": "Vou deixar o senhor em paz.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "pagina": {
+      "texto": "Não. Não por vaidade, mas porque a tinta ainda reage à luz de lua. Descreverei o que posso: poucas linhas, uma frase interrompida no meio, e um símbolo que não pertence ao nosso alfabeto. Se um dia o Círculo me autorizar, você será o primeiro a quem eu mostro.",
+      "opcoes": [
+        {
+          "texto": "Agradeço a honestidade.",
+          "acoes": [
+            {
+              "definir_flag": "ilvaren_pagina"
+            }
+          ],
+          "proximo": "fim"
+        }
+      ]
+    },
+    "limiar": {
+      "texto": "Projeto Limiar. Já ouvi o nome de refugiados e de mercadores. Dizem que foi um acelerador de energia dimensional. Dois povos acusando um ao outro de ter aberto a porta me lembra um velho ditado: quando dois vizinhos culpam o vento, é porque nenhum deles sabe quem esqueceu a janela aberta.",
+      "opcoes": [
+        {
+          "texto": "E o que o senhor pensa?",
+          "proximo": "opiniao"
+        },
+        {
+          "texto": "Boa metáfora.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "opiniao": {
+      "texto": "Penso que os anais são parciais e os arquivos do Nexo também. Penso que o dia em que os dois forem lidos lado a lado, vai aparecer uma frase que os dois esconderam. Eu só não sei se quero estar vivo para ler.",
+      "opcoes": [
+        {
+          "texto": "Quem sabe eu esteja.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "ruinas": {
+      "texto": "Ael'Thirien foi a mais bela cidade de Eldoria. Havia sinos de cristal nas torres e a biblioteca ficava no meio, como se o resto da cidade só existisse para a proteger. A Convergência partiu as torres. Os guardiões de osso que o Círculo deixou nas muralhas continuam a ronda, sem entender que a guerra acabou. Eu os chamo de colegas de turno.",
+      "opcoes": [
+        {
+          "texto": "E o acendedor de runas?",
+          "proximo": "acendedor"
+        },
+        {
+          "texto": "E os saqueadores?",
+          "proximo": "saqueadores"
+        },
+        {
+          "texto": "Entendi.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "acendedor": {
+      "texto": "Caelith. Ele acende as runas das torres todas as noites, como se alguém no outro lado pudesse ver. É teimosia, e eu o respeito por isso. Se der de cara com ele, não o interrompa. A runa só acende de primeira se ninguém falar.",
+      "opcoes": [
+        {
+          "texto": "Vou deixá-lo trabalhar.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "saqueadores": {
+      "texto": "O mais recente é um humano de aparência cansada, que anda entre as paredes procurando algo que não sabe o nome. Não é perigoso, só perdido. Se ele pedir ajuda, pense duas vezes. E se pedir só conversa, pense uma.",
+      "opcoes": [
+        {
+          "texto": "Pensarei.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "paginas": {
+      "texto": "Observações do céu, a geometria de cada lua, as marés de mana, a descrição de uma árvore que se calou por três dias. E aquelas partes que a Convergência arrancou: oito páginas do sétimo livro foram partidas pela noite. Elas ainda existem em fragmentos, impressas nos ossos rúnicos dos guardiões. A mão dos escribas gravou o final de cada capítulo no osso de quem o guardava.",
+      "opcoes": [
+        {
+          "texto": "Posso ajudar a recuperá-las?",
+          "condicoes": [
+            {
+              "missao_disponivel": "anais_partidos"
+            }
+          ],
+          "proximo": "pedido"
+        },
+        {
+          "texto": "Interessante.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "pedido": {
+      "texto": "Se você é capaz de enfrentar os guardiões de osso, traga-me três ossos rúnicos inteiros. Eu copio a escrita que ainda pulsa neles, e os ossos voltam ao descanso depois de lidos. Será um trabalho pequeno, mas por uma página inteira de um mundo que perdeu seis luas, vale a pena.",
+      "opcoes": [
+        {
+          "texto": "Trago os três ossos.",
+          "acoes": [
+            {
+              "iniciar_missao": "anais_partidos"
+            }
+          ],
+          "proximo": "fim"
+        },
+        {
+          "texto": "É perigoso demais.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "lembrete": {
+      "texto": "Três ossos rúnicos, inteiros, ainda quentes da runa. Os guardiões estão perto das muralhas. Seja gentil com eles. Eles só fazem o que lhes ensinaram.",
+      "opcoes": [
+        {
+          "texto": "Já volto.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "entrega": {
+      "texto": "Maravilha. Ainda pulsam. Dê-me um instante. Aqui, uma frase inteira: \"A sétima lua não se apaga, apenas espera.\" Eu li duzentas vezes e ainda não sei se é promessa ou ameaça. Levo o resto para a mesa. Aceite este elixir. O Círculo costuma pagar os favores com palavras, e eu quero pagar com algo que você possa beber.",
+      "opcoes": [
+        {
+          "texto": "Foi uma honra ajudar.",
+          "acoes": [
+            {
+              "concluir_missao": "anais_partidos"
+            }
+          ],
+          "proximo": "fim"
+        }
+      ]
+    },
+    "fios": {
+      "texto": "Lethariel, a elfa do bosque do Nexo? Eu me lembro de uma Lethariel que estudou aqui, uma criança curiosa demais para o tamanho. Diga a ela: na semana do Rito, as runas das torres se aquietaram, uma a uma, e o ar parou. Os escribas escreveram \"silêncio de inspiração\". Como se o mundo respirasse fundo antes de algo. Eu espero que a pergunta dela seja apenas curiosidade.",
+      "opcoes": [
+        {
+          "texto": "Vou levar essa resposta.",
+          "acoes": [
+            {
+              "definir_flag": "ilvaren_silencio"
+            }
+          ],
+          "proximo": "fim"
+        },
+        {
+          "texto": "Isso parece mais que curiosidade.",
+          "proximo": "rito"
+        }
+      ]
+    },
+    "hostil": {
+      "texto": "Eu poderia chamar os guardiões de osso. Prefiro que você saia por vontade própria.",
+      "opcoes": [
+        {
+          "texto": "Já estou de saída.",
+          "proximo": "fim"
+        }
+      ]
+    }
+  }
+}

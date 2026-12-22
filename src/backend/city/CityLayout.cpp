@@ -1,5 +1,6 @@
 #include "city/CityLayout.hpp"
 
+#include <algorithm>
 #include <cmath>
 
 #include "world/World.hpp"
@@ -46,6 +47,39 @@ int CityLayout::districtIndex(const std::string& id) const {
         if (distritos[i].id == id) return static_cast<int>(i);
     }
     return -1;
+}
+
+bool CityLayout::pointNearModel(const std::string& distritoId, const std::string& modelo, int indice,
+                                float distMin, float distMax, Random& rng, Vec3& out) const {
+    const int d = districtIndex(distritoId);
+    std::vector<const Placement*> alvos;
+    for (const Placement& inst : instancias) {
+        if (inst.modelo == modelo && (d < 0 || inst.distrito == d)) alvos.push_back(&inst);
+    }
+    if (alvos.empty()) return false;
+    const int n = static_cast<int>(alvos.size());
+    const Placement& alvo = *alvos[static_cast<size_t>(((indice % n) + n) % n)];
+    const AABB caixa = alvo.colide ? alvo.colisao : alvo.caixa;
+    const Vec3 c = caixa.center();
+    const float mx = std::max(0.01f, (caixa.max.x - caixa.min.x) * 0.5f);
+    const float mz = std::max(0.01f, (caixa.max.z - caixa.min.z) * 0.5f);
+    for (int tentativa = 0; tentativa < 96; ++tentativa) {
+        const float ang = rng.range(0.0f, 2.0f * kPi);
+        const float dx = std::cos(ang);
+        const float dz = std::sin(ang);
+        // Distância do centro até a borda da caixa nessa direção.
+        const float tx = std::abs(dx) > 1e-4f ? mx / std::abs(dx) : 1e9f;
+        const float tz = std::abs(dz) > 1e-4f ? mz / std::abs(dz) : 1e9f;
+        const float borda = std::min(tx, tz);
+        const float r = borda + rng.range(distMin, std::max(distMin, distMax));
+        const Vec3 p{c.x + dx * r, 0.0f, c.z + dz * r};
+        if (d >= 0 && districtIndexAt(p) != d) continue;  // a estrutura pode estar na borda da região
+        if (isFree(p, 0.8f)) {
+            out = p;
+            return true;
+        }
+    }
+    return false;
 }
 
 bool CityLayout::isFree(const Vec3& p, float raio) const {

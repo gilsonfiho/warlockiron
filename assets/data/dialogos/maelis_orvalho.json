@@ -1,0 +1,200 @@
+{
+  "id": "maelis_orvalho",
+  "inicio": "abertura",
+  "entradas": [
+    {
+      "no": "hostil",
+      "condicoes": [
+        {
+          "atitude": "hostil"
+        }
+      ]
+    },
+    {
+      "no": "entrega",
+      "condicoes": [
+        {
+          "missao_pronta": "febre_de_mana"
+        }
+      ]
+    },
+    {
+      "no": "humano",
+      "condicoes": [
+        {
+          "raca_jogador": "humano"
+        }
+      ]
+    },
+    {
+      "no": "sintetico",
+      "condicoes": [
+        {
+          "raca_jogador": [
+            "androide",
+            "robo",
+            "ia_holografica"
+          ]
+        }
+      ]
+    }
+  ],
+  "nos": {
+    "abertura": {
+      "texto": "Cuidado onde pisa, o orvalho de hoje está cheio de febre de mana. Maelis Orvalho, herbalista. Colho, seco, curo, e discuto com quem diz que erva é só mato. Em que posso ajudar?",
+      "opcoes": [
+        {
+          "texto": "O que você colhe por aqui?",
+          "proximo": "ervas"
+        },
+        {
+          "texto": "Você mora sozinha na floresta?",
+          "proximo": "sozinha"
+        },
+        {
+          "texto": "Você precisa de ajuda?",
+          "condicoes": [
+            {
+              "missao_disponivel": "febre_de_mana"
+            }
+          ],
+          "proximo": "pedido"
+        },
+        {
+          "texto": "Sobre a febre de mana...",
+          "condicoes": [
+            {
+              "missao_ativa": "febre_de_mana"
+            }
+          ],
+          "proximo": "lembrete"
+        },
+        {
+          "texto": "Só estou passando.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "humano": {
+      "texto": "Humano! Esse povo é o que mais me surpreende. Sem orelha pontuda e sem magia no sangue, e mesmo assim sempre chega com um jeito de fazer melhor o que a gente já fazia. Tem um que me ensinou a ferver água antes de dar para doente. Nunca mais fiquei sem paciente.",
+      "opcoes": [
+        {
+          "texto": "Fico feliz em ter ajudado.",
+          "acoes": [
+            {
+              "ajustar_relacao": 3
+            }
+          ],
+          "proximo": "abertura"
+        },
+        {
+          "texto": "Fale das suas ervas.",
+          "proximo": "ervas"
+        }
+      ]
+    },
+    "sintetico": {
+      "texto": "Peça de máquina com cheiro de óleo. Não fique tão perto das samambaias de pólen, elas confundem a mana de vocês. Se sentir os circuitos zumbindo, saia da sombra e respire ar aberto, mesmo que não precise.",
+      "opcoes": [
+        {
+          "texto": "Aviso anotado.",
+          "proximo": "abertura"
+        }
+      ]
+    },
+    "ervas": {
+      "texto": "Folha-de-lua, que só abre à noite. Raiz-vagalume, que brilha sozinha na terra. E a mais difícil, o musgo-de-sete-cantos, que só nasce onde as raízes se cruzam. Cada uma cura uma coisa e estraga outra. Erva boa é erva que se conhece pelo nome e pela história.",
+      "opcoes": [
+        {
+          "texto": "Você aprendeu isso com quem?",
+          "proximo": "sozinha"
+        },
+        {
+          "texto": "E o que cura febre de mana?",
+          "proximo": "febre"
+        }
+      ]
+    },
+    "febre": {
+      "texto": "Febre de mana é quando a mana pura entra no corpo sem passar pela pele. Dá tremor, sonho demais e fome de luz. O povo da clareira sente quando o véu fica fino. Eu preparo um chá com presa-de-lobo moída e folha-de-lua. É amargo, e por isso funciona.",
+      "opcoes": [
+        {
+          "texto": "Presa de lobo?",
+          "proximo": "pedido"
+        },
+        {
+          "texto": "Interessante.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "sozinha": {
+      "texto": "Sozinha, não: a mata é boa de papo, só que não responde. Mas já tive aprendizes. Uma delas atravessou o portal faz seis anos para ver o outro lado e nunca mais mandou notícia. Se você encontrar uma elfa de tranças amarelas no Nexo, diga que a velha ainda guarda o canteiro dela.",
+      "opcoes": [
+        {
+          "texto": "Vou procurar por ela.",
+          "acoes": [
+            {
+              "definir_flag": "maelis_aprendiz"
+            }
+          ],
+          "proximo": "fim"
+        },
+        {
+          "texto": "Quanta saudade.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "pedido": {
+      "texto": "Boa hora para perguntar. Os lobos de névoa andam pisoteando meus canteiros, e três pacientes da clareira estão com febre de mana por causa do véu fino. Preciso de duas presas de lobo para o chá, e dos lobos mais perto do meu canteiro fora do caminho. Derrube três, traga duas presas, e o canteiro volta a respirar.",
+      "opcoes": [
+        {
+          "texto": "Combinado. Três lobos, duas presas.",
+          "acoes": [
+            {
+              "iniciar_missao": "febre_de_mana"
+            }
+          ],
+          "proximo": "fim"
+        },
+        {
+          "texto": "Preciso me preparar antes.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "lembrete": {
+      "texto": "Três lobos de névoa, duas presas. O chá não se faz sozinho e eu não sei lutar. Quando voltar, traga também a coragem de me contar como foi.",
+      "opcoes": [
+        {
+          "texto": "Já volto.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "entrega": {
+      "texto": "Presas boas, grossas, de lobo que comeu direito. Vou moer agora. Os três doentes da clareira vão agradecer, mesmo sem saber de quem foi o trabalho. Fique com o frasco de elixir que sobrou da última infusão. Eu bebo só o chá.",
+      "opcoes": [
+        {
+          "texto": "Foi um prazer ajudar.",
+          "acoes": [
+            {
+              "concluir_missao": "febre_de_mana"
+            }
+          ],
+          "proximo": "fim"
+        }
+      ]
+    },
+    "hostil": {
+      "texto": "Atravesse meus canteiros e a próxima erva que eu colher vai ser para você, mas não para curar.",
+      "opcoes": [
+        {
+          "texto": "Já estou de saída.",
+          "proximo": "fim"
+        }
+      ]
+    }
+  }
+}
