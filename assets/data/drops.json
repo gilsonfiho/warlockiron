@@ -142,9 +142,9 @@
       { "item": "cristal_arcano", "chance": 0.08 },
       { "item": "bandagem_sintetica", "chance": 0.1 }
     ] },
-    { "id": "javali", "itens": [
-      { "item": "couro_de_javali", "chance": 0.9, "min": 1, "max": 2 },
-      { "item": "presa_de_javali", "chance": 0.3 },
+    { "id": "lobo_de_guerra", "itens": [
+      { "item": "couro_de_lobo", "chance": 0.9, "min": 1, "max": 2 },
+      { "item": "presa_de_lobo", "chance": 0.3 },
       { "item": "bandagem_sintetica", "chance": 0.12 },
       { "item": "colar_presas", "chance": 0.03 }
     ] },
@@ -200,7 +200,7 @@
     { "id": "capitao_renegado", "itens": [
       { "item": "machado_garra_rubra", "chance": 0.35 },
       { "item": "bolsa_de_bandido", "chance": 1.0, "min": 2, "max": 3 },
-      { "item": "couro_de_javali", "chance": 0.8, "min": 1, "max": 3 },
+      { "item": "couro_de_lobo", "chance": 0.8, "min": 1, "max": 3 },
       { "item": "colar_presas", "chance": 0.4 },
       { "item": "elixir_arcano", "chance": 0.5 },
       { "item": "talisma_forja", "chance": 0.08 }

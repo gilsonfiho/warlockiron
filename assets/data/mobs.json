@@ -220,20 +220,20 @@
       "descricao": "Mana que escorreu dos portais e ganhou corpo. Rasteja pelo capim da estepe atrás de qualquer coisa quente, e ainda é fraca demais para entender o que é.",
       "raca": "orc", "modelo": "models/creatures/gosma_runica.glb",
       "anim": { "parado": "Slime_Idle", "andar": "Slime_Walk", "correr": "Slime_Walk", "atacar": "Slime_Walk", "dano": "Slime_Idle", "morrer": "Slime_Death" },
-      "escala": 0.3, "tinta": [140, 255, 200],
+      "escala": 0.42, "tinta": [140, 255, 200],
       "vida": 32, "energia": 40, "dano": 0.8, "arma": "toque_gosma", "velocidade": 2.4,
       "comportamento": "vagando", "raio_vagar": 6, "ritmo": 0.3,
       "percepcao": 6, "xp": 10, "drops": "gosma_runica"
     },
     {
-      "id": "javali_de_guerra", "origem": "arcano", "nome": "Javali de Guerra", "tipo": "fera", "distrito": "estepe_orc", "nivel": 3,
-      "descricao": "Javali que os clãs de Garra-Rubra criam para a guerra e nunca conseguiram domar. Cava o chão, baixa as presas e investe em linha reta: quem sai do caminho a tempo ainda ganha um golpe de volta.",
-      "raca": "orc", "modelo": "models/creatures/javali.glb",
-      "anim": { "parado": "Idle", "andar": "Idle", "correr": "Jump", "atacar": "Jump", "dano": "Idle", "morrer": "Idle" },
-      "escala": 0.9, "tinta": [150, 105, 80],
-      "vida": 85, "energia": 70, "dano": 1.0, "arma": "presas_javali", "velocidade": 5.8,
+      "id": "lobo_de_guerra", "origem": "arcano", "nome": "Lobo de Guerra", "tipo": "fera", "distrito": "estepe_orc", "nivel": 3,
+      "descricao": "Lobo que os clãs de Garra-Rubra criam para a guerra e nunca conseguiram domar. Abaixa o focinho, mostra as presas e investe em linha reta: quem sai do caminho a tempo ainda ganha um golpe de volta.",
+      "raca": "orc", "modelo": "models/characters/fox.glb",
+      "anim": { "parado": "Survey", "andar": "Walk", "correr": "Run", "atacar": "Run", "dano": "Survey", "morrer": "Survey" },
+      "escala": 0.7, "tinta": [175, 85, 55],
+      "vida": 85, "energia": 70, "dano": 1.0, "arma": "presas_lobo", "velocidade": 5.8,
       "comportamento": "vagando", "raio_vagar": 9, "ritmo": 0.35,
-      "percepcao": 11, "xp": 34, "drops": "javali"
+      "percepcao": 11, "xp": 34, "drops": "lobo_de_guerra"
     },
     {
       "id": "aranha_lunar", "origem": "arcano", "nome": "Aranha Lunar", "tipo": "fera", "distrito": "floresta_ancestral", "nivel": 4,
@@ -300,7 +300,7 @@
     },
     {
       "id": "capitao_orc_renegado", "origem": "arcano", "nome": "Varruk, o Capitão Renegado", "tipo": "humanoide", "distrito": "estepe_orc", "nivel": 8,
-      "descricao": "Capitão de Garra-Rubra que quebrou a palavra dada e foi expulso do clã. Levou o machado, os javalis de guerra e meia dúzia de bandidos, e agora cobra pedágio no covil do morro. Quem o desafia ganha uma investida primeiro.",
+      "descricao": "Capitão de Garra-Rubra que quebrou a palavra dada e foi expulso do clã. Levou o machado, os lobos de guerra e meia dúzia de bandidos, e agora cobra pedágio no covil do morro. Quem o desafia ganha uma investida primeiro.",
       "raca": "orc", "modelo": "models/creatures/capitao_orc.glb",
       "anim": { "parado": "Idle", "andar": "Walking_A", "correr": "Running_A", "atacar": "2H_Melee_Attack_Chop", "dano": "Hit_A", "morrer": "Death_A" },
       "escala": 1.25, "tinta": [150, 200, 120],
@@ -378,7 +378,7 @@
     },
     {
       "id": "eldoria_estepe", "mundo": "eldoria", "distrito": "estepe_orc", "max": 8, "respawn": 40,
-      "mobs": [ { "id": "gosma_runica", "peso": 2 }, { "id": "goblin_saqueador", "peso": 3 }, { "id": "javali_de_guerra", "peso": 2 }, { "id": "bandido_das_estepes", "peso": 2 }, { "id": "xama_goblin", "peso": 1 }, { "id": "lobo_espectral", "peso": 1 } ]
+      "mobs": [ { "id": "gosma_runica", "peso": 2 }, { "id": "goblin_saqueador", "peso": 3 }, { "id": "lobo_de_guerra", "peso": 2 }, { "id": "bandido_das_estepes", "peso": 2 }, { "id": "xama_goblin", "peso": 1 }, { "id": "lobo_espectral", "peso": 1 } ]
     },
     {
       "id": "eldoria_ruinas", "mundo": "eldoria", "distrito": "ruinas_elficas", "max": 7, "respawn": 45,

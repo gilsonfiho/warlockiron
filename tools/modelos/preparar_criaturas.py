@@ -3,7 +3,6 @@
 
 Uso: preparar_criaturas.py <pasta com os pacotes> <saida>
   - Quaternius "Ultimate Monsters" (Spider.glb, Bat.glb, Slime.fbx -> .glb via FBX2glTF)
-  - Quaternius "Ultimate Animated Animals" (Pig.fbx -> .glb via FBX2glTF)
   - KayKit "Adventurers Character Pack 1.0" (Rogue_Hooded.glb, Barbarian.glb, Mage.glb)
 Só renomeia clipes (tira o prefixo "XArmature|") e esconde as peças de equipamento que a
 criatura não usa (apagando a malha do nó). Não mexe em vértices nem em texturas.
@@ -55,9 +54,8 @@ if __name__ == '__main__':
     preparar(src / 'monsters' / 'Spider.glb', out / 'aranha_lunar.glb', ganho=2.3)
     preparar(src / 'monsters' / 'Bat.glb', out / 'gargula.glb', ganho=3.2)
     preparar(src / 'monsters' / 'Slime.glb', out / 'gosma_runica.glb')
-    preparar(src / 'animals' / 'Pig.glb', out / 'javali.glb', ganho=1.0)
-    # Humanoides KayKit: só o corpo e a arma que o mob usa
+    # Humanoides KayKit: só o corpo, sem a arma (o raylib não leva a peça junto da mão; o golpe já mostra o ataque)
     corpo = lambda p: {p + s for s in ('_ArmLeft', '_ArmRight', '_Body', '_Head', '_LegLeft', '_LegRight')}
-    preparar(kk('Rogue_Hooded.glb'), out / 'bandido.glb', (corpo('Rogue') - {'Rogue_Head'}) | {'Rogue_Head_Hooded', 'Knife', 'Rogue_Cape'})
-    preparar(kk('Barbarian.glb'), out / 'capitao_orc.glb', corpo('Barbarian') | {'2H_Axe', 'Barbarian_Cape', 'Barbarian_Hat'})
-    preparar(kk('Mage.glb'), out / 'mago.glb', corpo('Mage') | {'2H_Staff', 'Mage_Hat', 'Mage_Cape'})
+    preparar(kk('Rogue_Hooded.glb'), out / 'bandido.glb', (corpo('Rogue') - {'Rogue_Head'}) | {'Rogue_Head_Hooded', 'Rogue_Cape'})
+    preparar(kk('Barbarian.glb'), out / 'capitao_orc.glb', corpo('Barbarian') | {'Barbarian_Cape', 'Barbarian_Hat'})
+    preparar(kk('Mage.glb'), out / 'mago.glb', corpo('Mage') | {'Mage_Hat', 'Mage_Cape'})

@@ -89,7 +89,7 @@ TEST_CASE("Eldoria: níveis de 1 a 14 sem buraco, 10+ mobs novos e 3 mini-chefes
     CHECK(*niveis.rbegin() == 14);
 
     const std::set<std::string> novos = {
-        "gosma_runica", "javali_de_guerra", "aranha_lunar", "bandido_das_estepes", "espirito_do_bosque",
+        "gosma_runica", "lobo_de_guerra", "aranha_lunar", "bandido_das_estepes", "espirito_do_bosque",
         "driade_corrompida", "xama_goblin", "sentinela_de_pedra", "mago_espectral", "capitao_orc_renegado",
         "gargula_de_pedra", "golem_de_rocha", "campeao_esqueletico", "troll_da_montanha", "troll_arremessador",
         "ghorak_quebra_montes"};
@@ -235,7 +235,7 @@ TEST_CASE("comportamento: xamã, mago e troll arremessador atacam de longe") {
 
 TEST_CASE("comportamento: javali investe, gárgula paira e golem e sentinela seguram dano") {
     const GameData& d = dados();
-    const MobDef* javali = d.mobs.find("javali_de_guerra");
+    const MobDef* javali = d.mobs.find("lobo_de_guerra");
     REQUIRE(javali);
     CHECK(d.combate.find(javali->arma)->impulso > 0.0f);
     {
@@ -299,15 +299,15 @@ TEST_CASE("curva de dificuldade: dano do mob por golpe cresce com o nível e a v
 TEST_CASE("glossário: tipos novos e região de Eldoria com nome legível") {
     Glossary g;
     g.discoverMob("bandido_das_estepes");
-    g.discoverMob("javali_de_guerra");
+    g.discoverMob("lobo_de_guerra");
     g.discoverMob("golem_de_rocha");
     std::map<std::string, std::map<std::string, std::string>> por;
     for (const GlossaryEntry& e : g.entries(dados(), GlossaryCategory::Mobs)) {
         if (e.revelado) por[e.id] = std::map<std::string, std::string>(e.detalhes.begin(), e.detalhes.end());
     }
     CHECK(por["bandido_das_estepes"]["Tipo"] == "Humanoide");
-    CHECK(por["javali_de_guerra"]["Tipo"] == "Fera");
-    CHECK(por["javali_de_guerra"]["Ataque"].find("investe") != std::string::npos);
+    CHECK(por["lobo_de_guerra"]["Tipo"] == "Fera");
+    CHECK(por["lobo_de_guerra"]["Ataque"].find("investe") != std::string::npos);
     CHECK(por["golem_de_rocha"]["Distrito"] == "Serra de Pedrafunda");
     CHECK(por["golem_de_rocha"].count("Defesa") == 1);
 }

@@ -174,7 +174,7 @@ EntityId CombatSystem::attack(World& world, EntityId atacanteId, const float* mi
     if (s && s->impulso > 0.0f) {  // avanço do chute / voadora
         a->vel.x += frente.x * s->impulso;
         a->vel.z += frente.z * s->impulso;
-    } else if (w.impulso > 0.0f) {  // [#82] investida da arma (javali, troll)
+    } else if (w.impulso > 0.0f) {  // [#82] investida da arma (lobo de guerra, troll)
         a->vel.x += frente.x * w.impulso;
         a->vel.z += frente.z * w.impulso;
     }
