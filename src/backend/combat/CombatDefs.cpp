@@ -105,6 +105,7 @@ bool CombatDefs::loadFromJson(const Json& root, std::string* err) {
             w.recarga = j.value("recarga", w.recarga);
             w.custoEnergia = j.value("custo_energia", w.custoEnergia);
             w.travaGolpe = j.value("trava_golpe", w.travaGolpe);
+            w.impulso = std::max(0.0f, j.value("impulso", w.impulso));  // [#82]
             w.estilo = j.value("estilo", std::string());  // [armas]
             if (w.dano < 0.0f || w.alcance <= 0.0f || w.recarga < 0.0f) {
                 if (err) *err = "combate.json: arma '" + w.id + "' com dano, alcance ou recarga inválidos";

@@ -19,6 +19,7 @@ struct WeaponDef {
     float recarga = 0.6f;         // s entre golpes
     float custoEnergia = 4.0f;
     float travaGolpe = 0.3f;      // s com o movimento reduzido durante o golpe
+    float impulso = 0.0f;         // [#82] m/s de avanço ao golpear sem golpe especial (investida de mob)
     std::string estilo;           // [armas] id em "estilos" (golpes da arma); vazio = punhos
 };
 
