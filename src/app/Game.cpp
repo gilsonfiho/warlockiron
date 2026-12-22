@@ -52,6 +52,7 @@ Game::~Game() {
     montariasFx_.unload();   // [montarias]
     arcano_.unload();        // [arcano]
     cityRenderer_.unload();  // [cidade]
+    eldoriaRenderer_.unload();  // [eldoria] senão descarrega depois do CloseWindow e quebra ao sair
     env_.unload();           // [cidade]
     if (ownsFont_) UnloadFont(uiFont_);
     if (IsAudioDeviceReady()) CloseAudioDevice();
