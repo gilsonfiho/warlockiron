@@ -48,6 +48,7 @@ NpcDef parseNpc(const Json& j) {
     d.distrito = j.value("distrito", "");
     d.mundo = j.value("mundo", d.mundo);  // [eldoria]
     d.descricao = j.value("descricao", "");
+    d.roupa = j.value("roupa", "");  // [roupas]
     d.aura = j.value("aura", "");  // [arcano]
     const std::string comp = j.value("comportamento", "parado");
     if (!parseBehavior(comp, d.comportamento)) {

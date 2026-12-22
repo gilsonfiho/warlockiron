@@ -76,7 +76,7 @@ std::string ItemIcons::modelPath(const ItemDef& d, const std::string& racaId) co
                        (d.slot == EquipSlot::Cabeca || d.slot == EquipSlot::Torso || d.slot == EquipSlot::Pernas);
     if (!veste) return {};
     for (const std::string& raca : {racaId, std::string("humano")}) {
-        const std::string p = join(assets_, "models/outfits/" + d.id + "/" + raca + ".glb");
+        const std::string p = join(assets_, "models/outfits/" + (d.modelo.empty() ? d.id : d.modelo) + "/" + raca + ".glb");
         if (FileExists(p.c_str())) return p;
     }
     return {};

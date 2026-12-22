@@ -1269,6 +1269,28 @@ void InventoryScreen::drawTooltip(const Fonts& fonts, const Context& c, const It
     }
     if (inv.isFavorite(d.id)) linhas.push_back({&fonts.negrito, "Favorito: protegido contra descarte.", 14 * s, cor::Ambar, 6 * s});
 
+    // [roupas] Conjunto: progresso e degraus de bônus (acesos quando atingidos).
+    if (!d.conjunto.empty() && c.inv && c.inv->registry()) {
+        if (const ItemSetDef* cj = c.inv->registry()->findSet(d.conjunto)) {
+            const int tem = c.inv->setCount(cj->id);
+            linhas.push_back({&fonts.negrito, cj->nome + " (" + std::to_string(tem) + "/" + std::to_string(cj->pecas.size()) + ")",
+                              17 * s, rarityColor(Rarity::Raro), 2 * s});
+            for (const ItemSetBonus& g : cj->bonus) {
+                std::string t = std::to_string(g.pecas) + " peças:";
+                for (int i = 0; i < kStats; ++i) {
+                    const Stat st = static_cast<Stat>(i);
+                    const float v = g.bonus.get(st);
+                    if (v != 0.0f) t += std::string("  ") + formatStat(st, v, true) + " " + statName(st);
+                }
+                linhas.push_back({&fonts.texto, t, 15 * s, tem >= g.pecas ? cor::Ok : cor::TextoFraco, 1 * s});
+            }
+            for (const std::string& t : wrap(fonts.texto, cj->lore, 14 * s, texto)) {
+                linhas.push_back({&fonts.texto, t, 14 * s, cor::TextoFraco, 1 * s});
+            }
+            linhas.back().depois = 10 * s;
+        }
+    }
+
     // Requisitos (vermelho quando o personagem não atende).
     const ItemRequirements& rq = d.requisitos;
     if (!rq.racas.empty()) {

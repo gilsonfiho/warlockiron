@@ -208,7 +208,13 @@ void Game::updateInventory(float dt) {
             break;
         }
         ItemEffect ef;
-        if (!inventario_.use(acao.espaco, &ef)) break;
+        if (!inventario_.use(acao.espaco, &ef)) {
+            if (d->efeito.tinge || d->efeito.limpaTinta) {  // [roupas] nada vestido para pintar/limpar
+                inventarioUi_.notify(d->efeito.tinge ? "Vista uma peça de armadura para tingir" : "Nenhuma peça tingida", false);
+                sons_.back();
+            }
+            break;
+        }
         p->stats.vida = std::min(p->stats.vidaMax, p->stats.vida + ef.vida);
         p->stats.energia = std::min(p->stats.energiaMax, p->stats.energia + ef.energia);
         if (ef.antidoto) {  // remove marca e atordoamento

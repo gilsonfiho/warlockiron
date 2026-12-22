@@ -1,0 +1,846 @@
+{
+  "// nota": "Peças e tinturas extras de roupas (issue #96), no mesmo formato de itens.json. modelo: pasta em models/outfits usada pela peça (variante de cor de um modelo existente). tinta_base: cor que multiplica a textura do modelo (faixas neon não mudam). Efeito 'tinta' [r,g,b] pinta as peças vestidas e 'limpar_tinta' remove.",
+  "itens": [
+    {
+      "id": "elmo_aurora",
+      "nome": "Elmo da Aurora",
+      "tipo": "armadura",
+      "slot": "cabeca",
+      "raridade": "epico",
+      "descricao": "Elmo de cavaleiro de Eldoria, polido até refletir a aurora roxa e dourada do Nexo.",
+      "peso": 0.8,
+      "valor": 1100,
+      "bonus": {
+        "defesa": 5,
+        "energia": 18
+      },
+      "cor": [
+        235,
+        200,
+        120
+      ],
+      "modelo": "capacete_neural",
+      "tinta_base": [
+        235,
+        200,
+        120
+      ],
+      "requisitos": {
+        "racas": [
+          "humano"
+        ]
+      }
+    },
+    {
+      "id": "sobretudo_aurora",
+      "nome": "Sobretudo da Aurora",
+      "tipo": "armadura",
+      "slot": "torso",
+      "raridade": "epico",
+      "descricao": "Sobretudo cerimonial dos Cavaleiros de Aurora, costurado com fios de ouro e runas de proteção.",
+      "peso": 3.0,
+      "valor": 1100,
+      "bonus": {
+        "defesa": 9,
+        "energia": 24,
+        "vida": 15
+      },
+      "cor": [
+        225,
+        190,
+        110
+      ],
+      "modelo": "sobretudo_runico",
+      "tinta_base": [
+        225,
+        190,
+        110
+      ],
+      "requisitos": {
+        "racas": [
+          "humano"
+        ]
+      }
+    },
+    {
+      "id": "grevas_aurora",
+      "nome": "Grevas da Aurora",
+      "tipo": "armadura",
+      "slot": "pernas",
+      "raridade": "raro",
+      "descricao": "Grevas de aço dourado que ainda lembram as marchas pelas estradas de Eldoria.",
+      "peso": 1.8,
+      "valor": 520,
+      "bonus": {
+        "defesa": 5,
+        "vida": 12
+      },
+      "cor": [
+        215,
+        180,
+        100
+      ],
+      "modelo": "botas_magneticas",
+      "tinta_base": [
+        215,
+        180,
+        100
+      ],
+      "requisitos": {
+        "racas": [
+          "humano"
+        ]
+      }
+    },
+    {
+      "id": "visor_folha",
+      "nome": "Visor de Folha",
+      "tipo": "armadura",
+      "slot": "cabeca",
+      "raridade": "raro",
+      "descricao": "Lente de fibra óptica moldada como folha. Mostra o caminho que as raízes lembram.",
+      "peso": 0.8,
+      "valor": 520,
+      "bonus": {
+        "defesa": 2,
+        "energia": 14,
+        "velocidade": 0.02
+      },
+      "cor": [
+        120,
+        240,
+        170
+      ],
+      "modelo": "visor_hud",
+      "tinta_base": [
+        120,
+        240,
+        170
+      ],
+      "requisitos": {
+        "racas": [
+          "elfo"
+        ]
+      }
+    },
+    {
+      "id": "jaqueta_fibra",
+      "nome": "Jaqueta de Fibra Viva",
+      "tipo": "armadura",
+      "slot": "torso",
+      "raridade": "raro",
+      "descricao": "Kevlar tecido com fibras vivas do Bosque Sintético: respira, cresce e se remenda sozinho.",
+      "peso": 3.0,
+      "valor": 520,
+      "bonus": {
+        "defesa": 6,
+        "energia": 12,
+        "velocidade": 0.04
+      },
+      "cor": [
+        110,
+        230,
+        150
+      ],
+      "modelo": "jaqueta_kevlar",
+      "tinta_base": [
+        110,
+        230,
+        150
+      ],
+      "requisitos": {
+        "racas": [
+          "elfo"
+        ]
+      }
+    },
+    {
+      "id": "botas_fibra",
+      "nome": "Botas de Fibra Viva",
+      "tipo": "armadura",
+      "slot": "pernas",
+      "raridade": "raro",
+      "descricao": "Solas que pisam sem fazer barulho, nas cidades de vidro e nas florestas.",
+      "peso": 1.8,
+      "valor": 520,
+      "bonus": {
+        "defesa": 3,
+        "velocidade": 0.07
+      },
+      "cor": [
+        100,
+        220,
+        140
+      ],
+      "modelo": "botas_magneticas",
+      "tinta_base": [
+        100,
+        220,
+        140
+      ],
+      "requisitos": {
+        "racas": [
+          "elfo"
+        ]
+      }
+    },
+    {
+      "id": "calca_raizes",
+      "nome": "Calça de Raízes",
+      "tipo": "armadura",
+      "slot": "pernas",
+      "raridade": "raro",
+      "descricao": "Calça tecida com cascas e fibras de raiz élfica.",
+      "peso": 1.8,
+      "valor": 520,
+      "bonus": {
+        "defesa": 4,
+        "energia": 10,
+        "velocidade": 0.03
+      },
+      "cor": [
+        90,
+        160,
+        100
+      ],
+      "modelo": "calca_tatica",
+      "tinta_base": [
+        90,
+        160,
+        100
+      ],
+      "requisitos": {
+        "racas": [
+          "elfo"
+        ]
+      }
+    },
+    {
+      "id": "elmo_reator",
+      "nome": "Elmo de Reator",
+      "tipo": "armadura",
+      "slot": "cabeca",
+      "raridade": "raro",
+      "descricao": "Elmo com válvula de resfriamento e visor de solda, forjado no Clã da Forja.",
+      "peso": 0.8,
+      "valor": 520,
+      "bonus": {
+        "defesa": 5,
+        "vida": 14
+      },
+      "cor": [
+        225,
+        170,
+        80
+      ],
+      "modelo": "capacete_neural",
+      "tinta_base": [
+        225,
+        170,
+        80
+      ],
+      "requisitos": {
+        "racas": [
+          "anao"
+        ]
+      }
+    },
+    {
+      "id": "grevas_forja",
+      "nome": "Grevas da Forja",
+      "tipo": "armadura",
+      "slot": "pernas",
+      "raridade": "raro",
+      "descricao": "Placas pesadas de reator, quentes ao toque depois de um dia de trabalho.",
+      "peso": 1.8,
+      "valor": 520,
+      "bonus": {
+        "defesa": 6,
+        "vida": 14,
+        "velocidade": -0.02
+      },
+      "cor": [
+        215,
+        160,
+        70
+      ],
+      "modelo": "botas_magneticas",
+      "tinta_base": [
+        215,
+        160,
+        70
+      ],
+      "requisitos": {
+        "racas": [
+          "anao"
+        ]
+      }
+    },
+    {
+      "id": "couraca_pedra",
+      "nome": "Couraça de Pedra-Viva",
+      "tipo": "armadura",
+      "slot": "torso",
+      "raridade": "epico",
+      "descricao": "Couraça esculpida na rocha que ainda guarda um batimento fraco da montanha.",
+      "peso": 3.0,
+      "valor": 1100,
+      "bonus": {
+        "defesa": 14,
+        "vida": 40,
+        "velocidade": -0.04
+      },
+      "cor": [
+        150,
+        150,
+        160
+      ],
+      "modelo": "couraca_reator",
+      "tinta_base": [
+        150,
+        150,
+        160
+      ],
+      "requisitos": {
+        "racas": [
+          "anao"
+        ]
+      }
+    },
+    {
+      "id": "grevas_pedra",
+      "nome": "Grevas de Pedra-Viva",
+      "tipo": "armadura",
+      "slot": "pernas",
+      "raridade": "epico",
+      "descricao": "Grevas que se firmam no chão como raízes de pedra.",
+      "peso": 1.8,
+      "valor": 1100,
+      "bonus": {
+        "defesa": 8,
+        "vida": 22
+      },
+      "cor": [
+        160,
+        150,
+        135
+      ],
+      "modelo": "botas_magneticas",
+      "tinta_base": [
+        160,
+        150,
+        135
+      ],
+      "requisitos": {
+        "racas": [
+          "anao"
+        ]
+      }
+    },
+    {
+      "id": "colete_sucata",
+      "nome": "Colete de Sucata",
+      "tipo": "armadura",
+      "slot": "torso",
+      "raridade": "incomum",
+      "descricao": "Chapas de carro soldadas sobre kevlar velho. Feio, pesado e quase impossível de furar.",
+      "peso": 3.0,
+      "valor": 250,
+      "bonus": {
+        "defesa": 6,
+        "vida": 18
+      },
+      "cor": [
+        170,
+        100,
+        60
+      ],
+      "modelo": "jaqueta_kevlar",
+      "tinta_base": [
+        170,
+        100,
+        60
+      ],
+      "requisitos": {
+        "racas": [
+          "orc"
+        ]
+      }
+    },
+    {
+      "id": "calca_sucata",
+      "nome": "Calça de Sucata",
+      "tipo": "armadura",
+      "slot": "pernas",
+      "raridade": "incomum",
+      "descricao": "Calça reforçada com placas de freio e correntes.",
+      "peso": 1.8,
+      "valor": 250,
+      "bonus": {
+        "defesa": 4,
+        "vida": 8
+      },
+      "cor": [
+        150,
+        90,
+        55
+      ],
+      "modelo": "calca_tatica",
+      "tinta_base": [
+        150,
+        90,
+        55
+      ],
+      "requisitos": {
+        "racas": [
+          "orc"
+        ]
+      }
+    },
+    {
+      "id": "mascara_presas",
+      "nome": "Máscara de Presas",
+      "tipo": "armadura",
+      "slot": "cabeca",
+      "raridade": "raro",
+      "descricao": "Máscara de osso e presas, pintada pelos xamãs da Horda antes de cada lua cheia.",
+      "peso": 0.8,
+      "valor": 520,
+      "bonus": {
+        "defesa": 3,
+        "vida": 12,
+        "dano": 2
+      },
+      "cor": [
+        230,
+        220,
+        190
+      ],
+      "modelo": "mascara_gas",
+      "tinta_base": [
+        230,
+        220,
+        190
+      ],
+      "requisitos": {
+        "racas": [
+          "orc"
+        ]
+      }
+    },
+    {
+      "id": "manto_totem",
+      "nome": "Manto do Totem",
+      "tipo": "armadura",
+      "slot": "torso",
+      "raridade": "raro",
+      "descricao": "Manto tingido de carmesim, com runas que chamam o espírito dos ancestrais.",
+      "peso": 3.0,
+      "valor": 520,
+      "bonus": {
+        "defesa": 5,
+        "energia": 14,
+        "dano": 2
+      },
+      "cor": [
+        170,
+        50,
+        50
+      ],
+      "modelo": "sobretudo_runico",
+      "tinta_base": [
+        170,
+        50,
+        50
+      ],
+      "requisitos": {
+        "racas": [
+          "orc"
+        ]
+      }
+    },
+    {
+      "id": "calca_totem",
+      "nome": "Calça do Totem",
+      "tipo": "armadura",
+      "slot": "pernas",
+      "raridade": "raro",
+      "descricao": "Couro de aurochs curtido em cinzas, atado com tiras de osso.",
+      "peso": 1.8,
+      "valor": 520,
+      "bonus": {
+        "defesa": 3,
+        "vida": 10,
+        "dano": 1
+      },
+      "cor": [
+        140,
+        60,
+        50
+      ],
+      "modelo": "calca_tatica",
+      "tinta_base": [
+        140,
+        60,
+        50
+      ],
+      "requisitos": {
+        "racas": [
+          "orc"
+        ]
+      }
+    },
+    {
+      "id": "cranio_titanio",
+      "nome": "Crânio de Titânio",
+      "tipo": "armadura",
+      "slot": "cabeca",
+      "raridade": "raro",
+      "descricao": "Calota craniana que protege os circuitos centrais de androides e robôs.",
+      "peso": 0.8,
+      "valor": 520,
+      "bonus": {
+        "defesa": 5,
+        "vida": 10,
+        "energia": 8
+      },
+      "cor": [
+        175,
+        195,
+        225
+      ],
+      "modelo": "capacete_neural",
+      "tinta_base": [
+        175,
+        195,
+        225
+      ],
+      "requisitos": {
+        "racas": [
+          "androide",
+          "robo"
+        ]
+      }
+    },
+    {
+      "id": "diadema_nucleo",
+      "nome": "Diadema de Núcleo",
+      "tipo": "armadura",
+      "slot": "cabeca",
+      "raridade": "raro",
+      "descricao": "Diadema que liga o núcleo de processamento a um circuito de runas.",
+      "peso": 0.8,
+      "valor": 520,
+      "bonus": {
+        "defesa": 2,
+        "energia": 22,
+        "dano": 2
+      },
+      "cor": [
+        90,
+        220,
+        255
+      ],
+      "modelo": "tiara_runica",
+      "tinta_base": [
+        90,
+        220,
+        255
+      ],
+      "requisitos": {
+        "racas": [
+          "androide",
+          "robo",
+          "ia_holografica"
+        ]
+      }
+    },
+    {
+      "id": "placa_nucleo",
+      "nome": "Placa de Núcleo Rúnico",
+      "tipo": "armadura",
+      "slot": "torso",
+      "raridade": "epico",
+      "descricao": "Placa peitoral gravada com runas de contenção, onde código e feitiço se confundem.",
+      "peso": 3.0,
+      "valor": 1100,
+      "bonus": {
+        "defesa": 8,
+        "energia": 32,
+        "vida": 12
+      },
+      "cor": [
+        80,
+        210,
+        255
+      ],
+      "modelo": "sobretudo_runico",
+      "tinta_base": [
+        80,
+        210,
+        255
+      ],
+      "requisitos": {
+        "racas": [
+          "androide",
+          "robo",
+          "ia_holografica"
+        ]
+      }
+    },
+    {
+      "id": "placa_nucleo_pernas",
+      "nome": "Placas de Núcleo Rúnico",
+      "tipo": "armadura",
+      "slot": "pernas",
+      "raridade": "raro",
+      "descricao": "Junções das pernas reforçadas com arcos rúnicos que amortecem o impacto.",
+      "peso": 1.8,
+      "valor": 520,
+      "bonus": {
+        "defesa": 4,
+        "energia": 12,
+        "velocidade": 0.04
+      },
+      "cor": [
+        80,
+        200,
+        245
+      ],
+      "modelo": "botas_magneticas",
+      "tinta_base": [
+        80,
+        200,
+        245
+      ],
+      "requisitos": {
+        "racas": [
+          "androide",
+          "robo",
+          "ia_holografica"
+        ]
+      }
+    },
+    {
+      "id": "coroa_convergencia",
+      "nome": "Coroa da Convergência",
+      "tipo": "armadura",
+      "slot": "cabeca",
+      "raridade": "lendario",
+      "descricao": "Forjada na noite em que os portais se abriram. Diz-se que os dois céus brilham nela ao mesmo tempo.",
+      "peso": 0.8,
+      "valor": 2800,
+      "bonus": {
+        "defesa": 6,
+        "energia": 40,
+        "dano": 4
+      },
+      "cor": [
+        255,
+        215,
+        110
+      ],
+      "modelo": "tiara_runica",
+      "tinta_base": [
+        255,
+        215,
+        110
+      ],
+      "requisitos": {
+        "nivel": 8
+      }
+    },
+    {
+      "id": "manto_convergencia",
+      "nome": "Manto da Convergência",
+      "tipo": "armadura",
+      "slot": "torso",
+      "raridade": "lendario",
+      "descricao": "Tecido de duas auroras, costurado por quem viu Vértice e Eldoria se encontrarem.",
+      "peso": 3.0,
+      "valor": 2800,
+      "bonus": {
+        "defesa": 14,
+        "energia": 45,
+        "vida": 40
+      },
+      "cor": [
+        255,
+        200,
+        90
+      ],
+      "modelo": "sobretudo_runico",
+      "tinta_base": [
+        255,
+        200,
+        90
+      ],
+      "requisitos": {
+        "nivel": 8
+      }
+    },
+    {
+      "id": "botas_convergencia",
+      "nome": "Botas da Convergência",
+      "tipo": "armadura",
+      "slot": "pernas",
+      "raridade": "lendario",
+      "descricao": "Cada passo deixa uma pegada de luz dourada, metade circuito, metade runa.",
+      "peso": 1.8,
+      "valor": 2800,
+      "bonus": {
+        "defesa": 8,
+        "vida": 25,
+        "velocidade": 0.1
+      },
+      "cor": [
+        255,
+        205,
+        100
+      ],
+      "modelo": "botas_magneticas",
+      "tinta_base": [
+        255,
+        205,
+        100
+      ],
+      "requisitos": {
+        "nivel": 8
+      }
+    },
+    {
+      "id": "tintura_carmesim",
+      "nome": "Tintura Carmesim",
+      "tipo": "consumivel",
+      "raridade": "incomum",
+      "descricao": "Pigmento vermelho-sangue vendido nos mercados do Nexo. Use com peças de armadura vestidas para pintá-las.",
+      "peso": 0.2,
+      "valor": 60,
+      "pilha": 10,
+      "efeito": {
+        "tinta": [
+          200,
+          40,
+          60
+        ],
+        "recarga": 1
+      },
+      "cor": [
+        200,
+        40,
+        60
+      ]
+    },
+    {
+      "id": "tintura_ciano",
+      "nome": "Tintura Ciano Neon",
+      "tipo": "consumivel",
+      "raridade": "incomum",
+      "descricao": "Corante fluorescente de Vértice, brilha sob a chuva. Use com peças de armadura vestidas para pintá-las.",
+      "peso": 0.2,
+      "valor": 60,
+      "pilha": 10,
+      "efeito": {
+        "tinta": [
+          40,
+          210,
+          255
+        ],
+        "recarga": 1
+      },
+      "cor": [
+        40,
+        210,
+        255
+      ]
+    },
+    {
+      "id": "tintura_dourada",
+      "nome": "Tintura Dourada",
+      "tipo": "consumivel",
+      "raridade": "incomum",
+      "descricao": "Pó de ouro fino em suspensão, herança das cortes de Eldoria. Use com peças de armadura vestidas para pintá-las.",
+      "peso": 0.2,
+      "valor": 60,
+      "pilha": 10,
+      "efeito": {
+        "tinta": [
+          240,
+          190,
+          70
+        ],
+        "recarga": 1
+      },
+      "cor": [
+        240,
+        190,
+        70
+      ]
+    },
+    {
+      "id": "tintura_obsidiana",
+      "nome": "Tintura Obsidiana",
+      "tipo": "consumivel",
+      "raridade": "incomum",
+      "descricao": "Negro profundo que engole a luz. Use com peças de armadura vestidas para pintá-las.",
+      "peso": 0.2,
+      "valor": 60,
+      "pilha": 10,
+      "efeito": {
+        "tinta": [
+          45,
+          45,
+          60
+        ],
+        "recarga": 1
+      },
+      "cor": [
+        45,
+        45,
+        60
+      ]
+    },
+    {
+      "id": "tintura_floresta",
+      "nome": "Tintura Floresta",
+      "tipo": "consumivel",
+      "raridade": "incomum",
+      "descricao": "Seiva e musgo macerados pelos elfos do Bosque Sintético. Use com peças de armadura vestidas para pintá-las.",
+      "peso": 0.2,
+      "valor": 60,
+      "pilha": 10,
+      "efeito": {
+        "tinta": [
+          70,
+          160,
+          90
+        ],
+        "recarga": 1
+      },
+      "cor": [
+        70,
+        160,
+        90
+      ]
+    },
+    {
+      "id": "solvente_tinta",
+      "nome": "Solvente de Tinta",
+      "tipo": "consumivel",
+      "raridade": "comum",
+      "descricao": "Remove qualquer tintura das peças vestidas e devolve a cor original.",
+      "peso": 0.2,
+      "valor": 30,
+      "pilha": 10,
+      "efeito": {
+        "limpar_tinta": true,
+        "recarga": 1
+      },
+      "cor": [
+        200,
+        210,
+        220
+      ]
+    }
+  ]
+}

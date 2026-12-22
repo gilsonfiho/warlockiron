@@ -58,10 +58,19 @@ struct WeaponVisual {
 // [roupas] Peça vestida (cabeça, torso ou pernas): o frontend desenha uma
 // camada sobre o corpo, na região dos ossos do slot, com a cor do item.
 struct WornPiece {
-    std::string item;  // id do item equipado (vazio = nada vestido)
+    std::string item;    // id do item equipado (vazio = nada vestido)
+    std::string modelo;  // pasta em models/outfits (vazio = o id do item)
     std::array<uint8_t, 3> cor{255, 255, 255};
+    bool tingida = false;                   // tintura aplicada: `tinta` pinta o modelo e a casca
+    std::array<uint8_t, 3> tinta{255, 255, 255};
+    float brilho = 0.0f;                    // 0 comum; épico ~0.3; lendário pulsa (raridade)
+    bool pulsa = false;
     bool empty() const { return item.empty(); }
-    bool operator==(const WornPiece& o) const { return item == o.item && cor == o.cor; }
+    const std::string& pasta() const { return modelo.empty() ? item : modelo; }
+    bool operator==(const WornPiece& o) const {
+        return item == o.item && modelo == o.modelo && cor == o.cor && tingida == o.tingida && tinta == o.tinta &&
+               brilho == o.brilho && pulsa == o.pulsa;
+    }
 };
 
 struct Outfit {

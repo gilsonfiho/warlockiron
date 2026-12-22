@@ -1,7 +1,10 @@
 #include "npc/NpcSystem.hpp"
 
+#include "world/GameData.hpp"
+
 #include <algorithm>
 #include <cmath>
+#include <functional>
 
 namespace warlock {
 
@@ -16,6 +19,24 @@ EntityId NpcSystem::spawn(World& world, const NpcDef& def, const Vec3& origem) {
                                              def.yaw, def.faccao);
     if (Entity* e = world.get(id)) {
         if (!def.modelo.empty()) e->modelo = def.modelo;
+        // [roupas] Corpo-base da raça sai vestido: conjunto do NPC ou o padrão da raça no mundo dele.
+        // Modelos próprios (com roupa no próprio corpo) e "roupa": "nenhuma" ficam como estão.
+        if (def.modelo.empty() && def.roupa != "nenhuma" && world.data()) {
+            const ItemRegistry& itens = world.data()->itens;
+            if (!def.roupa.empty()) {
+                if (const ItemSetDef* cj = itens.findSet(def.roupa)) {
+                    for (const std::string& pid : cj->pecas) {
+                        const ItemDef* d = itens.find(pid);
+                        if (!d) continue;
+                        if (d->slot == EquipSlot::Cabeca) e->vestes.cabeca = wornPieceFor(*d);
+                        else if (d->slot == EquipSlot::Torso) e->vestes.torso = wornPieceFor(*d);
+                        else if (d->slot == EquipSlot::Pernas) e->vestes.pernas = wornPieceFor(*d);
+                    }
+                }
+            } else {
+                e->vestes = itens.npcOutfit(def.raca, def.mundo, std::hash<std::string>{}(def.id));
+            }
+        }
         e->combate.temCasa = true;  // [combate] renasce onde nasceu
         e->combate.casa = origem;
     }
