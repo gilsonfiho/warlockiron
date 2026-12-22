@@ -6,8 +6,10 @@
 #include <fstream>
 #include <map>
 #include <set>
+#include <tuple>
 
 #include "combat/CombatSystem.hpp"
+#include "data/Json.hpp"
 #include "mob/Mob.hpp"
 #include "world/World.hpp"
 
