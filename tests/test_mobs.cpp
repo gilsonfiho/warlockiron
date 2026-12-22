@@ -78,7 +78,7 @@ TEST_CASE("mobs.json: 9+ mobs, 3 por distrito, níveis diferentes e referências
         CHECK(porDistrito[dist] >= 3);
     }
     CHECK(niveis.size() >= 5);
-    CHECK(tipos.size() == 4);  // criatura mágica, drone, robô e mutante
+    CHECK(tipos.size() == 6);  // criatura mágica, drone, robô, mutante, fera e humanoide
     REQUIRE(d.mobs.areas().size() >= 3);
     for (const MobArea& a : d.mobs.areas()) {
         CHECK(a.max > 0);

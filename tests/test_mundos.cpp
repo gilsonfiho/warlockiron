@@ -225,7 +225,7 @@ TEST_CASE("Eldoria: regiões, estruturas e nada de cidade") {
     const EldoriaDefs& d = data.eldoria;
     const EldoriaWorld w = generateEldoria(d.seed, d);
     const CityLayout& c = w.layout;
-    CHECK(c.distritos.size() == 5);
+    CHECK(c.distritos.size() == 6);  // [#82] + Serra de Pedrafunda
     CHECK(c.ruas.empty());
     CHECK(c.letreiros.empty());
     CHECK(c.cruzamentos.empty());
@@ -343,7 +343,7 @@ TEST_CASE("Eldoria: pelo menos 4 tipos de mob arcano, sem robôs nem drones") {
     for (const std::string& id : mobsEldoria) {
         const MobDef* m = d.mobs.find(id);
         REQUIRE(m);
-        CHECK_MESSAGE(m->tipo == MobType::CriaturaMagica, id);
+        CHECK_MESSAGE((m->tipo == MobType::CriaturaMagica || m->tipo == MobType::Fera || m->tipo == MobType::Humanoide), id);  // [#82]
         CHECK_MESSAGE(m->distrito != "centro_neon", id);
         CHECK_MESSAGE(m->distrito != "zona_industrial", id);
         CHECK_MESSAGE(d.drops.find(m->drops) != nullptr, id);
