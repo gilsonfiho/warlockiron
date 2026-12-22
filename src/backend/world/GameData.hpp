@@ -7,6 +7,7 @@
 #include "city/CityDefs.hpp"
 #include "combat/CombatDefs.hpp"
 #include "faction/Faction.hpp"
+#include "fauna/Fauna.hpp"
 #include "item/Item.hpp"
 #include "lore/Lore.hpp"
 #include "mob/Mob.hpp"
@@ -34,6 +35,7 @@ struct GameData {
     CombatDefs combate;  // combate.json: armas, regras e IA hostil
     MobDatabase mobs;    // mobs.json: mobs, níveis e áreas de spawn
     DropDatabase drops;  // drops.json: tabelas de saque
+    FaunaDatabase fauna; // [fauna] fauna.json: animais místicos (os MobDef ficam em mobs.fauna())
     RiftDatabase eventos;  // [fendas] eventos.json: eventos de fenda
     AbilityDatabase habilidades;  // [habilidades] habilidades.json
     TrafficDefs veiculos;

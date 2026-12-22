@@ -55,10 +55,13 @@ RaceAnimNames readAnim(const Json& a) {
     n.atacar = a.value("atacar", std::string());
     n.dano = a.value("dano", std::string());
     n.morrer = a.value("morrer", std::string());
+    n.pastar = a.value("pastar", std::string());  // [fauna]
     return n;
 }
 
-MobDef readMob(const Json& j) {
+} // namespace
+
+MobDef parseMobDef(const Json& j) {
     MobDef m;
     m.id = j.at("id").get<std::string>();
     m.nome = j.value("nome", m.id);
@@ -105,6 +108,8 @@ MobDef readMob(const Json& j) {
     return m;
 }
 
+namespace {
+MobDef readMob(const Json& j) { return parseMobDef(j); }
 } // namespace
 
 bool MobDatabase::loadFromFile(const std::string& path, std::string* err) {
@@ -169,7 +174,20 @@ const MobDef* MobDatabase::find(const std::string& id) const {
     for (const auto& m : mobs_) {
         if (m.id == id) return &m;
     }
+    for (const auto& m : fauna_) {
+        if (m.id == id) return &m;
+    }
     return nullptr;
+}
+
+bool MobDatabase::addFauna(MobDef def, std::string* err) {
+    if (find(def.id)) {
+        if (err) *err = "fauna.json: id duplicado (já existe em mobs.json ou na fauna): " + def.id;
+        return false;
+    }
+    def.fauna = true;
+    fauna_.push_back(std::move(def));
+    return true;
 }
 
 float MobDatabase::vidaNoNivel(const MobDef& m) const {
@@ -198,6 +216,7 @@ NpcDef MobDatabase::toNpcDef(const MobDef& m) const {
     n.esperaMax = 4.5f;
     n.olharJogador = false;
     n.mob = true;
+    n.externo = m.fauna;  // [fauna] quem pensa é o FaunaSystem
     n.agressivo = m.agressivo;
     n.raioAgressao = m.percepcao;
     return n;
@@ -236,6 +255,20 @@ bool DropDatabase::loadFromJson(const Json& root, std::string* err) {
         return false;
     }
     *this = std::move(d);
+    return true;
+}
+
+bool DropDatabase::appendFromJson(const Json& root, std::string* err) {
+    if (!root.contains("tabelas")) return true;
+    DropDatabase extra;
+    if (!extra.loadFromJson(root, err)) return false;
+    for (const DropTable& t : extra.tabelas_) {
+        if (find(t.id)) {
+            if (err) *err = "drops extras: tabela duplicada: " + t.id;
+            return false;
+        }
+    }
+    for (DropTable& t : extra.tabelas_) tabelas_.push_back(std::move(t));
     return true;
 }
 

@@ -160,6 +160,10 @@ struct Entity {
 
     // [mobs] mob do mundo aberto (id em mobs.json); o nível dele fica em progresso.nivel.
     std::string mobId;
+
+    // [fauna] Só visual: altura do voo acima do chão (m) e pose de pastar (animação "pastar").
+    float alturaVoo = 0.0f;
+    bool pastando = false;
 };
 
 } // namespace warlock

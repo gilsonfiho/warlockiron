@@ -191,6 +191,48 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
             if (errors) errors->push_back("mobs.json: área '" + a.id + "' em mundo inexistente: " + a.mundo);
         }
     }
+    // [fauna] animais de Eldoria: arma, saque, isca, montaria, mundo e distrito precisam existir
+    err.clear();
+    Json faunaRoot;
+    if (!loadJsonFile(dataPath("fauna.json"), faunaRoot, &err) || !itens.appendFromJson(faunaRoot, &err) ||
+        !drops.appendFromJson(faunaRoot, &err) || !fauna.loadFromJson(faunaRoot, mobs, &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
+    for (const FaunaSpec& s : fauna.all()) {
+        const MobDef* m = mobs.find(s.id);
+        if (m && !m->arma.empty() && !combate.find(m->arma)) {
+            ok = false;
+            if (errors) errors->push_back("fauna.json: '" + s.id + "' com arma inexistente: " + m->arma);
+        }
+        if (m && !m->drops.empty() && !drops.find(m->drops)) {
+            ok = false;
+            if (errors) errors->push_back("fauna.json: '" + s.id + "' com tabela de saque inexistente: " + m->drops);
+        }
+        if (s.doma.ativa) {
+            if (!montarias.find(s.doma.montaria)) {
+                ok = false;
+                if (errors) errors->push_back("fauna.json: '" + s.id + "' doma montaria inexistente: " + s.doma.montaria);
+            }
+            if (!s.doma.isca.empty() && !itens.find(s.doma.isca)) {
+                ok = false;
+                if (errors) errors->push_back("fauna.json: '" + s.id + "' com isca inexistente: " + s.doma.isca);
+            }
+        }
+        for (const FaunaHabitat& h : s.habitats) {
+            const RealmDef* r = mundos.find(h.mundo);
+            if (!r) {
+                ok = false;
+                if (errors) errors->push_back("fauna.json: '" + s.id + "' em mundo inexistente: " + h.mundo);
+                continue;
+            }
+            const CityDefs& defs = r->gerador == "eldoria" ? eldoria.cidade : cidade;
+            if (!defs.findDistrict(h.distrito)) {
+                ok = false;
+                if (errors) errors->push_back("fauna.json: '" + s.id + "' em distrito inexistente: " + h.distrito);
+            }
+        }
+    }
     return ok;
 }
 

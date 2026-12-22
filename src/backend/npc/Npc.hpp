@@ -69,6 +69,7 @@ struct NpcDef {
     bool mob = false;
     bool agressivo = true;       // false: só revida quando apanha
     float raioAgressao = 0.0f;   // m; 0 = raio_agressao de combate.json
+    bool externo = false;        // [fauna] a IA é de outro sistema (FaunaSystem); o NpcSystem não manda no corpo
 };
 
 class NpcDatabase {

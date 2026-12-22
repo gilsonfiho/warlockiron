@@ -78,6 +78,7 @@ void NpcSystem::stop(World& world, NpcState& s) {
 }
 
 void NpcSystem::think(World& world, NpcState& s, Entity& e, const Entity* player, float dt) {
+    if (s.def.externo) return;  // [fauna] o FaunaSystem controla este corpo
     // Atitude da facção do NPC em relação à do jogador.
     const GameData* data = world.data();
     s.atitude = (player && data) ? data->faccoes.attitude(e.faccaoId, player->faccaoId)

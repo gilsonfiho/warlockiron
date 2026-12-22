@@ -63,6 +63,9 @@ public:
     // Cria um mob em `pos` (fora de área, para testes e eventos).
     EntityId spawnMob(World& world, NpcSystem& npcs, const MobDef& def, const Vec3& pos, int area = -1);
 
+    // Tira o mob do mundo agora, sem recompensa nem respawn ([fauna]: bicho que dorme ou foi domado).
+    bool despawn(World& world, NpcSystem& npcs, EntityId id);
+
     // Corpos somem após tempo_corpo; vagas reabrem após o respawn da área.
     // Chamar no passo fixo, depois do CombatSystem::update.
     void update(World& world, NpcSystem& npcs, float dt);

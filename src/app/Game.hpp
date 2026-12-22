@@ -51,6 +51,7 @@
 #include "mount/MountRenderer.hpp"
 #include "ability/AbilitySystem.hpp"
 #include "combat/CombatSystem.hpp"
+#include "fauna/FaunaSystem.hpp"
 #include "mob/MobSystem.hpp"
 #include "rift/RiftSystem.hpp"
 // [combate] fim
@@ -172,6 +173,11 @@ private:
     void debugDriving();  // WARLOCK_DEBUG_DIRIGIR: entra no veículo mais perto e acelera (prints)
     void initMobs();
     void updateMobs(float dt);
+    // [fauna] animais místicos de Eldoria: IA, ciclo lunar e doma (GameFauna.cpp)
+    void initFauna();
+    void updateFauna(float dt);
+    void handleTameKey();
+    std::set<std::string> montariasDomadas() const;
     // [fendas] eventos de fenda (GameFendas.cpp)
     void initRifts();
     void updateRifts(float dt);
@@ -326,6 +332,12 @@ private:
     // [mobs]
     MobSystem mobs_;
     // [mobs] fim
+    // [fauna]
+    FaunaSystem fauna_;
+    EntityId alvoDoma_ = kInvalidEntity;  // domável ao alcance (prompt do E)
+    bool domaFx_ = false;                 // círculo de runas aceso durante a doma
+    std::set<std::string> luasAvisadas_;
+    // [fauna] fim
     // [fendas]
     RiftSystem rift_;
     fe::ui::RiftHud riftHud_;

@@ -30,6 +30,24 @@ std::string joinList(const std::vector<std::string>& v, const std::string& vazio
     return out;
 }
 
+// [fauna] Todo mob do bestiário: os de mobs.json e depois a fauna de fauna.json.
+std::vector<const MobDef*> todosMobs(const GameData& data) {
+    std::vector<const MobDef*> v;
+    for (const MobDef& m : data.mobs.all()) v.push_back(&m);
+    for (const MobDef& m : data.mobs.fauna()) v.push_back(&m);
+    return v;
+}
+
+std::string luasDaEspecie(const FaunaSpec& f, const LunarCycle& ciclo) {
+    if (f.luas.empty()) return "Qualquer lua";
+    std::string out;
+    for (const std::string& id : f.luas) {
+        const LunarMoon* l = ciclo.find(id);
+        out += (out.empty() ? "" : ", ") + (l ? l->nome : id);
+    }
+    return out;
+}
+
 bool dropsItem(const DropDatabase& drops, const std::string& tabela, const std::string& item) {
     const DropTable* t = drops.find(tabela);
     if (!t) return false;
@@ -109,7 +127,8 @@ std::vector<GlossaryEntry> Glossary::entries(const GameData& data, GlossaryCateg
     };
     std::vector<GlossaryEntry> out;
     if (cat == GlossaryCategory::Mobs) {
-        for (const MobDef& m : data.mobs.all()) {
+        for (const MobDef* mp : todosMobs(data)) {
+            const MobDef& m = *mp;
             GlossaryEntry e;
             e.id = m.id;
             e.categoria = cat;
@@ -122,11 +141,28 @@ std::vector<GlossaryEntry> Glossary::entries(const GameData& data, GlossaryCateg
             e.nome = m.nome;
             e.descricao = m.descricao;
             e.detalhes.emplace_back("Nível", std::to_string(m.nivel));
-            e.detalhes.emplace_back("Tipo", mobTypeLabel(m.tipo));
+            e.detalhes.emplace_back("Tipo", m.fauna ? "Fauna mística" : mobTypeLabel(m.tipo));
             e.detalhes.emplace_back("Origem", mobOriginLabel(m.origem));  // [fendas]
-            const District* d = data.cidade.findDistrict(m.distrito);
-            if (!d) d = data.eldoria.cidade.findDistrict(m.distrito);  // [#82] regiões de Eldoria
-            e.detalhes.emplace_back("Distrito", d ? d->nome : m.distrito);
+            if (const FaunaSpec* f = m.fauna ? data.fauna.find(m.id) : nullptr) {  // [fauna]
+                std::vector<std::string> onde;
+                for (const FaunaHabitat& h : f->habitats) {
+                    const District* hd = data.eldoria.cidade.findDistrict(h.distrito);
+                    onde.push_back(hd ? hd->nome : h.distrito);
+                }
+                e.detalhes.emplace_back("Habitat", joinList(onde, "?"));
+                e.detalhes.emplace_back("Comportamento", faunaBehaviorLabel(f->comportamento));
+                e.detalhes.emplace_back("Aparece", luasDaEspecie(*f, data.fauna.ciclo()));
+                if (f->doma.ativa) {
+                    const ItemDef* isca = data.itens.find(f->doma.isca);
+                    const MountDef* mt = data.montarias.find(f->doma.montaria);
+                    e.detalhes.emplace_back("Doma", (isca ? isca->nome : f->doma.isca) + " → " + (mt ? mt->nome : f->doma.montaria));
+                }
+                if (!f->habito.empty()) e.detalhes.emplace_back("Hábitos", f->habito);
+            } else {
+                const District* d = data.cidade.findDistrict(m.distrito);
+                if (!d) d = data.eldoria.cidade.findDistrict(m.distrito);  // [#82] regiões de Eldoria
+                e.detalhes.emplace_back("Distrito", d ? d->nome : m.distrito);
+            }
             std::vector<std::string> fraquezas, resistencias;
             if (const RaceDef* r = data.racas.find(m.raca)) {
                 for (const auto& [tipo, v] : r->combate.resistencias) {
@@ -201,9 +237,9 @@ std::vector<GlossaryEntry> Glossary::entries(const GameData& data, GlossaryCateg
             e.detalhes.emplace_back("Raridade", rarityName(it.raridade));
             std::vector<std::string> quem;
             bool algumOculto = false;
-            for (const MobDef& m : data.mobs.all()) {
-                if (!dropsItem(data.drops, m.drops, it.id)) continue;
-                if (knowsMob(m.id)) quem.push_back(m.nome);
+            for (const MobDef* m : todosMobs(data)) {
+                if (!dropsItem(data.drops, m->drops, it.id)) continue;
+                if (knowsMob(m->id)) quem.push_back(m->nome);
                 else algumOculto = true;
             }
             if (algumOculto) quem.push_back("???");
@@ -218,7 +254,7 @@ int Glossary::known(const GameData& data, GlossaryCategory cat) const {
     int n = 0;
     if (cat == GlossaryCategory::Cronicas) return total(data, cat);
     if (cat == GlossaryCategory::Mobs) {
-        for (const MobDef& m : data.mobs.all()) n += knowsMob(m.id) ? 1 : 0;
+        for (const MobDef* m : todosMobs(data)) n += knowsMob(m->id) ? 1 : 0;
     } else {
         for (const ItemDef& it : data.itens.all()) n += knowsItem(it.id) ? 1 : 0;
     }
@@ -227,7 +263,8 @@ int Glossary::known(const GameData& data, GlossaryCategory cat) const {
 
 int Glossary::total(const GameData& data, GlossaryCategory cat) const {
     if (cat == GlossaryCategory::Cronicas) return static_cast<int>(data.lore.entries().size());
-    return static_cast<int>(cat == GlossaryCategory::Mobs ? data.mobs.all().size() : data.itens.all().size());
+    return static_cast<int>(cat == GlossaryCategory::Mobs ? data.mobs.all().size() + data.mobs.fauna().size()
+                                                          : data.itens.all().size());
 }
 
 } // namespace warlock

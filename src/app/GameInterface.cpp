@@ -566,6 +566,13 @@ ui::Hud::Info Game::hudInfo() const {
         in.prompt = "Pegar " + (d ? d->nome : g->item) + (g->qtd > 1 ? " x" + std::to_string(g->qtd) : std::string());
     } else if (alvoInteracao_ != kInvalidEntity && !conversa_.active()) {
         if (const Entity* n = world_.get(alvoInteracao_)) in.prompt = "Falar com " + n->nome;
+    } else if (fauna_.tame().ativa) {  // [fauna]
+        const Entity* n = world_.get(fauna_.tame().alvo);
+        const int pct = static_cast<int>(std::lround(fauna_.tame().progresso * 100.0f));
+        in.prompt = std::string(fauna_.tame().calmo ? "Domando " : "Fique calmo: ") + (n ? n->nome : std::string()) + " " +
+                    std::to_string(pct) + "%";
+    } else if (alvoDoma_ != kInvalidEntity) {
+        if (const Entity* n = world_.get(alvoDoma_)) in.prompt = "Domar " + n->nome;
     }
     // [habilidades] barra (teclas 1 a 4) e passiva
     for (const AbilityDef* a : data_.habilidades.forRace(p->racaId)) {

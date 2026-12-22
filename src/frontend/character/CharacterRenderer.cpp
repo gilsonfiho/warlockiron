@@ -269,6 +269,15 @@ void CharacterRenderer::resolveClips(RaceVisualState& r, const RaceAnimNames& n)
             }
         }
     }
+    // [fauna] cabeça baixa pastando (mobs/fauna com "anim.pastar")
+    if (!n.pastar.empty()) {
+        for (int i = 0; i < a.animCount; ++i) {
+            if (n.pastar == a.anims[i].name && a.anims[i].boneCount == a.model.boneCount && a.anims[i].frameCount > 0) {
+                r.clips[static_cast<int>(Clip::Pastar)] = i;
+                break;
+            }
+        }
+    }
     // [montarias] pose sentada (Quaternius UAL: Sitting_Idle_Loop; androide: Sitting)
     for (const char* nome : {"Sitting_Idle_Loop", "Sitting", "Sit_Idle", "Sitting_Idle"}) {
         if (r.clips[static_cast<int>(Clip::Montado)] >= 0) break;
@@ -472,6 +481,7 @@ int CharacterRenderer::resolveClip(const RaceVisualState& r, Clip c) const {
     case Clip::Dano:
     case Clip::Morrer:
     case Clip::Montado:  // [montarias]
+    case Clip::Pastar:   // [fauna]
         if (idx(c) >= 0) return idx(c);
         return idx(Clip::Parado);
     default:
@@ -672,7 +682,7 @@ void CharacterRenderer::update(const Entity& e, float dt) {
     } else {
         const float v = e.velocidadeAtual;
         const float limiteCorrida = e.velocidade * (s.clip == Clip::Correr ? 1.05f : 1.15f);
-        if (v < kParadoLimite) alvo = Clip::Parado;
+        if (v < kParadoLimite) alvo = (e.pastando && tem(Clip::Pastar)) ? Clip::Pastar : Clip::Parado;  // [fauna]
         else if (e.correndo && v > limiteCorrida) alvo = Clip::Correr;
         else alvo = Clip::Andar;
         if (s.noAr) fade = kFadeAterrissar;
@@ -1493,7 +1503,7 @@ void CharacterRenderer::draw(const Entity& e) const {
     if (auto it = states_.find(e.id); it != states_.end() && it->second.racaId == r->id) {
         s = it->second;
     }
-    const Vector3 pos{e.pos.x, e.pos.y + e.elevacao, e.pos.z};
+    const Vector3 pos{e.pos.x, e.pos.y + e.elevacao + e.alturaVoo, e.pos.z};  // [fauna] alturaVoo: bicho voando
     if (r->asset < 0 || r->clips[static_cast<int>(Clip::Parado)] < 0) {
         if (r->asset >= 0) {
             drawModel(*r, PoseRequest{}, pos, e.yaw, &e.vestes);
