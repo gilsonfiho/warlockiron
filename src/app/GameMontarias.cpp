@@ -12,7 +12,8 @@ void Game::updateMontarias(float dt, bool controla, MoveInput* in) {
     (void)dt;
     Entity* p = world_.player();
     if (!p) return;
-    const auto liberadas = data_.montarias.unlocked(p->progresso.nivel, p->racaId);
+    const std::set<std::string> domadas = montariasDomadas();  // [fauna]
+    const auto liberadas = data_.montarias.unlocked(p->progresso.nivel, p->racaId, &domadas);
     const MountDef* escolhida = data_.montarias.find(montariaEscolhida_);
     if (!escolhida || !escolhida->permiteRaca(p->racaId)) {  // [montarias] ex.: robô não monta cavalo
         montariaEscolhida_ = liberadas.empty() ? std::string() : liberadas.front()->id;
@@ -47,7 +48,11 @@ void Game::updateMontarias(float dt, bool controla, MoveInput* in) {
             std::vector<std::string> linhas{prox->voa ? "Voadora: Espaço sobe, Ctrl desce" : "Terrestre", "H para montar"};
             const auto& todas = data_.montarias.all();
             for (const MountDef& m : todas) {
-                if (m.nivel > p->progresso.nivel && m.permiteRaca(p->racaId)) {
+                if (m.exigeDoma && !domadas.count(m.id) && m.permiteRaca(p->racaId)) {  // [fauna]
+                    linhas.push_back(m.nome + ": doma uma criatura em Eldoria");
+                    break;
+                }
+                if (!m.exigeDoma && m.nivel > p->progresso.nivel && m.permiteRaca(p->racaId)) {
                     linhas.push_back(m.nome + " libera no nível " + std::to_string(m.nivel));
                     break;
                 }

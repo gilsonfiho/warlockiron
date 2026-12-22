@@ -334,6 +334,7 @@ void Game::buildWorld(uint64_t seed) {
     // [mobs] longe do ponto de partida, que é a área segura
     mobs_.setSafePoint(c);
     initMobs();
+    initFauna();  // [fauna]
     // [combate] renascimento no ponto de partida da cidade (área segura)
     combat_.takeEvents();
     combat_.setRespawnPoint(c, 0.0f);
@@ -413,6 +414,11 @@ void Game::updateNpcs(float dt) {
         conversa_.begin(world_, npcs_, dialogos_, alvoInteracao_, &data_.faccoes, &flags_, &missoes_)) {
         dialogueUi_.reset();
         camera_.setEnabled(false);  // mouse livre para escolher opções
+        return;
+    }
+    if (IsKeyPressed(KEY_E) && alvoDoma_ != kInvalidEntity && alvoInteracao_ == kInvalidEntity && alvoChao_ == 0 && p &&
+        p->combate.vivo) {  // [fauna] oferecer a isca ao bicho
+        handleTameKey();
         return;
     }
     // [eldoria] E perto do anel de um portal: atravessa (o NPC e o item no chão têm prioridade)
@@ -599,6 +605,7 @@ void Game::initMobs() {
 
 void Game::updateMobs(float dt) {
     mobs_.update(world_, npcs_, dt);
+    updateFauna(dt);  // [fauna]
     updateGlossaryDiscovery(dt);  // [glossario]
     for (EntityId id : mobs_.takeRemoved()) characters_.forget(id);
     for (const MobReward& r : mobs_.takeRewards()) {
@@ -654,6 +661,13 @@ void Game::updateArcano(float dt) {
         const Entity* e = world_.get(s.entity);
         if (!e) continue;
         auraBuf_.push_back({fe::toRl(e->pos), Color{cor.r, cor.g, cor.b, 255}, e->altura});
+    }
+    for (const FaunaInstance& f : fauna_.instances()) {  // [fauna] halo das espécies luminosas
+        if (!f.spec || f.spec->brilhoForca <= 0.0f) continue;
+        const Entity* e = world_.get(f.entity);
+        if (!e || !e->combate.vivo) continue;
+        const auto& b = f.spec->brilho;
+        auraBuf_.push_back({fe::toRl({e->pos.x, e->pos.y + e->alturaVoo, e->pos.z}), Color{b[0], b[1], b[2], 255}, e->altura});
     }
     arcano_.setAuras(auraBuf_);
     // Abrir um diálogo conjura um círculo de runas e um surto de partículas.
