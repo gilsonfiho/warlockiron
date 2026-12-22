@@ -331,7 +331,7 @@ TEST_CASE("[#94] modelos .glb das armas: arquivo glTF válido, escala e punho co
 TEST_CASE("[#94] nenhuma arma fica inalcançável: toda arma cai de algum saque ou vem no kit inicial") {
     std::set<std::string> alcancaveis;
     for (const DropTable& t : dados().drops.all()) {
-        for (const DropEntry& e : t.itens) alcancaveis.insert(e.item);
+        for (const std::string& item : dados().drops.possibleItems(t.id)) alcancaveis.insert(item);  // [#95] grupos e camadas
     }
     const InventoryConfig& cfg = dados().itens.config();
     for (const ItemQuantity& q : cfg.kitPadrao) alcancaveis.insert(q.id);
