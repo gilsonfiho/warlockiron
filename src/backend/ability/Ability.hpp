@@ -35,7 +35,8 @@ struct AbilityEffect {
     float regenEnergia = 0.0f;
 
     bool temBonus() const {
-        return invulneravel || multDano != 1.0f || reducaoDano > 0.0f || multVelocidade != 1.0f;
+        return invulneravel || multDano != 1.0f || reducaoDano > 0.0f || multVelocidade != 1.0f || regenVida > 0.0f ||
+               regenEnergia > 0.0f;
     }
     bool temAlvo() const { return (raio > 0.0f || alcance > 0.0f) && (dano > 0.0f || atordoa > 0.0f || marca > 0.0f); }
 };
@@ -73,6 +74,9 @@ struct AbilityRules {
 
 class AbilityDatabase {
 public:
+    // Habilidades com esta "raca" não pertencem a nenhuma raça: são buffs, curas graduais e granadas
+    // de consumíveis (itens.json, efeito.habilidade). Não entram nas teclas 1-4 nem nas passivas.
+    static constexpr const char* kRacaItem = "item";
     bool loadFromFile(const std::string& path, std::string* err = nullptr);
     bool loadFromJson(const Json& root, std::string* err = nullptr);
 

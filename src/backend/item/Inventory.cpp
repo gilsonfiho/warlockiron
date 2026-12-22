@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <tuple>
 
 namespace warlock {
 
@@ -19,6 +20,25 @@ const char* describe(EquipResult r) {
     case EquipResult::NivelInsuficiente: return "Nível insuficiente";
     case EquipResult::AtributoInsuficiente: return "Atributos insuficientes";
     case EquipResult::SemEspaco: return "Mochila cheia";
+    }
+    return "";
+}
+
+const char* describe(DiscardResult r) {
+    switch (r) {
+    case DiscardResult::Ok: return "Ok";
+    case DiscardResult::Vazio: return "Espaço vazio";
+    case DiscardResult::Missao: return "Item de missão: não pode ser descartado nem vendido";
+    case DiscardResult::Favorito: return "Item favorito: tire a marca antes";
+    }
+    return "";
+}
+
+const char* describe(CraftResult r) {
+    switch (r) {
+    case CraftResult::Ok: return "Criado";
+    case CraftResult::SemMateriais: return "Faltam materiais";
+    case CraftResult::SemEspaco: return "Mochila cheia";
     }
     return "";
 }
@@ -49,7 +69,7 @@ const ItemDef* Inventory::def(const std::string& id) const { return itens_ ? ite
 
 float Inventory::unitWeight(const std::string& id) const {
     const ItemDef* d = def(id);
-    return d ? d->peso : 0.0f;
+    return d ? d->pesoEfetivo() : 0.0f;  // item de missão não pesa
 }
 
 int Inventory::stackLimit(const std::string& id) const {
@@ -80,6 +100,10 @@ int Inventory::freeSlots() const {
 void Inventory::clear() {
     for (ItemStack& s : espacos_) s = {};
     for (ItemStack& s : equipado_) s = {};
+    favoritos_.clear();
+    chegada_.clear();
+    recargas_.clear();
+    contador_ = 0;
     moeda_ = 0;
 }
 
@@ -102,6 +126,7 @@ int Inventory::roomFor(const std::string& id) const {
 int Inventory::add(const std::string& id, int qtd) {
     int resta = std::min(std::max(0, qtd), roomFor(id));
     const int total = resta;
+    if (total > 0) chegada_[id] = ++contador_;
     const int limite = stackLimit(id);
     for (ItemStack& s : espacos_) {  // completa pilhas existentes
         if (resta == 0) break;
@@ -182,10 +207,15 @@ EquipResult Inventory::equip(int slot, const EquipContext& ctx) {
     return EquipResult::Ok;
 }
 
-bool Inventory::unequip(EquipSlot es) {
+bool Inventory::unequip(EquipSlot es, int destino) {
     if (es == EquipSlot::Nenhum) return false;
     ItemStack& e = equipado_[static_cast<size_t>(es)];
     if (e.empty()) return false;
+    if (destino >= 0 && destino < capacidade() && espacos_[static_cast<size_t>(destino)].empty()) {
+        espacos_[static_cast<size_t>(destino)] = e;
+        e = {};
+        return true;
+    }
     for (ItemStack& s : espacos_) {
         if (s.empty()) {
             s = e;
@@ -226,9 +256,156 @@ bool Inventory::use(int slot, ItemEffect* efeito) {
     if (s.empty()) return false;
     const ItemDef* d = def(s.id);
     if (!d || !d->consumivel()) return false;
+    if (cooldown(d->id) > 0.0f) return false;  // ainda em recarga: não gasta o item
     if (efeito) *efeito = d->efeito;
+    if (d->efeito.recarga > 0.0f) recargas_[d->id] = d->efeito.recarga;
     removeAt(slot, 1);
     return true;
+}
+
+float Inventory::cooldown(const std::string& id) const {
+    auto it = recargas_.find(id);
+    return it == recargas_.end() ? 0.0f : it->second;
+}
+
+void Inventory::tick(float dt) {
+    for (auto it = recargas_.begin(); it != recargas_.end();) {
+        it->second -= dt;
+        it = it->second <= 0.0f ? recargas_.erase(it) : std::next(it);
+    }
+}
+
+// --- Descartar, vender, favoritar --------------------------------------------------
+DiscardResult Inventory::canDiscard(int slot) const {
+    const ItemStack& s = this->slot(slot);
+    if (s.empty()) return DiscardResult::Vazio;
+    const ItemDef* d = def(s.id);
+    if (d && !d->descartavel()) return DiscardResult::Missao;
+    if (isFavorite(s.id)) return DiscardResult::Favorito;
+    return DiscardResult::Ok;
+}
+
+int Inventory::discard(int slot, int qtd, DiscardResult* motivo) {
+    const DiscardResult r = canDiscard(slot);
+    if (motivo) *motivo = r;
+    return r == DiscardResult::Ok ? removeAt(slot, qtd) : 0;
+}
+
+DiscardResult Inventory::canSell(int slot) const { return canDiscard(slot); }  // mesmas travas
+
+int Inventory::sellValue(int slot, int qtd) const {
+    const ItemStack& s = this->slot(slot);
+    const ItemDef* d = s.empty() ? nullptr : def(s.id);
+    if (!d || !itens_) return 0;
+    const int n = std::min(std::max(0, qtd), s.qtd);
+    return static_cast<int>(std::floor(static_cast<float>(d->valor * n) * itens_->config().fracaoVenda));
+}
+
+int Inventory::sell(int slot, int qtd, DiscardResult* motivo) {
+    const DiscardResult r = canSell(slot);
+    if (motivo) *motivo = r;
+    if (r != DiscardResult::Ok) return 0;
+    const int ganho = sellValue(slot, qtd);
+    removeAt(slot, qtd);
+    earn(ganho);
+    return ganho;
+}
+
+void Inventory::setFavorite(const std::string& id, bool fav) {
+    if (!def(id)) return;
+    if (fav) favoritos_.insert(id);
+    else favoritos_.erase(id);
+}
+
+bool Inventory::toggleFavorite(const std::string& id) {
+    setFavorite(id, !isFavorite(id));
+    return isFavorite(id);
+}
+
+uint32_t Inventory::acquired(const std::string& id) const {
+    auto it = chegada_.find(id);
+    return it == chegada_.end() ? 0u : it->second;
+}
+
+// --- Arrastar, dividir, organizar ----------------------------------------------------
+bool Inventory::moveSlot(int de, int para) {
+    if (de == para || de < 0 || para < 0 || de >= capacidade() || para >= capacidade()) return false;
+    ItemStack& a = espacos_[static_cast<size_t>(de)];
+    ItemStack& b = espacos_[static_cast<size_t>(para)];
+    if (a.empty()) return false;
+    if (b.empty()) {
+        b = a;
+        a = {};
+    } else if (a.id == b.id) {
+        const int n = std::min(a.qtd, std::max(0, stackLimit(a.id) - b.qtd));
+        if (n <= 0) return false;
+        b.qtd += n;
+        a.qtd -= n;
+        if (a.qtd <= 0) a = {};
+    } else {
+        std::swap(a, b);
+    }
+    return true;
+}
+
+int Inventory::splitStack(int de, int qtd, int para) {
+    if (de < 0 || de >= capacidade()) return -1;
+    ItemStack& a = espacos_[static_cast<size_t>(de)];
+    if (a.empty() || qtd <= 0 || qtd >= a.qtd) return -1;  // precisa sobrar pelo menos 1 na origem
+    if (para < 0) {
+        for (int i = 0; i < capacidade(); ++i) {
+            if (espacos_[static_cast<size_t>(i)].empty()) {
+                para = i;
+                break;
+            }
+        }
+    }
+    if (para < 0 || para >= capacidade() || !espacos_[static_cast<size_t>(para)].empty()) return -1;
+    espacos_[static_cast<size_t>(para)] = {a.id, qtd};
+    a.qtd -= qtd;
+    return para;
+}
+
+void Inventory::organize() {
+    std::vector<ItemStack> todos;
+    for (const ItemStack& s : espacos_) {
+        if (s.empty()) continue;
+        const int limite = stackLimit(s.id);
+        int resta = s.qtd;
+        for (ItemStack& t : todos) {  // completa pilhas já vistas
+            if (resta > 0 && t.id == s.id && t.qtd < limite) {
+                const int n = std::min(resta, limite - t.qtd);
+                t.qtd += n;
+                resta -= n;
+            }
+        }
+        if (resta > 0) todos.push_back({s.id, resta});
+    }
+    auto chave = [&](const ItemStack& s) {
+        const ItemDef* d = def(s.id);
+        return std::make_tuple(d ? static_cast<int>(d->tipo) : 99, isFavorite(s.id) ? 0 : 1,
+                               d ? -static_cast<int>(d->raridade) : 0, d ? d->nome : s.id);
+    };
+    std::stable_sort(todos.begin(), todos.end(), [&](const ItemStack& x, const ItemStack& y) { return chave(x) < chave(y); });
+    for (ItemStack& s : espacos_) s = {};
+    for (size_t i = 0; i < todos.size() && i < espacos_.size(); ++i) espacos_[i] = todos[i];
+}
+
+// --- Criação ---------------------------------------------------------------------------
+bool Inventory::canCraft(const ItemRecipe& r) const {
+    for (const ItemQuantity& q : r.entradas) {
+        if (count(q.id) < q.qtd) return false;
+    }
+    return true;
+}
+
+CraftResult Inventory::craft(const ItemRecipe& r) {
+    if (!canCraft(r)) return CraftResult::SemMateriais;
+    Inventory teste = *this;  // ensaia: só vale se a saída couber depois de gastar as entradas
+    for (const ItemQuantity& q : r.entradas) teste.remove(q.id, q.qtd);
+    if (teste.add(r.saida.id, r.saida.qtd) < r.saida.qtd) return CraftResult::SemEspaco;
+    *this = std::move(teste);
+    return CraftResult::Ok;
 }
 
 void Inventory::earn(int creditos) { moeda_ += std::max(0, creditos); }
@@ -257,7 +434,9 @@ Json Inventory::toJson() const {
         const ItemStack& s = equipado_[static_cast<size_t>(i)];
         if (!s.empty()) equip[equipSlotId(static_cast<EquipSlot>(i))] = s.id;
     }
-    return Json{{"formato", kFormato}, {"moeda", moeda_}, {"mochila", mochila}, {"equipado", equip}};
+    Json fav = Json::array();
+    for (const std::string& id : favoritos_) fav.push_back(id);
+    return Json{{"formato", kFormato}, {"moeda", moeda_}, {"mochila", mochila}, {"equipado", equip}, {"favoritos", fav}};
 }
 
 bool Inventory::fromJson(const Json& j, std::string* err) {
@@ -270,6 +449,12 @@ bool Inventory::fromJson(const Json& j, std::string* err) {
                 if (es == EquipSlot::Nenhum || !valor.is_string()) continue;
                 const ItemDef* d = def(valor.get<std::string>());
                 if (d && d->slot == es) equipado_[static_cast<size_t>(es)] = {d->id, 1};
+            }
+        }
+        // formato 1 não tinha favoritos; itens que sumiram dos dados saem da lista.
+        if (j.contains("favoritos") && j["favoritos"].is_array()) {
+            for (const Json& f : j["favoritos"]) {
+                if (f.is_string() && def(f.get<std::string>())) favoritos_.insert(f.get<std::string>());
             }
         }
         std::vector<ItemStack> sobras;

@@ -33,6 +33,13 @@ float CombatSystem::computeDamage(const World& world, const Entity& atacante, co
     }
     dano *= atacante.combate.multDano;  // [mobs] nível do mob
     if (golpe) dano *= golpe->multDano;  // [golpes]
+    if (atacante.combate.critico > 0.0f) {  // [inventario] crítico do equipamento
+        sorteio_ ^= sorteio_ << 13;
+        sorteio_ ^= sorteio_ >> 17;
+        sorteio_ ^= sorteio_ << 5;
+        const float sorte = static_cast<float>(sorteio_ & 0xFFFFu) / 65536.0f;
+        if (sorte < clampf(atacante.combate.critico, 0.0f, 1.0f)) dano *= g.criticoMult;
+    }
     return finishDamage(world, atacante, alvo, dano, w.tipo);
 }
 
@@ -45,8 +52,9 @@ float CombatSystem::finishDamage(const World& world, const Entity& atacante, con
     dano *= std::max(0.0f, atacante.combate.multDanoHabil);
     dano *= 1.0f + std::max(0.0f, alvo.combate.marca);
     dano *= 1.0f - clampf(alvo.combate.reducaoDano, 0.0f, 0.95f);
-    if (rb) {
-        const float res = clampf(rb->combate.resistencia(tipo), g.fraquezaMax, g.resistenciaMax);
+    {  // resistência da raça + a do equipamento (item soma, o teto vale para o total)
+        const float base = rb ? rb->combate.resistencia(tipo) : 0.0f;
+        const float res = clampf(base + alvo.combate.resistenciaExtra(tipo), g.fraquezaMax, g.resistenciaMax);
         dano *= 1.0f - res;
     }
     // [armas] defesa do equipamento do alvo
@@ -277,6 +285,9 @@ void CombatSystem::update(World& world, float dt) {
             const float espera = e.kind == EntityKind::Player ? g.tempoRenascer : g.tempoRenascerNpc;
             if (c.renasce && c.tempoMorto >= espera) respawn(world, e);  // [mobs] mob: o spawner repõe
             continue;
+        }
+        if (c.regenEquip > 0.0f && e.stats.vida < e.stats.vidaMax) {  // [inventario] regeneração de equipamento
+            e.stats.vida = std::min(e.stats.vidaMax, e.stats.vida + c.regenEquip * dt);
         }
         if (c.desdeDano >= g.esperaRegen && e.stats.vida < e.stats.vidaMax) {
             e.stats.vida = std::min(e.stats.vidaMax, e.stats.vida + g.regenVida * dt);

@@ -30,6 +30,12 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
         ok = false;
         if (errors) errors->push_back(err);
     }
+    // [inventario] itens e receitas extras (consumíveis, itens de missão, tecnomagia, lendários)
+    err.clear();
+    if (!itens.appendFromFile(dataPath("itens_inventario.json"), &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
     // [armas] arma de item precisa existir em combate.json
     for (const ItemDef& d : itens.all()) {
         if (!d.armaCombate.empty() && !combate.find(d.armaCombate)) {
@@ -55,7 +61,7 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
         if (errors) errors->push_back(err);
     }
     for (const AbilityDef& a : habilidades.all()) {
-        if (!racas.find(a.raca)) {
+        if (a.raca != AbilityDatabase::kRacaItem && !racas.find(a.raca)) {
             ok = false;
             if (errors) errors->push_back("habilidades.json: '" + a.id + "' aponta para raça inexistente: " + a.raca);
         }
@@ -198,6 +204,15 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
         !drops.appendFromJson(faunaRoot, &err) || !fauna.loadFromJson(faunaRoot, mobs, &err)) {
         ok = false;
         if (errors) errors->push_back(err);
+    }
+    // [inventario] consumível aponta para uma habilidade de item (raca "item") que existe
+    for (const ItemDef& d : itens.all()) {
+        if (d.efeito.habilidade.empty()) continue;
+        const AbilityDef* a = habilidades.find(d.efeito.habilidade);
+        if (!a || a->raca != AbilityDatabase::kRacaItem) {
+            ok = false;
+            if (errors) errors->push_back("itens: '" + d.id + "' usa habilidade inexistente ou que não é de item: " + d.efeito.habilidade);
+        }
     }
     for (const FaunaSpec& s : fauna.all()) {
         const MobDef* m = mobs.find(s.id);

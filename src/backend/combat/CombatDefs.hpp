@@ -89,6 +89,7 @@ struct CombatRules {
     bool atacarNeutros = false;      // o jogador só fere quem é hostil
     float defesaPorPonto = 0.015f;   // [armas] fração do dano que cada ponto de defesa segura
     float defesaMax = 0.6f;          // [armas] teto da redução por defesa
+    float criticoMult = 1.5f;        // [inventario] dano do golpe crítico (chance vem do equipamento)
     float ritmoAcoes = 1.0f;         // [#60] divide recarga e trava dos golpes do jogador (>1 = mais rápido)
 };
 

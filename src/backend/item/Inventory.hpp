@@ -1,6 +1,8 @@
 #pragma once
 
 #include <array>
+#include <map>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -33,6 +35,13 @@ enum class EquipResult {
 };
 const char* describe(EquipResult r);
 
+// Por que descartar/vender foi recusado.
+enum class DiscardResult { Ok, Vazio, Missao, Favorito };
+const char* describe(DiscardResult r);
+
+enum class CraftResult { Ok, SemMateriais, SemEspaco };
+const char* describe(CraftResult r);
+
 // Verifica só os requisitos do item (sem olhar o inventário).
 EquipResult checkRequirements(const ItemDef& d, const EquipContext& ctx);
 
@@ -40,7 +49,7 @@ EquipResult checkRequirements(const ItemDef& d, const EquipContext& ctx);
 // slot do corpo e créditos. Lógica pura: o frontend só desenha e pede ações.
 class Inventory {
 public:
-    static constexpr int kFormato = 1;  // versão do bloco "inventario" no save
+    static constexpr int kFormato = 2;  // versão do bloco "inventario" no save (1 = sem favoritos)
 
     Inventory() = default;
     Inventory(const ItemRegistry* itens, int capacidade, float pesoMax);
@@ -67,16 +76,50 @@ public:
     int count(const std::string& id) const;  // só a mochila
     bool has(const std::string& id, int qtd = 1) const { return count(id) >= qtd; }
 
+    // Descarta (some do jogo). Item de missão e favorito não saem.
+    DiscardResult canDiscard(int slot) const;
+    int discard(int slot, int qtd = 1, DiscardResult* motivo = nullptr);
+    // Vende ao preço de valor * fracao_venda; item de missão e favorito não se vendem. Devolve os créditos.
+    DiscardResult canSell(int slot) const;
+    int sellValue(int slot, int qtd = 1) const;
+    int sell(int slot, int qtd = 1, DiscardResult* motivo = nullptr);
+
+    // Favoritos (por id de item) travam o descarte e a venda. Vão no save.
+    bool isFavorite(const std::string& id) const { return favoritos_.count(id) > 0; }
+    void setFavorite(const std::string& id, bool fav);
+    bool toggleFavorite(const std::string& id);  // devolve o novo estado
+    const std::set<std::string>& favorites() const { return favoritos_; }
+
+    // Arrastar e soltar: move a pilha para `para`; vazio = muda de lugar, mesmo item = junta
+    // (o que não couber fica), outro item = troca de lugar.
+    bool moveSlot(int de, int para);
+    // Divide a pilha: manda `qtd` para o espaço `para` (vazio) ou, com -1, para o primeiro vazio.
+    // Devolve o espaço de destino ou -1.
+    int splitStack(int de, int qtd, int para = -1);
+    // Junta pilhas do mesmo item e ordena (tipo, raridade, nome); favoritos primeiro dentro do grupo.
+    void organize();
+    // Ordem de chegada do item (maior = mais recente). Não vai no save.
+    uint32_t acquired(const std::string& id) const;
+
+    // Criação: gasta as entradas e entrega a saída (só se couber).
+    bool canCraft(const ItemRecipe& r) const;
+    CraftResult craft(const ItemRecipe& r);
+
+    // Recarga entre usos de consumíveis (s). tick() é chamado a cada quadro.
+    float cooldown(const std::string& id) const;
+    void tick(float dt);
+
     // Equipa o item do espaço `slot`; o que estava equipado volta para a mochila.
     EquipResult equip(int slot, const EquipContext& ctx);
-    // Devolve o item equipado para a mochila. false se não havia item ou não coube.
-    bool unequip(EquipSlot s);
+    // Devolve o item equipado para a mochila (para o espaço `destino`, se vazio). false se não havia item ou não coube.
+    bool unequip(EquipSlot s, int destino = -1);
     const ItemStack& equipped(EquipSlot s) const { return equipado_[static_cast<size_t>(s)]; }
     ItemBonus bonus() const;  // soma dos bônus de tudo que está equipado
     // [roupas] O que está vestido em cabeça, torso e pernas (id e cor do item).
     Outfit outfit() const;
 
-    // Usa um consumível do espaço `slot` (gasta 1). false se não for consumível.
+    // Usa um consumível do espaço `slot` (gasta 1 e inicia a recarga do efeito). false se não for
+    // consumível ou se ainda estiver em recarga (veja cooldown()).
     bool use(int slot, ItemEffect* efeito);
 
     int moeda() const { return moeda_; }
@@ -98,6 +141,10 @@ private:
     const ItemRegistry* itens_ = nullptr;
     std::vector<ItemStack> espacos_;
     std::array<ItemStack, kEquipSlots> equipado_{};
+    std::set<std::string> favoritos_;
+    std::map<std::string, uint32_t> chegada_;
+    std::map<std::string, float> recargas_;
+    uint32_t contador_ = 0;
     float pesoMax_ = 45.0f;
     int moeda_ = 0;
 };
