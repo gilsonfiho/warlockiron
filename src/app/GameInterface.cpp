@@ -80,7 +80,7 @@ void Game::initInterface() {
         flow_.handle(FlowEvent::NovoJogo);
         enterCreation();
     } else if (debugScreen_ == "jogo" || debugScreen_ == "pausa" || debugScreen_ == "inventario" ||
-               debugScreen_ == "glossario") {
+               debugScreen_ == "glossario" || debugScreen_ == "diario") {
         startNewGame(kNomePadrao, debugRace_.empty() ? "humano" : debugRace_);
     } else if (debugScreen_ == "continuar") {  // abre o save existente (testa o Continuar)
         continueGame();
@@ -171,6 +171,7 @@ void Game::startNewGame(const std::string& nome, const std::string& raca) {
     ultimaRaca_ = raca;
     flags_.clear();
     hud_.reset();
+    resetMissoes(Json());  // [missoes]
     resetProgressao({});  // [progressao]
     distritoAtual_.clear();
     if (flow_.current() != Screen::Jogo) {
@@ -212,6 +213,7 @@ bool Game::continueGame() {
             if (f.is_string()) flags_.insert(f.get<std::string>());
         }
     }
+    resetMissoes(s->extra.value("missoes", Json()));  // [missoes] saves antigos abrem sem missões
     ultimaRaca_ = s->racaId;
     hud_.reset();
     resetProgressao(s->descobertas);  // [progressao]
@@ -228,6 +230,7 @@ bool Game::saveGame(std::string* mensagem) {
     s.seedMundo = city_.seed;  // [eldoria] a semente é sempre a da cidade; o mundo vai em extra["mundos"]
     s.extra["mundos"] = realm_.toJson();
     s.extra["flags"] = Json(std::vector<std::string>(flags_.begin(), flags_.end()));
+    s.extra["missoes"] = missoes_.toJson();  // [missoes]
     s.inventario = inventario_.toJson();  // [inventario]
     s.extra["glossario"] = glossario_.toJson();  // [glossario]
     s.descobertas.assign(descobertas_.begin(), descobertas_.end());  // [progressao]
@@ -291,6 +294,7 @@ void Game::handleEscape() {
             break;
         }
         glossarioAberto_ = false;
+        diarioAberto_ = false;  // [missoes]
         flow_.handle(FlowEvent::Voltar);
         sons_.back();
         break;
@@ -384,10 +388,13 @@ void Game::updateInterface(float dt) {
         updateDistrict();
         hud_.update(dt, hudInfo());
         updateProgressao(dt);  // [progressao]
+        updateMissoes(dt);  // [missoes]
+        if (IsKeyPressed(KEY_J) && !conversa_.active() && !inspecting_ && !ficha_.isOpen()) openDiario();  // [missoes]
         if (IsKeyPressed(KEY_I) && !conversa_.active() && !inspecting_ && !ficha_.isOpen()) openInventory();  // [inventario]
         break;
     case Screen::Inventario:  // [inventario]
-        updateInventory(dt);
+        if (diarioAberto_) updateDiario(dt);  // [missoes]
+        else updateInventory(dt);
         break;
     }
 
@@ -424,6 +431,12 @@ void Game::updateInterface(float dt) {
         glossarioUi_.enter();
         // [lore] WARLOCK_DEBUG_CRONICA=n abre a aba CRÔNICAS na entrada n.
         if (const char* n = std::getenv("WARLOCK_DEBUG_CRONICA")) glossarioUi_.select(GlossaryCategory::Cronicas, std::atoi(n));
+    }
+    // [missoes] WARLOCK_DEBUG_SCREEN=diario abre o diário (WARLOCK_DEBUG_MISSAO=id,id inicia missões antes).
+    if (!debugScreenDone_ && debugScreen_ == "diario" && elapsed_ > debugShotTime_ * 0.4f &&
+        flow_.current() == Screen::Jogo) {
+        debugScreenDone_ = true;
+        openDiario();
     }
     // Depuração: WARLOCK_DEBUG_SCREEN=pausa abre a pausa depois de um tempo.
     if (!debugScreenDone_ && debugScreen_ == "pausa" && elapsed_ > debugShotTime_ * 0.6f &&
@@ -606,10 +619,12 @@ void Game::drawInterface() {
         drawCityScene();
         if (!conversa_.active() && !ficha_.isOpen() && atual != Screen::Inventario) hud_.draw(fonts_, hudInfo());  // [progressao] ficha esconde o HUD
         if (!conversa_.active() && !ficha_.isOpen() && atual != Screen::Inventario) xpHud_.draw(fonts_, xpHudInfo());  // [progressao]
+        if (!conversa_.active() && !ficha_.isOpen() && atual != Screen::Inventario) missoesHud_.draw(fonts_, missoesHudInfo());  // [missoes]
         drawNpcUi();
         ficha_.draw(fonts_, fichaInfo());  // [progressao]
         if (atual == Screen::Inventario) {  // [inventario]
-            if (glossarioAberto_) glossarioUi_.draw(fonts_, {&glossario_, &data_});  // [glossario]
+            if (diarioAberto_) diario_.draw(fonts_, diarioContext());  // [missoes]
+            else if (glossarioAberto_) glossarioUi_.draw(fonts_, {&glossario_, &data_});  // [glossario]
             else inventarioUi_.draw(fonts_, inventoryContext());
         }
         combatFx_.draw(uiFont_, camera_.camera(), world_, npcs_, data_.combate.regras);  // [combate]

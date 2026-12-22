@@ -1,0 +1,24 @@
+{
+  "_comentario": "Missões do Centro Neon. Formato no README (Como adicionar missões). Todo texto narrativo mora aqui e nos diálogos; o código só executa. tipo: principal | secundaria. ordem: sequencial (padrão) | livre. Objetivos: falar, matar, coletar, entregar, chegar. xp omitido = fórmula de progressao.json.",
+  "missoes": [
+    {
+      "id": "circuitos_sem_origem",
+      "titulo": "Circuitos sem Origem",
+      "distrito": "centro_neon",
+      "tipo": "secundaria",
+      "descricao": "Kael Voss perdeu um lote de circuitos para os drones de vigilância do Centro Neon e jura que não pergunta de onde vêm as peças que compra. Ele quer o prejuízo de volta antes que o Conselho faça perguntas.",
+      "entrega": "kael_voss",
+      "objetivos": [
+        { "tipo": "matar", "alvo": "drone_vigia", "quantidade": 2, "descricao": "Derrube 2 Drones Vigia que rondam as ruas do Centro Neon." },
+        { "tipo": "coletar", "alvo": "circuito_queimado", "quantidade": 2, "descricao": "Recolha 2 Circuitos Queimados dos drones e androides." },
+        { "tipo": "entregar", "alvo": "circuito_queimado", "quantidade": 2, "npc": "kael_voss", "descricao": "Entregue os circuitos a Kael Voss." }
+      ],
+      "recompensa": {
+        "itens": [{ "item": "nanomedkit", "quantidade": 2 }],
+        "relacoes": [{ "faccao": "conselho_neon", "valor": 5 }],
+        "flags": ["kael_circuitos"]
+      },
+      "texto_conclusao": "Kael contou os circuitos duas vezes, sorriu e disse que nunca viu você na vida. É o jeito dele de agradecer."
+    }
+  ]
+}

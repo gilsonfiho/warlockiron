@@ -252,6 +252,7 @@ void Game::loadContent() {
     std::string err;
     if (!npcDb_.loadFromFile(data_.dataPath("npcs.json"), &err)) erros.push_back(err);
     dialogos_.loadDirectory(data_.dataPath("dialogos"), &erros);
+    initMissoes();  // [missoes]
     for (const auto& e : erros) TraceLog(LOG_WARNING, "%s", e.c_str());
 }
 
@@ -398,7 +399,7 @@ void Game::updateNpcs(float dt) {
         return;
     }
     if (IsKeyPressed(KEY_E) && alvoInteracao_ != kInvalidEntity && p && p->combate.vivo &&
-        conversa_.begin(world_, npcs_, dialogos_, alvoInteracao_, &data_.faccoes, &flags_)) {
+        conversa_.begin(world_, npcs_, dialogos_, alvoInteracao_, &data_.faccoes, &flags_, &missoes_)) {
         dialogueUi_.reset();
         camera_.setEnabled(false);  // mouse livre para escolher opções
         return;
@@ -450,7 +451,7 @@ void Game::debugNpcs() {
         camera_.reset(*p);
         camera_.setYawPitch(p->yaw + 0.45f, 0.3f);  // de lado: os dois aparecem
         if (std::getenv("WARLOCK_DEBUG_DIALOGO") &&
-            conversa_.begin(world_, npcs_, dialogos_, s.entity, &data_.faccoes, &flags_)) {
+            conversa_.begin(world_, npcs_, dialogos_, s.entity, &data_.faccoes, &flags_, &missoes_)) {
             dialogueUi_.reset();
         }
         return;
@@ -549,6 +550,7 @@ void Game::updateMobs(float dt) {
     for (const MobReward& r : mobs_.takeRewards()) {
         if (r.matador != world_.playerId()) continue;
         discoverMob(r.mob, r.pos);  // [glossario]
+        missoes_.onKill(r.mob);  // [missoes]
         grantXp(r.xp, r.nome);  // [progressao]
         // [chao] o saque cai no chão em volta do corpo; pega com E.
         std::vector<std::string> itens;

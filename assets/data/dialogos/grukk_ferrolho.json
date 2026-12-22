@@ -10,7 +10,7 @@
       "texto": "Essa moto voadora tem mais idade que você e mais coragem também. Veio consertar algo ou só admirar?",
       "opcoes": [
         { "texto": "Admirar. Que motor é esse?", "proximo": "motor" },
-        { "texto": "Você pegou um compressor do Brokk?", "condicoes": [{ "flag": "ajudou_brokk" }], "proximo": "compressor" },
+        { "texto": "Você pegou um compressor do Brokk?", "condicoes": [{ "missao_ativa": "compressor_do_brokk" }], "proximo": "compressor" },
         { "texto": "Nada não.", "proximo": "fim" }
       ]
     },
@@ -19,7 +19,7 @@
       "opcoes": [{ "texto": "Impressionante.", "acoes": [{ "ajustar_relacao": 3 }], "proximo": "fim" }]
     },
     "compressor": {
-      "texto": "Emprestado! Orc não rouba de anão, orc pega emprestado por tempo indeterminado. Diz pro barbudo que devolvo amanhã. Palavra de orc.",
+      "texto": "Emprestado! Orc não rouba de anão, orc pega emprestado por tempo indeterminado. Mas frete é frete: três sucatas de cromo e o compressor é do barbudo. Se já trouxe a sucata, ele está ali na bancada. Palavra de orc.",
       "opcoes": [{ "texto": "Palavra de orc vale ouro.", "acoes": [{ "definir_flag": "compressor_prometido" }], "proximo": "fim" }]
     },
     "orc": {

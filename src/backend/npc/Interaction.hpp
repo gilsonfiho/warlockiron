@@ -24,9 +24,10 @@ public:
 class Conversation {
 public:
     // Monta o contexto (raças, facções, atitude) e abre o diálogo do NPC.
+    // [missoes] com `missoes`, falar com o NPC avança objetivos de falar/entregar antes do diálogo abrir.
     // `faccoes` e `flags` recebem as ações do diálogo e precisam viver até o fim.
     bool begin(World& world, NpcSystem& npcs, const DialogueRegistry& dialogos, EntityId npc,
-               FactionSystem* faccoes, std::set<std::string>* flags);
+               FactionSystem* faccoes, std::set<std::string>* flags, QuestLog* missoes = nullptr);
     // Escolhe a i-ésima opção visível; se a conversa acabar, libera o NPC.
     bool choose(size_t i, NpcSystem& npcs);
     void end(NpcSystem& npcs);

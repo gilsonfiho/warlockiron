@@ -1,0 +1,23 @@
+{
+  "missoes": [
+    {
+      "id": "luz_sem_voz",
+      "titulo": "Luz sem Voz",
+      "distrito": "bosque_sintetico",
+      "tipo": "principal",
+      "descricao": "Os vagalumes rúnicos do Bosque Sintético sempre cantaram com as raízes de luz. Agora brilham sem voz e atacam quem passa. Lethariel suspeita que a mana corrompida venha de algo enterrado sob a cidade, e quer cristais para ler o que as raízes ainda lembram.",
+      "entrega": "lethariel",
+      "objetivos": [
+        { "tipo": "matar", "alvo": "vagalume_runico", "quantidade": 3, "descricao": "Apague 3 Vagalumes Rúnicos corrompidos no Bosque Sintético." },
+        { "tipo": "coletar", "alvo": "cristal_arcano", "quantidade": 2, "descricao": "Reúna 2 Cristais Arcanos para Lethariel." },
+        { "tipo": "falar", "alvo": "lethariel", "descricao": "Leve os cristais a Lethariel." }
+      ],
+      "recompensa": {
+        "itens": [{ "item": "elixir_arcano", "quantidade": 1 }],
+        "relacoes": [{ "faccao": "circulo_elfico", "valor": 10 }],
+        "flags": ["aliado_bosque", "raizes_cantam"]
+      },
+      "texto_conclusao": "As raízes cantaram por um instante, e o que cantaram Lethariel guardou para si. Disse apenas que a corrupção tem origem muito mais fundo que o Bosque."
+    }
+  ]
+}

@@ -3,6 +3,7 @@
   "inicio": "abertura",
   "entradas": [
     { "no": "hostil", "condicoes": [{ "atitude": "hostil" }] },
+    { "no": "luz_entrega", "condicoes": [{ "missao_pronta": "luz_sem_voz" }] },
     { "no": "irmao", "condicoes": [{ "raca_jogador": "elfo" }] },
     { "no": "anao", "condicoes": [{ "raca_jogador": "anao" }] }
   ],
@@ -22,6 +23,8 @@
       "texto": "Nós guardamos o que a cidade esquece. Magia antiga rodando em raízes de luz. Ajude o Bosque e o Círculo lembrará de você.",
       "opcoes": [
         { "texto": "Conte comigo.", "acoes": [{ "ajustar_relacao": 10 }, { "definir_flag": "aliado_bosque" }], "proximo": "fim" },
+        { "texto": "Como posso ajudar o Bosque?", "condicoes": [{ "missao_disponivel": "luz_sem_voz" }], "proximo": "luz_pedido" },
+        { "texto": "Sobre os vagalumes...", "condicoes": [{ "missao_ativa": "luz_sem_voz" }], "proximo": "luz_lembrete" },
         { "texto": "Talvez outro dia.", "proximo": "fim" }
       ]
     },
@@ -38,6 +41,23 @@
       "opcoes": [
         { "texto": "Só vim conversar.", "proximo": "abertura" },
         { "texto": "Minha picareta vai aonde eu for.", "acoes": [{ "ajustar_relacao": -5 }], "proximo": "fim" }
+      ]
+    },
+    "luz_pedido": {
+      "texto": "Os vagalumes rúnicos cantavam com as raízes. Agora brilham sem voz e mordem. Apague três deles, para que a mana corrompida não se espalhe, e traga dois cristais arcanos. Com eles, leio o que as raízes ainda lembram.",
+      "opcoes": [
+        { "texto": "Eu cuido disso.", "acoes": [{ "iniciar_missao": "luz_sem_voz" }], "proximo": "fim" },
+        { "texto": "Ainda não.", "proximo": "fim" }
+      ]
+    },
+    "luz_lembrete": {
+      "texto": "Três vagalumes apagados e dois cristais. O Bosque não tem pressa, mas a corrupção tem.",
+      "opcoes": [{ "texto": "Estou nisso.", "proximo": "fim" }]
+    },
+    "luz_entrega": {
+      "texto": "Os cristais estão quentes... as raízes estão cantando. Silêncio, por favor. Ah. O que as corrompe vem de bem fundo, mais fundo que o Bosque, mais fundo que a cidade. Obrigada, {jogador}. O Círculo vai se lembrar.",
+      "opcoes": [
+        { "texto": "Quando precisar, é só chamar.", "acoes": [{ "concluir_missao": "luz_sem_voz" }], "proximo": "fim" }
       ]
     },
     "hostil": {

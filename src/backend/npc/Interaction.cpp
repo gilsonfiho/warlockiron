@@ -26,7 +26,8 @@ EntityId InteractionSystem::findTarget(const World& world, const NpcSystem& npcs
 }
 
 bool Conversation::begin(World& world, NpcSystem& npcs, const DialogueRegistry& dialogos,
-                         EntityId npc, FactionSystem* faccoes, std::set<std::string>* flags) {
+                         EntityId npc, FactionSystem* faccoes, std::set<std::string>* flags,
+                         QuestLog* missoes) {
     if (active()) end(npcs);
     NpcState* s = npcs.find(npc);
     const Entity* e = world.get(npc);
@@ -37,9 +38,11 @@ bool Conversation::begin(World& world, NpcSystem& npcs, const DialogueRegistry& 
     const DialogueDef* def = dialogos.find(NpcSystem::dialogueIdFor(*s));
     if (!def) return false;
 
+    if (missoes) missoes->onTalk(s->def.id);  // [missoes] antes das condições do diálogo
     DialogueContext ctx;
     ctx.faccoes = faccoes;
     ctx.flags = flags;
+    ctx.missoes = missoes;
     ctx.nomeJogador = p->nome;
     ctx.racaJogador = p->racaId;
     ctx.faccaoJogador = p->faccaoId;
