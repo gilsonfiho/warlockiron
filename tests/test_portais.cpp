@@ -171,6 +171,30 @@ TEST_CASE("estados: instável e selado não fazem viagem rápida; selado não at
     CHECK(crossCost(d, *net.find("nexo:0")) == 0.0f);
 }
 
+TEST_CASE("RealmTravel: Trocar distingue travessia entre mundos de viagem rápida no mesmo mundo") {
+    // Regressão: ao devolver Trocar o mundo atual já é o destino, então comparar
+    // destination() com current() tratava toda travessia como teleporte e o
+    // jogador chegava a Eldoria sem o mundo carregado.
+    const RealmRules regras;
+    RealmTravel v;
+    v.reset("nexo");
+    REQUIRE(v.begin("eldoria", regras));
+    CHECK_FALSE(v.sameWorldTravel());
+    TravelStep passo = TravelStep::Nada;
+    for (int i = 0; i < 1000 && passo != TravelStep::Trocar; ++i) passo = v.update(0.05f);
+    REQUIRE(passo == TravelStep::Trocar);
+    CHECK(v.current() == "eldoria");
+    CHECK_FALSE(v.sameWorldTravel());
+    for (int i = 0; i < 1000 && v.traveling(); ++i) v.update(0.05f);
+
+    REQUIRE(v.begin("eldoria", regras, true));
+    CHECK(v.sameWorldTravel());
+    passo = TravelStep::Nada;
+    for (int i = 0; i < 1000 && passo != TravelStep::Trocar; ++i) passo = v.update(0.05f);
+    CHECK(passo == TravelStep::Trocar);
+    CHECK(v.sameWorldTravel());
+}
+
 TEST_CASE("RealmTravel: viagem no mesmo mundo e descobertas no save") {
     const RealmRules regras;
     RealmTravel v;

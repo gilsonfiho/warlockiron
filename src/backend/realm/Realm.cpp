@@ -147,6 +147,7 @@ void RealmTravel::reset(const std::string& mundoInicial) {
 bool RealmTravel::begin(const std::string& destino, const RealmRules& regras, bool mesmoMundo) {
     if (traveling() || destino.empty() || (destino == atual_ && !mesmoMundo)) return false;
     destino_ = destino;
+    mesmoMundo_ = destino == atual_;
     durSaida_ = regras.duracaoSaida;
     durCarregando_ = regras.duracaoCarregando;
     durChegada_ = regras.duracaoChegada;
@@ -179,6 +180,7 @@ TravelStep RealmTravel::update(float dt) {
         fase_ = TravelPhase::Nenhuma;
         tempo_ = 0.0f;
         destino_.clear();
+        mesmoMundo_ = false;
         return TravelStep::Terminou;
     case TravelPhase::Nenhuma:
         break;

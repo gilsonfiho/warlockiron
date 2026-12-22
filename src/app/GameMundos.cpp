@@ -71,7 +71,7 @@ void Game::updateRealms(float dt) {
     const bool menuUsou = updatePortalMenuFrame();
     switch (realm_.update(dt)) {
     case TravelStep::Trocar:
-        if (realm_.destination() == realm_.current()) teleportToPending();  // [portais] viagem rápida no mesmo mundo
+        if (realm_.sameWorldTravel()) teleportToPending();  // [portais] viagem rápida no mesmo mundo
         else switchRealm(realm_.destination());
         break;
     case TravelStep::Terminou:
