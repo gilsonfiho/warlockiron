@@ -42,8 +42,12 @@ Missões ficam em `assets/data/missoes/*.json`, um arquivo com uma missão ou co
 | `coletar` | `alvo` (item), `quantidade` | a mochila tem os itens (não consome) |
 | `entregar` | `alvo` (item), `quantidade`, `npc` | o jogador conversa com o NPC tendo os itens (consome) |
 | `chegar` | `alvo` (distrito) ou `posicao: [x, z]` e `raio` | o jogador entra no distrito ou na área |
+| `abrir` | `alvo` (`inventario`, `glossario` ou `diario`) | o jogador abre a tela |
+| `portal` | `alvo` (distrito, opcional) e `raio` (padrão 8) | o jogador chega perto de um portal, do distrito indicado ou de qualquer um |
 
-Todo objetivo tem `descricao` (texto do diário) e aceita `"opcional": true` (não bloqueia a conclusão).
+Todo objetivo tem `descricao` (texto do diário) e aceita `"opcional": true` (não bloqueia a conclusão). Com `"cena": { "rotulo", "titulo", "texto" }`, concluir o objetivo mostra uma faixa narrativa na tela.
+
+O objetivo atual da missão acompanhada aparece no minimapa como um losango dourado, preso à borda quando está longe.
 
 ## Diálogos
 
