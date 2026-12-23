@@ -100,7 +100,7 @@ TEST_CASE("glossario: busca por nome sem acento e só nas entradas reveladas") {
     const auto achados = g.entries(data(), GlossaryCategory::Mobs, "ROBO");
     REQUIRE(achados.size() == 1);
     CHECK(achados[0].id == "robo_carga");
-    CHECK(g.entries(data(), GlossaryCategory::Mobs, "").size() == data().mobs.all().size());
+    CHECK(g.entries(data(), GlossaryCategory::Mobs, "").size() == data().mobs.all().size() + data().mobs.fauna().size());
 }
 
 TEST_CASE("glossario: persiste no save pelo bloco extra") {

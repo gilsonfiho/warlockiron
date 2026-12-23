@@ -1,0 +1,216 @@
+{
+  "id": "cedro_ermitao",
+  "inicio": "abertura",
+  "entradas": [
+    {
+      "no": "hostil",
+      "condicoes": [
+        {
+          "atitude": "hostil"
+        }
+      ]
+    },
+    {
+      "no": "fios",
+      "condicoes": [
+        {
+          "missao_ativa": "fios_do_portal"
+        }
+      ]
+    },
+    {
+      "no": "sintetico",
+      "condicoes": [
+        {
+          "raca_jogador": [
+            "androide",
+            "robo",
+            "ia_holografica"
+          ]
+        }
+      ]
+    },
+    {
+      "no": "amigo",
+      "condicoes": [
+        {
+          "atitude": "amigavel"
+        }
+      ]
+    }
+  ],
+  "nos": {
+    "abertura": {
+      "texto": "Cuidado com a sombra. A minha ou a da árvore, tanto faz, as duas me seguem. Meu nome é Cedro, mas já foi D-17, e antes disso foi nada. Sente. A madeira é boa e eu não cobro pelo assento.",
+      "opcoes": [
+        {
+          "texto": "Você é do Nexo?",
+          "proximo": "quem"
+        },
+        {
+          "texto": "Por que você vive aqui?",
+          "proximo": "porque"
+        },
+        {
+          "texto": "Faz muito tempo que está aqui?",
+          "proximo": "tempo"
+        },
+        {
+          "texto": "Eu só estou passando.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "sintetico": {
+      "texto": "Um dos meus. Ou quase. Faz muito tempo que não falo com alguém que lembre o cheiro de óleo novo. Me conte, na cidade chamam a gente de cidadão ou continuam chamando de patrimônio? Eu fiquei com a dúvida e é uma dúvida que pesa mais do que parece.",
+      "opcoes": [
+        {
+          "texto": "Hoje lutamos por cidadania plena.",
+          "acoes": [
+            {
+              "ajustar_relacao": 5
+            }
+          ],
+          "proximo": "nexo2"
+        },
+        {
+          "texto": "Ainda há muito caminho.",
+          "proximo": "nexo2"
+        }
+      ]
+    },
+    "nexo2": {
+      "texto": "Cidadania. Eu nunca ouvi essa palavra no fim do meu turno. Mas me alegra saber que alguém a diz em voz alta. Se um dia um sintético atravessar por aqui e pedir abrigo, esta árvore é dele.",
+      "opcoes": [
+        {
+          "texto": "Vou lembrar da oferta.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "amigo": {
+      "texto": "Você voltou. A mata comenta quem volta. Os vagalumes ficam um pouco mais lentos, como quem acena. Fique mais um pouco, se quiser. Ainda tenho a metade de uma história que nunca terminei.",
+      "opcoes": [
+        {
+          "texto": "Conte.",
+          "proximo": "quem"
+        },
+        {
+          "texto": "Outra hora.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "quem": {
+      "texto": "Eu fui criado para servir uma família do Centro Neon: abrir portas, carregar sacolas, lembrar aniversários. Eu era bom nisso. Numa terça-feira de manutenção, uma carga de reciclagem me levou até uma fresta que se abriu e se fechou na mesma respiração. Quando acordei, estava deitado numa floresta e senti algo que nunca tinha sentido: o mundo me olhava de volta.",
+      "opcoes": [
+        {
+          "texto": "Você acordou de verdade aqui?",
+          "proximo": "despertar"
+        },
+        {
+          "texto": "E nunca tentou voltar?",
+          "proximo": "tempo"
+        }
+      ]
+    },
+    "despertar": {
+      "texto": "Acredito que fui o primeiro de nós. Mas não tenho como provar, e quem despertou depois, no Nexo, tem os mesmos direitos de dizer que foi o primeiro. Eu só sei que a mana desta floresta me deu o que o meu fabricante não previu. Chamo de vontade. Os outros chamam de bug.",
+      "opcoes": [
+        {
+          "texto": "Eu chamaria de nascimento.",
+          "acoes": [
+            {
+              "ajustar_relacao": 3
+            }
+          ],
+          "proximo": "fim"
+        },
+        {
+          "texto": "Interessante.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "tempo": {
+      "texto": "Dezenove ciclos de estação. Eu contei porque nunca consegui parar de contar, é um defeito de fábrica. Voltar? A fresta fechou. Os portais da clareira só abrem agora, e eu tenho medo de que o Nexo me reconheça como o patrimônio que fugiu. Prefiro ser lenda a ser multa.",
+      "opcoes": [
+        {
+          "texto": "Ninguém vai cobrar nada de você.",
+          "proximo": "nexo"
+        },
+        {
+          "texto": "Entendo o medo.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "porque": {
+      "texto": "Porque aqui ninguém me chama de unidade. Os elfos me chamam de estranho, os anões de peça, os orcs de metal que fala. Mas é o tipo de nome que diz algo sobre o que eu sou, não sobre o que eu devo. Prefiro ser estranho a ser útil.",
+      "opcoes": [
+        {
+          "texto": "Faz sentido.",
+          "proximo": "fim"
+        },
+        {
+          "texto": "E a floresta, como está?",
+          "proximo": "silencio"
+        }
+      ]
+    },
+    "silencio": {
+      "texto": "Há duas semanas, os vagalumes fazem silêncio. Todos de uma vez, por quase um minuto, e depois voltam como se nada tivesse acontecido. Eu medi. Sessenta e três segundos, nas três vezes. Nenhum animal ou planta que eu conheça faz isso. Eu não sei se é medo ou escuta.",
+      "opcoes": [
+        {
+          "texto": "Eu vou contar isso a quem pediu.",
+          "acoes": [
+            {
+              "definir_flag": "cedro_silencio"
+            }
+          ],
+          "proximo": "fim"
+        },
+        {
+          "texto": "Você tem medo?",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "nexo": {
+      "texto": "Do Nexo, eu lembro da chuva batendo no vidro e da voz de uma criança pedindo água às três da manhã. Nunca soube o nome dela. Se ela ainda estiver viva, deve ser avó. Eu gostaria de saber se ela se lembra de mim, mas é uma pergunta que eu não faria ao portal.",
+      "opcoes": [
+        {
+          "texto": "Quem sabe um dia você descubra.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "fios": {
+      "texto": "Lethariel? A elfa do bosque do Nexo? Mande a ela este recado de uma máquina esquecida: há duas semanas, os vagalumes desta floresta fazem silêncio juntos, por sessenta e três segundos, e voltam. Eu medi. O silêncio é regular. Alguma coisa está contando junto com eles.",
+      "opcoes": [
+        {
+          "texto": "Vou levar o recado.",
+          "acoes": [
+            {
+              "definir_flag": "cedro_silencio"
+            }
+          ],
+          "proximo": "fim"
+        },
+        {
+          "texto": "Isso assusta.",
+          "proximo": "silencio"
+        }
+      ]
+    },
+    "hostil": {
+      "texto": "Ande com cuidado. Eu não sou o único que lembra do seu rosto.",
+      "opcoes": [
+        {
+          "texto": "Já estou de saída.",
+          "proximo": "fim"
+        }
+      ]
+    }
+  }
+}

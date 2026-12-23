@@ -269,6 +269,15 @@ void CharacterRenderer::resolveClips(RaceVisualState& r, const RaceAnimNames& n)
             }
         }
     }
+    // [fauna] cabeça baixa pastando (mobs/fauna com "anim.pastar")
+    if (!n.pastar.empty()) {
+        for (int i = 0; i < a.animCount; ++i) {
+            if (n.pastar == a.anims[i].name && a.anims[i].boneCount == a.model.boneCount && a.anims[i].frameCount > 0) {
+                r.clips[static_cast<int>(Clip::Pastar)] = i;
+                break;
+            }
+        }
+    }
     // [montarias] pose sentada (Quaternius UAL: Sitting_Idle_Loop; androide: Sitting)
     for (const char* nome : {"Sitting_Idle_Loop", "Sitting", "Sit_Idle", "Sitting_Idle"}) {
         if (r.clips[static_cast<int>(Clip::Montado)] >= 0) break;
@@ -472,6 +481,7 @@ int CharacterRenderer::resolveClip(const RaceVisualState& r, Clip c) const {
     case Clip::Dano:
     case Clip::Morrer:
     case Clip::Montado:  // [montarias]
+    case Clip::Pastar:   // [fauna]
         if (idx(c) >= 0) return idx(c);
         return idx(Clip::Parado);
     default:
@@ -628,6 +638,10 @@ void CharacterRenderer::update(const Entity& e, float dt) {
         case StrikeAnim::CorteGiratorio: s.ritmoArma = 1.15f; break;
         case StrikeAnim::Estocada: s.ritmoArma = 1.6f; break;
         case StrikeAnim::Tiro: s.ritmoArma = 1.5f; break;
+        case StrikeAnim::Facada: s.ritmoArma = 2.1f; break;    // [#94] adagas: golpes curtos e rápidos
+        case StrikeAnim::Esmagar: s.ritmoArma = 0.85f; break;  // pesada: levanta devagar, bate de uma vez
+        case StrikeAnim::Rajada: s.ritmoArma = 2.6f; break;    // fuzil: disparo repetido
+        case StrikeAnim::Feitico: s.ritmoArma = 1.15f; break;  // cajado: gesto lento e amplo
         default: s.ritmoArma = 1.35f; break;
         }
         // [#60] clipe da arma (ou o soco, sem clipe de arma) cabe na recarga
@@ -672,7 +686,7 @@ void CharacterRenderer::update(const Entity& e, float dt) {
     } else {
         const float v = e.velocidadeAtual;
         const float limiteCorrida = e.velocidade * (s.clip == Clip::Correr ? 1.05f : 1.15f);
-        if (v < kParadoLimite) alvo = Clip::Parado;
+        if (v < kParadoLimite) alvo = (e.pastando && tem(Clip::Pastar)) ? Clip::Pastar : Clip::Parado;  // [fauna]
         else if (e.correndo && v > limiteCorrida) alvo = Clip::Correr;
         else alvo = Clip::Andar;
         if (s.noAr) fade = kFadeAterrissar;
@@ -1054,6 +1068,7 @@ void CharacterRenderer::drawModel(const RaceVisualState& r, const PoseRequest& p
     skin(a);
 
     const Matrix transform = bodyTransform(r, a, pos, yaw);
+    if (vestes && !vestes->torso.empty()) afundaCorpoSobRoupa(r, a, vestes->torso);  // [roupas] sem pele furando o tecido
 
     if (r.holografico && holoShader_.id > 0) {
         const float t = static_cast<float>(GetTime());
@@ -1076,6 +1091,24 @@ void CharacterRenderer::drawModel(const RaceVisualState& r, const PoseRequest& p
     if (r.holografico && holoShader_.id > 0) {
         rlEnableDepthMask();
         EndBlendMode();
+    }
+}
+
+// [roupas] As omoplatas e os ombros do corpo furam o modelo da roupa (a malha do corpo fica por fora do tecido
+// em alguns pontos e a pele aparecia como buracos nas costas). Com um modelo 3D no torso, a pele da região
+// do torso é recolhida um pouco para dentro, depois do skinning e antes de desenhar o corpo.
+void CharacterRenderer::afundaCorpoSobRoupa(const RaceVisualState& r, const ModelAsset& a, const WornPiece& peca) const {
+    const std::string raca = r.id.substr(0, r.id.find('|'));
+    if (!outfitModel(peca.pasta(), raca, a, peca.tingida ? &peca.tinta : nullptr)) return;
+    OutfitShell& sh = a.vestes[1];
+    if (!sh.pronto) buildShell(a, 1);
+    for (const ShellPart& parte : sh.partes) {
+        Mesh& mesh = a.model.meshes[parte.mesh];
+        if (!mesh.animVertices || !mesh.animNormals) continue;
+        for (const int v : parte.origem) {
+            for (int k = 0; k < 3; ++k) mesh.animVertices[v * 3 + k] -= mesh.animNormals[v * 3 + k] * sh.afasta * 1.4f;
+        }
+        rlUpdateVertexBuffer(mesh.vboId[0], mesh.animVertices, mesh.vertexCount * 3 * static_cast<int>(sizeof(float)), 0);
     }
 }
 
@@ -1178,8 +1211,10 @@ void CharacterRenderer::buildShell(const ModelAsset& a, int regiao) const {
 // carregada uma vez por raça; os ossos são ligados pelo nome ao corpo, que já está
 // na pose do quadro (boneMatrices_). Materiais com emissão (faixas neon) brilham.
 const CharacterRenderer::OutfitModel* CharacterRenderer::outfitModel(const std::string& item, const std::string& raca,
-                                                                     const ModelAsset& corpo) const {
-    const std::string key = item + "|" + raca;
+                                                                     const ModelAsset& corpo,
+                                                                     const std::array<uint8_t, 3>* tinta) const {
+    std::string key = item + "|" + raca;
+    if (tinta) key += "|" + std::to_string((*tinta)[0]) + "," + std::to_string((*tinta)[1]) + "," + std::to_string((*tinta)[2]);
     OutfitModel& om = pecas3d_[key];
     if (om.tentou) return om.ok ? &om : nullptr;
     om.tentou = true;
@@ -1204,6 +1239,15 @@ const CharacterRenderer::OutfitModel* CharacterRenderer::outfitModel(const std::
         om.originais.push_back(om.model.materials[i].shader);
         om.model.materials[i].maps[MATERIAL_MAP_DIFFUSE].color.a = 255;
     }
+    // Infla a peça pela normal: o ajuste feito no Blender deixa trechos da malha do corpo
+    // (costas, omoplatas) um pouco por fora da roupa, e a pele aparecia como buracos.
+    constexpr float kInfla = 0.008f;  // metros no espaço do modelo
+    for (int mi = 0; mi < om.model.meshCount; ++mi) {
+        Mesh& mesh = om.model.meshes[mi];
+        if (!mesh.vertices || !mesh.normals) continue;
+        for (int v = 0; v < mesh.vertexCount * 3; ++v) mesh.vertices[v] += mesh.normals[v] * kInfla;
+        if (mesh.vboId && mesh.vboId[0] > 0) rlUpdateVertexBuffer(mesh.vboId[0], mesh.vertices, mesh.vertexCount * 3 * static_cast<int>(sizeof(float)), 0);
+    }
     for (int mi = 0; mi < om.model.meshCount; ++mi) {  // vértice transparente vira branco (ver loadAsset)
         Mesh& mesh = om.model.meshes[mi];
         if (!mesh.colors) continue;
@@ -1213,6 +1257,44 @@ const CharacterRenderer::OutfitModel* CharacterRenderer::outfitModel(const std::
         }
         if (mesh.vboId && mesh.vboId[3] > 0) rlUpdateVertexBuffer(mesh.vboId[3], mesh.colors, mesh.vertexCount * 4, 0);
     }
+    // [roupas] Tinta (tintura ou variante de cor): refaz a textura na cor pedida, mantendo o relevo de luz e
+    // sombra do pano. Multiplicar não serve: o pano é escuro e só escureceria. Faixas neon ficam como estão.
+    if (tinta) {
+        for (int i = 0; i < om.model.materialCount; ++i) {
+            Material& mat = om.model.materials[i];
+            const Color em = mat.maps[MATERIAL_MAP_EMISSION].color;
+            if (em.r + em.g + em.b > 60) continue;
+            Texture2D& tex = mat.maps[MATERIAL_MAP_DIFFUSE].texture;
+            auto pinta = [&](unsigned char r, unsigned char g, unsigned char b) {
+                const float lum = (0.299f * r + 0.587f * g + 0.114f * b) / 255.0f;
+                const float k = std::min(1.0f, 0.45f + 0.9f * lum);
+                return std::array<unsigned char, 3>{static_cast<unsigned char>((*tinta)[0] * k), static_cast<unsigned char>((*tinta)[1] * k),
+                                                    static_cast<unsigned char>((*tinta)[2] * k)};
+            };
+            if (tex.id > 0 && tex.id != rlGetTextureIdDefault()) {
+                Image img = LoadImageFromTexture(tex);
+                if (img.data) {
+                    ImageFormat(&img, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8);
+                    unsigned char* px = static_cast<unsigned char*>(img.data);
+                    for (int n = 0; n < img.width * img.height; ++n) {
+                        const auto c = pinta(px[n * 4], px[n * 4 + 1], px[n * 4 + 2]);
+                        px[n * 4] = c[0];
+                        px[n * 4 + 1] = c[1];
+                        px[n * 4 + 2] = c[2];
+                    }
+                    const Texture2D nova = LoadTextureFromImage(img);
+                    if (nova.id > 0) {
+                        UnloadTexture(tex);
+                        tex = nova;
+                    }
+                }
+                UnloadImage(img);
+            } else {
+                const auto c = pinta(255, 255, 255);
+                mat.maps[MATERIAL_MAP_DIFFUSE].color = Color{c[0], c[1], c[2], 255};
+            }
+        }
+    }
     om.ok = true;
     return &om;
 }
@@ -1220,7 +1302,7 @@ const CharacterRenderer::OutfitModel* CharacterRenderer::outfitModel(const std::
 bool CharacterRenderer::drawOutfitModel(const RaceVisualState& r, const ModelAsset& corpo, const WornPiece& peca,
                                         const Matrix& transform) const {
     const std::string raca = r.id.substr(0, r.id.find('|'));
-    const OutfitModel* om = outfitModel(peca.item, raca, corpo);
+    const OutfitModel* om = outfitModel(peca.pasta(), raca, corpo, peca.tingida ? &peca.tinta : nullptr);
     if (!om) return false;
     std::vector<Matrix>& ossos = ossosPeca_;
     ossos.assign(om->mapa.size(), MatrixIdentity());
@@ -1240,15 +1322,17 @@ bool CharacterRenderer::drawOutfitModel(const RaceVisualState& r, const ModelAss
         else mat.shader = om->originais[static_cast<size_t>(matIdx)];
         const Color em = mat.maps[MATERIAL_MAP_EMISSION].color;
         const bool neon = em.r + em.g + em.b > 60;
-        if (neon && emissivoLoc >= 0) {
-            const float v = 1.0f;
+        // [roupas] raridade: épico e lendário brilham também fora das faixas neon (lendário pulsa)
+        const float brilho = peca.brilho * (peca.pulsa ? 0.65f + 0.35f * std::sin(static_cast<float>(GetTime()) * 3.0f) : 1.0f);
+        if ((neon || brilho > 0.0f) && emissivoLoc >= 0) {
+            const float v = neon ? 1.0f + brilho : brilho;
             SetShaderValue(sceneShader_, emissivoLoc, &v, SHADER_UNIFORM_FLOAT);
         }
         const Color original = mat.maps[MATERIAL_MAP_DIFFUSE].color;
-        if (holo) mat.maps[MATERIAL_MAP_DIFFUSE].color = ColorTint(original, r.tinta);
+        if (holo) mat.maps[MATERIAL_MAP_DIFFUSE].color = ColorTint(mat.maps[MATERIAL_MAP_DIFFUSE].color, r.tinta);
         DrawMesh(om->model.meshes[i], mat, transform);
         mat.maps[MATERIAL_MAP_DIFFUSE].color = original;
-        if (neon && emissivoLoc >= 0) {
+        if ((neon || brilho > 0.0f) && emissivoLoc >= 0) {
             const float v = 0.0f;
             SetShaderValue(sceneShader_, emissivoLoc, &v, SHADER_UNIFORM_FLOAT);
         }
@@ -1275,7 +1359,7 @@ void CharacterRenderer::drawOutfit(const RaceVisualState& r, const ModelAsset& a
         if (drawOutfitModel(r, a, *pecas[regiao], transform)) continue;  // [roupas] modelo 3D da peça
         OutfitShell& sh = a.vestes[regiao];
         if (!sh.pronto) buildShell(a, regiao);
-        roupaMat_.maps[MATERIAL_MAP_DIFFUSE].color = toColor(pecas[regiao]->cor);
+        roupaMat_.maps[MATERIAL_MAP_DIFFUSE].color = toColor(pecas[regiao]->tingida ? pecas[regiao]->tinta : pecas[regiao]->cor);
         for (ShellPart& parte : sh.partes) {
             const Mesh& src = a.model.meshes[parte.mesh];
             const float* pv = src.animVertices ? src.animVertices : src.vertices;
@@ -1389,30 +1473,101 @@ void CharacterRenderer::drawWeapon(const Entity& e, const RaceVisualState& r, co
         return Vector3Add(centro, Vector3Add(Vector3Scale(X, x * k), Vector3Add(Vector3Scale(Y, y * k), Vector3Scale(Z, z * k))));
     };
 
-    // Disparo: clarão na boca do cano e um traço reto para a frente.
-    if (golpeando && golpe == StrikeAnim::Tiro) {
+    // [#94] Brilho da raridade: esferas aditivas ao longo da maior dimensão da arma (comum não brilha).
+    const int rar = e.empunhada.raridade;
+    if (rar >= 1 && e.combate.vivo) {
+        const Vector3 ext = Vector3Subtract(w.caixa.max, w.caixa.min);
+        const Vector3 c0 = Vector3Scale(Vector3Add(w.caixa.min, w.caixa.max), 0.5f);
+        const int eixo = ext.y >= ext.z && ext.y >= ext.x ? 1 : ext.z >= ext.x ? 2 : 0;
+        const float comp = eixo == 1 ? ext.y : eixo == 2 ? ext.z : ext.x;
+        const float pulso = rar >= 4 ? 0.7f + 0.3f * std::sin(static_cast<float>(GetTime()) * 3.0f) : 1.0f;
+        const int n = 4;
+        BeginBlendMode(BLEND_ADDITIVE);
+        rlDisableDepthMask();
+        for (int i = 0; i < n; ++i) {
+            const float f = (static_cast<float>(i) + 0.5f) / static_cast<float>(n) - 0.5f;
+            const Vector3 q = local(c0.x + (eixo == 0 ? f * comp : 0.0f), c0.y + (eixo == 1 ? f * comp : 0.0f),
+                                    c0.z + (eixo == 2 ? f * comp : 0.0f));
+            const float raio = std::max(0.05f, comp / static_cast<float>(n) * 0.55f) * k;
+            DrawSphere(q, raio, withAlphaF(cor, (0.035f + 0.03f * static_cast<float>(rar)) * pulso));
+        }
+        rlEnableDepthMask();
+        EndBlendMode();
+    }
+
+    // Disparo: clarão na boca do cano e um traço reto para a frente. [#94] Rajada: quatro
+    // tiros em sequência; Feitiço: orbe que sai da ponta do cajado e voa para a frente.
+    if (golpeando && (golpe == StrikeAnim::Tiro || golpe == StrikeAnim::Rajada || golpe == StrikeAnim::Feitico)) {
         const float dur = clipLength(r, s, Clip::ArmaGolpe) / std::max(0.1f, s.ritmoArma);
         const float tiro = s.time / std::max(0.1f, s.ritmoArma);
         const float disparo = std::min(0.22f, dur * 0.3f);  // instante do tiro no clipe
-        const float dt = tiro - disparo;
-        if (dt >= 0.0f && dt < kTracoVida) {
+        const Vector3 frente{std::sin(yaw), 0.0f, std::cos(yaw)};
+        if (golpe == StrikeAnim::Feitico) {
+            const float dt = tiro - disparo;
+            const Vector3 ponta = local(0.0f, w.caixa.max.y, 0.0f);
+            const Vector3 boca = s.armaMao == 0 ? ponta : centro;
+            if (dt >= 0.0f && dt < 0.55f) {
+                const float vida = 1.0f - dt / 0.55f;
+                const Vector3 orbe = Vector3Add(boca, Vector3Scale(frente, dt * 16.0f));
+                BeginBlendMode(BLEND_ADDITIVE);
+                rlDisableDepthMask();
+                for (int i = 0; i < 5; ++i) {  // cauda do orbe
+                    const Vector3 q = Vector3Subtract(orbe, Vector3Scale(frente, 0.12f * static_cast<float>(i)));
+                    DrawSphere(q, (0.11f - 0.016f * static_cast<float>(i)) * (0.6f + 0.4f * vida), withAlphaF(cor, (0.8f - 0.14f * static_cast<float>(i)) * vida));
+                }
+                DrawSphere(boca, 0.14f * vida + 0.03f, withAlphaF(cor, 0.5f * vida));
+                rlEnableDepthMask();
+                EndBlendMode();
+            }
+            return;
+        }
+        const int tiros = golpe == StrikeAnim::Rajada ? 4 : 1;
+        for (int i = 0; i < tiros; ++i) {
+            const float dt = tiro - disparo - 0.065f * static_cast<float>(i);
+            if (dt < 0.0f || dt >= kTracoVida) continue;
             const float vida = 1.0f - dt / kTracoVida;
             const Vector3 boca = s.armaMao == 0 ? local(0.0f, w.caixa.max.y * 0.85f, w.caixa.max.z) : centro;
-            const Vector3 frente{std::sin(yaw), 0.0f, std::cos(yaw)};
+            const Vector3 desvio = Vector3Scale(Vector3{std::cos(yaw), 0.0f, -std::sin(yaw)}, 0.03f * (static_cast<float>(i % 3) - 1.0f));
+            const Vector3 b2 = Vector3Add(boca, desvio);
             BeginBlendMode(BLEND_ADDITIVE);
             rlDisableDepthMask();
-            DrawSphere(boca, 0.06f * vida + 0.02f, withAlphaF(cor, vida));
-            DrawCylinderEx(boca, Vector3Add(boca, Vector3Scale(frente, 9.0f)), 0.012f * vida, 0.004f, 6, withAlphaF(cor, 0.8f * vida));
+            DrawSphere(b2, 0.06f * vida + 0.02f, withAlphaF(cor, vida));
+            DrawCylinderEx(b2, Vector3Add(b2, Vector3Scale(frente, 9.0f)), 0.012f * vida, 0.004f, 6, withAlphaF(cor, 0.8f * vida));
             rlEnableDepthMask();
             EndBlendMode();
         }
         return;
     }
 
+    // [#94] Esmagar (armas pesadas): onda de choque no chão, na frente de quem bate, no ponto do golpe.
+    if (golpeando && golpe == StrikeAnim::Esmagar) {
+        const float dur = clipLength(r, s, Clip::ArmaGolpe) / std::max(0.1f, s.ritmoArma);
+        const float impacto = dur * 0.5f;
+        const float dt = s.time / std::max(0.1f, s.ritmoArma) - impacto;
+        if (dt >= 0.0f && dt < 0.4f) {
+            const float u = dt / 0.4f;
+            const Vector3 frente{std::sin(yaw), 0.0f, std::cos(yaw)};
+            const Vector3 c0{pos.x + frente.x * 1.2f, pos.y + 0.04f, pos.z + frente.z * 1.2f};
+            BeginBlendMode(BLEND_ADDITIVE);
+            rlDisableDepthMask();
+            for (int i = 0; i < 3; ++i) {
+                DrawCircle3D(c0, 0.35f + u * 1.6f + 0.05f * static_cast<float>(i), Vector3{1, 0, 0}, 90.0f,
+                             withAlphaF(cor, (1.0f - u) * (0.9f - 0.25f * static_cast<float>(i))));
+            }
+            for (int i = 0; i < 8; ++i) {  // pedras que saltam
+                const float a = 0.785f * static_cast<float>(i);
+                const float rr = 0.3f + u * 1.2f;
+                DrawSphere(Vector3{c0.x + std::cos(a) * rr, c0.y + std::sin(u * 3.14f) * 0.35f, c0.z + std::sin(a) * rr}, 0.04f, withAlphaF(cor, 1.0f - u));
+            }
+            rlEnableDepthMask();
+            EndBlendMode();
+        }
+    }
+
     // Rastro da lâmina durante o golpe (cortes): faixa que some em kRastroVida.
     std::deque<TrailPoint>& rastro = rastros_[e.id];
     while (!rastro.empty() && agora - rastro.front().t > kRastroVida) rastro.pop_front();
-    if (golpeando && golpe != StrikeAnim::Tiro && (rastro.empty() || rastro.back().t < agora)) {
+    if (golpeando && (rastro.empty() || rastro.back().t < agora)) {
         const float base0 = std::max(0.12f, w.caixa.max.y * 0.25f);
         rastro.push_back({local(0.0f, base0, 0.0f), local(0.0f, w.caixa.max.y, 0.0f), agora});
     }
@@ -1484,7 +1639,7 @@ void CharacterRenderer::draw(const Entity& e) const {
     if (auto it = states_.find(e.id); it != states_.end() && it->second.racaId == r->id) {
         s = it->second;
     }
-    const Vector3 pos{e.pos.x, e.pos.y, e.pos.z};
+    const Vector3 pos{e.pos.x, e.pos.y + e.elevacao + e.alturaVoo, e.pos.z};  // [fauna] alturaVoo: bicho voando
     if (r->asset < 0 || r->clips[static_cast<int>(Clip::Parado)] < 0) {
         if (r->asset >= 0) {
             drawModel(*r, PoseRequest{}, pos, e.yaw, &e.vestes);

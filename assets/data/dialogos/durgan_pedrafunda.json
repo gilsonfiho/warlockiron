@@ -1,0 +1,72 @@
+{
+  "id": "durgan_pedrafunda",
+  "inicio": "abertura",
+  "entradas": [
+    { "no": "hostil", "condicoes": [{ "atitude": "hostil" }] },
+    { "no": "parente", "condicoes": [{ "raca_jogador": "anao" }] },
+    { "no": "amigo", "condicoes": [{ "atitude": "amigavel" }] }
+  ],
+  "nos": {
+    "abertura": {
+      "texto": "Pedrafunda recebe viajante, mas viajante tira a bota na porta. Sou Durgan, mestre de forja. Se veio pelo portal, vai querer sentar. O mundo de vocês mexe com a cabeça.",
+      "opcoes": [
+        { "texto": "Como era a vida aqui antes da Convergência?", "proximo": "antes" },
+        { "texto": "O que mudou depois que os anões desceram para o Nexo?", "proximo": "mudou" },
+        { "texto": "O que se forja aqui?", "proximo": "forja" },
+        { "texto": "Só passando.", "proximo": "fim" }
+      ]
+    },
+    "parente": {
+      "texto": "Barba de respeito e passo de forja! De que clã, primo? Não responda, todo anão que atravessa o portal já é de casa. Os nossos que desceram ao Nexo ainda mandam notícia?",
+      "opcoes": [
+        { "texto": "O Clã da Forja mantém os reatores da cidade.", "acoes": [{ "ajustar_relacao": 5 }], "proximo": "reatores" },
+        { "texto": "Conte-me do passado.", "proximo": "antes" }
+      ]
+    },
+    "amigo": {
+      "texto": "{jogador}! Chegou na hora do pão. Sente-se, a cerveja é fraca mas o fogo é bom.",
+      "opcoes": [
+        { "texto": "Como andam as galerias?", "proximo": "minas" },
+        { "texto": "Conte do Nexo.", "proximo": "mudou" },
+        { "texto": "Até logo.", "proximo": "fim" }
+      ]
+    },
+    "antes": {
+      "texto": "A montanha cantava. De manhã o martelo, à tarde as runas, à noite a lareira. Os dragões passavam sobre os picos e a gente fingia não olhar. Aí veio a Noite dos Portais e metade da montanha sumiu de dentro da própria casa.",
+      "opcoes": [
+        { "texto": "Metade?", "proximo": "metade" },
+        { "texto": "Entendi.", "proximo": "fim" }
+      ]
+    },
+    "metade": {
+      "texto": "Os túneis do sul dão no outro lado, na Zona Industrial de vocês. Meus três irmãos entraram para ver. Hoje consertam reator e reclamam do barulho. Mandam notícia por mensageiro. Os que descem raramente voltam, mas escrevem direito.",
+      "acoes": [{ "definir_flag": "durgan_irmaos" }],
+      "opcoes": [{ "texto": "Posso levar uma mensagem.", "proximo": "mensagem" }, { "texto": "Entendi.", "proximo": "fim" }]
+    },
+    "mensagem": {
+      "texto": "Diga a eles que a forja está acesa e a cerveja continua fraca. Se não rirem, é impostor.",
+      "acoes": [{ "ajustar_relacao": 5 }],
+      "opcoes": [{ "texto": "Direi.", "proximo": "fim" }]
+    },
+    "mudou": {
+      "texto": "Mudou o jeito de pensar. Vocês usam eletricidade e nós usamos runas, e descobrimos que a coisa é a mesma, só que com nomes diferentes. Os reatores de cristal que acendem a cidade nasceram numa mesa de forja como esta. A gente só não gosta que usem para guerra.",
+      "opcoes": [{ "texto": "Entendi.", "proximo": "fim" }]
+    },
+    "reatores": {
+      "texto": "Os reatores de cristal! Então o plano deu certo. Diga a seus parentes que Pedrafunda tem martelo e braço sobrando para quem quiser aprender o ofício de verdade.",
+      "opcoes": [{ "texto": "Direi.", "proximo": "fim" }]
+    },
+    "forja": {
+      "texto": "Lâminas rúnicas, escudos de pedra viva e, quando o inverno é rigoroso, brinquedos para os filhos dos clãs. O aço daqui não enferruja, mas também não é barato. Ouro de forasteiro vale o mesmo que ouro de anão, o que é raro.",
+      "opcoes": [{ "texto": "Bom saber.", "proximo": "fim" }]
+    },
+    "minas": {
+      "texto": "Quietas demais. Os esqueletos de Ael'Thirien andam mais perto da montanha do que deviam, e os goblins reviram o que os orcs deixam. Se for passar pela estepe, leve algo de ferro. E cuidado com o filhote vermelho.",
+      "opcoes": [{ "texto": "Obrigado.", "proximo": "fim" }]
+    },
+    "hostil": {
+      "texto": "Aqui não é lugar para você. Sai antes que eu use o martelo e te empilhe com os minérios.",
+      "opcoes": [{ "texto": "Calma, já vou.", "proximo": "fim" }]
+    }
+  }
+}

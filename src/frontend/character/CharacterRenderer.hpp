@@ -53,7 +53,7 @@ public:
 private:
     // [golpes] Atacar2: segundo soco do combo (cruzado, ou jab se o atacar já for o cruzado).
     // [armas] ArmaGolpe: clipe de golpe da arma empunhada (Entity::empunhada.golpe).
-    enum class Clip { Parado, Andar, Correr, PularInicio, Pular, Atacar, Dano, Morrer, Atacar2, ArmaGolpe, Montado, Count };
+    enum class Clip { Parado, Andar, Correr, PularInicio, Pular, Atacar, Dano, Morrer, Atacar2, ArmaGolpe, Montado, Pastar, Count };
 
     // [armas] Ossos de uma mão (pegada da arma) e do braço (postura sobreposta).
     struct HandRig {
@@ -122,7 +122,7 @@ private:
         std::string id;
         RaceDef def;  // cópia: usada para normalizar variantes de modelo
         int asset = -1;  // índice em assets_, -1 = procedural
-        int clips[static_cast<int>(Clip::Count)] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+        int clips[static_cast<int>(Clip::Count)] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
         float escalaY = 1.0f;
         float escalaXZ = 1.0f;
         float offsetY = 0.0f;  // eleva o modelo para os pés ficarem em y = 0
@@ -224,10 +224,12 @@ private:
         std::vector<int> mapa;  // osso da peça -> osso do corpo (por nome)
         std::vector<Shader> originais;
     };
-    const OutfitModel* outfitModel(const std::string& item, const std::string& raca, const ModelAsset& corpo) const;
+    const OutfitModel* outfitModel(const std::string& item, const std::string& raca, const ModelAsset& corpo,
+                                   const std::array<uint8_t, 3>* tinta = nullptr) const;
     bool drawOutfitModel(const RaceVisualState& r, const ModelAsset& corpo, const WornPiece& peca,
                          const Matrix& transform) const;
     void buildShell(const ModelAsset& a, int regiao) const;  // [roupas]
+    void afundaCorpoSobRoupa(const RaceVisualState& r, const ModelAsset& a, const WornPiece& peca) const;
     void drawOutfit(const RaceVisualState& r, const ModelAsset& a, const Outfit& o, const Matrix& transform) const;
     void drawProcedural(const RaceVisualState& r, Vector3 pos, float yaw, float walkPhase,
                         float swing) const;

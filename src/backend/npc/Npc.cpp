@@ -46,7 +46,9 @@ NpcDef parseNpc(const Json& j) {
     d.modelo = j.value("modelo", "");
     d.faccao = j.value("faccao", "");
     d.distrito = j.value("distrito", "");
+    d.mundo = j.value("mundo", d.mundo);  // [eldoria]
     d.descricao = j.value("descricao", "");
+    d.roupa = j.value("roupa", "");  // [roupas]
     d.aura = j.value("aura", "");  // [arcano]
     const std::string comp = j.value("comportamento", "parado");
     if (!parseBehavior(comp, d.comportamento)) {
@@ -57,6 +59,19 @@ NpcDef parseNpc(const Json& j) {
         d.posicao = readVec3(j["posicao"]);
     }
     d.yaw = j.value("direcao_graus", 0.0f) * kPi / 180.0f;
+    if (j.contains("perto_de")) {  // [eldoria] "perto_de": "vd_tavern_blue" ou {"modelo", "indice", "distancia": [min, max]}
+        const Json& pd = j["perto_de"];
+        if (pd.is_string()) {
+            d.pertoDe = pd.get<std::string>();
+        } else {
+            d.pertoDe = pd.at("modelo").get<std::string>();
+            d.pertoIndice = pd.value("indice", 0);
+            if (pd.contains("distancia")) {
+                d.pertoMin = pd["distancia"].at(0).get<float>();
+                d.pertoMax = pd["distancia"].at(1).get<float>();
+            }
+        }
+    }
     d.dialogo = j.value("dialogo", "");
     d.dialogoHostil = j.value("dialogo_hostil", "");
 

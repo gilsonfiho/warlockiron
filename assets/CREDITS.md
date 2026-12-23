@@ -1,6 +1,6 @@
 # Asset credits
 
-All 3D models and textures below are **CC0 1.0 (public domain)**, except two vehicles under **CC-BY 3.0** (attribution below); fonts are **SIL OFL 1.1** (license files are in `fonts/`).
+All 3D models and textures below are **CC0 1.0 (public domain)**, except two vehicles under **CC-BY 3.0** and the Fox rig/animation under **CC-BY 4.0** (attribution below); fonts are **SIL OFL 1.1** (license files are in `fonts/`).
 Credit is not required for CC0 content but is given here anyway. Every model was re-exported as a single binary `.glb`
 (textures embedded, downscaled to 512 px for props/buildings and 1024 px for characters, normal/roughness maps removed from models)
 using Blender 5.3. Some characters were edited: extra weapons/shields removed, and bone-parented accessory meshes converted to skinned meshes.
@@ -33,6 +33,9 @@ using Blender 5.3. Some characters were edited: extra weapons/shields removed, a
 | Modular Character Outfits - Fantasy [Standard] | Quaternius | https://quaternius.itch.io/modular-character-outfits-fantasy | CC0 1.0 | models/characters/mage_elf_sorceress.glb (Female_Ranger, no hood), druid_elf.glb (Male_Peasant), technomage.glb (Female_Peasant), arcane_warden.glb (Male_Ranger) — recoloured |
 | Universal Animation Library [Standard] | Quaternius | https://quaternius.itch.io/universal-animation-library | CC0 1.0 | animations in all 7 character files |
 | Modular Character Outfits - Fantasy [Standard] | Quaternius | https://quaternius.itch.io/modular-character-outfits-fantasy | CC0 1.0 | models/outfits/<item>/<raca>.glb (peças Ranger e Peasant: corpo, braços, pernas, botas, ombreiras, riggadas no esqueleto UAL; ajustadas ao corpo de cada raça, recoloridas e com faixas neon por tools/blender/criar_roupas.py) |
+| KayKit Medieval Hexagon Pack 1.0 | Kay Lousberg | https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0 | CC0 1.0 | models/eldoria/*.glb (casas, castelo, torres, tendas, muros, montanhas e props medievais de Eldoria; convertidos de glTF para .glb) |
+| KayKit Character Pack: Skeletons 1.0 | Kay Lousberg | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0 | CC0 1.0 | models/characters/skeleton_warrior.glb (esqueleto rúnico) |
+| Fox | PixelMannen (modelo, CC0), tomkranis (rig e animação, CC-BY 4.0), @AsoboStudio e @scurest (conversão glTF, CC-BY 4.0) | https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Fox | CC0 1.0 + CC-BY 4.0 | models/characters/fox.glb (base do lobo espectral, recolorido por tinta) |
 | Car (Poly Pizza) | Quaternius | https://poly.pizza/m/Cz6yDaUcM9 | CC0 1.0 | models/vehicles/car_sedan.glb |
 | Car (Poly Pizza) | Quaternius | https://poly.pizza/m/unqqkULtRU | CC0 1.0 | models/vehicles/car_compact.glb |
 | SUV (Poly Pizza) | Quaternius | https://poly.pizza/m/xsMtZhBkxL | CC0 1.0 | models/vehicles/car_suv.glb |
@@ -43,14 +46,21 @@ using Blender 5.3. Some characters were edited: extra weapons/shields removed, a
 | Van (Poly Pizza) | jeremy | https://poly.pizza/m/9hUUD2DWk1v | CC-BY 3.0 (https://creativecommons.org/licenses/by/3.0/) | models/vehicles/car_van.glb |
 | Pickup Truck (Poly Pizza) | Quaternius | https://poly.pizza/m/qn4grQgHm8 | CC0 1.0 | models/vehicles/car_pickup.glb |
 | Motorcycle (Poly Pizza) | Poly by Google | https://poly.pizza/m/dse64pqMKAR | CC-BY 3.0 (https://creativecommons.org/licenses/by/3.0/) | models/vehicles/moto_sport.glb |
-| Polyworld mounts (horse, riding lizard) | Softmax / Polyworld | https://github.com/softmax-universe/polyworld_art/tree/main/characters/mounts | CC0 1.0 | models/mounts/horse.glb (horse-animated.glb), models/mounts/riding_lizard.glb (lizard-animated.glb) |
+| Polyworld mounts (horse, riding lizard) | Softmax / Polyworld | https://github.com/softmax-universe/polyworld_art/tree/main/characters/mounts | CC0 1.0 | Originais em tools/blender/fontes/ (horse-animated.glb, lizard-animated.glb); models/mounts/horse.glb e riding_lizard.glb são derivados refinados (subdivisão e clipe Idle) por tools/blender/refinar_montarias.py |
+| Animated Animals (Stag, Deer, Horse, Fox, Bull, Alpaca) | Quaternius | https://quaternius.com (cópia CC0 em https://github.com/xxfrigorizxx/The-Legacy-Of-Seroka, pasta _tmp_quaternius_animals) | CC0 1.0 | models/fauna/cervo.glb, cervo_espectral.glb, unicornio.glb, raposa.glb, bisao.glb, carneiro.glb; convertidos, recoloridos (e o chifre do unicórnio acrescentado) por tools/modelos/gltf_para_glb.py |
+| Raptor e hipogrifo selvagens | Softmax / Polyworld | mesmos modelos de models/mounts | CC0 1.0 | models/fauna/raptor.glb e hipogrifo.glb: as montarias sem sela e arreios (tools/modelos/gltf_para_glb.py --remover) |
+| Hipogrifo | Projeto WarlockIron (base: Polyworld horse, CC0) | tools/blender/refinar_montarias.py | Cabeça, penas, garras e asas modeladas por script no Blender sobre o corpo do cavalo CC0 | models/mounts/hippogriff.glb |
 | Dragão Rubro | Projeto WarlockIron | tools/blender/criar_dragao.py | Modelo próprio gerado por script no Blender (sem terceiros) | models/mounts/dragon.glb |
 
 Notes: Poly Haven textures are the 1k JPG albedo ("Diffuse") and OpenGL-convention normal ("nor_gl") maps. Normal maps are OpenGL (+Y) convention.
 
-## Attribution (CC-BY 3.0)
+Creatures in `models/creatures/` (Eldoria mobs, #82), all CC0 1.0 and prepared by `tools/modelos/preparar_criaturas.py` (animation names, unused weapon meshes removed, color brightening): Spider, Bat and Slime from Quaternius "Animated Monsters" (aranha_lunar, gargula, gosma_runica); Rogue_Hooded, Barbarian and Mage from KayKit "Adventurers Pack" 1.0 by Kay Lousberg (bandido, capitao_orc, mago). The Quaternius "Bestiary" pack was deliberately not used: it is under the Quaternius Asset License, which forbids redistribution.
+
+## Attribution (CC-BY 3.0 e 4.0)
 
 Attribution (CC-BY 3.0): "Van" by jeremy (https://poly.pizza/m/9hUUD2DWk1v) and "Motorcycle" by Poly by Google (https://poly.pizza/m/dse64pqMKAR), licensed under CC BY 3.0; modified (rescaled, reoriented, merged into one mesh).
+
+Attribution (CC-BY 4.0): "Fox" (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Fox): model by PixelMannen (CC0), rigging and animation by tomkranis, glTF conversion by @AsoboStudio and @scurest, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); used as the base of the spectral wolf and tinted in game.
 
 Not used on purpose: Quaternius "Characters - Fantasy Races Kit" (its Elf/Orc models are under the Quaternius Asset License, which forbids redistributing the asset files in a public repo); branded cars (Dodge, Nissan, Ferrari...) and the Star-Wars-style speeder bike on Poly Pizza (trademarks).
 
@@ -74,6 +84,7 @@ The sound map (which file plays when) lives in `data/audio.json`.
 | Rain (loopable) | Ylmir | https://opengameart.org/content/rain-loopable | CC0 1.0 | audio/ambiente/chuva.ogg |
 | Sci-Fi Sounds | Kenney (kenney.nl) | https://kenney.nl/assets/sci-fi-sounds | CC0 1.0 | audio/ambiente/zumbido_cidade.ogg, campo_arcano.ogg; audio/efeitos/choque_0.ogg, combo_0.ogg, morte_robo_0.ogg |
 | Impact Sounds | Kenney (kenney.nl) | https://kenney.nl/assets/impact-sounds | CC0 1.0 | audio/efeitos/passo_*.ogg, soco_*.ogg, chute_*.ogg, lamina_acerto_*.ogg, martelo_acerto_*.ogg, queda_*.ogg, aterrissar_0.ogg |
-| RPG Audio | Kenney (kenney.nl) | https://kenney.nl/assets/rpg-audio | CC0 1.0 | audio/efeitos/lamina_corte_*.ogg, golpe_ar_*.ogg, saque_*.ogg, equipar_0.ogg, equipar_lamina.ogg |
+| RPG Audio | Kenney (kenney.nl) | https://kenney.nl/assets/rpg-audio | CC0 1.0 | audio/efeitos/lamina_corte_*.ogg, golpe_ar_*.ogg, saque_0.ogg, saque_1.ogg, equipar_0.ogg, equipar_lamina.ogg |
+| Sons de saque por raridade | Gerados por script para o projeto (síntese de sinos e pads) | — | CC0 1.0 | audio/efeitos/saque_raro.ogg, saque_epico.ogg, saque_lendario.ogg |
 | Sons de veículo (motores, porta, buzina, batida) | WarlockIron (sintetizados com ffmpeg `aevalsrc`) | este repositório | CC0 1.0 | audio/efeitos/veiculo_*.ogg, porta_veiculo.ogg, buzina.ogg, batida_veiculo.ogg |
 | Interface Sounds | Kenney (kenney.nl) | https://kenney.nl/assets/interface-sounds | CC0 1.0 | audio/efeitos/dialogo_*.ogg, nivel.ogg, renascer.ogg |

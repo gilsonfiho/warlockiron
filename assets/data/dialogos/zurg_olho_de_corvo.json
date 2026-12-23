@@ -1,0 +1,208 @@
+{
+  "id": "zurg_olho_de_corvo",
+  "inicio": "abertura",
+  "entradas": [
+    {
+      "no": "hostil",
+      "condicoes": [
+        {
+          "atitude": "hostil"
+        }
+      ]
+    },
+    {
+      "no": "orc",
+      "condicoes": [
+        {
+          "raca_jogador": "orc"
+        }
+      ]
+    },
+    {
+      "no": "elfo",
+      "condicoes": [
+        {
+          "raca_jogador": "elfo"
+        }
+      ]
+    },
+    {
+      "no": "sintetico",
+      "condicoes": [
+        {
+          "raca_jogador": [
+            "androide",
+            "robo",
+            "ia_holografica"
+          ]
+        }
+      ]
+    }
+  ],
+  "nos": {
+    "abertura": {
+      "texto": "Passo leve, olho alto, palavra curta. Zurg Olho-de-Corvo, caçador do totem. Esta ronda é minha desde o primeiro desmame do sol. Se vier pela caça, diga quem chama você. Se vier pela paz, diga com quem fala.",
+      "opcoes": [
+        {
+          "texto": "O que é o totem da caçada?",
+          "proximo": "totem"
+        },
+        {
+          "texto": "O que você caça por aqui?",
+          "proximo": "caca"
+        },
+        {
+          "texto": "Os goblins são problema?",
+          "proximo": "goblins"
+        },
+        {
+          "texto": "Como é a caça no Nexo?",
+          "proximo": "nexo"
+        },
+        {
+          "texto": "Só passando.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "orc": {
+      "texto": "Irmão. Eu senti o cheiro de estepe no seu passo. Quer rondar comigo uma vez? A noite está mais calma que o normal, e a calma, para caçador, é aviso. Fico mais tranquilo com alguém de sangue conhecido atrás da minha nuca.",
+      "opcoes": [
+        {
+          "texto": "Ronda comigo, palavra dada.",
+          "acoes": [
+            {
+              "ajustar_relacao": 5
+            }
+          ],
+          "proximo": "abertura"
+        },
+        {
+          "texto": "Outra hora.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "elfo": {
+      "texto": "Um elfo! A lenda diz que o povo de folha enxerga no escuro. Eu enxergo no escuro porque me acostumei, e não por magia. Se quiser comparar, eu aposto uma noite de ronda. Perder não custa nada, mas a conversa depois é boa.",
+      "opcoes": [
+        {
+          "texto": "Aceito a aposta.",
+          "acoes": [
+            {
+              "ajustar_relacao": 3
+            }
+          ],
+          "proximo": "abertura"
+        },
+        {
+          "texto": "Respeito o desafio.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "sintetico": {
+      "texto": "Visão de máquina? Eu juro que vi uma luz azul olhando de dentro do capacete. A caça foge de quem não respira, porque não sente cheiro de vida. Se ficar ao meu lado, vai precisar de algo para disfarçar. Eu tenho gordura de carneiro, é de graça.",
+      "opcoes": [
+        {
+          "texto": "Vou aceitar, obrigado.",
+          "acoes": [
+            {
+              "ajustar_relacao": 3
+            }
+          ],
+          "proximo": "abertura"
+        }
+      ]
+    },
+    "totem": {
+      "texto": "O totem é o pilar onde o clã pendura as marcas de cada caçada. Um osso por caçada, um nome por osso. Perdemos muita gente para o portal, e a cada um que se foi, deixamos o osso vazio, sem nome, para que ele tenha onde voltar. Há muitos ossos vazios no totem. Eu os conto toda noite.",
+      "opcoes": [
+        {
+          "texto": "E se alguém voltar?",
+          "proximo": "voltar"
+        },
+        {
+          "texto": "Que bonito costume.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "voltar": {
+      "texto": "Se alguém voltar, o osso vazio se enche. Faz quarenta e dois anos e não enchemos um. Mas a regra é a regra, e a regra é o único ritual que me sobrou. Se você encontrar algum orc de Garra-Rubra no Nexo, diga que o osso dele está limpo e esperando.",
+      "opcoes": [
+        {
+          "texto": "Eu aviso, se encontrar.",
+          "acoes": [
+            {
+              "definir_flag": "zurg_ossos"
+            }
+          ],
+          "proximo": "fim"
+        },
+        {
+          "texto": "Vou lembrar disso.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "caca": {
+      "texto": "Lobo de névoa, quando desce da mata. Cervo de lua, no fim do ciclo. Nenhum dos dois por esporte. Eu caço para que o clã não passe fome e para que o lobo não passe da fronteira. O que você vê como matança é equilíbrio. Eu perdi a conta de quantas noites não dormi por causa dele.",
+      "opcoes": [
+        {
+          "texto": "E o filhote de dragão?",
+          "proximo": "dragao"
+        },
+        {
+          "texto": "Entendo.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "dragao": {
+      "texto": "O filhote tem a mesma regra que o resto: ninguém caça o que escolheu ficar. Se ele descer pela estepe, eu paro a ronda e espero ele passar. Isso não é medo, é boa educação. Quem caça um dragão, por menor que seja, entra nos anais do clã como aviso e não como herói.",
+      "opcoes": [
+        {
+          "texto": "Boa regra.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "goblins": {
+      "texto": "Praga com bolso. Entram pela fronteira, roubam o que dá e voltam para o acampamento. Não matam por prazer, só por necessidade. Eu os caço com respeito, o que eles não sabem retribuir. Se vir um pelo caminho, tenha cuidado: aqueles que carregam tralha costumam estar mais perto do que parece.",
+      "opcoes": [
+        {
+          "texto": "Vou ficar atento.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "nexo": {
+      "texto": "Soube que no Nexo se caça com olho de metal e arma de luz. Eu não confio em quem mata sem ouvir o animal gritar. Mas escuto dizer que a gente da Horda Ferrugem é de origem nossa, e isso me dá um orgulho amargo. Orcs mercenários! A palavra dada vendida por moeda.",
+      "opcoes": [
+        {
+          "texto": "Nem todos vendem a palavra.",
+          "acoes": [
+            {
+              "ajustar_relacao": 2
+            }
+          ],
+          "proximo": "fim"
+        },
+        {
+          "texto": "Eles precisam comer também.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "hostil": {
+      "texto": "Estrangeiro armado em território de ronda é alvo. Dê a volta ou vire presa.",
+      "opcoes": [
+        {
+          "texto": "Já estou de saída.",
+          "proximo": "fim"
+        }
+      ]
+    }
+  }
+}

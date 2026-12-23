@@ -16,6 +16,7 @@ void MobSystem::populate(World& world, NpcSystem& npcs) {
     if (!mobs_) return;
     const auto& areas = mobs_->areas();
     for (int i = 0; i < static_cast<int>(areas.size()); ++i) {
+        if (areas[static_cast<size_t>(i)].mundo != mundo_) continue;  // [eldoria] área de outro mundo
         int falta = areas[static_cast<size_t>(i)].max - countInArea(i) - pendingInArea(i);
         while (falta-- > 0) {
             // Sem ponto bom agora: a vaga tenta de novo em alguns segundos.
@@ -39,6 +40,8 @@ EntityId MobSystem::spawnMob(World& world, NpcSystem& npcs, const MobDef& def, c
     e->escala *= def.escala;
     e->combate.arma = def.arma;
     e->combate.multDano = mobs_->danoNoNivel(def);
+    e->combate.defesa = def.defesa;     // [#82]
+    e->elevacao = def.voo;              // [#82] só visual
     e->combate.renasce = false;  // quem repõe é o spawner, longe do jogador
     mobsVivos_.push_back({id, def.id, area});
     return id;
@@ -58,6 +61,7 @@ const MobDef* MobSystem::pickMob(const MobArea& a) {
 bool MobSystem::trySpawnInArea(World& world, NpcSystem& npcs, int area) {
     if (!mobs_ || !escolherPonto_) return false;
     const MobArea& a = mobs_->areas()[static_cast<size_t>(area)];
+    if (a.mundo != mundo_) return false;  // [eldoria]
     const MobRules& g = mobs_->regras();
     const float distMin = a.distanciaMinJogador >= 0.0f ? a.distanciaMinJogador : g.distanciaMinJogador;
     const Entity* p = world.player();
@@ -106,6 +110,18 @@ void MobSystem::update(World& world, NpcSystem& npcs, float dt) {
     }
 }
 
+bool MobSystem::despawn(World& world, NpcSystem& npcs, EntityId id) {
+    for (size_t i = 0; i < mobsVivos_.size(); ++i) {
+        if (mobsVivos_[i].entity != id) continue;
+        world.remove(id);
+        npcs.remove(id);
+        removidos_.push_back(id);
+        mobsVivos_.erase(mobsVivos_.begin() + static_cast<std::ptrdiff_t>(i));
+        return true;
+    }
+    return false;
+}
+
 bool MobSystem::onDeath(World& world, const CombatEvent& ev) {
     if (ev.tipo != CombatEventType::Morte || !mobs_) return false;
     const MobInstance* inst = find(ev.alvo);
@@ -126,7 +142,17 @@ bool MobSystem::onDeath(World& world, const CombatEvent& ev) {
         const float mult = d->progressao.multiplicadorAbate(def->nivel, k->progresso.nivel);
         r.xp = static_cast<int>(std::lround(static_cast<float>(def->xp) * mult));
     }
-    if (drops_ && !def->drops.empty()) r.itens = drops_->roll(def->drops, rng_);
+    if (drops_ && !def->drops.empty()) {
+        // [#95] o saque depende de onde e de quem: mundo, origem, distrito e nível do mob.
+        DropContext ctx;
+        ctx.mundo = mundo_;
+        ctx.origem = mobOriginName(def->origem);
+        ctx.distrito = def->distrito;
+        ctx.nivel = def->nivel;
+        const bool doJogador = ev.atacante != kInvalidEntity && ev.atacante == world.playerId();
+        r.itens = drops_->roll(def->drops, ctx, rng_, doJogador ? pity_ : nullptr);
+        r.chefe = def->chefe;
+    }
     recompensas_.push_back(std::move(r));
     return true;
 }

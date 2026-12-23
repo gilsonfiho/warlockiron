@@ -78,7 +78,7 @@ TEST_CASE("mobs.json: 9+ mobs, 3 por distrito, níveis diferentes e referências
         CHECK(porDistrito[dist] >= 3);
     }
     CHECK(niveis.size() >= 5);
-    CHECK(tipos.size() == 4);  // criatura mágica, drone, robô e mutante
+    CHECK(tipos.size() == 6);  // criatura mágica, drone, robô, mutante, fera e humanoide
     REQUIRE(d.mobs.areas().size() >= 3);
     for (const MobArea& a : d.mobs.areas()) {
         CHECK(a.max > 0);
@@ -157,9 +157,9 @@ TEST_CASE("mob agressivo persegue e ataca; o passivo só revida") {
 
 TEST_CASE("todo item de drops.json existe em itens.json") {
     for (const DropTable& t : data().drops.all()) {
-        for (const DropEntry& e : t.itens) {
-            INFO("tabela " << t.id << " item " << e.item);
-            CHECK(data().itens.find(e.item) != nullptr);
+        for (const std::string& item : data().drops.possibleItems(t.id)) {
+            INFO("tabela " << t.id << " item " << item);
+            CHECK(data().itens.find(item) != nullptr);
         }
     }
 }
@@ -222,6 +222,10 @@ TEST_CASE("spawn enche as áreas até o limite e longe do jogador e da área seg
     const auto& areas = data().mobs.areas();
     int total = 0;
     for (int i = 0; i < static_cast<int>(areas.size()); ++i) {
+        if (areas[static_cast<size_t>(i)].mundo != "nexo") {  // [eldoria] outro mundo: nada nasce
+            CHECK(c.mobs.countInArea(i) + c.mobs.pendingInArea(i) == 0);
+            continue;
+        }
         CHECK(c.mobs.countInArea(i) + c.mobs.pendingInArea(i) == areas[static_cast<size_t>(i)].max);
         total += areas[static_cast<size_t>(i)].max;
     }
@@ -242,7 +246,8 @@ TEST_CASE("spawn enche as áreas até o limite e longe do jogador e da área seg
     // Encher de novo não passa do limite.
     c.mobs.populate(c.world, c.npcs);
     for (int i = 0; i < static_cast<int>(areas.size()); ++i) {
-        CHECK(c.mobs.countInArea(i) + c.mobs.pendingInArea(i) == areas[static_cast<size_t>(i)].max);
+        const int esperado = areas[static_cast<size_t>(i)].mundo == "nexo" ? areas[static_cast<size_t>(i)].max : 0;
+        CHECK(c.mobs.countInArea(i) + c.mobs.pendingInArea(i) == esperado);
     }
 }
 

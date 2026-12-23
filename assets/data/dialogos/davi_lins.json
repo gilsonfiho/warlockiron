@@ -1,0 +1,247 @@
+{
+  "id": "davi_lins",
+  "inicio": "abertura",
+  "entradas": [
+    {
+      "no": "hostil",
+      "condicoes": [
+        {
+          "atitude": "hostil"
+        }
+      ]
+    },
+    {
+      "no": "entrega",
+      "condicoes": [
+        {
+          "missao_pronta": "fios_do_portal"
+        }
+      ]
+    },
+    {
+      "no": "sintetico",
+      "condicoes": [
+        {
+          "raca_jogador": [
+            "androide",
+            "robo",
+            "ia_holografica"
+          ]
+        }
+      ]
+    },
+    {
+      "no": "casa",
+      "condicoes": [
+        {
+          "raca_jogador": [
+            "elfo",
+            "anao",
+            "orc"
+          ]
+        }
+      ]
+    }
+  ],
+  "nos": {
+    "abertura": {
+      "texto": "Você também acabou de atravessar, né? Dá para ver pela cara. Eu cheguei faz três semanas e ainda procuro o chão. Davi Lins, ex-entregador de drones do Centro Neon, e agora, pelo visto, guia da clareira. Ninguém me nomeou. Eu só fiquei parado tempo demais perto do portal e o povo começou a perguntar as coisas para mim.",
+      "opcoes": [
+        {
+          "texto": "Como é isso aqui?",
+          "proximo": "lugar"
+        },
+        {
+          "texto": "O que eu faço agora?",
+          "proximo": "dicas"
+        },
+        {
+          "texto": "Por que você ficou?",
+          "proximo": "ficou"
+        },
+        {
+          "texto": "Você parece ter um recado para alguém.",
+          "condicoes": [
+            {
+              "missao_disponivel": "fios_do_portal"
+            }
+          ],
+          "proximo": "recado"
+        },
+        {
+          "texto": "Sobre o recado de Lethariel...",
+          "condicoes": [
+            {
+              "missao_ativa": "fios_do_portal"
+            }
+          ],
+          "proximo": "lembrete"
+        },
+        {
+          "texto": "Só passando.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "sintetico": {
+      "texto": "Ah, olha só! Eu tinha pavor de que só gente de carne e osso conseguisse atravessar. A clareira recebeu você bem? Os elfos ainda olham torto para qualquer coisa que zumbe, mas ninguém me apedrejou, e eu zumbo bastante quando fico nervoso.",
+      "opcoes": [
+        {
+          "texto": "Vou fazer o possível para não zumbir.",
+          "acoes": [
+            {
+              "ajustar_relacao": {
+                "faccao": "cidadaos",
+                "valor": 3
+              }
+            }
+          ],
+          "proximo": "abertura"
+        },
+        {
+          "texto": "Me conte como é aqui.",
+          "proximo": "lugar"
+        }
+      ]
+    },
+    "casa": {
+      "texto": "Eldoria no sangue, é? Dá para ver no jeito que você pisa na relva sem olhar. Está voltando para casa ou só visitando? Eu, que nunca vi uma árvore maior que um poste, ainda fico olhando para o céu como um bobo.",
+      "opcoes": [
+        {
+          "texto": "Faz muito tempo que não piso aqui.",
+          "proximo": "lugar"
+        },
+        {
+          "texto": "Prefiro ouvir você falar do Nexo.",
+          "proximo": "nexo"
+        }
+      ]
+    },
+    "lugar": {
+      "texto": "Pelo que a Ilmarë me explicou: o portal é o centro, e a floresta cerca tudo. Num canto ficam as ruínas élficas, noutro a vila dos anões, e noutro a estepe dos clãs orcs. Cada um no seu canto, a floresta no meio do caminho de todos. Sete luas no céu, e eu contei três vezes para ter certeza.",
+      "opcoes": [
+        {
+          "texto": "E do Nexo, sente falta?",
+          "proximo": "nexo"
+        },
+        {
+          "texto": "Algum cuidado que eu deva ter?",
+          "proximo": "dicas"
+        },
+        {
+          "texto": "Obrigado.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "dicas": {
+      "texto": "Três regras que aprendi na marra. Uma: fique perto do anel do portal e aperte E quando quiser voltar, ele te devolve onde você saiu. Duas: lobos de névoa rondam a floresta e não gostam de estranhos. Três: nas ruínas, os esqueletos não são maldade, é dever. Mas dever com espada dói do mesmo jeito.",
+      "opcoes": [
+        {
+          "texto": "Valeu pelas dicas.",
+          "acoes": [
+            {
+              "ajustar_relacao": {
+                "faccao": "cidadaos",
+                "valor": 2
+              }
+            }
+          ],
+          "proximo": "fim"
+        }
+      ]
+    },
+    "ficou": {
+      "texto": "Medo de voltar e descobrir que o portal não me deixa passar duas vezes. E, para ser sincero, eu nunca tinha visto o céu sem fumaça. Eu entrego recados, cartas, encomendas. Aqui o povo não tem drone, então eu mesmo viro o drone. Sai mais barato e dói mais nos pés.",
+      "opcoes": [
+        {
+          "texto": "Quanta gente já atravessou antes de você?",
+          "proximo": "quem"
+        },
+        {
+          "texto": "Faz sentido.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "quem": {
+      "texto": "Pouca. Os anciões dizem que, desde a Convergência, o caminho quase nunca abre. Agora abriu. Ninguém na clareira sabe se isso é presente ou aviso. Eu prefiro achar que é presente e continuar entregando coisas.",
+      "opcoes": [
+        {
+          "texto": "Presente, então.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "nexo": {
+      "texto": "Do Nexo? Sinto falta da chuva, acredita? Dois dias aqui sem uma gota e eu já acordo procurando a goteira. E do neon. O céu daqui é bonito demais para dormir direito, tem lua demais olhando.",
+      "opcoes": [
+        {
+          "texto": "Dormir sob sete luas é difícil mesmo.",
+          "proximo": "fim"
+        },
+        {
+          "texto": "Sinto o mesmo.",
+          "acoes": [
+            {
+              "ajustar_relacao": {
+                "faccao": "cidadaos",
+                "valor": 2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "recado": {
+      "texto": "Boa vista. Lethariel, a elfa do Bosque Sintético, me parou na porta do portal antes de eu atravessar. Pediu duas coisas, e eu sou ruim com pergunta de elfo. Primeiro: o que os anais de Ael'Thirien dizem sobre as runas na semana do Rito. Segundo: se a floresta daqui tem feito silêncio. Perguntar ao arquivista nas ruínas e a quem mora na mata. Você faz isso por mim? Eu espero na clareira.",
+      "opcoes": [
+        {
+          "texto": "Faço. Peça o recado de novo se eu esquecer.",
+          "acoes": [
+            {
+              "iniciar_missao": "fios_do_portal"
+            }
+          ],
+          "proximo": "fim"
+        },
+        {
+          "texto": "Agora não.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "lembrete": {
+      "texto": "Anotei na minha cabeça, que é pior que papel: o arquivista nas ruínas e quem mora no fundo da mata. Traga o que eles disserem e eu mando de volta com o primeiro viajante.",
+      "opcoes": [
+        {
+          "texto": "Já vou.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "entrega": {
+      "texto": "Então é isso? Runas quietas e floresta em silêncio, tudo antes de algo grande? Anotei cada palavra. Se Lethariel perguntou, é porque o Bosque do Nexo anda assim também. Obrigado, {jogador}. Mandei aviso por um mensageiro que vai atravessar na próxima fenda estável. Ele chega primeiro que você.",
+      "opcoes": [
+        {
+          "texto": "Foi um prazer ajudar.",
+          "acoes": [
+            {
+              "concluir_missao": "fios_do_portal"
+            }
+          ],
+          "proximo": "fim"
+        }
+      ]
+    },
+    "hostil": {
+      "texto": "Olha, cada um na sua trilha, tá? Eu entrego recado, não resolvo briga.",
+      "opcoes": [
+        {
+          "texto": "Já estou de saída.",
+          "proximo": "fim"
+        }
+      ]
+    }
+  }
+}

@@ -64,6 +64,7 @@ void Game::initInterface() {
     blur_.load();
 
     // O menu já mostra a cidade (mesmo seed de um jogo novo).
+    resetRealms();  // [eldoria]
     buildWorld(data_.cidade.mundo.seed);
     menuOrbit_ = 0.6f;
     updateMenuCamera(0.0f);
@@ -79,8 +80,10 @@ void Game::initInterface() {
         flow_.handle(FlowEvent::NovoJogo);
         enterCreation();
     } else if (debugScreen_ == "jogo" || debugScreen_ == "pausa" || debugScreen_ == "inventario" ||
-               debugScreen_ == "glossario") {
+               debugScreen_ == "glossario" || debugScreen_ == "diario") {
         startNewGame(kNomePadrao, debugRace_.empty() ? "humano" : debugRace_);
+    } else if (debugScreen_ == "continuar") {  // abre o save existente (testa o Continuar)
+        continueGame();
     } else if (debugScreen_ == "opcoes") {
         flow_.handle(FlowEvent::AbrirOpcoes);
         options_.enter(settings_);
@@ -118,16 +121,17 @@ void Game::storeSettings() {
 std::string Game::saveSummary(bool* existe) const {
     *existe = saveExists(savePath_);
     if (!*existe) return {};
-    const auto s = readSave(savePath_);
+    auto s = readSave(savePath_);
     if (!s) {
         *existe = false;
         return "Save corrompido";
     }
+    normalizeSave(*s, data_);
     const RaceDef* r = data_.racas.find(s->racaId);
     std::string info = s->nomeJogador + "  ·  " + (r ? r->nome : s->racaId);
-    if (const District* d = data_.cidade.findDistrict(s->distritoAtual)) {
-        info += "  ·  " + d->nome;
-    }
+    const District* d = data_.cidade.findDistrict(s->distritoAtual);
+    if (!d) d = data_.eldoria.cidade.findDistrict(s->distritoAtual);  // [eldoria] save feito no outro mundo
+    if (d) info += "  ·  " + d->nome;
     if (!s->dataHora.empty()) info += "  ·  " + dataCurta(s->dataHora);
     return info;
 }
@@ -146,6 +150,7 @@ void Game::enterCreation() {
 void Game::startNewGame(const std::string& nome, const std::string& raca) {
     characters_.setShader(env_.litShader());
     montariasFx_.setShader(env_.litShader());  // [montarias]
+    resetRealms();  // [eldoria] jogo novo sempre começa no Nexo
     buildWorld(data_.cidade.mundo.seed);
     const Vec3 spawn = city_.spawnPoint();
     // Começa olhando para a rua mais próxima (não para a parede).
@@ -166,7 +171,9 @@ void Game::startNewGame(const std::string& nome, const std::string& raca) {
     ultimaRaca_ = raca;
     flags_.clear();
     hud_.reset();
+    resetMissoes(Json());  // [missoes]
     resetProgressao({});  // [progressao]
+    dropPity_.clear();  // [#95]
     distritoAtual_.clear();
     if (flow_.current() != Screen::Jogo) {
         if (flow_.current() == Screen::MenuPrincipal) flow_.handle(FlowEvent::Continuar);
@@ -178,22 +185,36 @@ void Game::startNewGame(const std::string& nome, const std::string& raca) {
 
 bool Game::continueGame() {
     std::string err;
-    const auto s = readSave(savePath_, &err);
-    if (!s || !data_.racas.find(s->racaId)) {
+    auto s = readSave(savePath_, &err);
+    if (s && normalizeSave(*s, data_)) TraceLog(LOG_INFO, "save: campos ausentes migrados para o padrão");
+    if (!s) {
         TraceLog(LOG_WARNING, "save: %s", err.c_str());
         enterMainMenu();
         return false;
     }
     characters_.setShader(env_.litShader());
     montariasFx_.setShader(env_.litShader());  // [montarias]
+    resetRealms();
+    portalNet_.clear();  // [portais] refaz a rede com as descobertas do save
+    realm_.fromJson(s->extra.value("mundos", Json()), data_.mundos);  // [eldoria] saves antigos abrem no Nexo
     buildWorld(s->seedMundo);  // mesmo seed = mesma cidade
     // applySave já cria o jogador com nome, raça e facção do save. Antes o jogador era
     // recriado de novo com referências ao antigo (já removido): raça vazia = humano sem roupa.
     applySave(world_, *s, &data_.faccoes);
+    if (Entity* p = world_.player()) {  // posição fora do mapa ou dentro de prédio: volta ao ponto de partida
+        const Vec3 segura = layout().posicaoSegura(p->pos);
+        if (segura.x != p->pos.x || segura.z != p->pos.z) {
+            TraceLog(LOG_WARNING, "save: posição inválida no mundo atual, voltando ao ponto de partida");
+            p->pos = Vec3{segura.x, p->pos.y > 3.0f ? p->pos.y : 0.15f, segura.z};
+            p->vel = Vec3{};
+        }
+    }
+    rift_.setFechadas(s->extra.value("fendas", Json::object()).value("fechadas", 0));  // [fendas]
     setupPlayerCamera();
     if (Entity* p = world_.player()) {  // nível, inventário, vida e energia do save
         restoreProgress(*p, s->progresso, &data_);  // [progressao]
         glossario_.fromJson(s->extra.value("glossario", Json::object()));  // [glossario]
+        dropPity_.fromJson(s->extra.value("drops", Json::object()));  // [#95] save antigo: começa em zero
         loadInventory(s->inventario);  // [inventario] antes da vida: o equipamento muda a vida máxima
         if (s->vida > 0.0f) p->stats.vida = std::min(s->vida, p->stats.vidaMax);
         p->stats.energia = std::min(s->energia, p->stats.energiaMax);
@@ -204,6 +225,7 @@ bool Game::continueGame() {
             if (f.is_string()) flags_.insert(f.get<std::string>());
         }
     }
+    resetMissoes(s->extra.value("missoes", Json()));  // [missoes] saves antigos abrem sem missões
     ultimaRaca_ = s->racaId;
     hud_.reset();
     resetProgressao(s->descobertas);  // [progressao]
@@ -217,9 +239,14 @@ bool Game::saveGame(std::string* mensagem) {
     SaveData s = captureSave(world_, &data_.faccoes);
     updateDistrict();
     s.distritoAtual = distritoAtual_;
+    s.seedMundo = city_.seed;  // [eldoria] a semente é sempre a da cidade; o mundo vai em extra["mundos"]
+    s.extra["mundos"] = realm_.toJson();
     s.extra["flags"] = Json(std::vector<std::string>(flags_.begin(), flags_.end()));
+    s.extra["missoes"] = missoes_.toJson();  // [missoes]
     s.inventario = inventario_.toJson();  // [inventario]
     s.extra["glossario"] = glossario_.toJson();  // [glossario]
+    s.extra["fendas"] = Json{{"fechadas", rift_.fechadas()}};  // [fendas]
+    s.extra["drops"] = dropPity_.toJson();  // [#95] pity: abates sem raro
     s.descobertas.assign(descobertas_.begin(), descobertas_.end());  // [progressao]
     std::string err;
     const bool ok = writeSave(savePath_, s, &err);
@@ -237,6 +264,10 @@ void Game::returnToMainMenu() {
     }
     conversa_.end(npcs_);
     inspecting_ = false;
+    if (realm_.current() != data_.mundos.initial() || realm_.traveling()) {  // [eldoria] o menu mostra a cidade
+        resetRealms();
+        buildWorld(data_.cidade.mundo.seed);
+    }
     flow_.handle(FlowEvent::MenuPrincipal);
     enterMainMenu();
 }
@@ -277,6 +308,7 @@ void Game::handleEscape() {
             break;
         }
         glossarioAberto_ = false;
+        diarioAberto_ = false;  // [missoes]
         flow_.handle(FlowEvent::Voltar);
         sons_.back();
         break;
@@ -370,10 +402,13 @@ void Game::updateInterface(float dt) {
         updateDistrict();
         hud_.update(dt, hudInfo());
         updateProgressao(dt);  // [progressao]
+        updateMissoes(dt);  // [missoes]
+        if (IsKeyPressed(KEY_J) && !conversa_.active() && !inspecting_ && !ficha_.isOpen()) openDiario();  // [missoes]
         if (IsKeyPressed(KEY_I) && !conversa_.active() && !inspecting_ && !ficha_.isOpen()) openInventory();  // [inventario]
         break;
     case Screen::Inventario:  // [inventario]
-        updateInventory(dt);
+        if (diarioAberto_) updateDiario(dt);  // [missoes]
+        else updateInventory(dt);
         break;
     }
 
@@ -388,6 +423,36 @@ void Game::updateInterface(float dt) {
     if (!debugScreenDone_ && debugScreen_ == "inventario" && elapsed_ > debugShotTime_ * 0.4f &&
         flow_.current() == Screen::Jogo) {
         debugScreenDone_ = true;
+        // [inventario] prints: WARLOCK_DEBUG_ITENS=amostra (ou id,id,...) enche a mochila; WARLOCK_DEBUG_INVENTARIO=aba[,busca]
+        if (const char* ids = std::getenv("WARLOCK_DEBUG_ITENS")) {
+            std::string lista = ids;
+            if (lista == "amostra") {
+                lista = "lamina_eclipse,katana_monofilamento,sabre_runico,pistola_neon,jaqueta_kevlar,sobretudo_runico,visor_hud,tiara_runica,"
+                        "nucleo_limiar,estilhaco_do_entremundo,anel_das_sete_luas,cristal_de_convergencia,bateria_de_mana,lente_de_runas,"
+                        "nanogel_regenerador:4,granada_de_fenda:2,antidoto_universal:3,frasco_de_luz_lunar,cartao_acesso_limiar,fragmento_do_rito,"
+                        "fio_cobre:6,circuito_queimado:3,cristal_arcano:2,fragmento_de_fenda:2,sucata_cromo:5";
+            }
+            size_t ini = 0;
+            while (ini <= lista.size()) {
+                size_t fim = lista.find(',', ini);
+                if (fim == std::string::npos) fim = lista.size();
+                std::string item = lista.substr(ini, fim - ini);
+                int qtd = 1;
+                if (const size_t dp = item.find(':'); dp != std::string::npos) {
+                    qtd = std::max(1, std::atoi(item.c_str() + dp + 1));
+                    item.resize(dp);
+                }
+                if (!item.empty()) inventario_.add(item, qtd);
+                ini = fim + 1;
+            }
+            if (std::getenv("WARLOCK_DEBUG_FAVORITO")) inventario_.setFavorite("sobretudo_runico", true);
+        }
+        if (const char* v = std::getenv("WARLOCK_DEBUG_INVENTARIO")) {
+            const std::string spec = v;
+            const size_t vg = spec.find(',');
+            inventarioUi_.setTab(std::atoi(spec.substr(0, vg).c_str()));
+            if (vg != std::string::npos) inventarioUi_.query().busca = spec.substr(vg + 1);
+        }
         openInventory();
     }
     // [glossario] WARLOCK_DEBUG_SCREEN=glossario abre o glossário; WARLOCK_DEBUG_GLOSSARIO=id,id
@@ -410,6 +475,12 @@ void Game::updateInterface(float dt) {
         glossarioUi_.enter();
         // [lore] WARLOCK_DEBUG_CRONICA=n abre a aba CRÔNICAS na entrada n.
         if (const char* n = std::getenv("WARLOCK_DEBUG_CRONICA")) glossarioUi_.select(GlossaryCategory::Cronicas, std::atoi(n));
+    }
+    // [missoes] WARLOCK_DEBUG_SCREEN=diario abre o diário (WARLOCK_DEBUG_MISSAO=id,id inicia missões antes).
+    if (!debugScreenDone_ && debugScreen_ == "diario" && elapsed_ > debugShotTime_ * 0.4f &&
+        flow_.current() == Screen::Jogo) {
+        debugScreenDone_ = true;
+        openDiario();
     }
     // Depuração: WARLOCK_DEBUG_SCREEN=pausa abre a pausa depois de um tempo.
     if (!debugScreenDone_ && debugScreen_ == "pausa" && elapsed_ > debugShotTime_ * 0.6f &&
@@ -437,28 +508,35 @@ void Game::updateMenuCamera(float dt) {
 void Game::updateDistrict() {
     const Entity* p = world_.player();
     if (!p) return;
-    if (const District* d = city_.districtAt(p->pos)) distritoAtual_ = d->id;
+    if (const District* d = layout().districtAt(p->pos)) distritoAtual_ = d->id;
 }
 
 void Game::rebuildMinimap() {
     ui::Minimap& m = hud_.minimap();
     m.clear();
-    for (const Street& r : city_.ruas) {
+    for (const Street& r : layout().ruas) {
         m.addShape({r.area.x0, r.area.z0, r.area.x1, r.area.z1, Color{28, 30, 48, 235}});
     }
-    for (const RectXZ& r : city_.cruzamentos) m.addShape({r.x0, r.z0, r.x1, r.z1, Color{34, 36, 58, 235}});
-    for (const Block& b : city_.quarteiroes) {
-        const District* d = b.distrito >= 0 && b.distrito < static_cast<int>(city_.distritos.size())
-                                ? &city_.distritos[static_cast<size_t>(b.distrito)]
+    for (const RectXZ& r : layout().cruzamentos) m.addShape({r.x0, r.z0, r.x1, r.z1, Color{34, 36, 58, 235}});
+    for (const Block& b : layout().quarteiroes) {
+        const District* d = b.distrito >= 0 && b.distrito < static_cast<int>(layout().distritos.size())
+                                ? &layout().distritos[static_cast<size_t>(b.distrito)]
                                 : nullptr;
         const Color c = d ? districtColor(*d) : ui::cor::Ciano;
         m.addShape({b.calcada.x0, b.calcada.z0, b.calcada.x1, b.calcada.z1, ui::withAlpha(c, 0.22f)});
     }
-    for (const Placement& pl : city_.instancias) {
+    for (const Platform& t : layout().plataformas) {  // [eldoria] terraços da fortaleza
+        const District* d = t.distrito >= 0 && t.distrito < static_cast<int>(layout().distritos.size())
+                                ? &layout().distritos[static_cast<size_t>(t.distrito)]
+                                : nullptr;
+        const Color c = d ? districtColor(*d) : ui::cor::Ciano;
+        m.addShape({t.area.x0, t.area.z0, t.area.x1, t.area.z1, ui::withAlpha(c, 0.3f)});
+    }
+    for (const Placement& pl : layout().instancias) {
         if (pl.tipo != PlacementKind::Predio) continue;
         const AABB& a = pl.colide ? pl.colisao : pl.caixa;
-        const District* d = pl.distrito >= 0 && pl.distrito < static_cast<int>(city_.distritos.size())
-                                ? &city_.distritos[static_cast<size_t>(pl.distrito)]
+        const District* d = pl.distrito >= 0 && pl.distrito < static_cast<int>(layout().distritos.size())
+                                ? &layout().distritos[static_cast<size_t>(pl.distrito)]
                                 : nullptr;
         const Color c = d ? districtColor(*d) : ui::cor::Ciano;
         m.addShape({a.min.x, a.min.z, a.max.x, a.max.z, ui::lerpColor(Color{40, 44, 78, 255}, c, 0.35f)});
@@ -496,12 +574,16 @@ ui::Hud::Info Game::hudInfo() const {
     in.vidaMax = p->stats.vidaMax;
     in.energia = p->stats.energia;
     in.energiaMax = p->stats.energiaMax;
-    if (const District* d = city_.districtAt(p->pos)) {
+    if (const District* d = layout().districtAt(p->pos)) {
         in.distritoId = d->id;
         in.distritoNome = d->nome;
         in.corDistrito = districtColor(*d);
     }
-    if (conduzindo_.active()) {  // [pilotar] parado, lembra como sair
+    if (alvoPortal_ >= 0 && !realm_.traveling() && alvoChao_ == 0 && alvoInteracao_ == kInvalidEntity) {  // [eldoria]
+        const PortalInfo* po = portalNet_.find(realm_.current(), alvoPortal_);  // [portais]
+        if (po && po->estado == PortalState::Selado) in.prompt = data_.portais.texts().promptSelado;
+        else in.prompt = emEldoria() ? data_.mundos.texts().promptVoltar : data_.mundos.texts().promptAtravessar;
+    } else if (conduzindo_.active()) {  // [pilotar] parado, lembra como sair
         const Vehicle* v = traffic_.find(conduzindo_.id);
         if (v && std::fabs(v->vel) < 1.0f) {
             in.prompt = "Sair do veículo";
@@ -515,8 +597,19 @@ ui::Hud::Info Game::hudInfo() const {
     } else if (const GroundItem* g = alvoChao_ ? chao_.find(alvoChao_) : nullptr) {  // [chao]
         const ItemDef* d = data_.itens.find(g->item);
         in.prompt = "Pegar " + (d ? d->nome : g->item) + (g->qtd > 1 ? " x" + std::to_string(g->qtd) : std::string());
+        if (const Entity* jog = world_.player()) {  // [#95] vários itens ao alcance: R pega tudo
+            const size_t n = chao_.allNear(jog->pos, data_.itens.config().raioColeta, world_.playerId()).size();
+            if (n > 1) in.prompt += "   ·   R: pegar tudo (" + std::to_string(n) + ")";
+        }
     } else if (alvoInteracao_ != kInvalidEntity && !conversa_.active()) {
         if (const Entity* n = world_.get(alvoInteracao_)) in.prompt = "Falar com " + n->nome;
+    } else if (fauna_.tame().ativa) {  // [fauna]
+        const Entity* n = world_.get(fauna_.tame().alvo);
+        const int pct = static_cast<int>(std::lround(fauna_.tame().progresso * 100.0f));
+        in.prompt = std::string(fauna_.tame().calmo ? "Domando " : "Fique calmo: ") + (n ? n->nome : std::string()) + " " +
+                    std::to_string(pct) + "%";
+    } else if (alvoDoma_ != kInvalidEntity) {
+        if (const Entity* n = world_.get(alvoDoma_)) in.prompt = "Domar " + n->nome;
     }
     // [habilidades] barra (teclas 1 a 4) e passiva
     for (const AbilityDef* a : data_.habilidades.forRace(p->racaId)) {
@@ -552,6 +645,20 @@ ui::Hud::Info Game::hudInfo() const {
         const bool alvo = s.entity == alvoInteracao_;
         in.pontos.push_back({e->pos.x, e->pos.z, alvo ? Color{255, 255, 255, 255} : ui::cor::Magenta, alvo ? 1.6f : 1.0f});
     }
+    for (const ActiveRift& r : rift_.ativas()) {  // [fendas] ícone pulsante do portal instável no minimapa
+        in.pontos.push_back({r.site.pos.x, r.site.pos.z, Color{r.def->cor[0], r.def->cor[1], r.def->cor[2], 255},
+                             2.4f + 0.5f * std::sin(static_cast<float>(elapsed_) * 6.0f)});
+    }
+    // [portais] ícone dos portais descobertos no minimapa (cor do estado)
+    for (const PortalInfo& po : portalNet_.realm(realm_.current())) {
+        if (!realm_.discovered(po.mundo, po.indice)) continue;
+        Color c = Color{155, 107, 255, 255};
+        if (po.estado == PortalState::Instavel) c = Color{255, 77, 109, 255};
+        else if (po.estado == PortalState::Selado) c = Color{120, 128, 160, 255};
+        ui::Minimap::Dot d{po.pos.x, po.pos.z, c, 1.0f};
+        d.portal = true;
+        in.pontos.push_back(d);
+    }
     return in;
 }
 
@@ -582,16 +689,21 @@ void Game::drawInterface() {
     } else {
         drawCityScene();
         if (!conversa_.active() && !ficha_.isOpen() && atual != Screen::Inventario) hud_.draw(fonts_, hudInfo());  // [progressao] ficha esconde o HUD
+        if (!conversa_.active() && !ficha_.isOpen() && atual != Screen::Inventario) riftHud_.draw(fonts_, riftHudInfo(), static_cast<float>(elapsed_));  // [fendas]
         if (!conversa_.active() && !ficha_.isOpen() && atual != Screen::Inventario) xpHud_.draw(fonts_, xpHudInfo());  // [progressao]
+        if (!conversa_.active() && !ficha_.isOpen() && atual != Screen::Inventario) missoesHud_.draw(fonts_, missoesHudInfo());  // [missoes]
         drawNpcUi();
+        drawPortalMenu();  // [portais]
         ficha_.draw(fonts_, fichaInfo());  // [progressao]
         if (atual == Screen::Inventario) {  // [inventario]
-            if (glossarioAberto_) glossarioUi_.draw(fonts_, {&glossario_, &data_});  // [glossario]
+            if (diarioAberto_) diario_.draw(fonts_, diarioContext());  // [missoes]
+            else if (glossarioAberto_) glossarioUi_.draw(fonts_, {&glossario_, &data_});  // [glossario]
             else inventarioUi_.draw(fonts_, inventoryContext());
         }
         combatFx_.draw(uiFont_, camera_.camera(), world_, npcs_, data_.combate.regras);  // [combate]
     }
     if (atual == Screen::Opcoes) options_.draw(fonts_);
+    if (flow_.inGame()) drawTravelOverlay();  // [eldoria] vórtice e tela de carregamento
     if (fade_ > 0.005f) {
         DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), ui::withAlpha(ui::cor::Fundo, fade_));
     }

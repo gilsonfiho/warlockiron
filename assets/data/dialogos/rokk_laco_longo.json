@@ -1,0 +1,194 @@
+{
+  "id": "rokk_laco_longo",
+  "inicio": "abertura",
+  "entradas": [
+    {
+      "no": "hostil",
+      "condicoes": [
+        {
+          "atitude": "hostil"
+        }
+      ]
+    },
+    {
+      "no": "orc",
+      "condicoes": [
+        {
+          "raca_jogador": "orc"
+        }
+      ]
+    },
+    {
+      "no": "sintetico",
+      "condicoes": [
+        {
+          "raca_jogador": [
+            "androide",
+            "robo",
+            "ia_holografica"
+          ]
+        }
+      ]
+    },
+    {
+      "no": "amigo",
+      "condicoes": [
+        {
+          "atitude": "amigavel"
+        }
+      ]
+    }
+  ],
+  "nos": {
+    "abertura": {
+      "texto": "Mão devagar, voz baixa. Eles sentem cheiro de medo antes de ver quem chegou. Rokk Laço-Longo, domador do clã. Cuido do que o clã não sabe se chama de bicho ou de parente. Venha, mas ande de lado, e não olhe nos olhos de ninguém com escama.",
+      "opcoes": [
+        {
+          "texto": "Que criaturas você cuida?",
+          "proximo": "criaturas"
+        },
+        {
+          "texto": "Domar é o mesmo que prender?",
+          "proximo": "domar"
+        },
+        {
+          "texto": "Fale do filhote de dragão.",
+          "proximo": "filhote"
+        },
+        {
+          "texto": "E no Nexo, existem domadores?",
+          "proximo": "nexo"
+        },
+        {
+          "texto": "Vou me afastar.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "orc": {
+      "texto": "Irmão de estepe! Seu cheiro não é de medo, é de caminho. Fique à vontade. A manada reconhece quem anda com o sangue calmo. Eu só peço que tire a mão da arma antes de chegar perto do cercado. O couro deles é mais antigo que a nossa palavra.",
+      "opcoes": [
+        {
+          "texto": "Palavra dada.",
+          "acoes": [
+            {
+              "ajustar_relacao": 5
+            }
+          ],
+          "proximo": "abertura"
+        },
+        {
+          "texto": "Quero ver os animais.",
+          "proximo": "criaturas"
+        }
+      ]
+    },
+    "sintetico": {
+      "texto": "Peça de metal na minha estepe. Eles vão achar você interessante ou ameaça, e eu ainda não sei qual. Fique parado, respire como se respirasse, e não faça barulho de engrenagem. Se o filhote perguntar quem é, diga que é visita.",
+      "opcoes": [
+        {
+          "texto": "Vou ficar parado.",
+          "acoes": [
+            {
+              "ajustar_relacao": 3
+            }
+          ],
+          "proximo": "abertura"
+        }
+      ]
+    },
+    "amigo": {
+      "texto": "Olha quem voltou, {jogador}. Os bichos já se acostumaram com o seu passo. Isso é raro. Deve ter algum sangue de estepe escondido aí. Fique à vontade e me conte o que viu pelo caminho.",
+      "opcoes": [
+        {
+          "texto": "Falemos dos animais.",
+          "proximo": "criaturas"
+        },
+        {
+          "texto": "Até a próxima.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "criaturas": {
+      "texto": "Cavalos de estepe, lobos domesticados, e os poucos filhotes de grifo que o clã ainda cria. O resto é o que vem do mato e quer ficar. Cada bicho tem nome, e o nome é uma promessa. Eu nunca chamo um bicho de outro nome, porque ele não sabe mentir e eu não sei explicar.",
+      "opcoes": [
+        {
+          "texto": "E os da lenda? Dragões?",
+          "proximo": "filhote"
+        },
+        {
+          "texto": "Que belo cuidado.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "domar": {
+      "texto": "Prender é segurar no pescoço até ele desistir. Domar é aprender o que ele quer antes de pedir o que você quer. Demora três estações. Eu aprendi com minha mãe, que aprendeu com a dela, e todas as três juravam que o bicho domava o domador. Elas tinham razão.",
+      "opcoes": [
+        {
+          "texto": "Gostei da ideia.",
+          "acoes": [
+            {
+              "ajustar_relacao": 3
+            }
+          ],
+          "proximo": "fim"
+        },
+        {
+          "texto": "É paciência demais.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "filhote": {
+      "texto": "Mais um que dorme no covil, ao fim da estepe. Um filhote de dragão rubro, da linhagem menor, nascido de ovo sem mãe. Ele não é nosso. Ele é do clã por teimosia, e dele por escolha. Eu levo carne todo dia, mas a distância certa é a de um grito. Se ele resolver aprender a ficar longe, eu choro de alívio. Se resolver aprender a se aproximar, eu choro de medo.",
+      "opcoes": [
+        {
+          "texto": "E os dragões grandes?",
+          "proximo": "grandes"
+        },
+        {
+          "texto": "Vou me manter longe.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "grandes": {
+      "texto": "Ninguém viu. Sumiram na noite das luas. Os anciões dizem que eram guardiões das fronteiras. Eu, como domador, penso diferente: dragão não guarda, dragão escolhe o que merece ser guardado. O que será que mereceu a escolha deles de ir embora?",
+      "opcoes": [
+        {
+          "texto": "Boa pergunta.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "nexo": {
+      "texto": "Domadores no Nexo? Ouvi dizer que sim: cuidam de cães de caça, uns de metal, uns de osso. Eu tenho vontade de conhecer. Mas o que me preocupa é que bicho de metal não aprende a confiar. Ou aprende, mas de um jeito que o dono não percebe.",
+      "opcoes": [
+        {
+          "texto": "Alguns aprendem mais do que o dono imagina.",
+          "acoes": [
+            {
+              "ajustar_relacao": 2
+            }
+          ],
+          "proximo": "fim"
+        },
+        {
+          "texto": "Parece estranho.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "hostil": {
+      "texto": "Dê mais um passo e o cercado inteiro vai saber seu cheiro. Isso não é ameaça, é aviso.",
+      "opcoes": [
+        {
+          "texto": "Já estou de saída.",
+          "proximo": "fim"
+        }
+      ]
+    }
+  }
+}

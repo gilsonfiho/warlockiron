@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cstdint>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -59,6 +60,7 @@ struct MountDef {
     std::array<uint8_t, 3> brilho{0, 0, 0};  // neon/runas (0 = sem)
     std::vector<MountPart> pecas;            // implantes e neon por peça do modelo
     std::vector<std::string> racasProibidas; // raças que não podem montar (ex.: robô no cavalo)
+    bool exigeDoma = false;      // [fauna] só libera depois de domar a criatura selvagem (flag "domado:<id>")
 
     // Vazio = qualquer raça (o teste de nível fica à parte).
     bool permiteRaca(const std::string& racaId) const;
@@ -71,8 +73,10 @@ public:
     const std::vector<MountDef>& all() const { return mounts_; }
     const MountDef* find(const std::string& id) const;
     // Montarias que o nível libera e a raça pode usar, na ordem do JSON
-    // (racaId vazio = sem filtro de raça).
-    std::vector<const MountDef*> unlocked(int nivel, const std::string& racaId = {}) const;
+    // (racaId vazio = sem filtro de raça). [fauna] As que exigem doma só entram se o
+    // `domadas` (ids de montaria) as trouxer.
+    std::vector<const MountDef*> unlocked(int nivel, const std::string& racaId = {},
+                                          const std::set<std::string>* domadas = nullptr) const;
 
 private:
     std::vector<MountDef> mounts_;

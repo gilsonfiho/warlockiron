@@ -14,9 +14,16 @@ namespace warlock {
 class World;
 class FactionSystem;
 
-// Versão do formato do save. 1 = base; 2 = nível e XP; 3 = bloco "inventario".
-// Saves antigos continuam abrindo: o que faltar volta ao padrão.
-constexpr int kSaveVersao = 3;
+// Versão do formato do save. 1 = base; 2 = nível e XP; 3 = bloco "inventario";
+// 4 = [eldoria] extra["mundos"] (mundo atual, retorno, portais e mundos
+// visitados; ver RealmTravel). Saves antigos continuam abrindo: o que faltar
+// volta ao padrão (sem extra["mundos"] = começa no Nexo). Em v4, seedMundo é
+// sempre o seed da cidade, e posicao é a posição no mundo atual.
+// 5 = [portais] extra["mundos"]["portais"] guarda os portais descobertos (por
+// proximidade ou travessia) e vale para a viagem rápida; o estado de cada
+// portal é refeito do seed (portais.json), não vai no save. Saves v4 abrem:
+// só os portais já atravessados contam como descobertos.
+constexpr int kSaveVersao = 5;
 
 struct SaveData {
     int versao = kSaveVersao;
@@ -41,6 +48,11 @@ struct SaveData {
 Json saveToJson(const SaveData& s);
 SaveData saveFromJson(const Json& j);
 
+// Migração de saves antigos: nome, raça ou seed ausentes/inválidos voltam ao padrão
+// (Viajante, humano, seed da cidade) em vez de impedir o Continuar. true se mudou algo.
+struct GameData;
+bool normalizeSave(SaveData& s, const GameData& data);
+
 bool writeSave(const std::string& path, const SaveData& s, std::string* err = nullptr);
 std::optional<SaveData> readSave(const std::string& path, std::string* err = nullptr);
 bool saveExists(const std::string& path);
@@ -53,7 +65,6 @@ uint32_t applySave(World& world, const SaveData& s, FactionSystem* factions);
 
 // Aplica nível/XP do save na entidade e recalcula a ficha (vida/energia cheias;
 // o chamador repõe os valores salvos depois).
-struct GameData;
 struct Entity;
 void restoreProgress(Entity& e, const Progress& prog, const GameData* data);
 

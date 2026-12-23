@@ -41,6 +41,7 @@ struct RaceAnimNames {
     std::string atacar;       // [combate] golpe corpo a corpo (uma vez)
     std::string dano;         // [combate] reação ao ser atingido (uma vez)
     std::string morrer;       // [combate] queda (para no último quadro)
+    std::string pastar;       // [fauna] opcional: cabeça baixa comendo (animal parado e calmo)
 };
 
 // [combate] Valores de luta da raça (bloco "combate" em racas.json).

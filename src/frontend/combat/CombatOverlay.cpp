@@ -68,15 +68,27 @@ void CombatOverlay::push(const CombatEvent& ev, const World& world) {
     if (ev.atacante == world.playerId()) acerto_ = 1.0f;
 }
 
-void CombatOverlay::pushReward(const Vec3& pos, const std::string& nome, int xp,
-                               const std::vector<std::string>& itens) {
-    recompensas_.push_back({pos, nome + " derrotado", xp, itens, 0.0f});
+void CombatOverlay::addReward(const Vec3& pos, const std::string& titulo, int xp, std::vector<LinhaSaque> itens) {
+    recompensas_.push_back({pos, titulo, xp, std::move(itens), 0.0f});
     if (recompensas_.size() > 4) recompensas_.erase(recompensas_.begin());
 }
 
+void CombatOverlay::pushReward(const Vec3& pos, const std::string& nome, int xp,
+                               const std::vector<std::string>& itens) {
+    std::vector<LinhaSaque> v;
+    for (const std::string& i : itens) v.push_back({i, kSaque, false});
+    addReward(pos, nome + " derrotado", xp, std::move(v));
+}
+
+void CombatOverlay::pushReward(const Vec3& pos, const std::string& nome, int xp,
+                               const std::vector<LinhaSaque>& itens) {
+    addReward(pos, nome + " derrotado", xp, itens);
+}
+
 void CombatOverlay::pushNotice(const Vec3& pos, const std::string& titulo, const std::vector<std::string>& itens) {
-    recompensas_.push_back({pos, titulo, 0, itens, 0.0f});
-    if (recompensas_.size() > 4) recompensas_.erase(recompensas_.begin());
+    std::vector<LinhaSaque> v;
+    for (const std::string& i : itens) v.push_back({i, kSaque, false});
+    addReward(pos, titulo, 0, std::move(v));
 }
 
 void CombatOverlay::update(float dt) {
@@ -199,24 +211,42 @@ void CombatOverlay::drawRewards(const Font& font, const Camera3D& cam) const {
         // Aviso no canto direito: quem caiu, o XP e o saque.
         const float a = clampf(r.t / 0.2f, 0.0f, 1.0f) *
                         (1.0f - clampf((r.t - (duracaoRecompensa - 0.6f)) / 0.6f, 0.0f, 1.0f));
-        std::vector<std::pair<std::string, Color>> linhas;
+        struct Linha {
+            std::string texto;
+            Color cor;
+            bool destaque;
+        };
+        std::vector<Linha> linhas;
         char xp[48];
         std::snprintf(xp, sizeof(xp), "+%d XP", r.xp);
-        linhas.emplace_back(r.titulo, Color{240, 240, 250, 255});
-        if (r.xp > 0) linhas.emplace_back(xp, kXp);
-        for (const auto& i : r.itens) linhas.emplace_back(i, kSaque);
-        if (r.itens.empty() && r.xp > 0) linhas.emplace_back("Nenhum saque", Color{170, 170, 190, 255});
+        linhas.push_back({r.titulo, Color{240, 240, 250, 255}, false});
+        if (r.xp > 0) linhas.push_back({xp, kXp, false});
+        Color borda = kXp;
+        for (const LinhaSaque& i : r.itens) {
+            linhas.push_back({i.destaque ? "» " + i.texto : i.texto, i.cor, i.destaque});
+            if (i.destaque) borda = i.cor;  // a borda leva a cor do último (maior) destaque
+        }
+        if (r.itens.empty() && r.xp > 0) linhas.push_back({"Nenhum saque", Color{170, 170, 190, 255}, false});
         const float ts = 22.0f;
+        const float tsD = 26.0f;  // [#95] raro para cima: letra maior
         float w = 0.0f;
-        for (const auto& l : linhas) w = std::max(w, measureText(font, l.first.c_str(), ts).x);
-        const float h = static_cast<float>(linhas.size()) * 26.0f + 16.0f;
+        float h = 16.0f;
+        for (const Linha& l : linhas) {
+            w = std::max(w, measureText(font, l.texto.c_str(), l.destaque ? tsD : ts).x);
+            h += l.destaque ? 32.0f : 26.0f;
+        }
         const Rectangle box{sw - w - 56.0f, y, w + 32.0f, h};
         DrawRectangleRounded(box, 0.18f, 8, fade(Color{10, 10, 28, 210}, a));
-        DrawRectangleRoundedLinesEx(box, 0.18f, 8, 1.5f, fade(kXp, 0.7f * a));
+        DrawRectangleRoundedLinesEx(box, 0.18f, 8, 1.5f, fade(borda, 0.7f * a));
         float ly = box.y + 8.0f;
-        for (const auto& l : linhas) {
-            drawText(font, l.first.c_str(), box.x + 16.0f, ly, ts, fade(l.second, a));
-            ly += 26.0f;
+        for (const Linha& l : linhas) {
+            if (l.destaque) {  // brilho pulsando atrás da linha
+                const float pulso = 0.55f + 0.45f * std::sin(r.t * 6.0f);
+                DrawRectangleRounded(Rectangle{box.x + 6.0f, ly - 2.0f, box.width - 12.0f, 32.0f}, 0.3f, 6,
+                                     fade(l.cor, (0.10f + 0.12f * pulso) * a));
+            }
+            drawText(font, l.texto.c_str(), box.x + 16.0f, ly, l.destaque ? tsD : ts, fade(l.cor, a));
+            ly += l.destaque ? 32.0f : 26.0f;
         }
         y += h + 10.0f;
     }

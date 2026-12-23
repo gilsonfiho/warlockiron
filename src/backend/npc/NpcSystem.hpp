@@ -75,14 +75,20 @@ void turnTowards(Entity& e, float alvoYaw, float giro, float dt);
 // `escolherPonto` (na integração final vem de CityLayout::randomWalkablePoint).
 using DistrictPointFn = std::function<Vec3(const std::string& distritoId, Random&)>;
 
+// [eldoria] Ponto em volta de uma estrutura do distrito (NpcDef::pertoDe). false = não achou.
+using AnchorPointFn = std::function<bool(const NpcDef& def, Random&, Vec3& out)>;
+
 class NpcSpawner {
 public:
     // Cria todos os NPCs do banco. NPC com "posicao" usa a posição fixa; os
     // outros pedem um ponto do distrito a `escolherPonto`. Raças
-    // desconhecidas são puladas e reportadas em avisos.
+    // desconhecidas são puladas e reportadas em avisos. [eldoria] Só nascem
+    // os NPCs do `mundo` atual (campo "mundo" do npcs.json, padrão "nexo").
     static std::vector<EntityId> spawnAll(const NpcDatabase& db, World& world, NpcSystem& npcs,
                                           const DistrictPointFn& escolherPonto, Random& rng,
-                                          std::vector<std::string>* avisos = nullptr);
+                                          std::vector<std::string>* avisos = nullptr,
+                                          const std::string& mundo = "nexo",
+                                          const AnchorPointFn& pertoDeEstrutura = {});
 };
 
 } // namespace warlock

@@ -84,6 +84,15 @@ struct Block {
     RectXZ interior;         // área dos lotes
 };
 
+// [eldoria] Plataforma elevada (terraço): piso físico na altura dada e
+// caixa desenhada com a textura do chão.
+struct Platform {
+    RectXZ area;
+    float altura = 0.4f;
+    std::string textura = "mossy_cobblestone";
+    int distrito = 0;
+};
+
 // Resultado do CityGenerator: tudo o que existe na cidade, sem raylib.
 class CityLayout {
 public:
@@ -98,6 +107,11 @@ public:
     std::vector<CityLight> luzes;
     AABB limites;
     Vec3 origem;             // canto (x mínimo, z mínimo) da grade
+    std::vector<Platform> plataformas;  // [eldoria] terraços (pisos elevados)
+    // [eldoria] ponto de chegada fixo (portal-âncora); senão spawnPoint() procura no centro.
+    bool temChegada = false;
+    Vec3 chegada;
+    float yawChegada = 0.0f;
 
     // Distrito sob um ponto (ruas pertencem ao quarteirão mais próximo).
     const District* districtAt(const Vec3& p) const;
@@ -108,6 +122,17 @@ public:
     Vec3 spawnPoint() const;
     // Ponto andável (calçada ou parque) do distrito, livre de colisão.
     Vec3 randomWalkablePoint(const std::string& distritoId, Random& rng) const;
+
+    // Posição de um save: devolve p se estiver dentro do mapa e livre; fora do mapa ou dentro de
+    // um prédio (save de versão antiga, mapa que mudou, arquivo editado) volta ao ponto de partida.
+    // Acima do chão (voo/montaria voadora) só confere os limites do mapa.
+    Vec3 posicaoSegura(const Vec3& p) const;
+
+    // [eldoria] Ponto livre em volta de uma estrutura do distrito (a `indice`-ésima de `modelo`,
+    // em módulo), a `distMin`..`distMax` metros da borda dela. Devolve false se não há a estrutura
+    // ou nenhum ponto livre (o chamador então cai no ponto aleatório do distrito).
+    bool pointNearModel(const std::string& distritoId, const std::string& modelo, int indice,
+                        float distMin, float distMax, Random& rng, Vec3& out) const;
 
     // true se um círculo de raio r em p não toca nenhum collider.
     bool isFree(const Vec3& p, float raio) const;

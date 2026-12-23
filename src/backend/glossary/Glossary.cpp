@@ -1,5 +1,6 @@
 #include "glossary/Glossary.hpp"
 
+#include <algorithm>
 #include <cstdio>
 
 #include "core/Utf8.hpp"
@@ -30,15 +31,38 @@ std::string joinList(const std::vector<std::string>& v, const std::string& vazio
     return out;
 }
 
-bool dropsItem(const DropDatabase& drops, const std::string& tabela, const std::string& item) {
-    const DropTable* t = drops.find(tabela);
-    if (!t) return false;
-    for (const DropEntry& e : t->itens) {
-        if (e.item == item) return true;
+// [fauna] Todo mob do bestiário: os de mobs.json e depois a fauna de fauna.json.
+std::vector<const MobDef*> todosMobs(const GameData& data) {
+    std::vector<const MobDef*> v;
+    for (const MobDef& m : data.mobs.all()) v.push_back(&m);
+    for (const MobDef& m : data.mobs.fauna()) v.push_back(&m);
+    return v;
+}
+
+std::string luasDaEspecie(const FaunaSpec& f, const LunarCycle& ciclo) {
+    if (f.luas.empty()) return "Qualquer lua";
+    std::string out;
+    for (const std::string& id : f.luas) {
+        const LunarMoon* l = ciclo.find(id);
+        out += (out.empty() ? "" : ", ") + (l ? l->nome : id);
     }
-    return false;
+    return out;
+}
+
+bool dropsItem(const DropDatabase& drops, const std::string& tabela, const std::string& item, const std::string& origem) {
+    const std::vector<std::string> v = drops.possibleItems(tabela, origem);  // [#95] grupos, camadas e formato antigo
+    return std::find(v.begin(), v.end(), item) != v.end();
 }
 } // namespace
+
+const char* mobOriginLabel(MobOrigin o) {
+    switch (o) {
+    case MobOrigin::Arcano: return "Arcano";
+    case MobOrigin::Tecnologico: return "Tecnológico";
+    case MobOrigin::Hibrido: return "Híbrido";
+    }
+    return "Híbrido";
+}
 
 const char* mobTypeLabel(MobType t) {
     switch (t) {
@@ -46,6 +70,8 @@ const char* mobTypeLabel(MobType t) {
     case MobType::Drone: return "Drone";
     case MobType::Robo: return "Robô";
     case MobType::Mutante: return "Mutante";
+    case MobType::Fera: return "Fera";
+    case MobType::Humanoide: return "Humanoide";
     }
     return "";
 }
@@ -98,7 +124,8 @@ std::vector<GlossaryEntry> Glossary::entries(const GameData& data, GlossaryCateg
     };
     std::vector<GlossaryEntry> out;
     if (cat == GlossaryCategory::Mobs) {
-        for (const MobDef& m : data.mobs.all()) {
+        for (const MobDef* mp : todosMobs(data)) {
+            const MobDef& m = *mp;
             GlossaryEntry e;
             e.id = m.id;
             e.categoria = cat;
@@ -111,9 +138,28 @@ std::vector<GlossaryEntry> Glossary::entries(const GameData& data, GlossaryCateg
             e.nome = m.nome;
             e.descricao = m.descricao;
             e.detalhes.emplace_back("Nível", std::to_string(m.nivel));
-            e.detalhes.emplace_back("Tipo", mobTypeLabel(m.tipo));
-            const District* d = data.cidade.findDistrict(m.distrito);
-            e.detalhes.emplace_back("Distrito", d ? d->nome : m.distrito);
+            e.detalhes.emplace_back("Tipo", m.fauna ? "Fauna mística" : mobTypeLabel(m.tipo));
+            e.detalhes.emplace_back("Origem", mobOriginLabel(m.origem));  // [fendas]
+            if (const FaunaSpec* f = m.fauna ? data.fauna.find(m.id) : nullptr) {  // [fauna]
+                std::vector<std::string> onde;
+                for (const FaunaHabitat& h : f->habitats) {
+                    const District* hd = data.eldoria.cidade.findDistrict(h.distrito);
+                    onde.push_back(hd ? hd->nome : h.distrito);
+                }
+                e.detalhes.emplace_back("Habitat", joinList(onde, "?"));
+                e.detalhes.emplace_back("Comportamento", faunaBehaviorLabel(f->comportamento));
+                e.detalhes.emplace_back("Aparece", luasDaEspecie(*f, data.fauna.ciclo()));
+                if (f->doma.ativa) {
+                    const ItemDef* isca = data.itens.find(f->doma.isca);
+                    const MountDef* mt = data.montarias.find(f->doma.montaria);
+                    e.detalhes.emplace_back("Doma", (isca ? isca->nome : f->doma.isca) + " → " + (mt ? mt->nome : f->doma.montaria));
+                }
+                if (!f->habito.empty()) e.detalhes.emplace_back("Hábitos", f->habito);
+            } else {
+                const District* d = data.cidade.findDistrict(m.distrito);
+                if (!d) d = data.eldoria.cidade.findDistrict(m.distrito);  // [#82] regiões de Eldoria
+                e.detalhes.emplace_back("Distrito", d ? d->nome : m.distrito);
+            }
             std::vector<std::string> fraquezas, resistencias;
             if (const RaceDef* r = data.racas.find(m.raca)) {
                 for (const auto& [tipo, v] : r->combate.resistencias) {
@@ -123,15 +169,21 @@ std::vector<GlossaryEntry> Glossary::entries(const GameData& data, GlossaryCateg
             }
             e.detalhes.emplace_back("Fraquezas", joinList(fraquezas, "nenhuma"));
             e.detalhes.emplace_back("Resistências", joinList(resistencias, "nenhuma"));
+            // [#82] como ele luta: arma, alcance e o que muda no comportamento
+            if (const WeaponDef* w = data.combate.find(m.arma)) {
+                std::string ataque = w->nome + " (" + damageTypeName(w->tipo) + ")";
+                if (w->alcance >= 5.0f) ataque += ", à distância";
+                else if (w->impulso > 0.0f) ataque += ", investe contra o alvo";
+                e.detalhes.emplace_back("Ataque", ataque);
+            }
+            if (m.defesa > 0.0f) e.detalhes.emplace_back("Defesa", std::to_string(static_cast<int>(m.defesa)));
             std::vector<std::string> drops;
             int ocultos = 0;
-            if (const DropTable* t = data.drops.find(m.drops)) {
-                for (const DropEntry& de : t->itens) {
-                    const ItemDef* it = data.itens.find(de.item);
-                    if (!it) continue;
-                    if (knowsItem(de.item)) drops.push_back(it->nome);
-                    else ++ocultos;
-                }
+            for (const std::string& itemId : data.drops.possibleItems(m.drops, mobOriginName(m.origem))) {
+                const ItemDef* it = data.itens.find(itemId);
+                if (!it) continue;
+                if (knowsItem(itemId)) drops.push_back(it->nome);
+                else ++ocultos;
             }
             if (ocultos > 0) drops.push_back(std::to_string(ocultos) + " desconhecido" + (ocultos > 1 ? "s" : ""));
             e.detalhes.emplace_back("Drops", joinList(drops, "nenhum"));
@@ -156,6 +208,11 @@ std::vector<GlossaryEntry> Glossary::entries(const GameData& data, GlossaryCateg
             e.lado = l.lado;
             e.descricao = l.texto;
             e.detalhes = l.detalhes;
+            if (const RealmDef* m = data.mundos.findByLore(l.id)) {  // [eldoria] mundo visitado ou não
+                const bool visitado = mundosVisitados_ && mundosVisitados_->count(m->id) > 0;
+                const RealmTexts& t = data.mundos.texts();
+                e.detalhes.emplace_back(t.glossarioRotulo, visitado ? t.glossarioVisitado : t.glossarioNaoVisitado);
+            }
             if (passa(e)) out.push_back(std::move(e));
         }
     } else {
@@ -175,13 +232,20 @@ std::vector<GlossaryEntry> Glossary::entries(const GameData& data, GlossaryCateg
             e.detalhes.emplace_back("Raridade", rarityName(it.raridade));
             std::vector<std::string> quem;
             bool algumOculto = false;
-            for (const MobDef& m : data.mobs.all()) {
-                if (!dropsItem(data.drops, m.drops, it.id)) continue;
-                if (knowsMob(m.id)) quem.push_back(m.nome);
+            for (const MobDef* m : todosMobs(data)) {
+                if (!dropsItem(data.drops, m->drops, it.id, mobOriginName(m->origem))) continue;
+                if (knowsMob(m->id)) quem.push_back(m->nome);
                 else algumOculto = true;
             }
             if (algumOculto) quem.push_back("???");
             e.detalhes.emplace_back("Derrubado por", joinList(quem, "nenhum mob"));
+            // [#95] recompensa de fenda (itens exclusivos e materiais de portal)
+            std::vector<std::string> fendas;
+            for (const RiftDef& f : data.eventos.all()) {
+                if (f.recompensa.drops.empty() || !dropsItem(data.drops, f.recompensa.drops, it.id, "")) continue;
+                if (std::find(fendas.begin(), fendas.end(), f.nome) == fendas.end()) fendas.push_back(f.nome);
+            }
+            if (!fendas.empty()) e.detalhes.emplace_back("Recompensa de fenda", joinList(fendas, ""));
             if (passa(e)) out.push_back(std::move(e));
         }
     }
@@ -192,7 +256,7 @@ int Glossary::known(const GameData& data, GlossaryCategory cat) const {
     int n = 0;
     if (cat == GlossaryCategory::Cronicas) return total(data, cat);
     if (cat == GlossaryCategory::Mobs) {
-        for (const MobDef& m : data.mobs.all()) n += knowsMob(m.id) ? 1 : 0;
+        for (const MobDef* m : todosMobs(data)) n += knowsMob(m->id) ? 1 : 0;
     } else {
         for (const ItemDef& it : data.itens.all()) n += knowsItem(it.id) ? 1 : 0;
     }
@@ -201,7 +265,8 @@ int Glossary::known(const GameData& data, GlossaryCategory cat) const {
 
 int Glossary::total(const GameData& data, GlossaryCategory cat) const {
     if (cat == GlossaryCategory::Cronicas) return static_cast<int>(data.lore.entries().size());
-    return static_cast<int>(cat == GlossaryCategory::Mobs ? data.mobs.all().size() : data.itens.all().size());
+    return static_cast<int>(cat == GlossaryCategory::Mobs ? data.mobs.all().size() + data.mobs.fauna().size()
+                                                          : data.itens.all().size());
 }
 
 } // namespace warlock

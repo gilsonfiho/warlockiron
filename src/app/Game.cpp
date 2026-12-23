@@ -4,6 +4,8 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -47,11 +49,13 @@ Game::Game() {
 Game::~Game() {
     // Recursos de GPU antes de fechar a janela.
     audio_.unload();         // [audio]
+    itemIcons_.unload();     // [inventario]
     shutdownInterface();     // [interface]
     characters_.unload();    // [jogabilidade]
     montariasFx_.unload();   // [montarias]
     arcano_.unload();        // [arcano]
     cityRenderer_.unload();  // [cidade]
+    eldoriaRenderer_.unload();  // [eldoria] senão descarrega depois do CloseWindow e quebra ao sair
     env_.unload();           // [cidade]
     if (ownsFont_) UnloadFont(uiFont_);
     if (IsAudioDeviceReady()) CloseAudioDevice();
@@ -81,21 +85,27 @@ void Game::update(float dt) {
     elapsed_ += std::min(dt, 0.1f);  // o primeiro quadro (carregamento) não conta como tempo de tela
     // [interface] Esc: fecha o diálogo, senão navega entre as telas (jogo <-> pausa...)
     if (IsKeyPressed(KEY_ESCAPE)) {
-        if (conversa_.active()) {
+        if (portalMenu_) {  // [portais] Esc fecha o menu de destinos
+            portalMenu_ = false;
+        } else if (conversa_.active()) {
             conversa_.end(npcs_);
             dialogueUi_.reset();
         } else if (ficha_.isOpen()) {  // [progressao] Esc fecha a ficha
             ficha_.close();
+        } else if (flow_.current() == Screen::Inventario && !glossarioAberto_ && !diarioAberto_ && inventarioUi_.escape()) {
+            // [inventario] Esc fechou a confirmação, o divisor de pilha ou a busca
         } else {
             handleEscape();
         }
     }
     updateInterface(std::min(dt, 0.1f));  // [interface] menus, HUD e ações das telas
     const bool jogando = flow_.gameplayActive();
+    if (jogando) updateRealms(dt);  // [eldoria] travessia dos portais
 
     if (jogando) {
         debugNpcs();
         debugCombat();  // [combate]
+        debugLoot();    // [#95]
         updateNpcs(dt);  // diálogo e tecla E (antes do input: pode travar o jogador)
 
         // [cidade] depuração: F2 mostra colisões, F4 alterna a câmera de inspeção
@@ -115,8 +125,8 @@ void Game::update(float dt) {
 
     // [jogabilidade] input -> MoveInput (antes do passo fixo), câmera e animação.
     // [interface] menus, pausa e diálogo bloqueiam o movimento e soltam o cursor.
-    const bool controla = jogando && !conversa_.active() && !inspecting_ && !ficha_.isOpen();
-    camera_.setCursorLocked(jogando && !inspecting_ && !conversa_.active() && !ficha_.isOpen());
+    const bool controla = jogando && !conversa_.active() && !inspecting_ && !ficha_.isOpen() && !realm_.traveling() && !portalMenu_;
+    camera_.setCursorLocked(jogando && !inspecting_ && !conversa_.active() && !ficha_.isOpen() && !portalMenu_);
     camera_.setEnabled(controla);
     if (jogando) updateDriving(dt, controla);  // [pilotar] F entra/sai; dirigindo, guia e segue o veículo
     if (Entity* p = world_.player(); p && flow_.inGame() && !conduzindo_.active()) {
@@ -192,6 +202,15 @@ void Game::fixedUpdate(float dt) {
         }
         habilidadePedida_ = -1;
     }
+    // [inventario] habilidades de consumíveis (buff, cura gradual, granada) e recarga entre usos
+    inventario_.tick(dt);
+    if (!habilidadesItem_.empty()) {
+        if (const Entity* p = world_.player()) {
+            const float mira = camera_.yaw();
+            for (const std::string& id : habilidadesItem_) habilidades_.use(world_, combat_, p->id, id, &mira);
+        }
+        habilidadesItem_.clear();
+    }
     habilidades_.update(world_, dt);
     combat_.update(world_, dt);
     fixedDriving(dt);   // [pilotar] antes da física: o jogador vai junto com o veículo
@@ -199,13 +218,14 @@ void Game::fixedUpdate(float dt) {
     traffic_.update(dt, &world_);  // [veiculos] depois da física: empurra quem encostou
     handleCombatEvents();  // [combate]
     updateMobs(dt);        // [mobs] corpos somem, vagas renascem, recompensas
+    updateRifts(dt);       // [fendas] timer, ondas e recompensa dos eventos de fenda
     alvoInteracao_ = conversa_.active() ? kInvalidEntity : interacao_.findTarget(world_, npcs_);  // [npcs]
     // [chao] itens caídos envelhecem e o mais perto do jogador vira alvo do E
     const InventoryConfig& inv = data_.itens.config();
     chao_.update(dt, inv.duracaoChao);
     const Entity* jogador = world_.player();
     const GroundItem* g = jogador && jogador->combate.vivo && !conversa_.active()
-                              ? chao_.nearest(jogador->pos, inv.raioColeta) : nullptr;
+                              ? chao_.nearest(jogador->pos, inv.raioColeta, world_.playerId()) : nullptr;
     alvoChao_ = g ? g->id : 0;
     // [pilotar] dirigindo não fala nem pega itens; a pé, o veículo mais perto vira alvo do F
     alvoVeiculo_ = 0;
@@ -219,6 +239,11 @@ void Game::fixedUpdate(float dt) {
 
 // [jogabilidade] ------------------------------------------------------------
 void Game::readDebugEnv() {
+    // [inventario] WARLOCK_DEBUG_RES=1280x720 muda o tamanho da janela (prints de interface)
+    if (const char* res = std::getenv("WARLOCK_DEBUG_RES")) {
+        int w = 0, h = 0;
+        if (std::sscanf(res, "%dx%d", &w, &h) == 2 && w > 320 && h > 240) SetWindowSize(w, h);
+    }
     if (const char* raca = std::getenv("WARLOCK_DEBUG_RACE")) debugRace_ = raca;
     if (const char* shot = std::getenv("WARLOCK_DEBUG_SHOT")) debugShot_ = shot;
     if (const char* t = std::getenv("WARLOCK_DEBUG_SHOT_TIME")) debugShotTime_ = static_cast<float>(std::atof(t));
@@ -237,9 +262,12 @@ void Game::loadContent() {
     world_.setData(&data_);
     npcs_.setCombat(&combat_);  // [combate] NPCs hostis perseguem e atacam
     characters_.load(assetsDir_, data_.racas);
+    itemIcons_.setAssetsDir(assetsDir_);  // [inventario]
     characters_.setMobs(&data_.mobs);  // [mobs] visual dos mobs (modelo, escala e tinta)
     mobs_.setData(&data_.mobs, &data_.drops);
-    mobs_.setPointFn([this](const std::string& d, Random& r) { return city_.randomWalkablePoint(d, r); });
+    mobs_.setPity(&dropPity_);  // [#95]
+    glossario_.setVisitedRealms(&realm_.visitedRealms());  // [eldoria]
+    mobs_.setPointFn([this](const std::string& d, Random& r) { return layout().randomWalkablePoint(d, r); });
     // [cidade] iluminação compartilhada pela cidade e pelos personagens
     env_.load(data_.cidade.mundo.ambiente);
     characters_.setShader(env_.litShader());
@@ -250,6 +278,7 @@ void Game::loadContent() {
     std::string err;
     if (!npcDb_.loadFromFile(data_.dataPath("npcs.json"), &err)) erros.push_back(err);
     dialogos_.loadDirectory(data_.dataPath("dialogos"), &erros);
+    initMissoes();  // [missoes]
     for (const auto& e : erros) TraceLog(LOG_WARNING, "%s", e.c_str());
 }
 
@@ -296,33 +325,36 @@ void Game::draw() {
 
 // [cidade] ------------------------------------------------------------------
 void Game::buildWorld(uint64_t seed) {
+    seedCidade_ = seed;  // [portais] o Nexo continua existindo (e com portais) quando se está em Eldoria
     resetDriving();  // [pilotar]
     conversa_.end(npcs_);
     dialogueUi_.reset();
     for (const Entity& e : world_.entities()) characters_.forget(e.id);
-    world_.reset(seed);
-    if (!cityBuilt_ || city_.seed != seed) {
-        city_ = generateCity(seed, data_.cidade);
-        estacionados_ = TrafficSystem::takeParked(city_, data_.veiculos);  // [pilotar] viram veículos
-        env_.setStaticLights(&city_.luzes);
-        cityRenderer_.unload();
-        cityRenderer_.load(assetsDir_, city_, data_.cidade, env_);
-        cityBuilt_ = true;
-        rebuildMinimap();  // [interface]
-        initArcano();      // [arcano] runas, cristais e portais do seed atual
+    const RealmDef* mundo = data_.mundos.findOrInitial(realm_.current());
+    if (mundo) realm_.setCurrent(mundo->id);
+    const std::string mundoId = mundo ? mundo->id : std::string("nexo");
+    const bool arcana = emEldoria();
+    const uint64_t seedMundo = arcana ? (mundo->seed ? mundo->seed : data_.eldoria.seed) : seed;
+    world_.reset(seedMundo);
+    loadRealmScenery();
+    layout().applyTo(world_);
+    if (arcana) {
+        traffic_.clear();  // sem ruas, sem carros
+    } else {
+        traffic_.build(city_, data_.cidade, data_.veiculos, seed, estacionados_);  // [veiculos]
+        if (debugLineup_) traffic_.clear();  // [montarias] prints da fila sem carros na frente
     }
-    city_.applyTo(world_);
-    traffic_.build(city_, data_.cidade, data_.veiculos, seed, estacionados_);  // [veiculos]
-    if (debugLineup_) traffic_.clear();  // [montarias] prints da fila sem carros na frente
     trafficFx_.reset();
     inspecting_ = false;
     inspectView_ = camera_.camera();
-    const Vec3 c = city_.spawnPoint();
+    const Vec3 c = layout().spawnPoint();
     inspectCam_.reset({c.x, 0.0f, c.z}, 95.0f);
+    mobs_.setRealm(mundoId);  // [eldoria] só nascem os mobs deste mundo
     initNpcs();  // [npcs]
     // [mobs] longe do ponto de partida, que é a área segura
     mobs_.setSafePoint(c);
     initMobs();
+    initFauna();  // [fauna]
     // [combate] renascimento no ponto de partida da cidade (área segura)
     combat_.takeEvents();
     combat_.setRespawnPoint(c, 0.0f);
@@ -346,7 +378,7 @@ void Game::drawCityScene() {
     BeginMode3D(cam);
     arcano_.pushLights(env_, cam, elapsed_);  // [arcano] luzes de cristais e portais
     env_.beginFrame(cam, elapsed_);
-    cityRenderer_.draw(cam, env_, elapsed_);
+    renderer().draw(cam, env_, elapsed_);
     arcano_.drawSolid(cam, env_, elapsed_);   // [arcano]
     env_.setEmissive(0.0f);
     for (const Entity& e : world_.entities()) {
@@ -359,7 +391,7 @@ void Game::drawCityScene() {
     drawGroundLoot();  // [chao]
     if (flow_.inGame()) habilidadeFx_.draw(world_, data_.habilidades, elapsed_);  // [habilidades]
     arcano_.drawGlow(cam, env_, elapsed_);    // [arcano] runas, glifos, portais, partículas
-    if (showColliders_) cityRenderer_.drawColliders(cam);
+    if (showColliders_) renderer().drawColliders(cam);
     env_.drawRain(cam);
     EndMode3D();
 }
@@ -374,8 +406,12 @@ void Game::initNpcs() {
     alvoInteracao_ = kInvalidEntity;
     Random rng(world_.seed() ^ 0x4E5043u);
     NpcSpawner::spawnAll(npcDb_, world_, npcs_,
-                         [this](const std::string& d, Random& r) { return city_.randomWalkablePoint(d, r); },
-                         rng, &erros);
+                         [this](const std::string& d, Random& r) { return layout().randomWalkablePoint(d, r); },
+                         rng, &erros, realm_.current(),
+                         [this](const NpcDef& def, Random& r, Vec3& out) {  // [eldoria] perto de uma estrutura
+                             return layout().pointNearModel(def.distrito, def.pertoDe, def.pertoIndice,
+                                                            def.pertoMin, def.pertoMax, r, out);
+                         });
     for (const auto& e : erros) TraceLog(LOG_WARNING, "[npcs] %s", e.c_str());
 }
 
@@ -394,10 +430,25 @@ void Game::updateNpcs(float dt) {
         pickUpLoot();
         return;
     }
+    if (IsKeyPressed(KEY_R) && alvoChao_ != 0 && p && p->combate.vivo) {  // [#95] pegar tudo
+        pickUpAllLoot();
+        return;
+    }
     if (IsKeyPressed(KEY_E) && alvoInteracao_ != kInvalidEntity && p && p->combate.vivo &&
-        conversa_.begin(world_, npcs_, dialogos_, alvoInteracao_, &data_.faccoes, &flags_)) {
+        conversa_.begin(world_, npcs_, dialogos_, alvoInteracao_, &data_.faccoes, &flags_, &missoes_)) {
         dialogueUi_.reset();
         camera_.setEnabled(false);  // mouse livre para escolher opções
+        return;
+    }
+    if (IsKeyPressed(KEY_E) && alvoDoma_ != kInvalidEntity && alvoInteracao_ == kInvalidEntity && alvoChao_ == 0 && p &&
+        p->combate.vivo) {  // [fauna] oferecer a isca ao bicho
+        handleTameKey();
+        return;
+    }
+    // [eldoria] E perto do anel de um portal: atravessa (o NPC e o item no chão têm prioridade)
+    if (IsKeyPressed(KEY_E) && alvoPortal_ >= 0 && alvoInteracao_ == kInvalidEntity && alvoChao_ == 0 && p &&
+        p->combate.vivo) {
+        startTravel();
     }
 }
 
@@ -441,7 +492,7 @@ void Game::debugNpcs() {
         camera_.reset(*p);
         camera_.setYawPitch(p->yaw + 0.45f, 0.3f);  // de lado: os dois aparecem
         if (std::getenv("WARLOCK_DEBUG_DIALOGO") &&
-            conversa_.begin(world_, npcs_, dialogos_, s.entity, &data_.faccoes, &flags_)) {
+            conversa_.begin(world_, npcs_, dialogos_, s.entity, &data_.faccoes, &flags_, &missoes_)) {
             dialogueUi_.reset();
         }
         return;
@@ -473,6 +524,33 @@ void Game::handleCombatEvents() {
     }
 }
 
+// [#95] WARLOCK_DEBUG_LOOT=1 (com WARLOCK_DEBUG_SHOT e WARLOCK_CAM): solta lado a lado, a partir do jogador e ao
+// longo do eixo X, um item de cada raridade (comum a lendário) e mostra o aviso de abate com eles.
+void Game::debugLoot() {
+    static const bool ligado = std::getenv("WARLOCK_DEBUG_LOOT") != nullptr;
+    static bool feito = false;
+    if (!ligado || feito || elapsed_ < 0.5f) return;
+    const Entity* p = world_.player();
+    if (!p) return;
+    feito = true;
+    TraceLog(LOG_INFO, "[#95] loot de teste em %.2f %.2f %.2f", p->pos.x, p->pos.y, p->pos.z);
+    const char* itens[] = {"espada_neon", "pistola_neon", "katana_monofilamento", "sobretudo_runico", "lamina_eclipse"};
+    std::vector<DropRoll> v;
+    for (int i = 0; i < 5; ++i) {
+        const Vec3 pos{p->pos.x + 3.0f, p->pos.y, p->pos.z - 3.2f + 1.6f * static_cast<float>(i)};
+        chao_.drop(itens[i], 1, pos, 0.0f, 1.0f, world_.playerId(), 15.0f);
+        v.push_back({itens[i], 1});
+    }
+    SaqueSolto s = soltarSaque({}, p->pos, world_.playerId());
+    for (const DropRoll& r : v) {
+        const ItemDef* d = data_.itens.find(r.item);
+        const DropFeedback& fb = data_.drops.regras().feedback[static_cast<size_t>(d->raridade)];
+        s.linhas.push_back({"1x " + d->nome, fe::ui::rarityColor(d->raridade), fb.destaque});
+    }
+    std::reverse(s.linhas.begin(), s.linhas.end());
+    combatFx_.pushReward(p->pos, "Goblin Saqueador", 22, s.linhas);
+}
+
 // WARLOCK_DEBUG_COMBATE=1 (com WARLOCK_DEBUG_GOLPES, golpes fortes e combos): põe o jogador diante do NPC hostil mais próximo e
 // golpeia sozinho (para prints junto com WARLOCK_DEBUG_SHOT).
 void Game::debugCombat() {
@@ -486,6 +564,39 @@ void Game::debugCombat() {
     if (!posicionado) {
         posicionado = true;
         camera_.setEnabled(false);
+        // [#82] WARLOCK_DEBUG_QUIETO=1 com WARLOCK_DEBUG_MOB=id1,id2,...: enfileira os mobs a 10 m do ponto de
+        // chegada, afasta o jogador e fixa uma câmera de frente (print da formação).
+        if (std::getenv("WARLOCK_DEBUG_QUIETO") && mobAlvo && std::strchr(mobAlvo, ',')) {
+            std::vector<std::string> ids;
+            for (std::stringstream ss(mobAlvo); ss.good();) {
+                std::string id;
+                std::getline(ss, id, ',');
+                if (data_.mobs.find(id)) ids.push_back(id);
+            }
+            // QUIETO=<graus>: direção (yaw absoluto) em que a fila fica em relação ao jogador; a câmera olha de volta.
+            const float giro = static_cast<float>(std::atof(std::getenv("WARLOCK_DEBUG_QUIETO"))) * kPi / 180.0f;
+            const Vec3 dir = directionFromYaw(giro);
+            const Vec3 centro = p->pos + dir * 16.0f;
+            const float espaco = 2.6f;
+            for (size_t i = 0; i < ids.size(); ++i) {
+                const float x = (static_cast<float>(i) - (static_cast<float>(ids.size()) - 1.0f) * 0.5f) * espaco;
+                const Vec3 lado{-dir.z, 0.0f, dir.x};
+                MobDef parado = *data_.mobs.find(ids[i]);  // formação: ficam no lugar e não atacam
+                parado.comportamento = NpcBehavior::Parado;
+                parado.agressivo = false;
+                const EntityId id = mobs_.spawnMob(world_, npcs_, parado, centro + lado * x);
+                if (Entity* m = world_.get(id)) m->yaw = yawFromDirection(dir);  // o modelo olha para -yaw: de frente para a câmera
+            }
+            p->combate.invulneravel = true;
+            const float larg = static_cast<float>(ids.size()) * espaco;
+            inspecting_ = true;
+            inspectView_.fovy = 50.0f;
+            inspectView_.projection = CAMERA_PERSPECTIVE;
+            const Vec3 cam = centro - dir * (larg * 1.05f);
+            inspectCam_.fix(inspectView_, {cam.x, 2.4f, cam.z}, {centro.x, 1.3f, centro.z});
+            p->pos = centro + dir * 70.0f;
+            return;
+        }
         const Entity* melhor = nullptr;
         float melhorDist = 1e9f;
         for (const Entity& e : world_.entities()) {
@@ -497,16 +608,25 @@ void Game::debugCombat() {
                 melhorDist = d;
             }
         }
+        // [#82] Mob pedido por id e ainda sem nenhum vivo por perto: nasce 6 m à frente (prints).
+        if (!melhor && mobAlvo && std::string(mobAlvo) != "1") {
+            if (const MobDef* def = data_.mobs.find(mobAlvo)) {
+                const EntityId id = mobs_.spawnMob(world_, npcs_, *def, p->pos + Vec3{0.0f, 0.0f, 6.0f});
+                melhor = world_.get(id);
+            }
+        }
         if (!melhor) {
             TraceLog(LOG_WARNING, "[combate] nenhum NPC hostil para a raça %s", p->racaId.c_str());
             return;
         }
-        p->pos = melhor->pos + Vec3{1.6f, 0.0f, -1.6f};
+        const bool quieto = std::getenv("WARLOCK_DEBUG_QUIETO") != nullptr;  // [#82] prints: mais longe e de lado
+        p->pos = melhor->pos + (quieto ? Vec3{3.6f, 0.0f, -2.2f} : Vec3{1.6f, 0.0f, -1.6f});
         p->yaw = yawFromDirection(melhor->pos - p->pos);
         camera_.reset(*p);
-        camera_.setYawPitch(p->yaw + 0.5f, 0.28f);
+        camera_.setYawPitch(p->yaw + (quieto ? 0.45f : 0.5f), quieto ? 0.16f : 0.28f);
         return;
     }
+    if (std::getenv("WARLOCK_DEBUG_QUIETO")) return;  // [#82] só posiciona (para ver o mob parado nos prints)
     // [habilidades] WARLOCK_DEBUG_HABILIDADE=N usa a tecla N a cada 2 s.
     static const char* hab = std::getenv("WARLOCK_DEBUG_HABILIDADE");
     if (hab && p->combate.vivo && std::fmod(elapsed_, 2.0f) < GetFrameTime()) habilidadePedida_ = std::atoi(hab) - 1;
@@ -531,26 +651,24 @@ void Game::initMobs() {
     mobs_.reseed(world_.seed() ^ 0x4D4F42u);
     mobs_.populate(world_, npcs_);
     TraceLog(LOG_INFO, "[mobs] %d mobs no mundo", static_cast<int>(mobs_.instances().size()));
+    initRifts();  // [fendas] portais deste mundo e timer da primeira fenda
 }
 
 void Game::updateMobs(float dt) {
     mobs_.update(world_, npcs_, dt);
+    updateFauna(dt);  // [fauna]
     updateGlossaryDiscovery(dt);  // [glossario]
     for (EntityId id : mobs_.takeRemoved()) characters_.forget(id);
     for (const MobReward& r : mobs_.takeRewards()) {
         if (r.matador != world_.playerId()) continue;
         discoverMob(r.mob, r.pos);  // [glossario]
+        missoes_.onKill(r.mob);  // [missoes]
         grantXp(r.xp, r.nome);  // [progressao]
         // [chao] o saque cai no chão em volta do corpo; pega com E.
-        std::vector<std::string> itens;
-        for (const DropRoll& s : r.itens) {
-            const ItemDef* def = data_.itens.find(s.item);
-            if (!def) continue;
-            chao_.drop(s.item, s.quantidade, r.pos);
-            itens.push_back(std::to_string(s.quantidade) + "x " + def->nome);
-        }
-        combatFx_.pushReward(r.pos, r.nome, r.xp, itens);
-        if (!itens.empty()) audio_.play("saque");  // [audio]
+        SaqueSolto saque = soltarSaque(r.itens, r.pos, r.matador);
+        if (saque.semEspaco) saque.linhas.push_back({"Mochila cheia: libere espaço para pegar tudo", Color{255, 170, 80, 255}, false});
+        combatFx_.pushReward(r.pos, r.nome, r.xp, saque.linhas);
+        if (saque.melhor >= 0) audio_.play(data_.drops.regras().feedback[static_cast<size_t>(saque.melhor)].som);  // [audio] por raridade
     }
 }
 // [mobs] fim
@@ -560,13 +678,18 @@ void Game::updateMobs(float dt) {
 // ---------------------------------------------------------------------------
 void Game::initArcano() {
     std::string err;
-    if (!arcanoDefs_.loadFromFile(data_.dataPath("arcano.json"), &err)) {
-        TraceLog(LOG_WARNING, "[arcano] %s", err.c_str());
-    }
+    const bool arcana = emEldoria();  // [eldoria] runas e cristais por região, mais o portal-âncora
+    const bool ok = arcana ? arcanoDefs_.loadFromJson(data_.eldoria.arcano, &err)
+                           : arcanoDefs_.loadFromFile(data_.dataPath("arcano.json"), &err);
+    if (!ok) TraceLog(LOG_WARNING, "[arcano] %s", err.c_str());
     // WARLOCK_ARCANO=0 desliga tudo (para comparar o FPS antes/depois).
     if (const char* a = std::getenv("WARLOCK_ARCANO"); a && std::string(a) == "0") arcanoDefs_.ativo = false;
     env_.setAurora(arcanoDefs_.aurora, arcanoDefs_.ativo);
-    arcano_.load(city_, arcanoDefs_, city_.seed, env_);
+    if (arcana) arcano_.load(eldoria_.layout, arcanoDefs_, eldoria_.layout.seed, env_, {eldoria_.ancora});
+    else arcano_.load(city_, arcanoDefs_, city_.seed, env_);
+    portaisPos_.clear();
+    for (const Portal& po : arcano_.layout().portais) portaisPos_.push_back(po.pos);
+    buildPortalNet();  // [portais] estado e nome de cada portal; tinge os instáveis e apaga os selados
 }
 
 void Game::updateArcano(float dt) {
@@ -585,6 +708,13 @@ void Game::updateArcano(float dt) {
         if (!e) continue;
         auraBuf_.push_back({fe::toRl(e->pos), Color{cor.r, cor.g, cor.b, 255}, e->altura});
     }
+    for (const FaunaInstance& f : fauna_.instances()) {  // [fauna] halo das espécies luminosas
+        if (!f.spec || f.spec->brilhoForca <= 0.0f) continue;
+        const Entity* e = world_.get(f.entity);
+        if (!e || !e->combate.vivo) continue;
+        const auto& b = f.spec->brilho;
+        auraBuf_.push_back({fe::toRl({e->pos.x, e->pos.y + e->alturaVoo, e->pos.z}), Color{b[0], b[1], b[2], 255}, e->altura});
+    }
     arcano_.setAuras(auraBuf_);
     // Abrir um diálogo conjura um círculo de runas e um surto de partículas.
     if (conversa_.active() && !conversaArcana_) {
@@ -600,6 +730,7 @@ void Game::updateArcano(float dt) {
         arcano_.endCast();
     }
     arcano_.update(dt, activeCamera(), elapsed_);
+    updateRiftPortals();  // [fendas] o portal da fenda aberta fica instável (cor, tremor e luz)
 }
 
 // WARLOCK_DEBUG_BENCH: grava <print>.txt com o tempo médio de frame.

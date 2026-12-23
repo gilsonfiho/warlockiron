@@ -7,6 +7,7 @@
 
 #include "data/Json.hpp"
 #include "faction/Faction.hpp"
+#include "quest/Quest.hpp"
 
 namespace warlock {
 
@@ -23,8 +24,13 @@ namespace warlock {
 //   {"atitude": "hostil"}              hostil | neutro | amigavel (lista também vale)
 //   {"flag": "ajudou_brokk"}           flag definida
 //   {"sem_flag": "ajudou_brokk"}       flag não definida
+//   [missoes] {"missao_disponivel": "id"}  requisitos cumpridos e ainda não iniciada
+//             {"missao_ativa": "id"}       em andamento (inclui as prontas para entrega)
+//             {"missao_pronta": "id"}      objetivos feitos, esperando a entrega
+//             {"missao_concluida": "id"}   {"missao_falha": "id"}
 struct DialogueCondition {
-    enum class Tipo { RacaJogador, RacaJogadorNao, FaccaoJogador, Atitude, Flag, SemFlag };
+    enum class Tipo { RacaJogador, RacaJogadorNao, FaccaoJogador, Atitude, Flag, SemFlag,
+                      MissaoDisponivel, MissaoAtiva, MissaoPronta, MissaoConcluida, MissaoFalha };
     Tipo tipo = Tipo::Flag;
     std::vector<std::string> valores;
 };
@@ -34,8 +40,11 @@ struct DialogueCondition {
 //   {"ajustar_relacao": {"faccao": "rede_ia", "valor": -5}}
 //   {"definir_flag": "ajudou_brokk"}
 //   {"remover_flag": "ajudou_brokk"}
+//   [missoes] {"iniciar_missao": "id"}   oferece/inicia (só se disponível)
+//             {"concluir_missao": "id"}  entrega: conclui se estiver pronta (paga a recompensa)
+//             {"falhar_missao": "id"}
 struct DialogueAction {
-    enum class Tipo { AjustarRelacao, DefinirFlag, RemoverFlag };
+    enum class Tipo { AjustarRelacao, DefinirFlag, RemoverFlag, IniciarMissao, ConcluirMissao, FalharMissao };
     Tipo tipo = Tipo::DefinirFlag;
     std::string alvo;  // facção (vazia = a do NPC) ou nome da flag
     int valor = 0;
@@ -75,6 +84,7 @@ struct DialogueDef {
 struct DialogueContext {
     FactionSystem* faccoes = nullptr;          // ações de relação (opcional)
     std::set<std::string>* flags = nullptr;    // flags do jogo (opcional)
+    QuestLog* missoes = nullptr;               // [missoes] diário de missões (opcional)
     std::string nomeJogador;
     std::string racaJogador;
     std::string faccaoJogador;

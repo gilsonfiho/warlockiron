@@ -1,5 +1,6 @@
 #include "city/CityLayout.hpp"
 
+#include <algorithm>
 #include <cmath>
 
 #include "world/World.hpp"
@@ -48,6 +49,39 @@ int CityLayout::districtIndex(const std::string& id) const {
     return -1;
 }
 
+bool CityLayout::pointNearModel(const std::string& distritoId, const std::string& modelo, int indice,
+                                float distMin, float distMax, Random& rng, Vec3& out) const {
+    const int d = districtIndex(distritoId);
+    std::vector<const Placement*> alvos;
+    for (const Placement& inst : instancias) {
+        if (inst.modelo == modelo && (d < 0 || inst.distrito == d)) alvos.push_back(&inst);
+    }
+    if (alvos.empty()) return false;
+    const int n = static_cast<int>(alvos.size());
+    const Placement& alvo = *alvos[static_cast<size_t>(((indice % n) + n) % n)];
+    const AABB caixa = alvo.colide ? alvo.colisao : alvo.caixa;
+    const Vec3 c = caixa.center();
+    const float mx = std::max(0.01f, (caixa.max.x - caixa.min.x) * 0.5f);
+    const float mz = std::max(0.01f, (caixa.max.z - caixa.min.z) * 0.5f);
+    for (int tentativa = 0; tentativa < 96; ++tentativa) {
+        const float ang = rng.range(0.0f, 2.0f * kPi);
+        const float dx = std::cos(ang);
+        const float dz = std::sin(ang);
+        // Distância do centro até a borda da caixa nessa direção.
+        const float tx = std::abs(dx) > 1e-4f ? mx / std::abs(dx) : 1e9f;
+        const float tz = std::abs(dz) > 1e-4f ? mz / std::abs(dz) : 1e9f;
+        const float borda = std::min(tx, tz);
+        const float r = borda + rng.range(distMin, std::max(distMin, distMax));
+        const Vec3 p{c.x + dx * r, 0.0f, c.z + dz * r};
+        if (d >= 0 && districtIndexAt(p) != d) continue;  // a estrutura pode estar na borda da região
+        if (isFree(p, 0.8f)) {
+            out = p;
+            return true;
+        }
+    }
+    return false;
+}
+
 bool CityLayout::isFree(const Vec3& p, float raio) const {
     if (p.x - raio < limites.min.x || p.x + raio > limites.max.x ||
         p.z - raio < limites.min.z || p.z + raio > limites.max.z) {
@@ -57,6 +91,13 @@ bool CityLayout::isFree(const Vec3& p, float raio) const {
         if (inst.colide && circleTouchesBox(p, raio, inst.colisao)) return false;
     }
     return true;
+}
+
+Vec3 CityLayout::posicaoSegura(const Vec3& p) const {
+    const bool valido = std::isfinite(p.x) && std::isfinite(p.y) && std::isfinite(p.z);
+    if (!valido || !limites.containsXZ(p)) return spawnPoint();
+    if (p.y > 3.0f) return p;
+    return isFree(p, 0.3f) ? p : spawnPoint();
 }
 
 std::vector<AABB> CityLayout::colliders() const {
@@ -75,6 +116,9 @@ void CityLayout::applyTo(World& world) const {
     for (const Block& b : quarteiroes) {
         const RectXZ& c = b.calcada;
         world.addFloor(AABB{{c.x0, 0.0f, c.z0}, {c.x1, config.alturaCalcada, c.z1}});
+    }
+    for (const Platform& t : plataformas) {  // [eldoria] terraços
+        world.addFloor(AABB{{t.area.x0, 0.0f, t.area.z0}, {t.area.x1, t.altura, t.area.z1}});
     }
     world.setBounds(limites);
 }
@@ -95,6 +139,7 @@ Vec3 sidewalkPoint(const Block& b, int lado, float t, float recuo) {
 } // namespace
 
 Vec3 CityLayout::spawnPoint() const {
+    if (temChegada) return chegada;  // [eldoria]
     const int centro = districtIndex("centro_neon");
     const Vec3 meio = (limites.min + limites.max) * 0.5f;
     // Quarteirão do centro mais próximo do meio do mapa.

@@ -1,78 +1,308 @@
 {
-  "// nota": "Tabelas de saque dos mobs (campo drops em mobs.json). item: id em itens.json. Cada item rola a própria chance (0..1) e, se sair, uma quantidade entre min e max. O saque vai direto para o inventário.",
-  "tabelas": [
-    { "id": "drone_vigia", "itens": [
-      { "item": "sucata_cromo", "chance": 0.8, "min": 1, "max": 2 },
-      { "item": "celula_energia", "chance": 0.25 },
-      { "item": "visor_hud", "chance": 0.04 },
-      { "item": "fio_cobre", "chance": 0.5, "min": 1, "max": 3 },
-      { "item": "circuito_queimado", "chance": 0.3 }
+  "// nota": "Saque dos mobs (issue #95). regras: raridade.pesos = peso de cada raridade num grupo por_raridade e por_nivel = quanto o peso muda por nível do mob acima do 1; quantidade_por_nivel = +fração na quantidade de materiais e consumíveis por nível; pity = depois de 'inicio' abates sem item daquela raridade (ou melhor) a chance de ela cair sobe até a garantia em 'garantia' (salvo em extra[\"drops\"]); coleta.prioridade_dono = s em que só quem matou pega; feedback = brilho, tempo no chão (x duracao_chao), som (audio.json) e destaque no aviso, por raridade. tabelas: grupos rolam 'rolagens' vezes (int ou [min,max]) com 'chance' de o grupo valer (garantido: sempre); cada linha tem peso, min/max e nivel_min/nivel_max; por_raridade sorteia primeiro a raridade (e recebe o pity) e depois a linha. impulso_raridade multiplica o peso de tudo acima de comum. herda = copia grupos e camadas de outra tabela (grupo de mesmo id é trocado). chefe: true libera max_equipamento > 1; todo outro mob solta no máximo um equipamento por abate. camadas (da tabela e as globais abaixo) somam ou trocam ('modo': 'substitui') grupos quando 'quando' casa: mundo, origem, distrito, nivel_min/max e, nas fendas, tempo_restante_min (fração da duração que sobrou ao fechar). O formato antigo (itens com chance por linha) ainda vale, mas só as tabelas da fauna o usam. Todo id de item precisa existir em itens.json, itens_saque.json ou fauna.json.",
+  "regras": {
+    "raridade": {"pesos": {"comum": 60, "incomum": 28, "raro": 9, "epico": 2.5, "lendario": 0.5}, "por_nivel": {"comum": -2, "incomum": 0.3, "raro": 0.8, "epico": 0.35, "lendario": 0.08}},
+    "quantidade_por_nivel": 0.06,
+    "pity": [{"raridade": "raro", "inicio": 12, "garantia": 30}, {"raridade": "epico", "inicio": 40, "garantia": 100}],
+    "coleta": {"prioridade_dono": 15},
+    "feedback": {"comum": {"duracao_mult": 1, "coluna": 0.9, "aneis": 1, "brilho": 0.05, "pulso": 2.5, "som": "saque", "destaque": false}, "incomum": {"duracao_mult": 1, "coluna": 1.3, "aneis": 2, "brilho": 0.08, "pulso": 3.0, "som": "saque", "destaque": false}, "raro": {"duracao_mult": 2, "coluna": 2.0, "aneis": 3, "brilho": 0.12, "pulso": 3.6, "som": "saque_raro", "destaque": true}, "epico": {"duracao_mult": 3, "coluna": 2.8, "aneis": 4, "brilho": 0.16, "pulso": 4.2, "som": "saque_epico", "destaque": true}, "lendario": {"duracao_mult": 5, "coluna": 4.0, "aneis": 5, "brilho": 0.22, "pulso": 5.0, "som": "saque_lendario", "destaque": true}}
+  },
+  "camadas": [
+    {"id": "origem_tecnologico", "quando": {"origem": "tecnologico"}, "grupos": [
+      {"id": "material_tecnologico", "chance": 0.3, "linhas": [{"item": "placa_do_vertice", "peso": 3}, {"item": "nucleo_de_dados", "peso": 0.6, "nivel_min": 6}]}
     ] },
-    { "id": "androide", "itens": [
-      { "item": "sucata_cromo", "chance": 0.7, "min": 1, "max": 3 },
-      { "item": "celula_energia", "chance": 0.2 },
-      { "item": "nanomedkit", "chance": 0.15 },
-      { "item": "pistola_neon", "chance": 0.03 },
-      { "item": "circuito_queimado", "chance": 0.4, "min": 1, "max": 2 },
-      { "item": "espada_neon", "chance": 0.04 },
-      { "item": "implante_optico", "chance": 0.03 }
+    {"id": "origem_arcano", "quando": {"origem": "arcano"}, "grupos": [
+      {"id": "material_arcano", "chance": 0.3, "linhas": [{"item": "runa_das_sete_luas", "peso": 3}, {"item": "essencia_lunar", "peso": 0.6, "nivel_min": 6}]}
     ] },
-    { "id": "espectro", "itens": [
-      { "item": "cristal_arcano", "chance": 0.6, "min": 1, "max": 2 },
-      { "item": "elixir_arcano", "chance": 0.2 },
-      { "item": "amuleto_runa_neon", "chance": 0.03 },
-      { "item": "essencia_espectral", "chance": 0.25 },
-      { "item": "sabre_runico", "chance": 0.03 },
-      { "item": "tiara_runica", "chance": 0.03 }
+    {"id": "origem_hibrido", "quando": {"origem": "hibrido"}, "grupos": [
+      {"id": "material_hibrido", "chance": 0.35, "linhas": [{"item": "peca_fundida", "peso": 3}, {"item": "liga_runica", "peso": 0.6, "nivel_min": 6}]}
     ] },
-    { "id": "robo_carga", "itens": [
-      { "item": "sucata_cromo", "chance": 0.9, "min": 2, "max": 4 },
-      { "item": "celula_energia", "chance": 0.25 },
-      { "item": "chassi_reforcado", "chance": 0.05 },
-      { "item": "kit_reparo", "chance": 0.15 },
-      { "item": "nucleo_reator", "chance": 0.06 },
-      { "item": "grevas_titanio", "chance": 0.03 }
+    {"id": "arcano_no_nexo", "quando": {"mundo": "nexo", "origem": "arcano"}, "grupos": [
+      {"id": "estilhaco_nexo", "chance": 0.3, "linhas": [{"item": "estilhaco_de_portal"}]}
     ] },
-    { "id": "mutante", "itens": [
-      { "item": "sucata_cromo", "chance": 0.5, "min": 1, "max": 2 },
-      { "item": "nanomedkit", "chance": 0.3 },
-      { "item": "machado_ferrugem", "chance": 0.05 },
-      { "item": "espada_sucata", "chance": 0.08 },
-      { "item": "bandagem_sintetica", "chance": 0.35 },
-      { "item": "mascara_gas", "chance": 0.05 },
-      { "item": "colar_presas", "chance": 0.03 }
+    {"id": "tecnologico_em_eldoria", "quando": {"mundo": "eldoria", "origem": "tecnologico"}, "grupos": [
+      {"id": "residuo_eldoria", "chance": 0.4, "linhas": [{"item": "residuo_de_vertice", "min": 1, "max": 2}]}
     ] },
-    { "id": "drone_industrial", "itens": [
-      { "item": "sucata_cromo", "chance": 0.8, "min": 1, "max": 3 },
-      { "item": "celula_energia", "chance": 0.35 },
-      { "item": "botas_magneticas", "chance": 0.04 },
-      { "item": "fio_cobre", "chance": 0.6, "min": 1, "max": 3 },
-      { "item": "calca_tatica", "chance": 0.04 },
-      { "item": "nucleo_overclock", "chance": 0.02 }
-    ] },
-    { "id": "bioluminescente", "itens": [
-      { "item": "cristal_arcano", "chance": 0.7, "min": 1, "max": 2 },
-      { "item": "elixir_arcano", "chance": 0.15 },
-      { "item": "estimulante_neural", "chance": 0.25 },
-      { "item": "anel_estatico", "chance": 0.03 }
-    ] },
-    { "id": "druida", "itens": [
-      { "item": "cristal_arcano", "chance": 0.6, "min": 1, "max": 2 },
-      { "item": "elixir_arcano", "chance": 0.3 },
-      { "item": "manto_bosque", "chance": 0.06 },
-      { "item": "implante_reflexo", "chance": 0.03 },
-      { "item": "sobretudo_runico", "chance": 0.02 },
-      { "item": "katana_monofilamento", "chance": 0.02 }
-    ] },
-    { "id": "guardiao", "itens": [
-      { "item": "cristal_arcano", "chance": 0.85, "min": 2, "max": 3 },
-      { "item": "elixir_arcano", "chance": 0.4 },
-      { "item": "martelo_runico", "chance": 0.08 },
-      { "item": "amuleto_runa_neon", "chance": 0.05 },
-      { "item": "talisma_forja", "chance": 0.04 },
-      { "item": "capacete_neural", "chance": 0.05 },
-      { "item": "lamina_eclipse", "chance": 0.01 },
-      { "item": "coroa_aurora", "chance": 0.008 }
+    {"id": "poeira_de_eldoria", "quando": {"mundo": "eldoria"}, "grupos": [
+      {"id": "po_de_eldoria", "chance": 0.15, "linhas": [{"item": "po_de_luar", "min": 1, "max": 2}]}
     ] }
+  ],
+  "tabelas": [
+    { "id": "drone_vigia",
+      "grupos": [
+        {"id": "materiais", "chance": 0.9, "rolagens": [1, 2], "linhas": [{"item": "sucata_cromo", "peso": 0.8, "min": 1, "max": 2}, {"item": "fio_cobre", "peso": 0.5, "min": 1, "max": 3}, {"item": "circuito_queimado", "peso": 0.3}]},
+        {"id": "consumiveis", "chance": 0.25, "linhas": [{"item": "celula_energia", "peso": 0.25}]},
+        {"id": "equipamento", "chance": 0.04, "por_raridade": true, "linhas": [{"item": "visor_hud"}]}
+      ] },
+    { "id": "androide",
+      "grupos": [
+        {"id": "materiais", "chance": 0.8, "linhas": [{"item": "sucata_cromo", "peso": 0.7, "min": 1, "max": 3}, {"item": "circuito_queimado", "peso": 0.4, "min": 1, "max": 2}]},
+        {"id": "consumiveis", "chance": 0.35, "linhas": [{"item": "celula_energia", "peso": 0.2}, {"item": "nanomedkit", "peso": 0.15}]},
+        {"id": "equipamento", "chance": 0.1, "por_raridade": true, "linhas": [{"item": "pistola_neon"}, {"item": "espada_neon"}, {"item": "implante_optico"}, {"item": "lamina_plasma"}, {"item": "adagas_cineticas"}, {"item": "luva_voltaica"}]}
+      ] },
+    { "id": "espectro",
+      "grupos": [
+        {"id": "materiais", "chance": 0.7, "linhas": [{"item": "cristal_arcano", "peso": 0.6, "min": 1, "max": 2}, {"item": "essencia_espectral", "peso": 0.25, "nivel_min": 3}]},
+        {"id": "consumiveis", "chance": 0.2, "linhas": [{"item": "elixir_arcano", "peso": 0.2}]},
+        {"id": "equipamento", "chance": 0.09, "por_raridade": true, "linhas": [{"item": "amuleto_runa_neon", "nivel_min": 3}, {"item": "sabre_runico", "nivel_min": 3}, {"item": "tiara_runica", "nivel_min": 3}]}
+      ] },
+    { "id": "robo_carga",
+      "grupos": [
+        {"id": "materiais", "chance": 0.95, "linhas": [{"item": "sucata_cromo", "peso": 0.9, "min": 2, "max": 4}, {"item": "nucleo_reator", "peso": 0.06, "nivel_min": 3}]},
+        {"id": "consumiveis", "chance": 0.4, "linhas": [{"item": "celula_energia", "peso": 0.25}, {"item": "kit_reparo", "peso": 0.15}]},
+        {"id": "equipamento", "chance": 0.08, "por_raridade": true, "linhas": [{"item": "chassi_reforcado"}, {"item": "grevas_titanio", "nivel_min": 3}, {"item": "escopeta_demolidora", "nivel_min": 3}, {"item": "soqueira_hidraulica"}]}
+      ] },
+    { "id": "mutante",
+      "grupos": [
+        {"id": "materiais", "chance": 0.6, "linhas": [{"item": "sucata_cromo", "peso": 0.5, "min": 1, "max": 2}]},
+        {"id": "consumiveis", "chance": 0.65, "linhas": [{"item": "nanomedkit", "peso": 0.3}, {"item": "bandagem_sintetica", "peso": 0.35}]},
+        {"id": "equipamento", "chance": 0.21, "por_raridade": true, "linhas": [{"item": "machado_ferrugem"}, {"item": "espada_sucata"}, {"item": "mascara_gas"}, {"item": "colar_presas"}, {"item": "soqueira_hidraulica"}]}
+      ] },
+    { "id": "drone_industrial",
+      "grupos": [
+        {"id": "materiais", "chance": 0.9, "linhas": [{"item": "sucata_cromo", "peso": 0.8, "min": 1, "max": 3}, {"item": "fio_cobre", "peso": 0.6, "min": 1, "max": 3}]},
+        {"id": "consumiveis", "chance": 0.35, "linhas": [{"item": "celula_energia", "peso": 0.35}]},
+        {"id": "equipamento", "chance": 0.1, "por_raridade": true, "linhas": [{"item": "botas_magneticas"}, {"item": "calca_tatica"}, {"item": "nucleo_overclock", "nivel_min": 3}, {"item": "lanca_termica", "nivel_min": 3}]}
+      ] },
+    { "id": "bioluminescente",
+      "grupos": [
+        {"id": "materiais", "chance": 0.8, "linhas": [{"item": "cristal_arcano", "peso": 0.7, "min": 1, "max": 2}]},
+        {"id": "consumiveis", "chance": 0.4, "linhas": [{"item": "elixir_arcano", "peso": 0.15}, {"item": "estimulante_neural", "peso": 0.25}]},
+        {"id": "equipamento", "chance": 0.03, "por_raridade": true, "linhas": [{"item": "anel_estatico"}]}
+      ] },
+    { "id": "druida",
+      "grupos": [
+        {"id": "materiais", "chance": 0.7, "linhas": [{"item": "cristal_arcano", "peso": 0.6, "min": 1, "max": 2}]},
+        {"id": "consumiveis", "chance": 0.3, "linhas": [{"item": "elixir_arcano", "peso": 0.3}]},
+        {"id": "equipamento", "chance": 0.13, "por_raridade": true, "linhas": [{"item": "manto_bosque", "nivel_min": 3}, {"item": "implante_reflexo", "nivel_min": 3}, {"item": "sobretudo_runico", "nivel_min": 7}, {"item": "katana_monofilamento", "nivel_min": 3}]}
+      ] },
+    { "id": "lobo_espectral",
+      "grupos": [
+        {"id": "materiais", "chance": 0.8, "linhas": [{"item": "presa_espectral", "peso": 0.7, "min": 1, "max": 2}, {"item": "essencia_espectral", "peso": 0.12, "nivel_min": 3}]},
+        {"id": "consumiveis", "chance": 0.28, "linhas": [{"item": "nanomedkit", "peso": 0.08}, {"item": "bandagem_sintetica", "peso": 0.2}]}
+      ] },
+    { "id": "goblin",
+      "grupos": [
+        {"id": "materiais", "chance": 0.95, "linhas": [{"item": "tralha_goblin", "peso": 0.85, "min": 1, "max": 3}]},
+        {"id": "consumiveis", "chance": 0.2, "linhas": [{"item": "bandagem_sintetica", "peso": 0.15}, {"item": "estimulante_neural", "peso": 0.05}]},
+        {"id": "equipamento", "chance": 0.04, "por_raridade": true, "linhas": [{"item": "colar_presas"}]}
+      ] },
+    { "id": "esqueleto_runico",
+      "grupos": [
+        {"id": "materiais", "chance": 0.8, "linhas": [{"item": "osso_runico", "peso": 0.7, "min": 1, "max": 2}, {"item": "cristal_arcano", "peso": 0.35}]},
+        {"id": "consumiveis", "chance": 0.12, "linhas": [{"item": "elixir_arcano", "peso": 0.12}]},
+        {"id": "equipamento", "chance": 0.05, "por_raridade": true, "linhas": [{"item": "sabre_runico", "nivel_min": 3}, {"item": "tiara_runica", "nivel_min": 3}]}
+      ] },
+    { "id": "gosma_runica",
+      "grupos": [
+        {"id": "materiais", "chance": 0.95, "linhas": [{"item": "gosma_runica", "peso": 0.9, "min": 1, "max": 2}, {"item": "cristal_arcano", "peso": 0.08}]},
+        {"id": "consumiveis", "chance": 0.1, "linhas": [{"item": "bandagem_sintetica", "peso": 0.1}]},
+        {"id": "equipamento", "chance": 0.1, "por_raridade": true, "linhas": [{"item": "lanca_salgueiro"}]}
+      ] },
+    { "id": "lobo_de_guerra",
+      "grupos": [
+        {"id": "materiais", "chance": 0.95, "linhas": [{"item": "couro_de_lobo", "peso": 0.9, "min": 1, "max": 2}, {"item": "presa_de_lobo", "peso": 0.3}]},
+        {"id": "consumiveis", "chance": 0.12, "linhas": [{"item": "bandagem_sintetica", "peso": 0.12}]},
+        {"id": "equipamento", "chance": 0.03, "por_raridade": true, "linhas": [{"item": "colar_presas"}]}
+      ] },
+    { "id": "aranha_lunar",
+      "grupos": [
+        {"id": "materiais", "chance": 0.7, "linhas": [{"item": "seda_lunar", "peso": 0.6, "min": 1, "max": 2}, {"item": "essencia_espectral", "peso": 0.08, "nivel_min": 3}]},
+        {"id": "consumiveis", "chance": 0.06, "linhas": [{"item": "elixir_arcano", "peso": 0.06}]},
+        {"id": "equipamento", "chance": 0.03, "por_raridade": true, "linhas": [{"item": "manto_seda_lunar", "nivel_min": 3}]}
+      ] },
+    { "id": "bandido",
+      "grupos": [
+        {"id": "materiais", "chance": 0.95, "linhas": [{"item": "bolsa_de_bandido", "peso": 0.85, "min": 1, "max": 2}]},
+        {"id": "consumiveis", "chance": 0.33, "linhas": [{"item": "bandagem_sintetica", "peso": 0.25}, {"item": "estimulante_neural", "peso": 0.08}]},
+        {"id": "equipamento", "chance": 0.16, "por_raridade": true, "linhas": [{"item": "machado_ferrugem"}, {"item": "espada_sucata"}, {"item": "colar_presas"}]}
+      ] },
+    { "id": "espirito_bosque",
+      "grupos": [
+        {"id": "materiais", "chance": 0.7, "linhas": [{"item": "essencia_do_bosque", "peso": 0.45, "nivel_min": 3}, {"item": "cristal_arcano", "peso": 0.6, "min": 1, "max": 2}]},
+        {"id": "consumiveis", "chance": 0.25, "linhas": [{"item": "elixir_arcano", "peso": 0.25}]},
+        {"id": "equipamento", "chance": 0.04, "por_raridade": true, "linhas": [{"item": "pingente_do_espirito", "nivel_min": 3}]}
+      ] },
+    { "id": "driade",
+      "grupos": [
+        {"id": "materiais", "chance": 0.85, "linhas": [{"item": "seiva_corrompida", "peso": 0.75, "min": 1, "max": 2}, {"item": "cristal_arcano", "peso": 0.5, "min": 1, "max": 2}]},
+        {"id": "consumiveis", "chance": 0.22, "linhas": [{"item": "elixir_arcano", "peso": 0.22}]},
+        {"id": "equipamento", "chance": 0.08, "por_raridade": true, "linhas": [{"item": "manto_bosque", "nivel_min": 3}, {"item": "amuleto_runa_neon", "nivel_min": 3}]}
+      ] },
+    { "id": "xama_goblin",
+      "grupos": [
+        {"id": "materiais", "chance": 0.9, "rolagens": [1, 2], "linhas": [{"item": "totem_de_goblin", "peso": 0.8, "min": 1, "max": 2}, {"item": "tralha_goblin", "peso": 0.7, "min": 1, "max": 3}, {"item": "cristal_arcano", "peso": 0.3}]},
+        {"id": "consumiveis", "chance": 0.1, "linhas": [{"item": "elixir_arcano", "peso": 0.1}]},
+        {"id": "equipamento", "chance": 0.03, "por_raridade": true, "linhas": [{"item": "tiara_runica", "nivel_min": 3}, {"item": "cajado_sete_luas", "nivel_min": 3}, {"item": "adagas_umbra", "nivel_min": 3}]}
+      ] },
+    { "id": "sentinela_pedra",
+      "grupos": [
+        {"id": "materiais", "chance": 0.9, "rolagens": [1, 2], "linhas": [{"item": "runa_lascada", "peso": 0.8, "min": 1, "max": 2}, {"item": "cristal_arcano", "peso": 0.4}, {"item": "osso_runico", "peso": 0.2}]},
+        {"id": "equipamento", "chance": 0.06, "por_raridade": true, "linhas": [{"item": "grevas_titanio", "nivel_min": 3}, {"item": "talisma_forja", "nivel_min": 3}]}
+      ] },
+    { "id": "mago_espectral",
+      "grupos": [
+        {"id": "materiais", "chance": 0.9, "linhas": [{"item": "po_espectral", "peso": 0.8, "min": 1, "max": 2}, {"item": "cristal_arcano", "peso": 0.7, "min": 1, "max": 2}]},
+        {"id": "consumiveis", "chance": 0.3, "linhas": [{"item": "elixir_arcano", "peso": 0.3}]},
+        {"id": "equipamento", "chance": 0.15, "por_raridade": true, "linhas": [{"item": "tiara_runica", "nivel_min": 3}, {"item": "sabre_runico", "nivel_min": 3}, {"item": "amuleto_runa_neon", "nivel_min": 3}]}
+      ] },
+    { "id": "gargula",
+      "grupos": [
+        {"id": "materiais", "chance": 0.7, "rolagens": [1, 2], "linhas": [{"item": "runa_lascada", "peso": 0.6, "min": 1, "max": 2}, {"item": "olho_de_gargula", "peso": 0.18, "nivel_min": 3}, {"item": "cristal_arcano", "peso": 0.5, "min": 1, "max": 2}]},
+        {"id": "consumiveis", "chance": 0.2, "linhas": [{"item": "elixir_arcano", "peso": 0.2}]}
+      ] },
+    { "id": "golem_rocha",
+      "grupos": [
+        {"id": "materiais", "chance": 0.95, "rolagens": [1, 2], "linhas": [{"item": "coracao_de_pedra", "peso": 0.28, "nivel_min": 3}, {"item": "runa_lascada", "peso": 0.9, "min": 1, "max": 3}, {"item": "cristal_arcano", "peso": 0.7, "min": 1, "max": 2}]},
+        {"id": "equipamento", "chance": 0.1, "por_raridade": true, "linhas": [{"item": "elmo_pedra_viva", "nivel_min": 3}, {"item": "martelo_runico", "nivel_min": 3}]}
+      ] },
+    { "id": "campeao_esqueletico",
+      "grupos": [
+        {"id": "materiais", "chance": 0.95, "rolagens": [1, 2], "linhas": [{"item": "osso_runico", "peso": 0.9, "min": 2, "max": 3}, {"item": "runa_lascada", "peso": 0.5}, {"item": "cristal_arcano", "peso": 0.5, "min": 1, "max": 2}]},
+        {"id": "consumiveis", "chance": 0.25, "linhas": [{"item": "elixir_arcano", "peso": 0.25}]},
+        {"id": "equipamento", "chance": 0.13, "por_raridade": true, "linhas": [{"item": "sabre_runico", "nivel_min": 3}, {"item": "tiara_runica", "nivel_min": 3}, {"item": "sobretudo_runico", "nivel_min": 7}]}
+      ] },
+    { "id": "troll",
+      "grupos": [
+        {"id": "materiais", "chance": 0.9, "linhas": [{"item": "couro_de_troll", "peso": 0.8, "min": 1, "max": 2}, {"item": "presa_de_troll", "peso": 0.25, "nivel_min": 3}]},
+        {"id": "consumiveis", "chance": 0.3, "linhas": [{"item": "bandagem_sintetica", "peso": 0.3}]},
+        {"id": "equipamento", "chance": 0.12, "por_raridade": true, "linhas": [{"item": "martelo_runico", "nivel_min": 3}, {"item": "colar_presas"}]}
+      ] },
+    { "id": "troll_arremessador",
+      "grupos": [
+        {"id": "materiais", "chance": 0.8, "rolagens": [1, 2], "linhas": [{"item": "couro_de_troll", "peso": 0.7, "min": 1, "max": 2}, {"item": "presa_de_troll", "peso": 0.3, "nivel_min": 3}, {"item": "olho_de_gargula", "peso": 0.05, "nivel_min": 3}, {"item": "cristal_arcano", "peso": 0.4}]},
+        {"id": "equipamento", "chance": 0.06, "por_raridade": true, "linhas": [{"item": "talisma_forja", "nivel_min": 3}]}
+      ] },
+    { "id": "goblin_incendiario", "herda": "goblin",
+      "grupos": [
+        {"id": "especial", "chance": 0.6, "linhas": [{"item": "piche_incendiario", "min": 1, "max": 2}]}
+      ] },
+    { "id": "cavaleiro_de_ossos", "herda": "esqueleto_runico",
+      "grupos": [
+        {"id": "materiais", "chance": 0.9, "rolagens": [1, 2], "linhas": [{"item": "osso_runico", "peso": 3, "min": 1, "max": 3}, {"item": "cristal_arcano", "peso": 2, "min": 1, "max": 2}, {"item": "runa_lascada", "peso": 1}]},
+        {"id": "especial", "chance": 0.35, "linhas": [{"item": "placa_de_armadura_antiga"}]},
+        {"id": "equipamento", "chance": 0.16, "por_raridade": true, "linhas": [{"item": "sabre_runico", "nivel_min": 3}, {"item": "tiara_runica", "nivel_min": 3}, {"item": "sobretudo_runico", "nivel_min": 7}]}
+      ] },
+    { "id": "lobo_alfa_espectral", "herda": "lobo_espectral",
+      "grupos": [
+        {"id": "materiais", "chance": 0.9, "linhas": [{"item": "presa_espectral", "peso": 3, "min": 1, "max": 2}, {"item": "essencia_espectral", "peso": 1, "nivel_min": 3}]},
+        {"id": "especial", "chance": 0.3, "linhas": [{"item": "pelo_do_alfa"}]}
+      ] },
+    { "id": "drone_cacador", "herda": "drone_vigia",
+      "grupos": [
+        {"id": "especial", "chance": 0.4, "linhas": [{"item": "lente_de_mira"}]}
+      ] },
+    { "id": "cao_de_caca", "herda": "drone_industrial",
+      "grupos": [
+        {"id": "especial", "chance": 0.4, "linhas": [{"item": "atuador_hidraulico"}]}
+      ] },
+    { "id": "mecha_corrompido", "herda": "robo_carga",
+      "grupos": [
+        {"id": "especial", "chance": 0.4, "linhas": [{"item": "placa_blindada"}]}
+      ] },
+    { "id": "golem_sucata_runica", "herda": "mutante",
+      "grupos": [
+        {"id": "especial", "chance": 0.5, "linhas": [{"item": "peca_fundida", "min": 1, "max": 2}]}
+      ] },
+    { "id": "elemental_neon", "herda": "espectro",
+      "grupos": [
+        {"id": "especial", "chance": 0.5, "linhas": [{"item": "neon_condensado"}]}
+      ] },
+    { "id": "cavaleiro_cromado", "herda": "druida",
+      "grupos": [
+        {"id": "especial", "chance": 0.45, "linhas": [{"item": "peca_fundida", "min": 1, "max": 2}, {"item": "liga_runica", "peso": 0.4, "nivel_min": 8}]}
+      ] },
+    { "id": "arauto_runico", "chefe": true, "max_equipamento": 2,
+      "grupos": [
+        {"id": "materiais", "rolagens": [2, 3], "garantido": true, "linhas": [{"item": "cristal_arcano", "peso": 3, "min": 2, "max": 3}, {"item": "osso_runico", "peso": 2, "min": 1, "max": 3}, {"item": "essencia_espectral", "peso": 0.5}]},
+        {"id": "consumiveis", "chance": 0.5, "linhas": [{"item": "elixir_arcano"}]},
+        {"id": "conjunto", "garantido": true, "linhas": [{"item": "sabre_runico", "peso": 3}, {"item": "tiara_runica", "peso": 3}, {"item": "amuleto_runa_neon", "peso": 2}]},
+        {"id": "equipamento", "chance": 0.18, "por_raridade": true, "linhas": [{"item": "katana_monofilamento"}, {"item": "sobretudo_runico"}, {"item": "sabre_runico"}, {"item": "tiara_runica"}, {"item": "cajado_sete_luas", "nivel_min": 3}]}
+      ] },
+    { "id": "sentinela_da_fenda", "chefe": true, "max_equipamento": 2,
+      "grupos": [
+        {"id": "materiais", "rolagens": [2, 3], "garantido": true, "linhas": [{"item": "nucleo_reator", "peso": 2}, {"item": "sucata_cromo", "peso": 3, "min": 2, "max": 4}, {"item": "placa_do_vertice", "peso": 1}]},
+        {"id": "consumiveis", "chance": 0.7, "linhas": [{"item": "celula_energia", "peso": 2}, {"item": "kit_reparo", "peso": 1}]},
+        {"id": "conjunto", "garantido": true, "linhas": [{"item": "couraca_reator", "peso": 3}, {"item": "nucleo_overclock", "peso": 3}, {"item": "grevas_titanio", "peso": 2}, {"item": "capacete_neural", "peso": 2}]},
+        {"id": "equipamento", "chance": 0.18, "por_raridade": true, "linhas": [{"item": "botas_magneticas"}, {"item": "implante_reflexo"}, {"item": "chassi_reforcado"}, {"item": "fuzil_nexo", "nivel_min": 3}, {"item": "escopeta_demolidora", "nivel_min": 3}]}
+      ] },
+    { "id": "tecnomago_rompido", "chefe": true, "max_equipamento": 2,
+      "grupos": [
+        {"id": "materiais", "rolagens": [2, 3], "garantido": true, "linhas": [{"item": "cristal_arcano", "peso": 3, "min": 1, "max": 3}, {"item": "circuito_queimado", "peso": 3, "min": 1, "max": 3}, {"item": "nucleo_de_dados", "peso": 0.6}]},
+        {"id": "consumiveis", "chance": 0.45, "linhas": [{"item": "elixir_arcano"}]},
+        {"id": "conjunto", "garantido": true, "linhas": [{"item": "amuleto_runa_neon", "peso": 3}, {"item": "nucleo_overclock", "peso": 3}, {"item": "implante_reflexo", "peso": 2}, {"item": "sobretudo_runico", "peso": 1}]},
+        {"id": "equipamento", "chance": 0.18, "por_raridade": true, "linhas": [{"item": "tiara_runica"}, {"item": "katana_monofilamento"}, {"item": "implante_optico"}, {"item": "besta_cristal"}]}
+      ] },
+    { "id": "guardiao_musgo", "chefe": true, "max_equipamento": 2,
+      "grupos": [
+        {"id": "materiais", "rolagens": [2, 3], "garantido": true, "linhas": [{"item": "cristal_arcano", "peso": 3, "min": 2, "max": 3}, {"item": "essencia_do_bosque", "peso": 1}, {"item": "seiva_corrompida", "peso": 2}]},
+        {"id": "consumiveis", "chance": 0.5, "linhas": [{"item": "elixir_arcano"}]},
+        {"id": "conjunto", "garantido": true, "linhas": [{"item": "manto_bosque", "peso": 3}, {"item": "martelo_runico", "peso": 2}, {"item": "talisma_forja", "peso": 2}, {"item": "capacete_neural", "peso": 2}]},
+        {"id": "equipamento", "chance": 0.2, "por_raridade": true, "linhas": [{"item": "amuleto_runa_neon"}, {"item": "lamina_eclipse", "nivel_min": 8}, {"item": "coroa_aurora", "nivel_min": 8}, {"item": "sobretudo_runico"}]}
+      ] },
+    { "id": "filhote_dragao", "chefe": true, "max_equipamento": 2,
+      "grupos": [
+        {"id": "escama", "garantido": true, "linhas": [{"item": "escama_draconica"}]},
+        {"id": "materiais", "garantido": true, "linhas": [{"item": "cristal_arcano", "peso": 3, "min": 2, "max": 3}, {"item": "osso_runico", "peso": 1}]},
+        {"id": "consumiveis", "chance": 0.6, "linhas": [{"item": "elixir_arcano"}]},
+        {"id": "conjunto", "garantido": true, "linhas": [{"item": "martelo_runico", "peso": 3}, {"item": "talisma_forja", "peso": 3}, {"item": "katana_monofilamento", "peso": 2}]},
+        {"id": "equipamento", "chance": 0.25, "por_raridade": true, "linhas": [{"item": "coroa_aurora", "nivel_min": 9}, {"item": "lamina_eclipse", "nivel_min": 9}, {"item": "sobretudo_runico"}, {"item": "lanca_dragao_ancia", "nivel_min": 9}]}
+      ] },
+    { "id": "capitao_renegado", "chefe": true, "max_equipamento": 2,
+      "grupos": [
+        {"id": "materiais", "rolagens": [2, 3], "garantido": true, "linhas": [{"item": "bolsa_de_bandido", "peso": 3, "min": 1, "max": 2}, {"item": "couro_de_lobo", "peso": 2, "min": 1, "max": 3}, {"item": "totem_de_goblin", "peso": 1}]},
+        {"id": "consumiveis", "chance": 0.5, "linhas": [{"item": "elixir_arcano"}]},
+        {"id": "conjunto", "garantido": true, "linhas": [{"item": "machado_garra_rubra", "peso": 5}, {"item": "talisma_forja", "peso": 2}, {"item": "colar_presas", "peso": 2}]},
+        {"id": "equipamento", "chance": 0.15, "por_raridade": true, "linhas": [{"item": "martelo_runico"}, {"item": "katana_monofilamento"}, {"item": "grevas_titanio"}]}
+      ] },
+    { "id": "ghorak", "chefe": true, "max_equipamento": 2,
+      "grupos": [
+        {"id": "materiais", "rolagens": [3, 4], "garantido": true, "linhas": [{"item": "pedra_do_rei", "peso": 1}, {"item": "presa_de_troll", "peso": 2, "min": 1, "max": 2}, {"item": "couro_de_troll", "peso": 2, "min": 1, "max": 3}, {"item": "coracao_de_pedra", "peso": 1}]},
+        {"id": "consumiveis", "chance": 0.8, "linhas": [{"item": "elixir_arcano", "peso": 1, "min": 1, "max": 2}]},
+        {"id": "conjunto", "garantido": true, "linhas": [{"item": "clava_quebra_montes", "peso": 1}, {"item": "colar_do_quebra_montes", "peso": 1}]},
+        {"id": "equipamento", "chance": 0.3, "por_raridade": true, "linhas": [{"item": "coroa_aurora", "nivel_min": 12}, {"item": "sobretudo_runico"}, {"item": "martelo_runico"}, {"item": "clava_quebra_montes", "nivel_min": 12}, {"item": "colar_do_quebra_montes", "nivel_min": 12}]}
+      ] },
+    { "id": "fenda_arcana",
+      "grupos": [
+        {"id": "fragmentos", "garantido": true, "linhas": [{"item": "fragmento_de_fenda", "min": 1, "max": 2}]},
+        {"id": "materiais", "rolagens": [1, 2], "garantido": true, "linhas": [{"item": "cristal_arcano", "peso": 3, "min": 1, "max": 2}, {"item": "runa_das_sete_luas", "peso": 2}, {"item": "essencia_lunar", "peso": 0.5, "nivel_min": 5}]},
+        {"id": "consumiveis", "chance": 0.35, "linhas": [{"item": "elixir_arcano"}]},
+        {"id": "exclusivo", "chance": 0.3, "linhas": [{"item": "selo_da_fenda_arcana"}]},
+        {"id": "armas", "chance": 0.25, "por_raridade": true, "linhas": [{"item": "adagas_umbra", "nivel_min": 3}, {"item": "cajado_sete_luas", "nivel_min": 3}]}
+      ],
+      "camadas": [
+        {"id": "conclusao_rapida", "quando": {"tempo_restante_min": 0.5}, "modo": "substitui", "grupos": [
+          {"id": "exclusivo", "garantido": true, "linhas": [{"item": "selo_da_fenda_arcana"}]},
+          {"id": "fragmentos", "garantido": true, "linhas": [{"item": "fragmento_de_fenda", "min": 2, "max": 3}]}
+        ] }
+      ] },
+    { "id": "fenda_tecnologica",
+      "grupos": [
+        {"id": "fragmentos", "garantido": true, "linhas": [{"item": "fragmento_de_fenda", "min": 1, "max": 2}]},
+        {"id": "materiais", "rolagens": [1, 2], "garantido": true, "linhas": [{"item": "nucleo_reator", "peso": 2}, {"item": "placa_do_vertice", "peso": 2}, {"item": "nucleo_de_dados", "peso": 0.6, "nivel_min": 5}]},
+        {"id": "consumiveis", "chance": 0.35, "linhas": [{"item": "nanomedkit"}, {"item": "celula_energia"}]},
+        {"id": "exclusivo", "chance": 0.3, "linhas": [{"item": "nucleo_anomalo"}]},
+        {"id": "armas", "chance": 0.25, "por_raridade": true, "linhas": [{"item": "fuzil_nexo", "nivel_min": 3}, {"item": "lanca_termica", "nivel_min": 3}, {"item": "luva_voltaica"}]}
+      ],
+      "camadas": [
+        {"id": "conclusao_rapida", "quando": {"tempo_restante_min": 0.5}, "modo": "substitui", "grupos": [
+          {"id": "exclusivo", "garantido": true, "linhas": [{"item": "nucleo_anomalo"}]},
+          {"id": "fragmentos", "garantido": true, "linhas": [{"item": "fragmento_de_fenda", "min": 2, "max": 3}]}
+        ] }
+      ] },
+    { "id": "fenda_hibrida",
+      "grupos": [
+        {"id": "fragmentos", "garantido": true, "linhas": [{"item": "fragmento_de_fenda", "min": 1, "max": 2}]},
+        {"id": "materiais", "rolagens": [1, 2], "garantido": true, "linhas": [{"item": "cristal_arcano", "peso": 2}, {"item": "nucleo_reator", "peso": 1}, {"item": "peca_fundida", "peso": 2}, {"item": "liga_runica", "peso": 0.7, "nivel_min": 5}]},
+        {"id": "consumiveis", "chance": 0.35, "linhas": [{"item": "elixir_arcano"}, {"item": "nanomedkit"}]},
+        {"id": "exclusivo", "chance": 0.2, "linhas": [{"item": "coracao_da_convergencia"}]},
+        {"id": "armas", "chance": 0.25, "por_raridade": true, "linhas": [{"item": "cajado_nucleo_instavel", "nivel_min": 7}, {"item": "manopla_runo_reativa", "nivel_min": 3}, {"item": "fuzil_cristal_arcano", "nivel_min": 7}, {"item": "besta_cristal"}]}
+      ],
+      "camadas": [
+        {"id": "conclusao_rapida", "quando": {"tempo_restante_min": 0.5}, "modo": "substitui", "grupos": [
+          {"id": "exclusivo", "garantido": true, "linhas": [{"item": "coracao_da_convergencia"}]},
+          {"id": "fragmentos", "garantido": true, "linhas": [{"item": "fragmento_de_fenda", "min": 2, "max": 3}]}
+        ] }
+      ] }
   ]
 }

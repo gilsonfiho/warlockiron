@@ -3,6 +3,7 @@
   "inicio": "abertura",
   "entradas": [
     { "no": "hostil", "condicoes": [{ "atitude": "hostil" }] },
+    { "no": "compressor_entrega", "condicoes": [{ "missao_pronta": "compressor_do_brokk" }] },
     { "no": "parente", "condicoes": [{ "raca_jogador": "anao" }] },
     { "no": "amigo", "condicoes": [{ "atitude": "amigavel" }] }
   ],
@@ -11,6 +12,8 @@
       "texto": "HAH! Mais um curioso na forja. Plasma a três mil graus, cuidado com a barba. Quer alguma coisa ou veio só suar?",
       "opcoes": [
         { "texto": "O que você forja aqui?", "proximo": "forja" },
+        { "texto": "Precisa de ajuda?", "condicoes": [{ "missao_disponivel": "compressor_do_brokk" }], "proximo": "ajuda" },
+        { "texto": "Sobre o compressor...", "condicoes": [{ "missao_ativa": "compressor_do_brokk" }], "proximo": "compressor_lembrete" },
         { "texto": "Só passando.", "proximo": "fim" }
       ]
     },
@@ -18,14 +21,16 @@
       "texto": "Amigo do Clã é amigo da forja! Chegou na hora certa, acabei de temperar uma lâmina de plasma.",
       "opcoes": [
         { "texto": "Me conta da lâmina.", "proximo": "forja" },
-        { "texto": "Precisa de ajuda?", "condicoes": [{ "sem_flag": "ajudou_brokk" }], "proximo": "ajuda" }
+        { "texto": "Precisa de ajuda?", "condicoes": [{ "missao_disponivel": "compressor_do_brokk" }], "proximo": "ajuda" },
+        { "texto": "Sobre o compressor...", "condicoes": [{ "missao_ativa": "compressor_do_brokk" }], "proximo": "compressor_lembrete" }
       ]
     },
     "parente": {
       "texto": "Barba de respeito! Qual clã, primo? Não importa, todo anão é bem-vindo diante do fogo.",
       "opcoes": [
         { "texto": "Clã da Forja, como você.", "acoes": [{ "ajustar_relacao": 5 }], "proximo": "forja" },
-        { "texto": "Precisa de ajuda?", "condicoes": [{ "sem_flag": "ajudou_brokk" }], "proximo": "ajuda" }
+        { "texto": "Precisa de ajuda?", "condicoes": [{ "missao_disponivel": "compressor_do_brokk" }], "proximo": "ajuda" },
+        { "texto": "Sobre o compressor...", "condicoes": [{ "missao_ativa": "compressor_do_brokk" }], "proximo": "compressor_lembrete" }
       ]
     },
     "forja": {
@@ -35,8 +40,18 @@
     "ajuda": {
       "texto": "Os orcs da Horda pegaram meu compressor emprestado e nunca devolveram. Se trouxer de volta, te devo uma.",
       "opcoes": [
-        { "texto": "Vou falar com eles.", "acoes": [{ "definir_flag": "ajudou_brokk" }, { "ajustar_relacao": 5 }], "proximo": "fim" },
+        { "texto": "Vou falar com eles.", "acoes": [{ "iniciar_missao": "compressor_do_brokk" }, { "ajustar_relacao": 5 }], "proximo": "fim" },
         { "texto": "Não me meto com a Horda.", "proximo": "fim" }
+      ]
+    },
+    "compressor_lembrete": {
+      "texto": "O compressor está com a Horda. Fale com o Grukk Ferrolho, o orc grandão da oficina. Ele não é mau, só gosta de negociar. Leve sucata, que orc adora.",
+      "opcoes": [{ "texto": "Certo, já vou.", "proximo": "fim" }]
+    },
+    "compressor_entrega": {
+      "texto": "É ele! Cheira a óleo da Horda, mas é meu. Você tem barba de respeito, mesmo sem ter barba. A forja te deve uma, e anão não esquece dívida.",
+      "opcoes": [
+        { "texto": "Foi um prazer, Brokk.", "acoes": [{ "concluir_missao": "compressor_do_brokk" }], "proximo": "fim" }
       ]
     },
     "hostil": {

@@ -7,12 +7,18 @@
 #include "city/CityDefs.hpp"
 #include "combat/CombatDefs.hpp"
 #include "faction/Faction.hpp"
+#include "fauna/Fauna.hpp"
 #include "item/Item.hpp"
 #include "lore/Lore.hpp"
 #include "mob/Mob.hpp"
 #include "mount/Mount.hpp"
 #include "progression/Progression.hpp"
+#include "quest/Quest.hpp"
 #include "race/Race.hpp"
+#include "portal/Portal.hpp"
+#include "realm/Realm.hpp"
+#include "rift/Rift.hpp"
+#include "realm/EldoriaGenerator.hpp"
 #include "traffic/Traffic.hpp"
 
 namespace warlock {
@@ -29,9 +35,16 @@ struct GameData {
     CombatDefs combate;  // combate.json: armas, regras e IA hostil
     MobDatabase mobs;    // mobs.json: mobs, níveis e áreas de spawn
     DropDatabase drops;  // drops.json: tabelas de saque
+    FaunaDatabase fauna; // [fauna] fauna.json: animais místicos (os MobDef ficam em mobs.fauna())
+    RiftDatabase eventos;  // [fendas] eventos.json: eventos de fenda
     AbilityDatabase habilidades;  // [habilidades] habilidades.json
     TrafficDefs veiculos;
+    QuestDatabase missoes;  // [missoes] missoes/*.json: diário e campanha
     LoreDatabase lore;  // [lore] lore.json: cânone dos dois mundos
+    PortalDefs portais;        // [portais] portais.json: estados, custo e textos (#46)
+    RealmDatabase mundos;      // [eldoria] mundos.json: Nexo e Eldoria
+    EldoriaDefs eldoria;     // [eldoria] eldoria.json (gerador do mundo arcano)
+    Json arcano;               // [eldoria] arcano.json bruto (base do arcano de cada mundo)
     MountDatabase montarias;  // [montarias] montarias.json  // [veiculos] veiculos.json: tráfego ambiente
 
     // Carrega tudo de <assetsDir>/data. Erros não fatais vão para warnings.

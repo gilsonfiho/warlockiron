@@ -33,6 +33,13 @@ float CombatSystem::computeDamage(const World& world, const Entity& atacante, co
     }
     dano *= atacante.combate.multDano;  // [mobs] nível do mob
     if (golpe) dano *= golpe->multDano;  // [golpes]
+    if (atacante.combate.critico > 0.0f) {  // [inventario] crítico do equipamento
+        sorteio_ ^= sorteio_ << 13;
+        sorteio_ ^= sorteio_ >> 17;
+        sorteio_ ^= sorteio_ << 5;
+        const float sorte = static_cast<float>(sorteio_ & 0xFFFFu) / 65536.0f;
+        if (sorte < clampf(atacante.combate.critico, 0.0f, 1.0f)) dano *= g.criticoMult;
+    }
     return finishDamage(world, atacante, alvo, dano, w.tipo);
 }
 
@@ -45,12 +52,15 @@ float CombatSystem::finishDamage(const World& world, const Entity& atacante, con
     dano *= std::max(0.0f, atacante.combate.multDanoHabil);
     dano *= 1.0f + std::max(0.0f, alvo.combate.marca);
     dano *= 1.0f - clampf(alvo.combate.reducaoDano, 0.0f, 0.95f);
-    if (rb) {
-        const float res = clampf(rb->combate.resistencia(tipo), g.fraquezaMax, g.resistenciaMax);
+    {  // resistência da raça + a do equipamento (item soma, o teto vale para o total)
+        const float base = rb ? rb->combate.resistencia(tipo) : 0.0f;
+        const float res = clampf(base + alvo.combate.resistenciaExtra(tipo), g.fraquezaMax, g.resistenciaMax);
         dano *= 1.0f - res;
     }
     // [armas] defesa do equipamento do alvo
-    dano *= 1.0f - clampf(alvo.combate.defesa * g.defesaPorPonto, 0.0f, g.defesaMax);
+    // [#94] a quebra de defesa tira parte da defesa enquanto dura
+    const float defesa = alvo.combate.defesa * (1.0f - clampf(alvo.combate.defesaQuebrada, 0.0f, 1.0f));
+    dano *= 1.0f - clampf(defesa * g.defesaPorPonto, 0.0f, g.defesaMax);
     return std::max(g.danoMinimo, dano);
 }
 
@@ -174,6 +184,9 @@ EntityId CombatSystem::attack(World& world, EntityId atacanteId, const float* mi
     if (s && s->impulso > 0.0f) {  // avanço do chute / voadora
         a->vel.x += frente.x * s->impulso;
         a->vel.z += frente.z * s->impulso;
+    } else if (w.impulso > 0.0f) {  // [#82] investida da arma (lobo de guerra, troll)
+        a->vel.x += frente.x * w.impulso;
+        a->vel.z += frente.z * w.impulso;
     }
     const float cosMax = std::cos(std::min(angulo, 359.0f) * 0.5f * kPi / 180.0f);
     const Vec3 peito{0.0f, 1.0f, 0.0f};
@@ -196,14 +209,167 @@ EntityId CombatSystem::attack(World& world, EntityId atacanteId, const float* mi
     // Golpe certeiro: vira para o alvo (o golpe "puxa" o corpo).
     a->yaw = yawFromDirection(melhor->pos - a->pos);
     golpeNome_ = s ? s->nome : std::string();
-    applyDamage(world, *melhor, computeDamage(world, *a, *melhor, s), a->id);
+    const float danoGolpe = computeDamage(world, *a, *melhor, s);
+    applyDamage(world, *melhor, danoGolpe, a->id);
     golpeNome_.clear();
+    // [#94] efeitos da arma (queimadura, choque...); o golpe forte aumenta a chance
+    if (melhor->combate.vivo && !w.efeitos.empty()) {
+        applyWeaponEffects(world, *a, *melhor, w, danoGolpe, s ? clampf(s->multDano, 1.0f, 2.0f) : 1.0f);
+    }
     // [golpes] atordoa: o alvo fica sem golpear e quase parado
     if (s && s->atordoa > 0.0f && melhor->combate.vivo) {
         melhor->combate.atordoado = std::max(melhor->combate.atordoado, s->atordoa);
         melhor->combate.travaGolpe = std::max(melhor->combate.travaGolpe, s->atordoa);
     }
     return melhor->id;
+}
+
+bool CombatSystem::hasStatus(const Entity& e, const std::string& id) {
+    for (const StatusEffect& s : e.combate.status) {
+        if (s.id == id) return true;
+    }
+    return false;
+}
+
+float CombatSystem::resistFactor(const World& world, const Entity& alvo, const std::string& tipo) const {
+    const CombatRules& g = defs(world).regras;
+    const GameData* d = world.data();
+    const RaceDef* rb = d ? d->racas.find(alvo.racaId) : nullptr;
+    if (!rb) return 1.0f;
+    return 1.0f - clampf(rb->combate.resistencia(tipo), g.fraquezaMax, g.resistenciaMax);
+}
+
+int CombatSystem::applyWeaponEffects(World& world, Entity& atacante, Entity& alvo, const WeaponDef& arma,
+                                     float danoGolpe, float forca) {
+    int aplicados = 0;
+    for (const WeaponEffect& we : arma.efeitos) {
+        const float chance = clampf(we.chance * forca, 0.0f, 1.0f);
+        if (chance < 1.0f && !world.rng().chance(chance)) continue;
+        if (!alvo.combate.vivo) break;
+        if (applyEffect(world, atacante, alvo, we.id, danoGolpe, we.potencia)) ++aplicados;
+    }
+    return aplicados;
+}
+
+bool CombatSystem::applyEffect(World& world, Entity& atacante, Entity& alvo, const std::string& id, float danoBase,
+                               float potencia) {
+    const EffectDef* e = defs(world).findEffect(id);
+    if (!e || !alvo.combate.vivo) return false;
+    // A resistência do alvo ao tipo do efeito reduz (ou, na fraqueza, aumenta) tudo o que ele causa.
+    const float res = resistFactor(world, alvo, e->tipo);
+    const float pot = std::max(0.0f, potencia) * res;
+    auto dano = [&](float fracao) { return std::max(0.0f, danoBase * fracao * pot); };
+    auto aplicaStatus = [&](float danoTick, float forcaStatus) {
+        for (StatusEffect& s : alvo.combate.status) {
+            if (s.id != e->id) continue;  // já em andamento: renova e fica com o mais forte
+            s.tempo = e->duracao;
+            s.dano = std::max(s.dano, danoTick);
+            s.forca = std::max(s.forca, forcaStatus);
+            s.fonte = atacante.id;
+            return;
+        }
+        alvo.combate.status.push_back({e->id, e->duracao, e->tick, danoTick, forcaStatus, atacante.id});
+    };
+    switch (e->tipoEfeito) {
+    case EffectKind::Dano:
+        if (e->duracao <= 0.0f) return false;
+        aplicaStatus(dano(e->dano), 0.0f);
+        break;
+    case EffectKind::Choque: {
+        golpeNome_ = e->nome;
+        applyDamage(world, alvo, dano(e->dano), atacante.id);
+        golpeNome_.clear();
+        if (alvo.combate.vivo && e->forca > 0.0f) {
+            const float s = e->forca * res;
+            alvo.combate.atordoado = std::max(alvo.combate.atordoado, s);
+            alvo.combate.travaGolpe = std::max(alvo.combate.travaGolpe, s);
+        }
+        break;
+    }
+    case EffectKind::Dreno:
+        if (e->duracao <= 0.0f) return false;
+        aplicaStatus(0.0f, e->forca * pot);
+        break;
+    case EffectKind::Impacto: {
+        if (e->dano > 0.0f) {
+            golpeNome_ = e->nome;
+            applyDamage(world, alvo, dano(e->dano), atacante.id);
+            golpeNome_.clear();
+        }
+        if (!alvo.combate.vivo) break;
+        const Vec3 d{alvo.pos.x - atacante.pos.x, 0.0f, alvo.pos.z - atacante.pos.z};
+        const float len = lengthXZ(d);
+        if (len > 0.001f && e->impulso > 0.0f) {
+            alvo.vel.x += d.x / len * e->impulso * res;
+            alvo.vel.z += d.z / len * e->impulso * res;
+        }
+        if (e->forca > 0.0f) {
+            const float s = e->forca * res;
+            alvo.combate.atordoado = std::max(alvo.combate.atordoado, s);
+            alvo.combate.travaGolpe = std::max(alvo.combate.travaGolpe, s);
+        }
+        break;
+    }
+    case EffectKind::QuebraDefesa:
+        if (e->duracao <= 0.0f) return false;
+        aplicaStatus(0.0f, clampf(e->forca * pot, 0.0f, 1.0f));
+        break;
+    case EffectKind::Area: {
+        const Vec3 centro = alvo.pos;
+        for (Entity& b : world.entities()) {
+            if (b.id == alvo.id || !canHarm(world, atacante, b)) continue;
+            if (lengthXZ(Vec3{b.pos.x - centro.x, 0.0f, b.pos.z - centro.z}) > e->raio + b.raio) continue;
+            if (std::fabs(b.pos.y - centro.y) > 1.5f) continue;
+            golpeNome_ = e->nome;
+            applyDamage(world, b, std::max(0.0f, danoBase * e->dano * std::max(0.0f, potencia) * resistFactor(world, b, e->tipo)),
+                        atacante.id);
+            golpeNome_.clear();
+        }
+        break;
+    }
+    }
+    return true;
+}
+
+void CombatSystem::tickStatus(World& world, Entity& e, float dt) {
+    CombatState& c = e.combate;
+    c.defesaQuebrada = 0.0f;
+    if (c.status.empty()) return;
+    const CombatDefs& defs = this->defs(world);
+    for (size_t i = 0; i < c.status.size() && e.combate.vivo;) {
+        StatusEffect& s = c.status[i];
+        const EffectDef* def = defs.findEffect(s.id);
+        if (!def) {
+            c.status.erase(c.status.begin() + static_cast<long>(i));
+            continue;
+        }
+        const float passo = std::min(dt, s.tempo);  // não passa do fim do efeito
+        s.tempo -= dt;
+        s.proximo -= passo;
+        const EntityId fonte = static_cast<EntityId>(s.fonte);
+        while (e.combate.vivo && s.proximo <= 0.0f) {
+            s.proximo += def->tick;
+            if (def->tipoEfeito == EffectKind::Dano && s.dano > 0.0f) {
+                golpeNome_ = def->nome;
+                applyDamage(world, e, s.dano, fonte);
+                golpeNome_.clear();
+            } else if (def->tipoEfeito == EffectKind::Dreno && s.forca > 0.0f) {
+                const float tirado = std::min(e.stats.energia, s.forca);
+                e.stats.energia -= tirado;
+                if (Entity* f = world.get(fonte)) {
+                    if (f->combate.vivo) f->stats.energia = std::min(f->stats.energiaMax, f->stats.energia + tirado);
+                }
+            }
+            if (def->tick <= 0.0f) break;
+        }
+        if (!e.combate.vivo) break;
+        if (s.tempo <= 0.0f) {
+            c.status.erase(c.status.begin() + static_cast<long>(i));
+            continue;
+        }
+        if (def->tipoEfeito == EffectKind::QuebraDefesa) c.defesaQuebrada = std::max(c.defesaQuebrada, s.forca);
+        ++i;
+    }
 }
 
 void CombatSystem::applyDamage(World& world, Entity& alvo, float dano, EntityId atacante) {
@@ -221,6 +387,8 @@ void CombatSystem::applyDamage(World& world, Entity& alvo, float dano, EntityId 
 void CombatSystem::kill(World& world, Entity& alvo, EntityId atacante) {
     (void)world;
     alvo.combate.vivo = false;
+    alvo.combate.status.clear();  // [#94]
+    alvo.combate.defesaQuebrada = 0.0f;
     alvo.combate.tempoMorto = 0.0f;
     alvo.combate.travaGolpe = 0.0f;
     alvo.input = MoveInput{};
@@ -250,6 +418,7 @@ void CombatSystem::respawn(World& world, Entity& e) {
     e.combate.atordoado = 0.0f;  // [golpes]
     e.combate.comboSeq.clear();
     e.combate.comboTempo = 0.0f;
+    e.combate.status.clear();  // [#94]
     e.combate.marca = 0.0f;  // [habilidades]
     e.combate.marcaTempo = 0.0f;
     e.habilidades.buffs.clear();
@@ -269,11 +438,15 @@ void CombatSystem::update(World& world, float dt) {
             if (c.comboTempo <= 0.0f) c.comboSeq.clear();
         }
         c.desdeDano += dt;
+        if (c.vivo) tickStatus(world, e, dt);  // [#94]
         if (!c.vivo) {
             c.tempoMorto += dt;
             const float espera = e.kind == EntityKind::Player ? g.tempoRenascer : g.tempoRenascerNpc;
             if (c.renasce && c.tempoMorto >= espera) respawn(world, e);  // [mobs] mob: o spawner repõe
             continue;
+        }
+        if (c.regenEquip > 0.0f && e.stats.vida < e.stats.vidaMax) {  // [inventario] regeneração de equipamento
+            e.stats.vida = std::min(e.stats.vidaMax, e.stats.vida + c.regenEquip * dt);
         }
         if (c.desdeDano >= g.esperaRegen && e.stats.vida < e.stats.vidaMax) {
             e.stats.vida = std::min(e.stats.vidaMax, e.stats.vida + g.regenVida * dt);

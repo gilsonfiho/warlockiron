@@ -2,10 +2,13 @@
 #include <doctest/doctest.h>
 
 #include <cmath>
+#include <map>
 #include <set>
 
+#include "dialogue/Dialogue.hpp"
 #include "npc/Interaction.hpp"
 #include "npc/NpcSystem.hpp"
+#include "realm/EldoriaGenerator.hpp"
 
 using namespace warlock;
 
@@ -236,7 +239,12 @@ TEST_CASE("Spawn de todos os NPCs do jogo") {
     const auto ids = NpcSpawner::spawnAll(db, w, npcs,
         [](const std::string&, Random& r) { return Vec3{r.range(-5, 5), 0, r.range(-5, 5)}; },
         rng);
-    CHECK(ids.size() == db.size());
+    // [eldoria] cada mundo cria só os seus NPCs; juntos, todos.
+    const auto idsEldoria = NpcSpawner::spawnAll(db, w, npcs,
+        [](const std::string&, Random& r) { return Vec3{r.range(-5, 5), 0, r.range(-5, 5)}; },
+        rng, nullptr, "eldoria");
+    CHECK(ids.size() + idsEldoria.size() == db.size());
+    CHECK(idsEldoria.size() >= 3);
     step(w, npcs, 5.0f);  // sem jogador: IA roda sem travar
     for (EntityId id : ids) CHECK(w.get(id)->pos.y == doctest::Approx(0.0f));
 }
@@ -306,4 +314,152 @@ TEST_CASE("Conversa trava o NPC e aplica o diálogo hostil") {
     CHECK_FALSE(npcs.find(sete)->emDialogo);
     CHECK(fac.relation("uniao_sintetica", "conselho_neon") == antes + 15);
     CHECK(flags.count("panfleto_sete") == 1);
+}
+
+// ---------------------------------------------------------------------------
+// [eldoria] NPCs de Eldoria (#83)
+// ---------------------------------------------------------------------------
+
+namespace {
+std::vector<const NpcDef*> npcsDeEldoria(const NpcDatabase& db) {
+    std::vector<const NpcDef*> out;
+    for (const NpcDef& n : db.all()) {
+        if (n.mundo == "eldoria") out.push_back(&n);
+    }
+    return out;
+}
+
+std::string textoDoDialogo(const DialogueDef& d) {
+    std::string t;
+    for (const auto& [id, no] : d.nos) {
+        t += no.texto + "\n";
+        for (const auto& op : no.opcoes) t += op.texto + "\n";
+    }
+    return t;
+}
+} // namespace
+
+TEST_CASE("Eldoria: cada região tem ao menos 2 NPCs com facção, distrito e diálogo válidos") {
+    const GameData& d = data();
+    NpcDatabase db;
+    REQUIRE(db.loadFromFile(kAssets + "/data/npcs.json"));
+    DialogueRegistry reg;
+    REQUIRE(reg.loadDirectory(kAssets + "/data/dialogos"));
+
+    std::map<std::string, int> porRegiao;
+    const auto lista = npcsDeEldoria(db);
+    CHECK(lista.size() >= 17);  // 3 originais + 14 novos
+    for (const NpcDef* n : lista) {
+        INFO("npc " << n->id);
+        CHECK(d.eldoria.cidade.findDistrict(n->distrito) != nullptr);
+        CHECK(d.eldoria.region(n->distrito) != nullptr);
+        if (!n->faccao.empty()) CHECK(d.faccoes.find(n->faccao) != nullptr);
+        CHECK(d.racas.find(n->raca) != nullptr);
+        CHECK_FALSE(n->descricao.empty());
+        CHECK_FALSE(n->falas.neutro.empty());
+        CHECK_FALSE(n->falas.amigavel.empty());
+        CHECK_FALSE(n->falas.hostil.empty());
+        ++porRegiao[n->distrito];
+        // perto_de: a estrutura precisa existir na região.
+        if (!n->pertoDe.empty()) {
+            bool achou = false;
+            const EldoriaRegion* r = d.eldoria.region(n->distrito);
+            for (const EldoriaStructure& e : r->estruturas) achou = achou || e.modelo == n->pertoDe;
+            CHECK_MESSAGE(achou, n->pertoDe);
+        }
+        if (n->comportamento == NpcBehavior::Patrulha) CHECK(n->patrulha.size() >= 2);
+
+        // Diálogo: ramos por raça e por atitude, um nó de lore e uma fala sobre o Nexo.
+        const DialogueDef* dlg = reg.find(n->dialogo);
+        REQUIRE(dlg);
+        CHECK(dlg->nos.size() >= 8);
+        bool porRaca = false, porAtitude = false;
+        for (const auto& e : dlg->entradas) {
+            for (const auto& c : e.condicoes) {
+                porRaca = porRaca || c.tipo == DialogueCondition::Tipo::RacaJogador;
+                porAtitude = porAtitude || c.tipo == DialogueCondition::Tipo::Atitude;
+            }
+        }
+        CHECK(porRaca);
+        CHECK(porAtitude);
+        const std::string texto = textoDoDialogo(*dlg);
+        CHECK(texto.find("Nexo") != std::string::npos);
+        // O mistério da Convergência fica para a campanha: nada de Entremundo nem de resposta pronta.
+        CHECK(texto.find("Entremundo") == std::string::npos);
+        CHECK(texto.find("misterio") == std::string::npos);
+    }
+    for (const auto& [regiao, qtd] : porRegiao) CHECK_MESSAGE(qtd >= 2, regiao);
+    CHECK(porRegiao.size() == 5);
+}
+
+TEST_CASE("Eldoria: NPCs só nascem em Eldoria e fora de estruturas e do portal") {
+    const GameData& d = data();
+    NpcDatabase db;
+    REQUIRE(db.loadFromFile(kAssets + "/data/npcs.json"));
+    const EldoriaWorld w = generateEldoria(d.eldoria.seed, d.eldoria);
+    const CityLayout& layout = w.layout;
+
+    for (uint64_t semente : {1u, 2u, 3412u, 99u}) {
+        World world(semente);
+        world.setData(&d);
+        NpcSystem npcs(semente);
+        Random rng(semente ^ 0x4E5043u);
+        std::vector<std::string> avisos;
+        const auto ids = NpcSpawner::spawnAll(
+            db, world, npcs, [&](const std::string& dist, Random& r) { return layout.randomWalkablePoint(dist, r); },
+            rng, &avisos, "eldoria",
+            [&](const NpcDef& def, Random& r, Vec3& out) {
+                return layout.pointNearModel(def.distrito, def.pertoDe, def.pertoIndice, def.pertoMin,
+                                             def.pertoMax, r, out);
+            });
+        for (const auto& a : avisos) MESSAGE(a);
+        CHECK(avisos.empty());  // toda estrutura pedida em perto_de foi encontrada
+        CHECK(ids.size() == npcsDeEldoria(db).size());
+        for (const EntityId id : ids) {
+            const NpcState* s = npcs.find(id);
+            REQUIRE(s);
+            INFO("semente " << semente << " npc " << s->def.id);
+            CHECK(s->def.mundo == "eldoria");
+            CHECK(layout.isFree(s->origem, 0.5f));
+            CHECK(distanceXZ(s->origem, w.ancora.pos) > w.ancora.raio + 1.5f);
+            const District* dist = layout.districtAt(s->origem);
+            REQUIRE(dist);
+            CHECK(dist->id == s->def.distrito);
+        }
+    }
+
+    // Nenhum deles nasce no Nexo.
+    World cidade(5);
+    cidade.setData(&d);
+    NpcSystem npcs(5);
+    Random rng(5);
+    const auto nexo = NpcSpawner::spawnAll(db, cidade, npcs, [&](const std::string&, Random&) { return Vec3{0, 0, 0}; },
+                                           rng, nullptr, "nexo");
+    for (const EntityId id : nexo) CHECK(npcs.find(id)->def.mundo == "nexo");
+}
+
+TEST_CASE("Eldoria: perto_de aceita texto e objeto, e pointNearModel respeita a distância") {
+    NpcDatabase db;
+    std::string err;
+    REQUIRE_MESSAGE(db.loadFromJson(Json::parse(R"({"npcs":[
+        {"id":"a","nome":"A","raca":"orc","perto_de":"vd_tavern_blue"},
+        {"id":"b","nome":"B","raca":"orc","perto_de":{"modelo":"vd_tent","indice":2,"distancia":[2,5]}}]})"), &err), err);
+    CHECK(db.find("a")->pertoDe == "vd_tavern_blue");
+    CHECK(db.find("b")->pertoIndice == 2);
+    CHECK(db.find("b")->pertoMin == doctest::Approx(2.0f));
+    CHECK(db.find("b")->pertoMax == doctest::Approx(5.0f));
+
+    const GameData& d = data();
+    const EldoriaWorld w = generateEldoria(d.eldoria.seed, d.eldoria);
+    Random rng(7);
+    Vec3 p;
+    REQUIRE(w.layout.pointNearModel("vila_ana", "vd_tavern_blue", 0, 1.0f, 2.5f, rng, p));
+    const Placement* taverna = nullptr;
+    for (const Placement& i : w.layout.instancias) {
+        if (i.modelo == "vd_tavern_blue") taverna = &i;
+    }
+    REQUIRE(taverna);
+    CHECK(distanceXZ(p, taverna->pos) < 12.0f);
+    CHECK(w.layout.isFree(p, 0.8f));
+    CHECK_FALSE(w.layout.pointNearModel("vila_ana", "modelo_que_nao_existe", 0, 1.0f, 2.0f, rng, p));
 }

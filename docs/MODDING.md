@@ -28,6 +28,10 @@ Os IDs `centro_neon`, `zona_industrial` e `bosque_sintetico` são usados por out
 
 Runas, glifos, cristais, portais, partículas e aura de NPC ficam em `assets/data/arcano.json` (densidades e cores por distrito). Para dar aura a um NPC, acrescente `"aura": "arcana"` no `npcs.json` (elfos e IAs holográficas já têm). `WARLOCK_ARCANO=0` desliga a camada; `WARLOCK_DEBUG_BENCH=1` mede o tempo de frame sem vsync.
 
+## Mundos e Eldoria
+
+`assets/data/mundos.json` lista os mundos (`nexo` e `eldoria`): gerador (`cidade` ou `eldoria`), seed, crônica do `lore.json`, `portais_levam_a`, textos de chegada, frases da tela de carregamento, `ambiente` (céu, névoa, estrelas, `luas`, `textura_chao`) e as `regras` da travessia (raio do portal, distância de chegada, durações, se montarias e veículos atravessam). `assets/data/portais.json` define os portais (#46): `regras` (raio de descoberta, custos de energia da viagem rápida e da travessia instável), `estados` (estavel, instavel e selado: rótulo, cor, `pulso`, se serve de viagem rápida e se atravessa), `mundos` (por mundo: `estaveis_minimos`, `chance_instavel`, `chance_selado`, `fixos` e `nomes` por índice de portal, a ordem em que o arcano os gera), `sons` (ids de `audio.json`) e `textos`. O id de um portal é `mundo:indice`. Depuração: `WARLOCK_DEBUG_MENU_PORTAL=1` descobre os portais e abre o menu. `assets/data/eldoria.json` descreve o mapa de Eldoria: a grade `mapa` (cada letra é uma região da `legenda`), os `distritos` com densidades de árvores, estruturas, props, luzes e terraços, o `portal_ancora`, o `horizonte`, o bloco `arcano` e os `modelos` (`vd_*`, KayKit CC0). Mobs e NPCs de Eldoria levam `"mundo": "eldoria"` em `mobs.json` (nas áreas) e `npcs.json`. Música e passos de cada região ficam em `audio.json`, pelo id do distrito. Depuração: `WARLOCK_DEBUG_MUNDO=eldoria` entra direto no mundo, `WARLOCK_DEBUG_PORTAL=N` atravessa N vezes, `WARLOCK_DEBUG_SCREEN=continuar` abre o save existente.
+
 ## Combate
 
 Combate corpo a corpo contra NPCs hostis (pela relação entre as facções). A lógica fica em `src/backend/combat` (sem raylib) e os números em JSON:
@@ -43,6 +47,7 @@ Dano final = dano da arma x (1 + (força - 5) x `bonus_forca`) x multiplicador d
 Criaturas e máquinas do mundo aberto (`src/backend/mob`, sem raylib), sempre hostis ao jogador de qualquer raça. Usam a mesma IA dos NPCs hostis: patrulham ou vagam, percebem o jogador, perseguem, atacam e voltam.
 
 - `assets/data/mobs.json`: `mobs` (nome, descrição, `tipo` `criatura_magica`/`drone`/`robo`/`mutante`, distrito, nível, raça base, modelo e animações opcionais, escala, tinta, vida, dano, arma, comportamento, `percepcao`, `agressivo`, `xp` e tabela de `drops`), `areas` (distrito, mobs sorteados por peso, `max` ao mesmo tempo e `respawn` em segundos) e `regras` (quanto cada nível soma em vida e dano, tempo que o corpo fica no chão e distância mínima do jogador e do ponto de partida para nascer).
+- `assets/data/eventos.json` (#47): eventos de fenda. `regras` (espera da primeira fenda, `intervalo_min`/`intervalo_max` entre sorteios, `chance`, `duracao`, `raio_onda`, distância ao jogador, `max_simultaneas` e `preferencia_instavel`), `textos` (aviso, painel e origens) e `fendas` (mundo onde abre, `origem`, `cor`, `peso`, `onda` com `mob`/`min`/`max`, `guardiao` com `mob` e `chance`, e `recompensa` com `xp` e `drops`). Cada mob de `mobs.json` leva `origem` (`arcano`, `tecnologico` ou `hibrido`). Depuração: `WARLOCK_DEBUG_FENDA=<id|1>` abre uma fenda e leva o jogador perto do portal (`WARLOCK_DEBUG_FENDA_DIST`, `WARLOCK_DEBUG_FENDA_LADO`).
 - `assets/data/drops.json`: tabelas de saque com ids de `itens.json`; cada item rola a própria chance e uma quantidade entre `min` e `max`.
 
 Derrotar um mob dá o `xp` dele ajustado pela diferença de nível (regras de abate em `progressao.json`) e põe o saque direto no inventário; os dois aparecem na tela. Há 9 mobs, 3 por distrito, do nível 2 ao 8.
@@ -85,6 +90,8 @@ Campo opcional `"modelo": "models/characters/<arquivo>.glb"` troca o modelo da r
 | `faccao` | não | id de `faccoes.json`; vazio = facção padrão da raça |
 | `distrito` | sim* | `centro_neon`, `zona_industrial` ou `bosque_sintetico`: o NPC nasce num ponto livre do distrito |
 | `posicao` | não | `[x, y, z]` fixo em metros; se existir, ignora o sorteio no distrito |
+| `mundo` | não | `nexo` (padrão) ou `eldoria`: o NPC só nasce no mundo dele; em Eldoria, `distrito` é uma das 5 regiões de `eldoria.json` |
+| `perto_de` | não | Eldoria: nasce em volta de uma estrutura da região, por id do modelo (`"vd_tavern_blue"`) ou `{"modelo": "vd_tent", "indice": 2, "distancia": [1.5, 3.5]}` (qual das estruturas do modelo e a distância da borda, em metros). Se a estrutura não existir naquele mapa, cai num ponto livre da região |
 | `direcao_graus` | não | para onde o NPC olha parado (0 = +Z) |
 | `comportamento` | não | `parado` (padrão), `vagando` ou `patrulha` |
 | `parametros.raio` | vagando | distância máxima da origem, em metros (padrão 6) |
@@ -151,3 +158,10 @@ Um arquivo por NPC ou por tema. O arquivo pode ter um diálogo só (como abaixo)
 | `ajustar_relacao` | `{"ajustar_relacao": 5}` ou `{"ajustar_relacao": {"faccao": "rede_ia", "valor": -10}}` | soma ao valor da relação entre a facção do jogador e a do NPC (ou a indicada) |
 | `definir_flag` | `{"definir_flag": "ajudou_brokk"}` | define a flag |
 | `remover_flag` | `{"remover_flag": "ajudou_brokk"}` | remove a flag |
+
+## Roupas, conjuntos e tinturas (#96)
+
+- `assets/data/roupas.json`: itens extras no formato de `itens.json`. `modelo` aponta a pasta de `models/outfits` usada pela peça (variante de cor de um modelo existente) e `tinta_base` [r,g,b] refaz a textura na cor pedida (faixas neon não mudam). Consumíveis com `efeito: {"tinta": [r,g,b]}` pintam todas as peças vestidas e `{"limpar_tinta": true}` remove a tinta.
+- `assets/data/conjuntos.json`: `conjuntos` (id, nome, estilo, raça, lore, `pecas` e `bonus` por degrau de peças vestidas, acumulados) e `vestes_npc` (conjuntos que NPCs de corpo-base vestem por raça e mundo; em `npcs.json`, `"roupa"` escolhe um conjunto ou `"nenhuma"`).
+- Raridade: épico brilha e lendário pulsa no corpo. Depuração: `WARLOCK_DEBUG_ROUPAS=<conjunto>` veste as peças e `WARLOCK_DEBUG_TINTA=<item de tintura>` pinta.
+- Os modelos de `models/outfits` vêm de `tools/blender/criar_roupas.py` (comando no cabeçalho do script; precisa das peças CC0 "Modular Character Outfits - Fantasy" do Quaternius). Androide e robô ainda usam a casca genérica.

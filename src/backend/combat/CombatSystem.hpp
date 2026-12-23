@@ -76,6 +76,16 @@ public:
     EntityId attack(World& world, EntityId atacante, const float* mira = nullptr, bool* golpeou = nullptr,
                     AttackInput entrada = AttackInput::Leve);
 
+    // [#94] Aplica a `alvo` os efeitos da arma de `atacante` depois de um golpe que causou `danoGolpe`.
+    // `forca` multiplica as chances (golpes fortes). Retorna quantos efeitos entraram.
+    int applyWeaponEffects(World& world, Entity& atacante, Entity& alvo, const WeaponDef& arma, float danoGolpe,
+                           float forca = 1.0f);
+    // [#94] Aplica um efeito (por id) direto, sem rolar chance: usado pelos testes e por habilidades.
+    bool applyEffect(World& world, Entity& atacante, Entity& alvo, const std::string& id, float danoBase,
+                     float potencia = 1.0f);
+    // [#94] Tem o efeito `id` em andamento?
+    static bool hasStatus(const Entity& e, const std::string& id);
+
     // Aplica dano direto (golpe, armadilha, queda...). Mata se zerar a vida.
     void applyDamage(World& world, Entity& alvo, float dano, EntityId atacante);
 
@@ -90,12 +100,15 @@ public:
     std::function<void(const CombatEvent&)> onKill;
 
 private:
+    float resistFactor(const World& world, const Entity& alvo, const std::string& tipo) const;  // [#94]
+    void tickStatus(World& world, Entity& e, float dt);                                          // [#94]
     void kill(World& world, Entity& alvo, EntityId atacante);
     void respawn(World& world, Entity& e);
 
     Vec3 respawn_;
     float respawnYaw_ = 0.0f;
     std::vector<CombatEvent> eventos_;
+    mutable uint32_t sorteio_ = 2463534242u;  // [inventario] sorteio do golpe crítico (xorshift)
     std::string golpeNome_;  // [golpes] nome do golpe em curso (vai no evento de acerto)
 };
 

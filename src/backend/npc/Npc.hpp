@@ -33,13 +33,21 @@ struct NpcDef {
     std::string modelo;      // opcional: .glb que substitui o modelo da raça (relativo a assets/)
     std::string faccao;      // vazio = facção padrão da raça
     std::string distrito;    // centro_neon | zona_industrial | bosque_sintetico
+    std::string mundo = "nexo";  // [eldoria] mundo onde o NPC vive (mundos.json)
     std::string descricao;   // personalidade (para quem escreve o roteiro)
+    std::string roupa;       // [roupas] id de um conjunto para vestir; "nenhuma" = sem roupa; vazio = padrão da raça (vestes_npc)
     std::string aura;        // [arcano] "arcana" liga a aura mágica, "nenhuma" desliga, vazio = pela raça
     NpcBehavior comportamento = NpcBehavior::Parado;
 
     bool temPosicao = false; // posição absoluta; senão o Game escolhe no distrito
     Vec3 posicao;
     float yaw = 0.0f;        // direção de descanso (radianos)
+    // [eldoria] Nasce em volta de uma estrutura do distrito (id do modelo, ex. "vd_tavern_blue"),
+    // a distMin..distMax m da borda. `perto_indice` escolhe qual delas quando há várias.
+    std::string pertoDe;
+    int pertoIndice = 0;
+    float pertoMin = 1.5f;
+    float pertoMax = 4.0f;
 
     // Comportamentos
     float raioVagar = 6.0f;              // vagando: distância máxima da origem
@@ -62,6 +70,7 @@ struct NpcDef {
     bool mob = false;
     bool agressivo = true;       // false: só revida quando apanha
     float raioAgressao = 0.0f;   // m; 0 = raio_agressao de combate.json
+    bool externo = false;        // [fauna] a IA é de outro sistema (FaunaSystem); o NpcSystem não manda no corpo
 };
 
 class NpcDatabase {

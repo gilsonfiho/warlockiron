@@ -17,6 +17,8 @@
 #include "city/CityLayout.hpp"
 #include "city/CityRenderer.hpp"
 #include "city/InspectCamera.hpp"
+#include "realm/EldoriaGenerator.hpp"
+#include "realm/Realm.hpp"
 #include "render/Environment.hpp"
 // [interface]
 #include "flow/ScreenFlow.hpp"
@@ -39,6 +41,7 @@
 // [progressao]
 #include "progression/Progression.hpp"
 #include "ui/Progressao.hpp"
+#include "ui/RiftHud.hpp"
 // [progressao] fim
 // [combate]
 #include "combat/CombatOverlay.hpp"
@@ -48,7 +51,9 @@
 #include "mount/MountRenderer.hpp"
 #include "ability/AbilitySystem.hpp"
 #include "combat/CombatSystem.hpp"
+#include "fauna/FaunaSystem.hpp"
 #include "mob/MobSystem.hpp"
+#include "rift/RiftSystem.hpp"
 // [combate] fim
 // [arcano]
 #include "arcano/ArcanoDefs.hpp"
@@ -60,6 +65,8 @@
 #include "ui/InventoryScreen.hpp"
 #include "glossary/Glossary.hpp"  // [glossario]
 #include "ui/GlossaryScreen.hpp"
+#include "quest/Quest.hpp"  // [missoes]
+#include "ui/Missoes.hpp"
 // [inventario] fim
 // [audio]
 #include "audio/AudioSystem.hpp"
@@ -92,7 +99,29 @@ private:
     void setupPlayerCamera();  // câmera atrás do jogador já criado
 
     // [cidade]
-    void buildWorld(uint64_t seed);  // gera a cidade (se o seed mudou) e repõe NPCs
+    void buildWorld(uint64_t seed);  // gera o mundo atual (cidade ou Eldoria) e repõe NPCs
+    // [eldoria] mundos e travessia dos portais (GameMundos.cpp)
+    bool emEldoria() const;
+    const CityLayout& layout() const;     // mundo atual
+    fe::CityRenderer& renderer();         // cenário do mundo atual
+    void loadRealmScenery();              // gera e carrega o cenário do mundo atual, se preciso
+    void updateRealms(float dt);          // avança a travessia e acha o portal ao alcance
+    void startTravel();                   // E perto de um portal: viagem rápida ou travessia
+    void crossPortal(const PortalInfo* info);  // atravessa para o mundo ligado
+    // [portais] rede de portais, descoberta e viagem rápida (#46)
+    void buildPortalNet();                // portais de todos os mundos (estado, nome, posição)
+    void discoverNearbyPortals();         // chegar perto de um portal o descobre
+    bool updatePortalMenuFrame();         // W/S e E no menu de destinos
+    void teleportToPending();             // fim da viagem rápida no mesmo mundo
+    void leaveVehicleForTravel();
+    void openPortalMenu(const PortalInfo& origem, const std::vector<TravelOption>& opcoes);
+    void startFastTravel(const std::string& origemId, const std::string& destinoId);
+    void updatePortalSound(float dt);     // zumbido dos portais instáveis
+    void drawPortalMenu() const;
+    void switchRealm(const std::string& destino);
+    void drawTravelOverlay() const;
+    void debugRealms();  // WARLOCK_DEBUG_MUNDO / WARLOCK_DEBUG_PORTAL (prints)
+    void resetRealms();                   // volta à cidade (novo jogo, menu)
     void drawCityScene();
     const Camera3D& activeCamera() const;
     // [audio] GameAudio.cpp
@@ -144,7 +173,30 @@ private:
     void debugDriving();  // WARLOCK_DEBUG_DIRIGIR: entra no veículo mais perto e acelera (prints)
     void initMobs();
     void updateMobs(float dt);
+    // [fauna] animais místicos de Eldoria: IA, ciclo lunar e doma (GameFauna.cpp)
+    void initFauna();
+    void updateFauna(float dt);
+    void handleTameKey();
+    std::set<std::string> montariasDomadas() const;
+    // [fendas] eventos de fenda (GameFendas.cpp)
+    void initRifts();
+    void updateRifts(float dt);
+    void updateRiftPortals();  // tinge e faz tremer o portal da fenda aberta (usa o visual dos portais da #46)
+    void debugRifts();  // WARLOCK_DEBUG_FENDA=<id|1>: abre uma fenda e leva o jogador perto (prints)
+    fe::ui::RiftHud::Info riftHudInfo() const;
+    // [fendas] fim
     void pickUpLoot();         // [chao] E perto de um item caído
+    void debugLoot();          // [#95] WARLOCK_DEBUG_LOOT=1: um item de cada raridade no chão
+    void pickUpAllLoot();      // [#95] R: pega tudo o que está ao alcance (respeita espaço e peso)
+    // [#95] Solta o saque no chão com o brilho, a duração e a prioridade da raridade de cada item e
+    // devolve as linhas do aviso (ordenadas da maior raridade para a menor).
+    struct SaqueSolto {
+        std::vector<fe::LinhaSaque> linhas;
+        int melhor = -1;         // maior raridade que caiu (-1 = nada)
+        bool semEspaco = false;  // a mochila não comporta tudo
+    };
+    SaqueSolto soltarSaque(const std::vector<DropRoll>& itens, const Vec3& pos, EntityId dono);
+    int coletarDoChao(uint32_t id, std::vector<fe::LinhaSaque>& linhas);  // quanto coube; 0 = mochila cheia
     void drawGroundLoot();     // [chao] itens no chão (modelo ou cristal, brilho da raridade)
     // [mobs] fim
     // [arcano]
@@ -170,6 +222,17 @@ private:
     void discoverMob(const std::string& id, const Vec3& pos);
     void updateGlossaryDiscovery(float dt);
     // [inventario] fim
+    // [missoes] diário, marcador e gatilhos (GameMissoes.cpp)
+    void initMissoes();                    // liga o QuestLog ao inventário, às flags e ao nível
+    void resetMissoes(const Json& salvo);  // novo jogo (nulo) ou save carregado
+    void updateMissoes(float dt);          // varredura, avisos e recompensas
+    void openDiario();
+    void updateDiario(float dt);
+    fe::ui::QuestHud::Info missoesHudInfo() const;
+    fe::ui::QuestScreen::Context diarioContext() const;
+    std::string nomeNpc(const std::string& id) const;
+    std::string nomeDistrito(const std::string& id) const;
+    // [missoes] fim
     // [progressao] nível e XP (GameProgressao.cpp)
 public:
     // Soma XP ao jogador (abate, missão, descoberta...) e avisa na tela.
@@ -204,6 +267,30 @@ private:
     // [cidade]
     CityLayout city_;
     bool cityBuilt_ = false;
+    // [eldoria] segundo mundo, travessia e portais
+    RealmTravel realm_;
+    EldoriaWorld eldoria_;
+    fe::CityRenderer eldoriaRenderer_;
+    bool eldoriaBuilt_ = false;
+    std::string cenaMundo_;            // mundo cujo ambiente/arcano está carregado
+    std::vector<Vec3> portaisPos_;     // portais do mundo atual (centro do anel)
+    int alvoPortal_ = -1;              // portal ao alcance do E (-1 = nenhum)
+    struct PortalMenuItem {
+        std::string destinoId;         // vazio = atravessar para o mundo ligado
+        std::string rotulo;
+        std::string detalhe;           // custo ou motivo de não poder
+        bool ativo = true;
+    };
+    PortalNetwork portalNet_;          // [portais] todos os portais conhecidos, por mundo
+    uint64_t seedCidade_ = 0;          // seed da cidade (o Nexo existe mesmo estando em Eldoria)
+    bool portalMenu_ = false;
+    int portalSel_ = 0;
+    std::string portalOrigem_;
+    std::vector<PortalMenuItem> portalItens_;
+    ReturnPoint chegadaPendente_;      // onde surgir ao terminar a viagem rápida (valido = usa)
+    float somInstavel_ = 0.0f;
+    std::string fraseCarregando_;
+    float avisoChegada_ = 0.0f;        // s restantes do título de chegada
     fe::Environment env_;
     fe::CityRenderer cityRenderer_;
     fe::InspectCamera inspectCam_;  // depuração: F4 (voo livre) ou WARLOCK_CAM
@@ -221,6 +308,7 @@ private:
     fe::NpcOverlay npcOverlay_;
     EntityId alvoInteracao_ = kInvalidEntity;
     GroundLoot chao_;          // [chao] saque caído esperando o E
+    DropPity dropPity_;        // [#95] abates sem raro (vai no save em extra["drops"])
     uint32_t alvoChao_ = 0;    // [chao] item ao alcance do jogador (0 = nenhum)
     float distanciaDesenho_ = 45.0f;  // m: personagens além disso não animam nem desenham
     // [npcs] fim
@@ -230,6 +318,7 @@ private:
     AbilitySystem habilidades_;   // [habilidades] habilidades de raça (teclas 1 a 4)
     fe::AbilityFx habilidadeFx_;  // [habilidades] efeitos visuais
     int habilidadePedida_ = -1;   // tecla lida no frame, aplicada no passo fixo
+    std::vector<std::string> habilidadesItem_;  // [inventario] consumíveis usados, aplicados no passo fixo
     std::vector<Placement> estacionados_;  // [pilotar] carros parados da cidade (viram veículos)
     TrafficSystem traffic_;            // [veiculos] tráfego ambiente
     // [pilotar] dirigir os veículos do tráfego (F entra/sai)
@@ -256,6 +345,28 @@ private:
     // [mobs]
     MobSystem mobs_;
     // [mobs] fim
+    // [fauna]
+    FaunaSystem fauna_;
+    EntityId alvoDoma_ = kInvalidEntity;  // domável ao alcance (prompt do E)
+    bool domaFx_ = false;                 // círculo de runas aceso durante a doma
+    std::set<std::string> luasAvisadas_;
+    // [fauna] fim
+    // [fendas]
+    RiftSystem rift_;
+    fe::ui::RiftHud riftHud_;
+    bool riftSitesProntos_ = false;         // os portais (estado da #46) já alimentaram o RiftSystem
+    struct RiftLook {                       // aparência original do portal enquanto a fenda o tinge
+        int portal = -1;
+        Rgb corA, corB;
+        float instavel = 0.0f;
+    };
+    std::vector<RiftLook> riftLooks_;
+    float riftBlend_ = 0.0f;                // 0..1: o céu e o portal reagem enquanto a fenda está aberta
+    Color riftCor_{170, 110, 255, 255};
+    float riftFaixaT_ = -1.0f;              // tempo da faixa de aviso (<0 = nenhuma)
+    std::string riftFaixaTitulo_, riftFaixaDetalhe_;
+    Color riftFaixaCor_{170, 110, 255, 255};
+    // [fendas] fim
     // [arcano]
     ArcanoDefs arcanoDefs_;
     fe::ArcanoRenderer arcano_;
@@ -269,7 +380,15 @@ private:
     // [inventario]
     Inventory inventario_;
     fe::ui::InventoryScreen inventarioUi_;
+    mutable fe::ui::ItemIcons itemIcons_;  // [inventario] miniaturas 3D (cache na GPU)
     // [inventario] fim
+    // [missoes]
+    QuestLog missoes_;
+    fe::ui::QuestHud missoesHud_;
+    fe::ui::QuestScreen diario_;
+    bool diarioAberto_ = false;
+    float missoesVarredura_ = 0.0f;
+    // [missoes] fim
     // [glossario]
     Glossary glossario_;
     fe::ui::GlossaryScreen glossarioUi_;

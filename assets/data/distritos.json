@@ -137,7 +137,7 @@
     {
       "id": "bosque_sintetico",
       "nome": "Bosque Sintético",
-      "descricao": "O último pedaço da floresta de Valdúria, que caiu sobre a cidade na Convergência, com árvores enxertadas de fibra luminosa e cuidadas pelos elfos. Postes bioluminescentes guiam as trilhas de pedra musgosa.",
+      "descricao": "O último pedaço da floresta de Eldoria, que caiu sobre a cidade na Convergência, com árvores enxertadas de fibra luminosa e cuidadas pelos elfos. Postes bioluminescentes guiam as trilhas de pedra musgosa.",
       "paleta": {
         "neon": ["#3dffb0", "#00e5ff", "#b8ff3d", "#c77dff", "#9a4dff", "#ffc94a"],
         "luz_rua": "#5affd8",

@@ -1,0 +1,1601 @@
+{
+  "_comentario": "Eldoria (#78): mapa gerado pelo EldoriaGenerator a partir do seed. 'mapa' é a vista de cima (norte em cima, +Z; oeste à esquerda, -X): cada letra é uma célula de 'tamanho_celula' metros e a 'legenda' diz a região (distrito). 'distritos' usa o formato de distritos.json (nome, chão, paleta, arvores...) e 'geracao' traz as densidades por 100 m², estruturas (com quantidade e escala extra), props em volta, luzes e terraços (relevo em degraus). 'portal_ancora' é o portal de chegada e retorno. 'horizonte' são as montanhas fora do mapa. 'modelos' estende o catálogo de modelos_cidade.json. 'arcano' substitui arcano.json > distritos/aurora neste mundo. Modelos: KayKit Medieval Hexagon Pack (CC0), créditos em assets/CREDITS.md.",
+  "seed": 3412,
+  "grade": {
+    "tamanho_celula": 36.0,
+    "altura_chao": 0.02,
+    "largura_borda": 4.0
+  },
+  "mapa": [
+    "EEEFFFRRR",
+    "EEEFFFRRR",
+    "EEEFFFRRR",
+    "MMMCCCFFF",
+    "MMMCCCFFF",
+    "MMMCCCFFF",
+    "VVVMMMFFF",
+    "VVVMMMFFF",
+    "VVVMMMFFF"
+  ],
+  "legenda": {
+    "C": "clareira_portal",
+    "F": "floresta_ancestral",
+    "V": "vila_ana",
+    "E": "estepe_orc",
+    "R": "ruinas_elficas",
+    "M": "serra_pedrafunda"
+  },
+  "portal_ancora": {
+    "distrito": "clareira_portal",
+    "yaw": 0,
+    "raio": 2.1,
+    "cores": [
+      "#9b6bff",
+      "#ffd27a"
+    ],
+    "clareira": 16.0
+  },
+  "horizonte": {
+    "modelos": [
+      {
+        "modelo": "vd_mountain_A_grass_trees",
+        "peso": 3
+      },
+      {
+        "modelo": "vd_mountain_B_grass_trees",
+        "peso": 3
+      },
+      {
+        "modelo": "vd_mountain_C_grass",
+        "peso": 2
+      },
+      {
+        "modelo": "vd_hills_A_trees",
+        "peso": 1.5
+      }
+    ],
+    "distancia": [
+      40,
+      95
+    ],
+    "espaco": [
+      34,
+      52
+    ],
+    "escala": [
+      0.9,
+      1.5
+    ],
+    "aneis": 2
+  },
+  "distritos": [
+    {
+      "id": "clareira_portal",
+      "nome": "Clareira do Portal",
+      "descricao": "Onde o véu entre os mundos é mais fino. O portal-âncora pulsa no meio da relva, cercado de pedras antigas.",
+      "paleta": {
+        "neon": [
+          "#9b6bff",
+          "#ffd27a"
+        ],
+        "luz_rua": "#ffcf8a",
+        "vegetacao": "#cfe8d0"
+      },
+      "chao": {
+        "quarteirao": "leafy_grass",
+        "calcada": "leafy_grass"
+      },
+      "lotes": "parque",
+      "arvores": [
+        {
+          "modelo": "tree_common_1",
+          "peso": 2
+        },
+        {
+          "modelo": "tree_common_3",
+          "peso": 1
+        }
+      ],
+      "geracao": {
+        "arvores": 0.05,
+        "plantas": 0.6,
+        "pedras": 0.12,
+        "plantas_lista": [
+          {
+            "modelo": "fern",
+            "peso": 3
+          },
+          {
+            "modelo": "grass_wispy",
+            "peso": 3
+          },
+          {
+            "modelo": "bush_flowers",
+            "peso": 1.5
+          },
+          {
+            "modelo": "mushroom_shelf",
+            "peso": 1
+          }
+        ],
+        "pedras_lista": [
+          {
+            "modelo": "rock_medium_1",
+            "peso": 1
+          },
+          {
+            "modelo": "rock_medium_2",
+            "peso": 1
+          },
+          {
+            "modelo": "vd_rock_single_C",
+            "peso": 1.5
+          },
+          {
+            "modelo": "vd_rock_single_E",
+            "peso": 1.5
+          }
+        ],
+        "estruturas": [
+          {
+            "modelo": "vd_stage_A",
+            "quantidade": [
+              1,
+              1
+            ],
+            "escala": 1.0,
+            "anel": [
+              7,
+              9
+            ]
+          }
+        ],
+        "props_por_estrutura": 0,
+        "luzes": {
+          "cor": "#ffcf8a",
+          "raio": 10,
+          "intensidade": 0.8,
+          "chance": 0.0
+        }
+      }
+    },
+    {
+      "id": "floresta_ancestral",
+      "nome": "Floresta Ancestral",
+      "descricao": "Árvores mais velhas que a Convergência. Os vagalumes aqui são de verdade, e alguns são de mana pura.",
+      "paleta": {
+        "neon": [
+          "#7dffb0",
+          "#9b6bff"
+        ],
+        "luz_rua": "#b8ffd0",
+        "vegetacao": "#bfe0c4"
+      },
+      "chao": {
+        "quarteirao": "leafy_grass",
+        "calcada": "leafy_grass"
+      },
+      "lotes": "parque",
+      "arvores": [
+        {
+          "modelo": "tree_common_1",
+          "peso": 3
+        },
+        {
+          "modelo": "tree_common_3",
+          "peso": 3
+        },
+        {
+          "modelo": "tree_pine_2",
+          "peso": 2
+        },
+        {
+          "modelo": "tree_twisted_1",
+          "peso": 0.25
+        }
+      ],
+      "geracao": {
+        "arvores": 0.5,
+        "plantas": 0.8,
+        "pedras": 0.25,
+        "plantas_lista": [
+          {
+            "modelo": "fern",
+            "peso": 3
+          },
+          {
+            "modelo": "grass_wispy",
+            "peso": 3
+          },
+          {
+            "modelo": "bush_flowers",
+            "peso": 1.5
+          },
+          {
+            "modelo": "mushroom_shelf",
+            "peso": 1
+          }
+        ],
+        "pedras_lista": [
+          {
+            "modelo": "rock_medium_1",
+            "peso": 1
+          },
+          {
+            "modelo": "rock_medium_2",
+            "peso": 1
+          },
+          {
+            "modelo": "vd_rock_single_C",
+            "peso": 1.5
+          },
+          {
+            "modelo": "vd_rock_single_E",
+            "peso": 1.5
+          }
+        ],
+        "estruturas": [],
+        "props_por_estrutura": 0
+      }
+    },
+    {
+      "id": "vila_ana",
+      "nome": "Fortaleza de Pedrafunda",
+      "descricao": "Vila anã em terraços na encosta, com a fortaleza no alto. Daqui saíram os clãs que fundaram o Clã da Forja no Nexo.",
+      "paleta": {
+        "neon": [
+          "#ffb060",
+          "#7fb8ff"
+        ],
+        "luz_rua": "#ffb060",
+        "vegetacao": "#d6e0c0"
+      },
+      "chao": {
+        "quarteirao": "mossy_cobblestone",
+        "calcada": "mossy_cobblestone"
+      },
+      "lotes": "parque",
+      "arvores": [
+        {
+          "modelo": "tree_pine_2",
+          "peso": 3
+        },
+        {
+          "modelo": "tree_common_1",
+          "peso": 1
+        }
+      ],
+      "geracao": {
+        "arvores": 0.12,
+        "plantas": 0.4,
+        "pedras": 0.3,
+        "plantas_lista": [
+          {
+            "modelo": "grass_wispy",
+            "peso": 2
+          },
+          {
+            "modelo": "fern",
+            "peso": 1
+          }
+        ],
+        "pedras_lista": [
+          {
+            "modelo": "rock_medium_1",
+            "peso": 1
+          },
+          {
+            "modelo": "rock_medium_2",
+            "peso": 1
+          },
+          {
+            "modelo": "vd_rock_single_C",
+            "peso": 1.5
+          },
+          {
+            "modelo": "vd_rock_single_E",
+            "peso": 1.5
+          }
+        ],
+        "terracos": {
+          "niveis": 3,
+          "altura": 0.45,
+          "recuo": 13.0,
+          "textura": "mossy_cobblestone"
+        },
+        "estruturas": [
+          {
+            "modelo": "vd_castle_blue",
+            "quantidade": [
+              1,
+              1
+            ],
+            "escala": 1.0,
+            "centro": true
+          },
+          {
+            "modelo": "vd_blacksmith_blue",
+            "quantidade": [
+              1,
+              2
+            ],
+            "escala": 1.0
+          },
+          {
+            "modelo": "vd_tavern_blue",
+            "quantidade": [
+              1,
+              1
+            ],
+            "escala": 1.0
+          },
+          {
+            "modelo": "vd_mine_blue",
+            "quantidade": [
+              1,
+              1
+            ],
+            "escala": 1.0
+          },
+          {
+            "modelo": "vd_home_A_blue",
+            "quantidade": [
+              2,
+              4
+            ],
+            "escala": 1.0
+          },
+          {
+            "modelo": "vd_home_B_blue",
+            "quantidade": [
+              2,
+              3
+            ],
+            "escala": 1.0
+          },
+          {
+            "modelo": "vd_tower_A_blue",
+            "quantidade": [
+              1,
+              2
+            ],
+            "escala": 1.0
+          },
+          {
+            "modelo": "vd_well_blue",
+            "quantidade": [
+              1,
+              1
+            ],
+            "escala": 1.0
+          }
+        ],
+        "props": [
+          {
+            "modelo": "vd_barrel",
+            "peso": 3
+          },
+          {
+            "modelo": "vd_crate_A_big",
+            "peso": 3
+          },
+          {
+            "modelo": "vd_resource_stone",
+            "peso": 2
+          },
+          {
+            "modelo": "vd_wheelbarrow",
+            "peso": 1
+          },
+          {
+            "modelo": "vd_sack",
+            "peso": 2
+          },
+          {
+            "modelo": "vd_bucket_water",
+            "peso": 1
+          }
+        ],
+        "props_por_estrutura": 3,
+        "luzes": {
+          "cor": "#ffa850",
+          "raio": 13,
+          "intensidade": 1.3,
+          "chance": 0.85
+        }
+      }
+    },
+    {
+      "id": "estepe_orc",
+      "nome": "Estepe de Garra-Rubra",
+      "descricao": "Pasto aberto dos clãs orcs. As tendas mudam de lugar a cada lua cheia, mas o totem da caçada nunca sai do centro.",
+      "paleta": {
+        "neon": [
+          "#ff5a3a",
+          "#ffd27a"
+        ],
+        "luz_rua": "#ff8a40",
+        "vegetacao": "#e0d49a"
+      },
+      "chao": {
+        "quarteirao": "leafy_grass",
+        "calcada": "leafy_grass"
+      },
+      "lotes": "parque",
+      "arvores": [
+        {
+          "modelo": "tree_twisted_1",
+          "peso": 0.4
+        },
+        {
+          "modelo": "tree_common_3",
+          "peso": 1
+        }
+      ],
+      "geracao": {
+        "arvores": 0.04,
+        "plantas": 0.9,
+        "pedras": 0.35,
+        "plantas_lista": [
+          {
+            "modelo": "grass_wispy",
+            "peso": 4
+          },
+          {
+            "modelo": "bush_flowers",
+            "peso": 0.5
+          }
+        ],
+        "pedras_lista": [
+          {
+            "modelo": "rock_medium_1",
+            "peso": 1
+          },
+          {
+            "modelo": "rock_medium_2",
+            "peso": 1
+          },
+          {
+            "modelo": "vd_rock_single_C",
+            "peso": 1.5
+          },
+          {
+            "modelo": "vd_rock_single_E",
+            "peso": 1.5
+          }
+        ],
+        "estruturas": [
+          {
+            "modelo": "vd_barracks_red",
+            "quantidade": [
+              1,
+              1
+            ],
+            "escala": 1.0,
+            "centro": true
+          },
+          {
+            "modelo": "vd_tower_A_red",
+            "quantidade": [
+              1,
+              2
+            ],
+            "escala": 0.9
+          },
+          {
+            "modelo": "vd_home_B_red",
+            "quantidade": [
+              1,
+              2
+            ],
+            "escala": 1.0
+          },
+          {
+            "modelo": "vd_tent",
+            "quantidade": [
+              6,
+              9
+            ],
+            "escala": 1.0
+          }
+        ],
+        "props": [
+          {
+            "modelo": "vd_flag_red",
+            "peso": 2
+          },
+          {
+            "modelo": "vd_weaponrack",
+            "peso": 2
+          },
+          {
+            "modelo": "vd_target",
+            "peso": 1
+          },
+          {
+            "modelo": "vd_barrel",
+            "peso": 1
+          },
+          {
+            "modelo": "vd_crate_A_big",
+            "peso": 1
+          }
+        ],
+        "props_por_estrutura": 2,
+        "luzes": {
+          "cor": "#ff7a30",
+          "raio": 12,
+          "intensidade": 1.4,
+          "chance": 0.6
+        }
+      }
+    },
+    {
+      "id": "ruinas_elficas",
+      "nome": "Ruínas de Ael'Thirien",
+      "descricao": "Torres élficas partidas pela Convergência. O Círculo Élfico ainda acende as runas para lembrar quem ficou do outro lado.",
+      "paleta": {
+        "neon": [
+          "#7fe8ff",
+          "#b07bff"
+        ],
+        "luz_rua": "#9fe8ff",
+        "vegetacao": "#b8d8e0"
+      },
+      "chao": {
+        "quarteirao": "mossy_cobblestone",
+        "calcada": "leafy_grass"
+      },
+      "lotes": "parque",
+      "arvores": [
+        {
+          "modelo": "tree_twisted_1",
+          "peso": 1
+        },
+        {
+          "modelo": "tree_common_3",
+          "peso": 2
+        }
+      ],
+      "geracao": {
+        "arvores": 0.25,
+        "plantas": 0.8,
+        "pedras": 0.3,
+        "plantas_lista": [
+          {
+            "modelo": "fern",
+            "peso": 2
+          },
+          {
+            "modelo": "mushroom_shelf",
+            "peso": 2
+          },
+          {
+            "modelo": "grass_wispy",
+            "peso": 1
+          }
+        ],
+        "pedras_lista": [
+          {
+            "modelo": "rock_medium_1",
+            "peso": 1
+          },
+          {
+            "modelo": "rock_medium_2",
+            "peso": 1
+          },
+          {
+            "modelo": "vd_rock_single_C",
+            "peso": 1.5
+          },
+          {
+            "modelo": "vd_rock_single_E",
+            "peso": 1.5
+          }
+        ],
+        "estruturas": [
+          {
+            "modelo": "vd_church_green",
+            "quantidade": [
+              1,
+              1
+            ],
+            "escala": 1.0,
+            "centro": true
+          },
+          {
+            "modelo": "vd_tower_B_green",
+            "quantidade": [
+              1,
+              2
+            ],
+            "escala": 1.0
+          },
+          {
+            "modelo": "vd_tower_base_green",
+            "quantidade": [
+              2,
+              3
+            ],
+            "escala": 1.0
+          },
+          {
+            "modelo": "vd_destroyed",
+            "quantidade": [
+              3,
+              5
+            ],
+            "escala": 1.0
+          },
+          {
+            "modelo": "vd_wall_straight",
+            "quantidade": [
+              4,
+              7
+            ],
+            "escala": 1.0
+          },
+          {
+            "modelo": "vd_wall_corner_A_outside",
+            "quantidade": [
+              1,
+              3
+            ],
+            "escala": 1.0
+          }
+        ],
+        "props": [
+          {
+            "modelo": "vd_rock_single_A",
+            "peso": 2
+          },
+          {
+            "modelo": "vd_resource_stone",
+            "peso": 1
+          }
+        ],
+        "props_por_estrutura": 1,
+        "luzes": {
+          "cor": "#8fe0ff",
+          "raio": 11,
+          "intensidade": 1.1,
+          "chance": 0.5
+        }
+      }
+    },
+    {
+      "id": "serra_pedrafunda",
+      "nome": "Serra de Pedrafunda",
+      "descricao": "Encostas de pedra nua e pinheiros tortos em volta da fortaleza anã. Os mineiros abandonaram as galerias de cima quando as primeiras pedras começaram a andar, e os trolls dos picos desceram atrás do barulho.",
+      "paleta": {
+        "neon": [
+          "#9fc0ff",
+          "#ffb060"
+        ],
+        "luz_rua": "#a8c4ff",
+        "vegetacao": "#c8d0b8"
+      },
+      "chao": {
+        "quarteirao": "mossy_cobblestone",
+        "calcada": "mossy_cobblestone"
+      },
+      "lotes": "parque",
+      "arvores": [
+        {
+          "modelo": "tree_pine_2",
+          "peso": 3
+        },
+        {
+          "modelo": "tree_twisted_1",
+          "peso": 0.6
+        }
+      ],
+      "geracao": {
+        "arvores": 0.1,
+        "plantas": 0.12,
+        "pedras": 0.9,
+        "plantas_lista": [
+          {
+            "modelo": "fern",
+            "peso": 1
+          },
+          {
+            "modelo": "grass_wispy",
+            "peso": 1
+          }
+        ],
+        "pedras_lista": [
+          {
+            "modelo": "rock_medium_1",
+            "peso": 1
+          },
+          {
+            "modelo": "rock_medium_2",
+            "peso": 1
+          },
+          {
+            "modelo": "vd_rock_single_C",
+            "peso": 1.5
+          },
+          {
+            "modelo": "vd_rock_single_E",
+            "peso": 1.5
+          }
+        ],
+        "terracos": {
+          "niveis": 2,
+          "altura": 0.55,
+          "recuo": 11.0,
+          "textura": "mossy_cobblestone"
+        },
+        "estruturas": [
+          {
+            "modelo": "vd_mine_blue",
+            "quantidade": [
+              1,
+              1
+            ],
+            "escala": 1.0,
+            "centro": true
+          },
+          {
+            "modelo": "vd_destroyed",
+            "quantidade": [
+              2,
+              3
+            ],
+            "escala": 1.0
+          },
+          {
+            "modelo": "vd_tower_A_red",
+            "quantidade": [
+              1,
+              1
+            ],
+            "escala": 1.0
+          },
+          {
+            "modelo": "vd_rock_single_E",
+            "quantidade": [
+              3,
+              5
+            ],
+            "escala": 2.6
+          },
+          {
+            "modelo": "vd_wall_straight",
+            "quantidade": [
+              2,
+              4
+            ],
+            "escala": 1.0
+          }
+        ],
+        "props": [
+          {
+            "modelo": "vd_resource_stone",
+            "peso": 3
+          },
+          {
+            "modelo": "vd_wheelbarrow",
+            "peso": 1
+          },
+          {
+            "modelo": "vd_crate_A_big",
+            "peso": 1
+          },
+          {
+            "modelo": "vd_barrel",
+            "peso": 1
+          }
+        ],
+        "props_por_estrutura": 2,
+        "luzes": {
+          "cor": "#9fc0ff",
+          "raio": 10,
+          "intensidade": 0.9,
+          "chance": 0.3
+        }
+      }
+    }
+  ],
+  "arcano": {
+    "distritos": {
+      "clareira_portal": {
+        "runas_chao": {
+          "cruzamento_chance": 0,
+          "pracas": 1,
+          "raio": [
+            3.5,
+            4.5
+          ]
+        },
+        "glifos": {
+          "por_letreiro": 0,
+          "por_predio": 0.0
+        },
+        "cristais": {
+          "por_quarteirao": 0.5,
+          "altura": [
+            2.2,
+            3.6
+          ]
+        },
+        "portais": {
+          "total": 0
+        },
+        "particulas": {
+          "vagalumes": 0.6,
+          "poeira": 0.8
+        },
+        "paleta": [
+          "roxo",
+          "dourado"
+        ]
+      },
+      "floresta_ancestral": {
+        "runas_chao": {
+          "cruzamento_chance": 0,
+          "pracas": 0,
+          "raio": [
+            3,
+            4
+          ]
+        },
+        "glifos": {
+          "por_letreiro": 0,
+          "por_predio": 0.0
+        },
+        "cristais": {
+          "por_quarteirao": 0.08,
+          "altura": [
+            1.8,
+            3.4
+          ]
+        },
+        "portais": {
+          "total": 0
+        },
+        "particulas": {
+          "vagalumes": 1.0,
+          "poeira": 0.3
+        },
+        "paleta": [
+          "verde_fada",
+          "ciano",
+          "dourado"
+        ]
+      },
+      "vila_ana": {
+        "runas_chao": {
+          "cruzamento_chance": 0,
+          "pracas": 0,
+          "raio": [
+            3,
+            4
+          ]
+        },
+        "glifos": {
+          "por_letreiro": 0,
+          "por_predio": 0.0
+        },
+        "cristais": {
+          "por_quarteirao": 0.0,
+          "altura": [
+            2,
+            3
+          ]
+        },
+        "portais": {
+          "total": 0
+        },
+        "particulas": {
+          "vagalumes": 0.15,
+          "poeira": 0.2
+        },
+        "paleta": [
+          "dourado"
+        ]
+      },
+      "estepe_orc": {
+        "runas_chao": {
+          "cruzamento_chance": 0,
+          "pracas": 0,
+          "raio": [
+            3,
+            4
+          ]
+        },
+        "glifos": {
+          "por_letreiro": 0,
+          "por_predio": 0.0
+        },
+        "cristais": {
+          "por_quarteirao": 0.0,
+          "altura": [
+            2,
+            3
+          ]
+        },
+        "portais": {
+          "total": 0
+        },
+        "particulas": {
+          "vagalumes": 0.3,
+          "poeira": 0.2
+        },
+        "paleta": [
+          "dourado"
+        ]
+      },
+      "ruinas_elficas": {
+        "runas_chao": {
+          "cruzamento_chance": 0,
+          "pracas": 2,
+          "raio": [
+            3.0,
+            4.2
+          ]
+        },
+        "glifos": {
+          "por_letreiro": 0,
+          "por_predio": 0.5
+        },
+        "cristais": {
+          "por_quarteirao": 0.6,
+          "altura": [
+            2.0,
+            4.2
+          ]
+        },
+        "portais": {
+          "total": 0
+        },
+        "particulas": {
+          "vagalumes": 0.7,
+          "poeira": 0.9
+        },
+        "paleta": [
+          "ciano",
+          "roxo"
+        ]
+      },
+      "serra_pedrafunda": {
+        "runas_chao": {
+          "cruzamento_chance": 0,
+          "pracas": 0,
+          "raio": [
+            3,
+            4
+          ]
+        },
+        "glifos": {
+          "por_letreiro": 0,
+          "por_predio": 0.0
+        },
+        "cristais": {
+          "por_quarteirao": 0.05,
+          "altura": [
+            1.8,
+            3.0
+          ]
+        },
+        "portais": {
+          "total": 0
+        },
+        "particulas": {
+          "vagalumes": 0.05,
+          "poeira": 0.5
+        },
+        "paleta": [
+          "ciano",
+          "dourado"
+        ]
+      }
+    },
+    "ceu": {
+      "aurora": {
+        "ativa": false
+      }
+    }
+  },
+  "modelos": {
+    "vd_barracks_red": {
+      "arquivo": "eldoria/barracks_red.glb",
+      "categoria": "predio",
+      "escala": 7.0,
+      "min": [
+        -0.72,
+        0.0,
+        -0.72
+      ],
+      "max": [
+        0.72,
+        1.64,
+        0.846
+      ]
+    },
+    "vd_barrel": {
+      "arquivo": "eldoria/barrel.glb",
+      "categoria": "prop",
+      "escala": 4.5,
+      "min": [
+        -0.101,
+        -0.0,
+        -0.101
+      ],
+      "max": [
+        0.101,
+        0.212,
+        0.101
+      ]
+    },
+    "vd_blacksmith_blue": {
+      "arquivo": "eldoria/blacksmith_blue.glb",
+      "categoria": "predio",
+      "escala": 7.0,
+      "min": [
+        -0.63,
+        -0.005,
+        -0.56
+      ],
+      "max": [
+        0.658,
+        0.98,
+        0.685
+      ]
+    },
+    "vd_bucket_water": {
+      "arquivo": "eldoria/bucket_water.glb",
+      "categoria": "prop",
+      "escala": 4.0,
+      "min": [
+        -0.07,
+        0.0,
+        -0.07
+      ],
+      "max": [
+        0.07,
+        0.105,
+        0.07
+      ],
+      "colisao": false
+    },
+    "vd_castle_blue": {
+      "arquivo": "eldoria/castle_blue.glb",
+      "categoria": "predio",
+      "escala": 7.0,
+      "min": [
+        -0.988,
+        0.0,
+        -1.128
+      ],
+      "max": [
+        0.988,
+        3.979,
+        1.128
+      ]
+    },
+    "vd_church_green": {
+      "arquivo": "eldoria/church_green.glb",
+      "categoria": "predio",
+      "escala": 7.0,
+      "min": [
+        -0.514,
+        -0.0,
+        -0.56
+      ],
+      "max": [
+        0.514,
+        1.645,
+        0.595
+      ]
+    },
+    "vd_crate_A_big": {
+      "arquivo": "eldoria/crate_A_big.glb",
+      "categoria": "prop",
+      "escala": 4.5,
+      "min": [
+        -0.105,
+        0.0,
+        -0.105
+      ],
+      "max": [
+        0.105,
+        0.21,
+        0.105
+      ]
+    },
+    "vd_destroyed": {
+      "arquivo": "eldoria/destroyed.glb",
+      "categoria": "predio",
+      "escala": 7.0,
+      "min": [
+        -0.719,
+        -0.014,
+        -0.713
+      ],
+      "max": [
+        0.82,
+        0.98,
+        0.592
+      ]
+    },
+    "vd_fence_stone_straight": {
+      "arquivo": "eldoria/fence_stone_straight.glb",
+      "categoria": "prop",
+      "escala": 3.5,
+      "min": [
+        -1.1,
+        -0.05,
+        -0.577
+      ],
+      "max": [
+        -0.9,
+        0.219,
+        0.577
+      ]
+    },
+    "vd_fence_wood_straight": {
+      "arquivo": "eldoria/fence_wood_straight.glb",
+      "categoria": "prop",
+      "escala": 3.0,
+      "min": [
+        -1.05,
+        -0.05,
+        -0.577
+      ],
+      "max": [
+        -0.95,
+        0.5,
+        0.577
+      ]
+    },
+    "vd_flag_blue": {
+      "arquivo": "eldoria/flag_blue.glb",
+      "categoria": "prop",
+      "escala": 9.0,
+      "min": [
+        -0.027,
+        0.0,
+        -0.242
+      ],
+      "max": [
+        0.028,
+        0.277,
+        0.022
+      ],
+      "colisao": false
+    },
+    "vd_flag_red": {
+      "arquivo": "eldoria/flag_red.glb",
+      "categoria": "prop",
+      "escala": 9.0,
+      "min": [
+        -0.027,
+        0.0,
+        -0.242
+      ],
+      "max": [
+        0.028,
+        0.277,
+        0.022
+      ],
+      "colisao": false
+    },
+    "vd_hill_single_B": {
+      "arquivo": "eldoria/hill_single_B.glb",
+      "categoria": "predio",
+      "escala": 40.0,
+      "min": [
+        -0.537,
+        0.0,
+        -0.767
+      ],
+      "max": [
+        0.458,
+        0.419,
+        0.594
+      ],
+      "colisao": false
+    },
+    "vd_hills_A_trees": {
+      "arquivo": "eldoria/hills_A_trees.glb",
+      "categoria": "predio",
+      "escala": 40.0,
+      "min": [
+        -0.821,
+        0.0,
+        -0.833
+      ],
+      "max": [
+        0.934,
+        1.332,
+        0.904
+      ],
+      "colisao": false
+    },
+    "vd_home_A_blue": {
+      "arquivo": "eldoria/home_A_blue.glb",
+      "categoria": "predio",
+      "escala": 7.0,
+      "min": [
+        -0.396,
+        -0.0,
+        -0.469
+      ],
+      "max": [
+        0.396,
+        0.93,
+        0.385
+      ]
+    },
+    "vd_home_B_blue": {
+      "arquivo": "eldoria/home_B_blue.glb",
+      "categoria": "predio",
+      "escala": 7.0,
+      "min": [
+        -0.439,
+        -0.0,
+        -0.539
+      ],
+      "max": [
+        0.436,
+        1.28,
+        0.56
+      ]
+    },
+    "vd_home_B_red": {
+      "arquivo": "eldoria/home_B_red.glb",
+      "categoria": "predio",
+      "escala": 7.0,
+      "min": [
+        -0.439,
+        -0.0,
+        -0.539
+      ],
+      "max": [
+        0.436,
+        1.28,
+        0.56
+      ]
+    },
+    "vd_mine_blue": {
+      "arquivo": "eldoria/mine_blue.glb",
+      "categoria": "predio",
+      "escala": 7.0,
+      "min": [
+        -0.817,
+        -0.0,
+        -1.02
+      ],
+      "max": [
+        0.789,
+        1.137,
+        0.9
+      ]
+    },
+    "vd_mountain_A_grass_trees": {
+      "arquivo": "eldoria/mountain_A_grass_trees.glb",
+      "categoria": "predio",
+      "escala": 40.0,
+      "min": [
+        -0.894,
+        0.0,
+        -0.937
+      ],
+      "max": [
+        0.962,
+        2.176,
+        0.939
+      ],
+      "colisao": false
+    },
+    "vd_mountain_B_grass_trees": {
+      "arquivo": "eldoria/mountain_B_grass_trees.glb",
+      "categoria": "predio",
+      "escala": 40.0,
+      "min": [
+        -0.888,
+        -0.0,
+        -0.934
+      ],
+      "max": [
+        0.913,
+        2.505,
+        0.942
+      ],
+      "colisao": false
+    },
+    "vd_mountain_C_grass": {
+      "arquivo": "eldoria/mountain_C_grass.glb",
+      "categoria": "predio",
+      "escala": 40.0,
+      "min": [
+        -0.851,
+        0.0,
+        -1.018
+      ],
+      "max": [
+        0.907,
+        1.554,
+        1.005
+      ],
+      "colisao": false
+    },
+    "vd_resource_stone": {
+      "arquivo": "eldoria/resource_stone.glb",
+      "categoria": "prop",
+      "escala": 5.0,
+      "min": [
+        -0.211,
+        -0.0,
+        -0.177
+      ],
+      "max": [
+        0.211,
+        0.28,
+        0.181
+      ]
+    },
+    "vd_rock_single_A": {
+      "arquivo": "eldoria/rock_single_A.glb",
+      "categoria": "pedra",
+      "escala": 6.0,
+      "min": [
+        -0.149,
+        0.0,
+        -0.157
+      ],
+      "max": [
+        0.149,
+        0.069,
+        0.127
+      ],
+      "colisao": true
+    },
+    "vd_rock_single_C": {
+      "arquivo": "eldoria/rock_single_C.glb",
+      "categoria": "pedra",
+      "escala": 6.0,
+      "min": [
+        -0.185,
+        -0.0,
+        -0.182
+      ],
+      "max": [
+        0.159,
+        0.195,
+        0.162
+      ],
+      "colisao": true
+    },
+    "vd_rock_single_E": {
+      "arquivo": "eldoria/rock_single_E.glb",
+      "categoria": "pedra",
+      "escala": 6.0,
+      "min": [
+        -0.255,
+        -0.0,
+        -0.185
+      ],
+      "max": [
+        0.233,
+        0.195,
+        0.163
+      ],
+      "colisao": true
+    },
+    "vd_sack": {
+      "arquivo": "eldoria/sack.glb",
+      "categoria": "prop",
+      "escala": 5.0,
+      "min": [
+        -0.053,
+        -0.002,
+        -0.086
+      ],
+      "max": [
+        0.053,
+        0.062,
+        0.074
+      ],
+      "colisao": false
+    },
+    "vd_stage_A": {
+      "arquivo": "eldoria/stage_A.glb",
+      "categoria": "prop",
+      "escala": 6.0,
+      "min": [
+        -0.481,
+        -0.006,
+        -0.342
+      ],
+      "max": [
+        0.566,
+        0.28,
+        0.533
+      ]
+    },
+    "vd_target": {
+      "arquivo": "eldoria/target.glb",
+      "categoria": "prop",
+      "escala": 6.0,
+      "min": [
+        -0.12,
+        0.0,
+        -0.1
+      ],
+      "max": [
+        0.12,
+        0.302,
+        0.042
+      ]
+    },
+    "vd_tavern_blue": {
+      "arquivo": "eldoria/tavern_blue.glb",
+      "categoria": "predio",
+      "escala": 7.0,
+      "min": [
+        -0.595,
+        -0.0,
+        -0.702
+      ],
+      "max": [
+        0.577,
+        1.397,
+        0.63
+      ]
+    },
+    "vd_tent": {
+      "arquivo": "eldoria/tent.glb",
+      "categoria": "prop",
+      "escala": 7.5,
+      "min": [
+        -0.258,
+        0.0,
+        -0.258
+      ],
+      "max": [
+        0.258,
+        0.516,
+        0.258
+      ]
+    },
+    "vd_tower_A_blue": {
+      "arquivo": "eldoria/tower_A_blue.glb",
+      "categoria": "predio",
+      "escala": 7.0,
+      "min": [
+        -0.497,
+        0.0,
+        -0.573
+      ],
+      "max": [
+        0.497,
+        2.192,
+        0.58
+      ]
+    },
+    "vd_tower_A_red": {
+      "arquivo": "eldoria/tower_A_red.glb",
+      "categoria": "predio",
+      "escala": 7.0,
+      "min": [
+        -0.497,
+        0.0,
+        -0.573
+      ],
+      "max": [
+        0.497,
+        2.192,
+        0.58
+      ]
+    },
+    "vd_tower_B_green": {
+      "arquivo": "eldoria/tower_B_green.glb",
+      "categoria": "predio",
+      "escala": 7.0,
+      "min": [
+        -0.599,
+        0.0,
+        -0.691
+      ],
+      "max": [
+        0.599,
+        2.485,
+        0.691
+      ]
+    },
+    "vd_tower_base_green": {
+      "arquivo": "eldoria/tower_base_green.glb",
+      "categoria": "predio",
+      "escala": 7.0,
+      "min": [
+        -0.465,
+        0.0,
+        -0.531
+      ],
+      "max": [
+        0.465,
+        1.5,
+        0.58
+      ]
+    },
+    "vd_wall_corner_A_outside": {
+      "arquivo": "eldoria/wall_corner_A_outside.glb",
+      "categoria": "prop",
+      "escala": 5.5,
+      "min": [
+        -1.0,
+        0.0,
+        -1.066
+      ],
+      "max": [
+        0.76,
+        1.1,
+        0.366
+      ]
+    },
+    "vd_wall_straight": {
+      "arquivo": "eldoria/wall_straight.glb",
+      "categoria": "prop",
+      "escala": 5.5,
+      "min": [
+        -1.0,
+        0.0,
+        -0.4
+      ],
+      "max": [
+        1.0,
+        1.1,
+        0.4
+      ]
+    },
+    "vd_weaponrack": {
+      "arquivo": "eldoria/weaponrack.glb",
+      "categoria": "prop",
+      "escala": 6.0,
+      "min": [
+        -0.1,
+        0.0,
+        -0.07
+      ],
+      "max": [
+        0.1,
+        0.24,
+        0.06
+      ]
+    },
+    "vd_well_blue": {
+      "arquivo": "eldoria/well_blue.glb",
+      "categoria": "prop",
+      "escala": 5.0,
+      "min": [
+        -0.315,
+        -0.0,
+        -0.375
+      ],
+      "max": [
+        0.337,
+        0.826,
+        0.375
+      ]
+    },
+    "vd_wheelbarrow": {
+      "arquivo": "eldoria/wheelbarrow.glb",
+      "categoria": "prop",
+      "escala": 4.5,
+      "min": [
+        -0.119,
+        -0.0,
+        -0.213
+      ],
+      "max": [
+        0.119,
+        0.188,
+        0.293
+      ]
+    }
+  }
+}

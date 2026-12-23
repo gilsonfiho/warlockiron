@@ -1,0 +1,145 @@
+{
+  "id": "bento_caravela",
+  "inicio": "abertura",
+  "entradas": [
+    {
+      "no": "hostil",
+      "condicoes": [
+        {
+          "atitude": "hostil"
+        }
+      ]
+    },
+    {
+      "no": "anao",
+      "condicoes": [
+        {
+          "raca_jogador": "anao"
+        }
+      ]
+    },
+    {
+      "no": "sintetico",
+      "condicoes": [
+        {
+          "raca_jogador": [
+            "androide",
+            "robo",
+            "ia_holografica"
+          ]
+        }
+      ]
+    }
+  ],
+  "nos": {
+    "abertura": {
+      "texto": "Bento Caravela, mercador de passagem! Passo de um lado para o outro com um carrinho e uma esperança. Ainda não decidi o que é mais pesado. Procurando agulha, bússola ou conversa?",
+      "opcoes": [
+        {
+          "texto": "O que um mercador faz neste lugar?",
+          "proximo": "oficio"
+        },
+        {
+          "texto": "Como funciona o dinheiro daqui?",
+          "proximo": "moeda"
+        },
+        {
+          "texto": "Que boatos você anda ouvindo?",
+          "proximo": "boatos"
+        },
+        {
+          "texto": "Só olhando.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "anao": {
+      "texto": "Um anão! Pedrafunda é minha melhor freguesia: pagam bem e brigam de graça sobre o preço. O Durgan já tentou me vender um machado e me comprar um barril na mesma frase. Quem negocia com anão sai mais pobre e mais esperto.",
+      "opcoes": [
+        {
+          "texto": "É o jeito deles.",
+          "proximo": "abertura"
+        },
+        {
+          "texto": "Fale do comércio entre os mundos.",
+          "proximo": "oficio"
+        }
+      ]
+    },
+    "sintetico": {
+      "texto": "Peça de reposição, é? Não tenho nada certificado, e aqui ninguém sabe o que seja certificado. Se quiser conversar sem comprar, a casa oferece. É só não me desmontar para ver como eu funciono.",
+      "opcoes": [
+        {
+          "texto": "Combinado.",
+          "proximo": "abertura"
+        }
+      ]
+    },
+    "oficio": {
+      "texto": "Levo sal, agulha, remédio de farmácia do Nexo e levo de volta resina, fio de mana e ferro bonito. É um negócio feio de tão simples: o que falta de um lado sobra do outro. Antes a ponte era só um sonho de gente doida. Agora é um portal que abre e fecha como uma porta de taverna.",
+      "opcoes": [
+        {
+          "texto": "E o Nexo, como é para quem comercia?",
+          "proximo": "nexo"
+        },
+        {
+          "texto": "Entendi.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "nexo": {
+      "texto": "O Nexo tem moeda demais e confiança de menos. Aqui é o contrário: moeda pouca, palavra pesada. Quem vende por lá escreve contrato. Quem vende aqui aperta a mão e fica com o nome sujo se mentir. Prefiro o aperto de mão, mas o contrato nunca me enganou por ter esquecido de mim.",
+      "opcoes": [
+        {
+          "texto": "E qual moeda você aceita?",
+          "proximo": "moeda"
+        },
+        {
+          "texto": "Boa filosofia.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "moeda": {
+      "texto": "Aceito a moeda do Nexo, créditos mesmo, com um desconto de cantinho, porque ninguém aqui sabe o que fazer com número num cartão. E aceito a prata de Eldoria, que pesa e brilha, e tem a vantagem de ninguém poder hackear. Se um dia o jogo de trocas direto abrir, eu abro primeiro.",
+      "opcoes": [
+        {
+          "texto": "Vou lembrar.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "boatos": {
+      "texto": "Dois. Primeiro, que os portais estão acordando e que algo do outro lado olha na nossa direção. Segundo, que o preço da resina vai subir. Só o segundo me tira o sono. O primeiro eu deixo para os poetas.",
+      "opcoes": [
+        {
+          "texto": "Quem anda espalhando o primeiro?",
+          "proximo": "boato2"
+        },
+        {
+          "texto": "Boa sorte com a resina.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "boato2": {
+      "texto": "Todo mundo que passa pela clareira e fica olhando o anel por mais tempo que o necessário. Os elfos falam baixo, os anões xingam alto, e os orcs só olham para a lua. Quando três povos concordam em ficar quietos, eu pego o carrinho e ando mais depressa.",
+      "opcoes": [
+        {
+          "texto": "É um bom critério.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "hostil": {
+      "texto": "Sem conversa, sem negócio. Meu carrinho é pequeno, mas minha paciência é menor.",
+      "opcoes": [
+        {
+          "texto": "Já estou de saída.",
+          "proximo": "fim"
+        }
+      ]
+    }
+  }
+}

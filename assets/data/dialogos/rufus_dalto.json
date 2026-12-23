@@ -1,0 +1,258 @@
+{
+  "id": "rufus_dalto",
+  "inicio": "abertura",
+  "entradas": [
+    {
+      "no": "hostil",
+      "condicoes": [
+        {
+          "atitude": "hostil"
+        }
+      ]
+    },
+    {
+      "no": "entrega",
+      "condicoes": [
+        {
+          "missao_pronta": "peso_na_bagagem"
+        }
+      ]
+    },
+    {
+      "no": "elfo",
+      "condicoes": [
+        {
+          "raca_jogador": "elfo"
+        }
+      ]
+    },
+    {
+      "no": "sintetico",
+      "condicoes": [
+        {
+          "raca_jogador": [
+            "androide",
+            "robo",
+            "ia_holografica"
+          ]
+        }
+      ]
+    }
+  ],
+  "nos": {
+    "abertura": {
+      "texto": "Ô, devagar. Eu não mordo mais. Rufus Dalto, da Horda Ferrugem, ou ex. Vim do Nexo atrás de relíquia para vender, essas coisas de museu que a gente imagina que cabem numa bolsa. Descobri que cabem, e que depois pesam mais do que a bolsa.",
+      "opcoes": [
+        {
+          "texto": "O que você pegou?",
+          "proximo": "pegou"
+        },
+        {
+          "texto": "Por que está arrependido?",
+          "proximo": "arrependido"
+        },
+        {
+          "texto": "Como é a Horda?",
+          "proximo": "horda"
+        },
+        {
+          "texto": "Precisa de ajuda?",
+          "condicoes": [
+            {
+              "missao_disponivel": "peso_na_bagagem"
+            }
+          ],
+          "proximo": "pedido"
+        },
+        {
+          "texto": "Sobre a sua bagagem...",
+          "condicoes": [
+            {
+              "missao_ativa": "peso_na_bagagem"
+            }
+          ],
+          "proximo": "lembrete"
+        },
+        {
+          "texto": "Só estou passando.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "elfo": {
+      "texto": "Um elfo. Por todas as luas. Bom, se vai me matar, faça logo. Se vai só olhar torto, faça com dignidade. Eu sei o que você deve estar pensando e provavelmente está certo.",
+      "opcoes": [
+        {
+          "texto": "Tenho perguntas, não punhais.",
+          "acoes": [
+            {
+              "ajustar_relacao": 2
+            }
+          ],
+          "proximo": "abertura"
+        },
+        {
+          "texto": "Eu decido depois.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "sintetico": {
+      "texto": "Peça de reposição? Hum. Calma, eu só tenho um parafuso de bolso e é meu. Ouça, vocês sabem melhor que ninguém o que é ser tratado como mercadoria. Eu devia ter lembrado disso antes de pôr a mão nesta relíquia.",
+      "opcoes": [
+        {
+          "texto": "Vou ouvir.",
+          "acoes": [
+            {
+              "ajustar_relacao": 2
+            }
+          ],
+          "proximo": "abertura"
+        }
+      ]
+    },
+    "pegou": {
+      "texto": "Uma lanterna de runa, uma moeda sem face e uma chave de bronze que não abre nada. Tudo isso das torres daqui. Achei que o dono estava morto. Agora acho que o dono ainda está olhando, e isso é pior. A lanterna acende sozinha à noite.",
+      "opcoes": [
+        {
+          "texto": "Por que não devolve?",
+          "proximo": "devolver"
+        },
+        {
+          "texto": "A lanterna acende?",
+          "proximo": "lanterna"
+        }
+      ]
+    },
+    "lanterna": {
+      "texto": "Toda noite, à mesma hora. Ilvaren, o velho dos anais, diz que a runa na base da lanterna é de uma das torres. Ela quer voltar para casa. Eu fico acordado olhando e me sinto o pior ladrão da história: preso a uma lanterna que acende a minha culpa.",
+      "opcoes": [
+        {
+          "texto": "Devolva a lanterna.",
+          "proximo": "devolver"
+        },
+        {
+          "texto": "Interessante.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "devolver": {
+      "texto": "Devolvo, claro. Mas o caminho até as torres está cheio de goblins que acamparam depois que eu saí, e minha bagagem de comida e munição ficou com eles. Sem ela, eu morro de fome antes de chegar. É o castigo justo, mas ainda assim prefiro adiar o castigo.",
+      "opcoes": [
+        {
+          "texto": "Posso ajudar a recuperar a bagagem.",
+          "condicoes": [
+            {
+              "missao_disponivel": "peso_na_bagagem"
+            }
+          ],
+          "proximo": "pedido"
+        },
+        {
+          "texto": "Tomara que você consiga.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "arrependido": {
+      "texto": "Porque vi um velho elfo chorar por uma pedra sem valor. Eu sabia que aquela pedra valia setecentos créditos na casa de penhor do Nexo. Mas o velho chorava como se tivesse perdido um filho. Naquele momento, eu entendi que a moeda e o valor são coisas diferentes, e que eu nunca tive os dois ao mesmo tempo.",
+      "opcoes": [
+        {
+          "texto": "Isso é um começo.",
+          "acoes": [
+            {
+              "ajustar_relacao": 3
+            }
+          ],
+          "proximo": "fim"
+        },
+        {
+          "texto": "Não resolve nada.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "horda": {
+      "texto": "A Horda? Uma família de gente sem família. Orcs, humanos, androides, quem tiver braço forte e nenhum juramento. Eu entrei por fome e fiquei por hábito. O Nexo tem bandeira demais, a gente jura nenhuma. É bonito na teoria, mas na prática significa que ninguém vem te buscar quando você faz besteira.",
+      "opcoes": [
+        {
+          "texto": "E o Nexo, como está?",
+          "proximo": "nexo"
+        },
+        {
+          "texto": "Entendo.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "nexo": {
+      "texto": "O Nexo está do jeito que o deixei: chovendo. Mas o clima está estranho, os portais acordando, os guardas do Conselho mais nervosos que o normal. Eu saí por uma fenda e nem avisei meu parceiro. Se ele estiver vivo, deve me xingar em três idiomas. Diga que o Rufus não esqueceu a dívida.",
+      "opcoes": [
+        {
+          "texto": "Se eu o encontrar, aviso.",
+          "acoes": [
+            {
+              "definir_flag": "rufus_recado"
+            }
+          ],
+          "proximo": "fim"
+        },
+        {
+          "texto": "Boa sorte.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "pedido": {
+      "texto": "Faria isso? Dois goblins saqueadores, os maiores, estão com minha bagagem. Preciso de três tralhas de goblin como prova e para me abrigar da noite, porque a minha eu já não tenho. Com a bagagem de volta, eu devolvo a lanterna e a chave, e dou o resto para o velho Ilvaren decidir.",
+      "opcoes": [
+        {
+          "texto": "Eu cuido dos goblins.",
+          "acoes": [
+            {
+              "iniciar_missao": "peso_na_bagagem"
+            }
+          ],
+          "proximo": "fim"
+        },
+        {
+          "texto": "Não é comigo.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "lembrete": {
+      "texto": "Dois goblins e três tralhas. Eu sei que é tarefa de quem não deve nada a ninguém. Mas eu preciso desse pedaço de volta para devolver os outros.",
+      "opcoes": [
+        {
+          "texto": "Já volto.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "entrega": {
+      "texto": "Está tudo aqui! Os apetrechos, a corda, até o cantil. Vou levar a lanterna ao velho amanhã, de joelhos se for preciso. Eu não sei se isso me redime. Mas já é um jeito de começar a pagar. Fique com este kit. Não é muita coisa, mas é o que sobrou de honesto.",
+      "opcoes": [
+        {
+          "texto": "Boa sorte com o velho.",
+          "acoes": [
+            {
+              "concluir_missao": "peso_na_bagagem"
+            }
+          ],
+          "proximo": "fim"
+        }
+      ]
+    },
+    "hostil": {
+      "texto": "Eu não quero briga. Já tenho culpa demais para carregar.",
+      "opcoes": [
+        {
+          "texto": "Já estou de saída.",
+          "proximo": "fim"
+        }
+      ]
+    }
+  }
+}

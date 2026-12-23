@@ -1,0 +1,24 @@
+{
+  "missoes": [
+    {
+      "id": "compressor_do_brokk",
+      "titulo": "O Compressor de Brokk",
+      "distrito": "zona_industrial",
+      "tipo": "secundaria",
+      "descricao": "A Horda Ferrugem pegou emprestado o compressor da forja de Brokk Martelo e nunca devolveu. Brokk jura que não quer briga, só o compressor de volta, e sabe que orc nenhum entrega nada sem negociar.",
+      "entrega": "brokk_martelo",
+      "objetivos": [
+        { "tipo": "falar", "alvo": "grukk_ferrolho", "descricao": "Descubra com Grukk Ferrolho, da Horda, o que ele quer pelo compressor." },
+        { "tipo": "coletar", "alvo": "sucata_cromo", "quantidade": 3, "descricao": "Junte 3 Sucatas de Cromo, o preço que Grukk pediu." },
+        { "tipo": "entregar", "alvo": "sucata_cromo", "quantidade": 3, "npc": "grukk_ferrolho", "descricao": "Entregue a sucata a Grukk Ferrolho e pegue o compressor." },
+        { "tipo": "falar", "alvo": "brokk_martelo", "descricao": "Devolva o compressor a Brokk Martelo." }
+      ],
+      "recompensa": {
+        "itens": [{ "item": "kit_reparo", "quantidade": 1 }],
+        "relacoes": [{ "faccao": "cla_forja", "valor": 5 }, { "faccao": "horda_ferrugem", "valor": 3 }],
+        "flags": ["ajudou_brokk"]
+      },
+      "texto_conclusao": "O compressor voltou a bufar na forja. Brokk disse que te deve uma, o que, vindo de um anão, vale mais que dinheiro."
+    }
+  ]
+}

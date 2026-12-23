@@ -1,5 +1,5 @@
 {
-  "// nota": "Itens do jogo. tipo: arma, armadura, implante, acessorio, consumivel, material. slot (só equipáveis): arma, cabeca, torso, pernas, implante, acessorio. raridade: comum, incomum, raro, epico, lendario. peso em kg, valor em créditos, pilha = máximo por espaço (equipamento é sempre 1). requisitos: racas (vazio = todas), nivel e atributos mínimos. bonus vale enquanto equipado (velocidade é fração: 0.05 = +5%). efeito é aplicado ao usar um consumível. cor: tom do ícone na interface. raio_coleta (m) e duracao_chao (s): o saque dos mobs cai no chão e é pego com E dentro do raio; some depois da duração (0 = nunca). combate (só armas): id da arma em combate.json (dano base, alcance e estilo de golpes). visual (só armas): modelo .glb da arma (relativo a assets/), mao (direita | esquerda), postura (clipe do personagem segurando a arma, só o braço) e golpe (clipe tocado nos golpes da arma).",
+  "// nota": "Itens do jogo. tipo: arma, armadura, implante, acessorio, consumivel, material, chave (item de missão), tecnomagia (híbrido, #51; ver itens_inventario.json, que também traz receitas e o campo mundo). slot (só equipáveis): arma, cabeca, torso, pernas, implante, acessorio. raridade: comum, incomum, raro, epico, lendario. peso em kg, valor em créditos, pilha = máximo por espaço (equipamento é sempre 1). requisitos: racas (vazio = todas), nivel e atributos mínimos. bonus vale enquanto equipado (velocidade é fração: 0.05 = +5%). efeito é aplicado ao usar um consumível (vida, energia, recarga em s, habilidade de item, antidoto). cor: tom do ícone na interface. raio_coleta (m) e duracao_chao (s): o saque dos mobs cai no chão e é pego com E dentro do raio; some depois da duração (0 = nunca). combate (só armas): id da arma em combate.json (dano base, alcance e estilo de golpes). visual (só armas): modelo .glb da arma (relativo a assets/), mao (direita | esquerda), postura (clipe do personagem segurando a arma, só o braço) e golpe (clipe tocado nos golpes da arma).",
   "inventario": {
     "capacidade": 24,
     "peso_max": 45,
@@ -19,63 +19,63 @@
   },
   "itens": [
     {
-      "id": "lamina_plasma", "nome": "Lâmina de Plasma", "tipo": "arma", "slot": "arma", "raridade": "comum",
+      "id": "lamina_plasma", "nome": "Lâmina de Plasma", "tipo": "arma", "slot": "arma", "raridade": "comum", "mundo": "vertice", "categoria": "adaga",
       "descricao": "Faca de corte térmico vendida em qualquer esquina do Centro Neon. Barata e confiável.",
-      "peso": 1.2, "valor": 80, "combate": "faca_plasma", "bonus": { "dano": 2 }, "cor": [255, 90, 60],
+      "peso": 1.2, "valor": 80, "combate": "lamina_plasma", "bonus": { "dano": 2 }, "cor": [255, 90, 60],
       "visual": { "modelo": "models/weapons/faca_plasma.glb", "postura": "Sword_Idle", "golpe": "Sword_Attack" }
     },
     {
-      "id": "pistola_neon", "nome": "Pistola Neon K-9", "tipo": "arma", "slot": "arma", "raridade": "incomum",
+      "id": "pistola_neon", "nome": "Pistola Neon K-9", "tipo": "arma", "slot": "arma", "raridade": "incomum", "mundo": "vertice", "categoria": "pistola",
       "descricao": "Pistola de pulsos com mira assistida. Exige reflexos razoáveis para não errar o alvo.",
       "peso": 1.6, "valor": 220, "requisitos": { "atributos": {"agilidade": 4} }, "combate": "pistola_pulso", "bonus": { "dano": 3 }, "cor": [0, 236, 255],
       "visual": { "modelo": "models/weapons/pistola_neon.glb", "postura": "Pistol_Idle_Loop", "golpe": "Pistol_Shoot" }
     },
     {
-      "id": "martelo_runico", "nome": "Martelo Rúnico de Forja", "tipo": "arma", "slot": "arma", "raridade": "raro",
+      "id": "martelo_runico", "nome": "Martelo Rúnico de Forja", "tipo": "arma", "slot": "arma", "raridade": "raro", "mundo": "hibrido", "categoria": "pesada",
       "descricao": "Forjado nos reatores do Clã da Forja, com runas que brilham a cada golpe. Só mãos anãs aguentam o recuo.",
       "peso": 6.5, "valor": 540, "requisitos": { "racas": ["anao"], "atributos": {"forca": 6} }, "combate": "martelo_runico", "bonus": { "dano": 5, "defesa": 2 }, "cor": [255, 160, 40],
       "visual": { "modelo": "models/weapons/martelo_runico.glb", "postura": "Sword_Idle", "golpe": "Sword_Attack" }
     },
     {
-      "id": "arco_fibra_optica", "nome": "Arco de Fibra Óptica", "tipo": "arma", "slot": "arma", "raridade": "raro",
+      "id": "arco_fibra_optica", "nome": "Arco de Fibra Óptica", "tipo": "arma", "slot": "arma", "raridade": "raro", "mundo": "hibrido", "categoria": "arco",
       "descricao": "Arco élfico tecido com fibras de luz; as flechas carregam energia arcana.",
       "peso": 2.0, "valor": 510, "requisitos": { "racas": ["elfo"], "atributos": {"agilidade": 7} }, "combate": "arco_optico", "bonus": { "dano": 4, "energia": 10 }, "cor": [120, 255, 170],
       "visual": { "modelo": "models/weapons/arco_optico.glb", "golpe": "Spell_Simple_Shoot", "mao": "esquerda" }
     },
     {
-      "id": "machado_ferrugem", "nome": "Machado da Horda Ferrugem", "tipo": "arma", "slot": "arma", "raridade": "incomum",
+      "id": "machado_ferrugem", "nome": "Machado da Horda Ferrugem", "tipo": "arma", "slot": "arma", "raridade": "incomum", "mundo": "vertice", "categoria": "pesada",
       "descricao": "Lâmina de sucata soldada a um motor de serra. Barulhento, pesado e muito eficiente.",
-      "peso": 5.5, "valor": 330, "requisitos": { "racas": ["orc"], "atributos": {"forca": 7} }, "combate": "machado_serra", "bonus": { "dano": 4 }, "cor": [200, 120, 70],
+      "peso": 5.5, "valor": 330, "requisitos": { "racas": ["orc"], "atributos": {"forca": 7} }, "combate": "machado_ferrugem", "bonus": { "dano": 4 }, "cor": [200, 120, 70],
       "visual": { "modelo": "models/weapons/machado_ferrugem.glb", "postura": "Sword_Idle", "golpe": "Sword_Attack" }
     },
     {
-      "id": "espada_neon", "nome": "Espada Neon", "tipo": "arma", "slot": "arma", "raridade": "comum",
+      "id": "espada_neon", "nome": "Espada Neon", "tipo": "arma", "slot": "arma", "raridade": "comum", "mundo": "vertice", "categoria": "espada",
       "descricao": "Lâmina de aço-carbono com filete de neon no fio. A arma de quem aprendeu a lutar nas vielas do Centro.",
       "peso": 2.4, "valor": 160, "combate": "espada_neon", "bonus": { "dano": 4 }, "cor": [0, 236, 255],
       "visual": { "modelo": "models/weapons/espada_neon.glb", "postura": "Sword_Idle", "golpe": "Sword_Attack" }
     },
     {
-      "id": "espada_sucata", "nome": "Espada de Sucata", "tipo": "arma", "slot": "arma", "raridade": "comum",
+      "id": "espada_sucata", "nome": "Espada de Sucata", "tipo": "arma", "slot": "arma", "raridade": "comum", "mundo": "vertice", "categoria": "espada",
       "descricao": "Chapa de carro afiada no esmeril e cabo de cano. Feia, pesada, mas corta.",
-      "peso": 3.0, "valor": 60, "combate": "espada_neon", "bonus": { "dano": 1 }, "cor": [190, 150, 110],
+      "peso": 3.0, "valor": 60, "combate": "espada_sucata", "bonus": { "dano": 1 }, "cor": [190, 150, 110],
       "visual": { "modelo": "models/weapons/espada_sucata.glb", "postura": "Sword_Idle", "golpe": "Sword_Attack" }
     },
     {
-      "id": "katana_monofilamento", "nome": "Katana Monofilamento", "tipo": "arma", "slot": "arma", "raridade": "raro",
+      "id": "katana_monofilamento", "nome": "Katana Monofilamento", "tipo": "arma", "slot": "arma", "raridade": "raro", "mundo": "vertice", "categoria": "espada",
       "descricao": "Fio de uma molécula de espessura preso a uma lâmina curva. Corta chapa de robô como papel.",
       "peso": 1.8, "valor": 620, "requisitos": { "atributos": {"agilidade": 6} }, "combate": "katana_mono", "bonus": { "dano": 6 }, "cor": [255, 46, 196],
       "visual": { "modelo": "models/weapons/katana_mono.glb", "postura": "Sword_Idle", "golpe": "Sword_Attack" }
     },
     {
-      "id": "sabre_runico", "nome": "Sabre Rúnico", "tipo": "arma", "slot": "arma", "raridade": "raro",
+      "id": "sabre_runico", "nome": "Sabre Rúnico", "tipo": "arma", "slot": "arma", "raridade": "raro", "mundo": "eldoria", "categoria": "espada",
       "descricao": "Lâmina gravada com runas que acendem em violeta. Cada golpe libera um eco arcano.",
       "peso": 2.2, "valor": 580, "requisitos": { "atributos": {"magia": 5} }, "combate": "sabre_runico", "bonus": { "dano": 5, "energia": 10 }, "cor": [160, 90, 255],
       "visual": { "modelo": "models/weapons/sabre_runico.glb", "postura": "Sword_Idle", "golpe": "Sword_Attack" }
     },
     {
-      "id": "lamina_eclipse", "nome": "Lâmina do Eclipse", "tipo": "arma", "slot": "arma", "raridade": "lendario",
+      "id": "lamina_eclipse", "nome": "Lâmina do Eclipse", "tipo": "arma", "slot": "arma", "raridade": "lendario", "mundo": "eldoria", "categoria": "espada",
       "descricao": "Forjada no dia em que a aurora apagou sobre a cidade. A lâmina bebe a luz em volta.",
-      "peso": 2.0, "valor": 2400, "requisitos": { "nivel": 5, "atributos": {"agilidade": 5} }, "combate": "katana_mono", "bonus": { "dano": 12, "energia": 20, "velocidade": 0.04 }, "cor": [255, 190, 60],
+      "peso": 2.0, "valor": 2400, "requisitos": { "nivel": 5, "atributos": {"agilidade": 5} }, "combate": "lamina_eclipse", "bonus": { "dano": 12, "energia": 20, "velocidade": 0.04 }, "cor": [255, 190, 60],
       "visual": { "modelo": "models/weapons/lamina_eclipse.glb", "postura": "Sword_Idle", "golpe": "Sword_Attack" }
     },
     {
@@ -186,32 +186,32 @@
     {
       "id": "nanomedkit", "nome": "Nanomedkit", "tipo": "consumivel", "raridade": "comum",
       "descricao": "Enxame de nanorrobôs que fecha ferimentos em segundos. Restaura 40 de vida.",
-      "peso": 0.3, "valor": 45, "pilha": 10, "efeito": { "vida": 40 }, "cor": [255, 50, 98]
+      "peso": 0.3, "valor": 45, "pilha": 10, "efeito": { "vida": 40, "recarga": 6}, "cor": [255, 50, 98]
     },
     {
       "id": "celula_energia", "nome": "Célula de Energia", "tipo": "consumivel", "raridade": "comum",
       "descricao": "Bateria de íons para implantes e chassis. Restaura 35 de energia.",
-      "peso": 0.4, "valor": 40, "pilha": 10, "efeito": { "energia": 35 }, "cor": [0, 214, 255]
+      "peso": 0.4, "valor": 40, "pilha": 10, "efeito": { "energia": 35, "recarga": 6}, "cor": [0, 214, 255]
     },
     {
       "id": "elixir_arcano", "nome": "Elixir Arcano Neon", "tipo": "consumivel", "raridade": "incomum",
       "descricao": "Destilado de cristal arcano em gel luminoso. Restaura 25 de vida e 25 de energia.",
-      "peso": 0.3, "valor": 120, "pilha": 5, "efeito": { "vida": 25, "energia": 25 }, "cor": [140, 80, 255]
+      "peso": 0.3, "valor": 120, "pilha": 5, "efeito": { "vida": 25, "energia": 25, "recarga": 10}, "cor": [140, 80, 255]
     },
     {
       "id": "estimulante_neural", "nome": "Estimulante Neural", "tipo": "consumivel", "raridade": "comum",
       "descricao": "Injeção de cafeína sintética e nanoglicose. Restaura 20 de energia e 10 de vida.",
-      "peso": 0.1, "valor": 35, "pilha": 10, "efeito": { "vida": 10, "energia": 20 }, "cor": [255, 220, 60]
+      "peso": 0.1, "valor": 35, "pilha": 10, "efeito": { "vida": 10, "energia": 20, "recarga": 12}, "cor": [255, 220, 60]
     },
     {
       "id": "bandagem_sintetica", "nome": "Bandagem Sintética", "tipo": "consumivel", "raridade": "comum",
       "descricao": "Gaze com gel coagulante. Restaura 20 de vida.",
-      "peso": 0.1, "valor": 20, "pilha": 15, "efeito": { "vida": 20 }, "cor": [240, 240, 240]
+      "peso": 0.1, "valor": 20, "pilha": 15, "efeito": { "vida": 20, "recarga": 4}, "cor": [240, 240, 240]
     },
     {
       "id": "kit_reparo", "nome": "Kit de Reparo de Chassi", "tipo": "consumivel", "raridade": "incomum",
       "descricao": "Solda a frio e placas adesivas. Restaura 50 de vida.",
-      "peso": 0.8, "valor": 110, "pilha": 5, "efeito": { "vida": 50 }, "cor": [170, 190, 220]
+      "peso": 0.8, "valor": 110, "pilha": 5, "efeito": { "vida": 50, "recarga": 8}, "cor": [170, 190, 220]
     },
     {
       "id": "sucata_cromo", "nome": "Sucata de Cromo", "tipo": "material", "raridade": "comum",
@@ -242,6 +242,52 @@
       "id": "essencia_espectral", "nome": "Essência Espectral", "tipo": "material", "raridade": "raro",
       "descricao": "Névoa luminosa presa num frasco. Resto de um espectro de neon.",
       "peso": 0.1, "valor": 150, "pilha": 10, "cor": [140, 255, 240]
-    }
+    },
+    {
+      "id": "presa_espectral", "nome": "Presa Espectral", "tipo": "material", "raridade": "incomum",
+      "descricao": "Presa de lobo que brilha em azul pálido. Os caçadores de Eldoria dizem que ela guarda o último uivo.",
+      "peso": 0.1, "valor": 60, "pilha": 20, "cor": [150, 200, 255]
+    },
+    {
+      "id": "tralha_goblin", "nome": "Tralha de Goblin", "tipo": "material", "raridade": "comum",
+      "descricao": "Fivelas, botões e moedas tortas. Goblins guardam qualquer coisa que brilhe, e o Nexo brilha demais para eles.",
+      "peso": 0.3, "valor": 12, "pilha": 30, "cor": [140, 200, 90]
+    },
+    {
+      "id": "osso_runico", "nome": "Osso Rúnico", "tipo": "material", "raridade": "incomum",
+      "descricao": "Osso gravado com runas que ainda pulsam. Os esqueletos de Ael'Thirien se levantam enquanto elas durarem.",
+      "peso": 0.4, "valor": 70, "pilha": 20, "cor": [200, 235, 255]
+    },
+    {
+      "id": "escama_draconica", "nome": "Escama Dracônica", "tipo": "material", "raridade": "epico",
+      "descricao": "Escama de filhote, quente ao toque. Os grandes dragões sumiram na Noite dos Portais, mas este deixou rastro.",
+      "peso": 0.5, "valor": 900, "pilha": 5, "cor": [255, 110, 60]
+    },
+    {
+      "id": "fragmento_de_fenda", "nome": "Fragmento de Fenda", "tipo": "material", "raridade": "raro",
+      "descricao": "Estilhaço de um portal que se fechou à força. Vibra entre o zumbido de um servidor e o canto de uma runa.",
+      "peso": 0.3, "valor": 160, "pilha": 20, "cor": [200, 150, 255]
+    },
+    {"id": "gosma_runica", "nome": "Gosma Rúnica", "tipo": "material", "raridade": "comum", "descricao": "Mana que escorreu dos portais e ganhou corpo. Ainda pulsa devagar, como se tentasse lembrar uma runa.", "peso": 0.2, "valor": 10, "pilha": 30, "cor": [140, 255, 200]},
+    {"id": "couro_de_lobo", "nome": "Couro de Lobo", "tipo": "material", "raridade": "comum", "descricao": "Couro grosso dos lobos de guerra da estepe. Os clãs orcs ainda o usam para tendas e escudos.", "peso": 0.8, "valor": 24, "pilha": 20, "cor": [170, 120, 90]},
+    {"id": "presa_de_lobo", "nome": "Presa de Lobo", "tipo": "material", "raridade": "incomum", "descricao": "Presa longa e amarelada. Entalhada, vira apito de guerra; inteira, deixa marca em quem toma a investida.", "peso": 0.6, "valor": 70, "pilha": 10, "cor": [235, 225, 200]},
+    {"id": "seda_lunar", "nome": "Seda Lunar", "tipo": "material", "raridade": "incomum", "descricao": "Fio de aranha que só endurece sob a luz de uma das sete luas. Os tecelões élficos pagam bem por ele.", "peso": 0.1, "valor": 85, "pilha": 20, "cor": [190, 205, 255]},
+    {"id": "bolsa_de_bandido", "nome": "Bolsa de Bandido", "tipo": "material", "raridade": "comum", "descricao": "Moedas de dois mundos, algumas de plástico. Quem a perdeu vai querer de volta.", "peso": 0.3, "valor": 55, "pilha": 15, "cor": [200, 170, 90]},
+    {"id": "essencia_do_bosque", "nome": "Essência do Bosque", "tipo": "material", "raridade": "raro", "descricao": "Luz verde engarrafada pelo próprio espírito. Cheira a chuva em folha nova.", "peso": 0.1, "valor": 190, "pilha": 10, "cor": [120, 255, 170]},
+    {"id": "seiva_corrompida", "nome": "Seiva Corrompida", "tipo": "material", "raridade": "incomum", "descricao": "Resina escura que escorre das dríades corrompidas. Quente demais para uma planta e viva demais para um veneno.", "peso": 0.3, "valor": 75, "pilha": 15, "cor": [110, 160, 90]},
+    {"id": "totem_de_goblin", "nome": "Totem de Goblin", "tipo": "material", "raridade": "comum", "descricao": "Osso, pena e fita num pau. Para os goblins vale mais que o clã; para quem o carrega, vale uns trocados.", "peso": 0.4, "valor": 38, "pilha": 15, "cor": [190, 170, 110]},
+    {"id": "po_espectral", "nome": "Pó Espectral", "tipo": "material", "raridade": "incomum", "descricao": "O que sobra de um mago que a Convergência deixou pela metade. Faísca de leve ao ser soprado.", "peso": 0.1, "valor": 95, "pilha": 20, "cor": [150, 190, 255]},
+    {"id": "runa_lascada", "nome": "Runa Lascada", "tipo": "material", "raridade": "incomum", "descricao": "Fragmento de pedra gravada das ruínas de Ael'Thirien. Ainda guarda meia palavra de passagem.", "peso": 0.5, "valor": 80, "pilha": 20, "cor": [130, 220, 255]},
+    {"id": "olho_de_gargula", "nome": "Olho de Gárgula", "tipo": "material", "raridade": "raro", "descricao": "Cristal que as gárgulas de Pedrafunda carregam no lugar do olho. Vigia quem o carrega.", "peso": 0.2, "valor": 240, "pilha": 10, "cor": [255, 200, 120]},
+    {"id": "coracao_de_pedra", "nome": "Coração de Pedra", "tipo": "material", "raridade": "raro", "descricao": "Núcleo de runas vivas de um golem. Os anões da Forja o chamam de 'a primeira batida'.", "peso": 2.5, "valor": 420, "pilha": 5, "cor": [200, 170, 130]},
+    {"id": "couro_de_troll", "nome": "Couro de Troll", "tipo": "material", "raridade": "incomum", "descricao": "Pele grossa que cicatriza sozinha mesmo depois de curtida. Dizem que faz o curtidor sonhar com montanhas.", "peso": 1.5, "valor": 110, "pilha": 10, "cor": [150, 165, 140]},
+    {"id": "presa_de_troll", "nome": "Presa de Troll", "tipo": "material", "raridade": "raro", "descricao": "Presa do tamanho de um antebraço. Os clãs orcs guardam as de troll no lugar das de lobo.", "peso": 1.0, "valor": 260, "pilha": 10, "cor": [240, 235, 210]},
+    {"id": "pedra_do_rei", "nome": "Pedra do Rei da Montanha", "tipo": "material", "raridade": "epico", "descricao": "Fragmento de um pico que Ghorak quebrou com as mãos. Pesa mais do que parece e pulsa quando alguém morre perto.", "peso": 3.0, "valor": 1100, "pilha": 3, "cor": [210, 190, 150]},
+    {"id": "machado_garra_rubra", "nome": "Machado da Garra-Rubra", "tipo": "arma", "slot": "arma", "raridade": "raro", "mundo": "eldoria", "categoria": "pesada", "descricao": "Machado do capitão renegado de Garra-Rubra. O cabo foi enrolado com couro de lobo; o fio, afiado por quem nunca perdoou o clã.", "peso": 6.0, "valor": 620, "requisitos": {"atributos": {"forca": 7}}, "combate": "machado_garra_rubra", "bonus": {"dano": 6, "vida": 10}, "cor": [210, 90, 60], "visual": {"modelo": "models/weapons/machado_garra_rubra.glb", "postura": "Sword_Idle", "golpe": "Sword_Attack"}},
+    {"id": "clava_quebra_montes", "nome": "Clava Quebra-Montes", "tipo": "arma", "slot": "arma", "raridade": "epico", "mundo": "eldoria", "categoria": "pesada", "descricao": "Pedra de montanha presa a um tronco de pinheiro. Ghorak a ergueu por anos; só mãos muito fortes aguentam o peso.", "peso": 11.0, "valor": 1500, "requisitos": {"nivel": 10, "atributos": {"forca": 8}}, "combate": "clava_montanha", "bonus": {"dano": 10, "defesa": 2}, "cor": [190, 170, 140], "visual": {"modelo": "models/weapons/clava_quebra_montes.glb", "postura": "Sword_Idle", "golpe": "Sword_Attack"}},
+    {"id": "manto_seda_lunar", "nome": "Manto de Seda Lunar", "tipo": "armadura", "slot": "torso", "raridade": "raro", "descricao": "Tecido fino que reflete a luz das sete luas. Leve como névoa, resistente como corda.", "peso": 1.0, "valor": 540, "bonus": {"defesa": 3, "energia": 15, "velocidade": 0.04}, "cor": [190, 205, 255]},
+    {"id": "elmo_pedra_viva", "nome": "Elmo de Pedra-Viva", "tipo": "armadura", "slot": "cabeca", "raridade": "raro", "descricao": "Casco lapidado de um golem de Pedrafunda. As runas continuam acesas por dentro.", "peso": 3.5, "valor": 560, "bonus": {"defesa": 6, "vida": 12}, "cor": [200, 170, 130]},
+    {"id": "pingente_do_espirito", "nome": "Pingente do Espírito do Bosque", "tipo": "acessorio", "slot": "acessorio", "raridade": "raro", "descricao": "Gota de essência presa num aro de raiz. Quem a usa sente o bosque respirar junto.", "peso": 0.1, "valor": 480, "bonus": {"vida": 15, "energia": 15}, "cor": [120, 255, 170]},
+    {"id": "colar_do_quebra_montes", "nome": "Colar do Quebra-Montes", "tipo": "acessorio", "slot": "acessorio", "raridade": "epico", "descricao": "Presas de troll enfiadas em tendão de gigante. Ghorak o usava para ser reconhecido de longe.", "peso": 0.8, "valor": 1300, "requisitos": {"nivel": 10}, "bonus": {"dano": 6, "vida": 25, "defesa": 2}, "cor": [240, 235, 210]}
   ]
 }

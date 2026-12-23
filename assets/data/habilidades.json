@@ -92,5 +92,27 @@
     { "id": "cegueira_prismatica", "raca": "ia_holografica", "tipo": "ativa", "nivel": 6, "nome": "Cegueira Prismática", "custo": 28, "recarga": 20,
       "descricao": "Um clarão prismático em volta da IA ofusca e confunde quem estiver perto.",
       "cor": [255, 140, 255], "efeito": { "dano": 8, "tipo_dano": "arcano", "raio": 6.0, "atordoa": 2.5 } }
+    ,
+    { "id": "item_nanogel", "raca": "item", "tipo": "ativa", "nome": "Nanogel Regenerador",
+      "descricao": "Cura gradual: 3 de vida por segundo durante 12 s.",
+      "cor": [90, 255, 170], "efeito": { "duracao": 12, "regen_vida": 3.0 } },
+    { "id": "item_foco", "raca": "item", "tipo": "ativa", "nome": "Tônico de Foco",
+      "descricao": "+20% de dano e +15% de velocidade por 25 s.",
+      "cor": [255, 214, 90], "efeito": { "duracao": 25, "mult_dano": 1.2, "mult_velocidade": 1.15 } },
+    { "id": "item_pedra_viva", "raca": "item", "tipo": "ativa", "nome": "Unguento de Pedra-Viva",
+      "descricao": "Segura 30% do dano recebido por 20 s.",
+      "cor": [190, 160, 110], "efeito": { "duracao": 20, "reducao_dano": 0.30 } },
+    { "id": "item_luz_lunar", "raca": "item", "tipo": "ativa", "nome": "Luz Lunar",
+      "descricao": "Cura gradual de energia: 5 por segundo durante 14 s, mais 1 de vida por segundo.",
+      "cor": [200, 220, 255], "efeito": { "duracao": 14, "regen_energia": 5.0, "regen_vida": 1.0 } },
+    { "id": "item_granada_emp", "raca": "item", "tipo": "ativa", "nome": "Granada de Pulso EMP",
+      "descricao": "Pulso de energia em área de 4 m que atordoa por 1 s.",
+      "cor": [90, 200, 255], "efeito": { "dano": 35, "tipo_dano": "energia", "raio": 4.0, "atordoa": 1.0 } },
+    { "id": "item_po_runa", "raca": "item", "tipo": "ativa", "nome": "Pó de Runa Explosivo",
+      "descricao": "Clarão arcano em área de 3,5 m.",
+      "cor": [170, 120, 255], "efeito": { "dano": 40, "tipo_dano": "arcano", "raio": 3.5 } },
+    { "id": "item_granada_fenda", "raca": "item", "tipo": "ativa", "nome": "Granada de Fenda",
+      "descricao": "Rasga o ar em 4,5 m: dano de energia e atordoamento de 1,5 s.",
+      "cor": [255, 110, 200], "efeito": { "dano": 55, "tipo_dano": "energia", "raio": 4.5, "atordoa": 1.5 } }
   ]
 }

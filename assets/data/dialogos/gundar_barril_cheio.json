@@ -1,0 +1,216 @@
+{
+  "id": "gundar_barril_cheio",
+  "inicio": "abertura",
+  "entradas": [
+    {
+      "no": "hostil",
+      "condicoes": [
+        {
+          "atitude": "hostil"
+        }
+      ]
+    },
+    {
+      "no": "anao",
+      "condicoes": [
+        {
+          "raca_jogador": "anao"
+        }
+      ]
+    },
+    {
+      "no": "orc",
+      "condicoes": [
+        {
+          "raca_jogador": "orc"
+        }
+      ]
+    },
+    {
+      "no": "sintetico",
+      "condicoes": [
+        {
+          "raca_jogador": [
+            "androide",
+            "robo",
+            "ia_holografica"
+          ]
+        }
+      ]
+    }
+  ],
+  "nos": {
+    "abertura": {
+      "texto": "Bem-vindo à Taverna do Barril Cheio, onde o barril nunca está cheio e o dono nunca está arrependido! Gundar Barril-Cheio, às suas ordens. Cerveja fraca, rumor forte, lareira boa. Qual é a boa de hoje?",
+      "opcoes": [
+        {
+          "texto": "Quais são os rumores?",
+          "proximo": "rumores"
+        },
+        {
+          "texto": "Você serve de que?",
+          "proximo": "menu"
+        },
+        {
+          "texto": "Posso descansar aqui?",
+          "proximo": "descanso"
+        },
+        {
+          "texto": "Como é o povo que vem aqui?",
+          "proximo": "povo"
+        },
+        {
+          "texto": "Só passando.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "anao": {
+      "texto": "Anão na taverna! Primeiro caneco por conta da casa. Não conte a ninguém, que eu perco a fama de sovina e ganho a fama de simpático, e nenhuma das duas paga as contas.",
+      "opcoes": [
+        {
+          "texto": "Meu segredo está seguro.",
+          "acoes": [
+            {
+              "ajustar_relacao": 3
+            }
+          ],
+          "proximo": "abertura"
+        },
+        {
+          "texto": "Os rumores, então.",
+          "proximo": "rumores"
+        }
+      ]
+    },
+    "orc": {
+      "texto": "Orc! Olha só, tinha me esquecido de que vocês bebem mais do que fingem. Não vou cobrar mais caro por isso, mas vou reforçar o barril. A estepe e a montanha só se entendem de verdade quando há cerveja no meio.",
+      "opcoes": [
+        {
+          "texto": "É o único idioma comum.",
+          "acoes": [
+            {
+              "ajustar_relacao": 3
+            }
+          ],
+          "proximo": "abertura"
+        },
+        {
+          "texto": "Os rumores.",
+          "proximo": "rumores"
+        }
+      ]
+    },
+    "sintetico": {
+      "texto": "Máquina na taverna! Cerveja não é para você, né? Mas eu sirvo óleo de lamparina de cortesia. Sem graça, mas quente. E se você ficar de pé perto da lareira, vai ter companhia de graça, porque anão adora olhar para o que não entende.",
+      "opcoes": [
+        {
+          "texto": "Obrigado, vou ficar perto do fogo.",
+          "acoes": [
+            {
+              "ajustar_relacao": 3
+            }
+          ],
+          "proximo": "abertura"
+        }
+      ]
+    },
+    "rumores": {
+      "texto": "Três. Um: o portal da clareira acorda mais cedo a cada lua. Dois: o filhote de dragão voltou ao covil da estepe, e os orcs não querem falar disso. Três: um forasteiro com cara de ladrão anda pelas ruínas de Ael'Thirien procurando perdão, e isso é o que mais me assusta. Ladrão que busca perdão não costuma ter bolso cheio.",
+      "opcoes": [
+        {
+          "texto": "Fale do dragão.",
+          "proximo": "dragao"
+        },
+        {
+          "texto": "E o portal?",
+          "proximo": "portal"
+        },
+        {
+          "texto": "Obrigado pelas fofocas.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "dragao": {
+      "texto": "Filhote, dizem. Um filhote de dragão rubro já come um boi por semana. Os orcs o chamam de fornalha com asas e fingem que ele é só um cachorro grande. Eu juro que escutei o filhote espirrar do lado de fora da estepe, com um espirro que fez a minha caneca tremer.",
+      "opcoes": [
+        {
+          "texto": "Hum. Vou ficar longe.",
+          "proximo": "fim"
+        },
+        {
+          "texto": "Quero vê-lo.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "portal": {
+      "texto": "A pergunta de todo mundo. Antes, o portal era uma pedra bonita num campo. Agora acorda, brilha e parece escutar. Eu já ouvi gente dizer que ele chama pelo nome. Eu respondi que, se me chamar, eu já estou aqui atrás do balcão e ele que venha buscar.",
+      "opcoes": [
+        {
+          "texto": "Vou ficar de olho nele.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "menu": {
+      "texto": "Cerveja de cevada fraca, hidromel de colmeia do colmeias da mata, carne de cabra e um guisado que o cozinheiro jura ser de carneiro. Não pergunte qual carneiro. O pão é bom, o queijo é honesto e a sopa nunca é a mesma duas vezes.",
+      "opcoes": [
+        {
+          "texto": "Parece ótimo.",
+          "proximo": "abertura"
+        }
+      ]
+    },
+    "descanso": {
+      "texto": "Claro. O banco perto da lareira é de graça e a cama de cima é paga com uma história. Se contar uma boa, eu desconto o jantar. Se contar uma melhor ainda, eu pago o jantar. Se a história for sobre o Nexo, eu pago em dobro.",
+      "opcoes": [
+        {
+          "texto": "Tenho uma história do Nexo.",
+          "proximo": "nexo"
+        },
+        {
+          "texto": "Obrigado, só queria saber.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "nexo": {
+      "texto": "O Nexo! Disseram que lá chove sem parar e que a cerveja é servida por robô. Eu juro que se um robô servisse meu barril, eu o contratava para sempre, mas ele teria de aprender a dar a espuma do jeito certo. É a diferença entre bebida e cerimônia.",
+      "opcoes": [
+        {
+          "texto": "Os robôs aprendem rápido.",
+          "acoes": [
+            {
+              "ajustar_relacao": 2
+            }
+          ],
+          "proximo": "fim"
+        },
+        {
+          "texto": "Talvez algum dia.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "povo": {
+      "texto": "Anões que reclamam do preço, orcs que reclamam do tamanho do caneco, e elfos que nunca aparecem. Humano é raridade, e quem aparece costuma fingir que não está com pressa. Todos entram ranzinzas e saem filosofando. É o único truque que eu tenho.",
+      "opcoes": [
+        {
+          "texto": "É um bom truque.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "hostil": {
+      "texto": "Aqui dentro é beber e calar. Se vai arrumar briga, a rua é logo ali.",
+      "opcoes": [
+        {
+          "texto": "Já estou de saída.",
+          "proximo": "fim"
+        }
+      ]
+    }
+  }
+}

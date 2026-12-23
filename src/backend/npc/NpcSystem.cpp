@@ -1,7 +1,10 @@
 #include "npc/NpcSystem.hpp"
 
+#include "world/GameData.hpp"
+
 #include <algorithm>
 #include <cmath>
+#include <functional>
 
 namespace warlock {
 
@@ -16,6 +19,24 @@ EntityId NpcSystem::spawn(World& world, const NpcDef& def, const Vec3& origem) {
                                              def.yaw, def.faccao);
     if (Entity* e = world.get(id)) {
         if (!def.modelo.empty()) e->modelo = def.modelo;
+        // [roupas] Corpo-base da raça sai vestido: conjunto do NPC ou o padrão da raça no mundo dele.
+        // Modelos próprios (com roupa no próprio corpo) e "roupa": "nenhuma" ficam como estão.
+        if (def.modelo.empty() && def.roupa != "nenhuma" && world.data()) {
+            const ItemRegistry& itens = world.data()->itens;
+            if (!def.roupa.empty()) {
+                if (const ItemSetDef* cj = itens.findSet(def.roupa)) {
+                    for (const std::string& pid : cj->pecas) {
+                        const ItemDef* d = itens.find(pid);
+                        if (!d) continue;
+                        if (d->slot == EquipSlot::Cabeca) e->vestes.cabeca = wornPieceFor(*d);
+                        else if (d->slot == EquipSlot::Torso) e->vestes.torso = wornPieceFor(*d);
+                        else if (d->slot == EquipSlot::Pernas) e->vestes.pernas = wornPieceFor(*d);
+                    }
+                }
+            } else {
+                e->vestes = itens.npcOutfit(def.raca, def.mundo, std::hash<std::string>{}(def.id));
+            }
+        }
         e->combate.temCasa = true;  // [combate] renasce onde nasceu
         e->combate.casa = origem;
     }
@@ -78,6 +99,7 @@ void NpcSystem::stop(World& world, NpcState& s) {
 }
 
 void NpcSystem::think(World& world, NpcState& s, Entity& e, const Entity* player, float dt) {
+    if (s.def.externo) return;  // [fauna] o FaunaSystem controla este corpo
     // Atitude da facção do NPC em relação à do jogador.
     const GameData* data = world.data();
     s.atitude = (player && data) ? data->faccoes.attitude(e.faccaoId, player->faccaoId)
@@ -289,10 +311,12 @@ void NpcSystem::advanceWaypoint(NpcState& s) {
 
 std::vector<EntityId> NpcSpawner::spawnAll(const NpcDatabase& db, World& world, NpcSystem& npcs,
                                            const DistrictPointFn& escolherPonto, Random& rng,
-                                           std::vector<std::string>* avisos) {
+                                           std::vector<std::string>* avisos, const std::string& mundo,
+                                           const AnchorPointFn& pertoDeEstrutura) {
     std::vector<EntityId> ids;
     const GameData* data = world.data();
     for (const NpcDef& def : db.all()) {
+        if (def.mundo != mundo) continue;  // [eldoria] NPC de outro mundo
         if (data && !data->racas.find(def.raca)) {
             if (avisos) avisos->push_back("NPC '" + def.id + "': raça desconhecida '" + def.raca + "'");
             continue;
@@ -300,7 +324,13 @@ std::vector<EntityId> NpcSpawner::spawnAll(const NpcDatabase& db, World& world, 
         Vec3 pos;
         if (def.temPosicao) {
             pos = def.posicao;
+        } else if (!def.pertoDe.empty() && pertoDeEstrutura && pertoDeEstrutura(def, rng, pos)) {
+            // nasceu em volta da estrutura pedida
         } else if (escolherPonto) {
+            if (!def.pertoDe.empty() && avisos) {
+                avisos->push_back("NPC '" + def.id + "': estrutura '" + def.pertoDe + "' não encontrada em '" +
+                                  def.distrito + "'; usando um ponto do distrito");
+            }
             pos = escolherPonto(def.distrito, rng);
         } else {
             if (avisos) avisos->push_back("NPC '" + def.id + "': sem posição nem escolherPonto");

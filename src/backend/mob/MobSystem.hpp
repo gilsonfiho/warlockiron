@@ -20,6 +20,7 @@ struct MobReward {
     EntityId matador = kInvalidEntity;
     int xp = 0;
     std::vector<DropRoll> itens;
+    bool chefe = false;  // [#95]
     Vec3 pos;
 };
 
@@ -42,7 +43,13 @@ public:
         mobs_ = mobs;
         drops_ = drops;
     }
+    // [#95] Contador de pity do jogador (abates sem raro); o Game guarda no save.
+    void setPity(DropPity* pity) { pity_ = pity; }
     void setPointFn(DistrictPointFn fn) { escolherPonto_ = std::move(fn); }
+    // [eldoria] Mundo atual: só as áreas desse mundo (campo "mundo" em
+    // mobs.json > areas, padrão "nexo") ganham mobs.
+    void setRealm(const std::string& mundo) { mundo_ = mundo; }
+    const std::string& realm() const { return mundo_; }
     void reseed(uint64_t seed) { rng_.reseed(seed); }
     // Área segura (ponto de partida e renascimento): mob nunca nasce perto dela.
     void setSafePoint(const Vec3& p) {
@@ -58,6 +65,9 @@ public:
 
     // Cria um mob em `pos` (fora de área, para testes e eventos).
     EntityId spawnMob(World& world, NpcSystem& npcs, const MobDef& def, const Vec3& pos, int area = -1);
+
+    // Tira o mob do mundo agora, sem recompensa nem respawn ([fauna]: bicho que dorme ou foi domado).
+    bool despawn(World& world, NpcSystem& npcs, EntityId id);
 
     // Corpos somem após tempo_corpo; vagas reabrem após o respawn da área.
     // Chamar no passo fixo, depois do CombatSystem::update.
@@ -86,7 +96,9 @@ private:
 
     const MobDatabase* mobs_ = nullptr;
     const DropDatabase* drops_ = nullptr;
+    DropPity* pity_ = nullptr;
     DistrictPointFn escolherPonto_;
+    std::string mundo_ = "nexo";
     Vec3 seguro_;
     bool temSeguro_ = false;
     Random rng_;

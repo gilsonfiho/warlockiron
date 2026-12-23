@@ -17,6 +17,7 @@
       "sela": [0.0, 1.62, -0.08],
       "ritmo": 1.0,
       "anim": {
+        "parado": "Idle_Loop",
         "andar": "Walk_Loop",
         "correr": "Trot_Loop"
       },
@@ -86,6 +87,7 @@
       "sela": [0.0, 1.68, -0.08],
       "ritmo": 1.1,
       "anim": {
+        "parado": "Idle_Loop",
         "andar": "Walk_Loop",
         "correr": "Trot_Loop"
       },
@@ -118,10 +120,10 @@
       "nome": "Hipogrifo Dourado",
       "nivel": 3,
       "racas_proibidas": ["robo"],
-      "lore": "Parente dos grifos, metade cavalo e metade águia, criado pelos druidas élficos nos telhados do Bosque Sintético. Uma runa de navegação gravada na testa brilha como as penas douradas na aurora arcana.",
-      "modelo": "models/mounts/horse.glb",
+      "lore": "Metade águia e metade cavalo, criado pelos druidas élficos nos telhados do Bosque Sintético: cabeça de rapina com bico dourado, colar de penas e garras nas patas da frente, ancas de cavalo palomino. Uma runa de navegação gravada na testa brilha como as penas na aurora arcana.",
+      "modelo": "models/mounts/hippogriff.glb",
       "comprimento": 2.6,
-      "asas": true,
+      "asas": false,
       "voa": true,
       "velocidade": 7.0,
       "mult_corrida": 1.7,
@@ -133,27 +135,22 @@
       "sela": [0.0, 1.62, -0.08],
       "ritmo": 1.0,
       "anim": {
+        "parado": "Idle_Loop",
         "andar": "Walk_Loop",
         "correr": "Trot_Loop",
-        "voar": "Trot_Loop"
+        "voar": "Fly_Loop"
       },
-      "tinta": [255, 236, 205],
+      "tinta": [255, 255, 255],
       "brilho": [255, 200, 90],
       "pecas": [
         { "malha": "saddlecloth border", "cor": [255, 200, 80], "emissivo": 0.9 },
         { "malha": "saddlecloth", "cor": [26, 28, 36] },
         { "malha": "stirrup", "cor": [185, 195, 210] },
         { "malha": "saddle", "cor": [70, 45, 30] },
-        { "malha": "bit rings", "cor": [185, 195, 210] },
-        { "malha": "buckle", "cor": [185, 195, 210] },
-        { "malha": "bridle", "cor": [70, 45, 30] },
-        { "malha": "noseband", "cor": [70, 45, 30] },
-        { "malha": "browband", "cor": [255, 200, 80], "emissivo": 0.8 },
-        { "malha": "reins", "cor": [255, 200, 80], "emissivo": 0.5 },
-        { "malha": "dark brown eyes", "cor": [255, 210, 90], "emissivo": 1.0 },
-        { "malha": "eye pupils", "cor": [255, 210, 90], "emissivo": 1.0 },
-        { "malha": "hoof", "cor": [150, 160, 175] },
-        { "malha": "blaze", "cor": [255, 190, 70], "emissivo": 0.9 }
+        { "malha": "runa", "cor": [255, 200, 90], "emissivo": 1.0 },
+        { "malha": "olhos", "cor": [255, 190, 60], "emissivo": 0.9 },
+        { "malha": "garras", "cor": [40, 42, 50] },
+        { "malha": "hind hoof", "cor": [150, 160, 175] }
       ]
     },
     {
@@ -189,6 +186,15 @@
         { "malha": "chifre", "cor": [190, 200, 215] },
         { "malha": "garras", "cor": [190, 200, 215] }
       ]
+    },
+    {
+      "id": "unicornio_lunar", "nome": "Unicórnio Lunar", "nivel": 4, "exige_doma": true,
+      "lore": "Unicórnio das clareiras de Eldoria, domado com paciência e uma fruta de luar. Só obedece a quem já ficou quieto diante dele. Leva o cavaleiro com a leveza de quem pisa em névoa, e o chifre acende em quem merece a confiança.",
+      "modelo": "models/fauna/unicornio.glb", "comprimento": 2.8,
+      "velocidade": 8.5, "mult_corrida": 1.9, "aceleracao": 10.0, "pulo": 8.0, "raio": 0.65,
+      "sela": [0.0, 1.6, -0.1], "ritmo": 1.0,
+      "anim": { "parado": "Idle", "andar": "Walk", "correr": "Gallop" },
+      "brilho": [200, 185, 255]
     }
   ]
 }

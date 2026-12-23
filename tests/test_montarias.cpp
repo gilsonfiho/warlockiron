@@ -1,4 +1,5 @@
 #include <doctest/doctest.h>
+#include <algorithm>
 
 #include "mount/Mount.hpp"
 #include "world/World.hpp"
@@ -51,7 +52,7 @@ TEST_CASE("montarias.json: terrestres e voadoras com lore e modelo") {
     CHECK(voadora);
     CHECK(terrestre);
     CHECK_FALSE(db.unlocked(1).empty());
-    CHECK(db.unlocked(99).size() == db.all().size());
+    CHECK(db.unlocked(99).size() == db.all().size() - static_cast<size_t>(std::count_if(db.all().begin(), db.all().end(), [](const MountDef& m) { return m.exigeDoma; })));  // [fauna] as que exigem doma ficam de fora
 }
 
 TEST_CASE("montar: nível mínimo, montado anda mais rápido que correndo a pé") {
@@ -151,8 +152,8 @@ TEST_CASE("montar: robô não monta cavalo, mas monta raptor e dragão") {
     // Lista do N: o robô só vê o que pode montar; sem raça não filtra
     for (const MountDef* m : db.unlocked(99, "robo")) CHECK(m->permiteRaca("robo"));
     CHECK_FALSE(db.unlocked(1, "robo").empty());
-    CHECK(db.unlocked(99, "humano").size() == db.all().size());
-    CHECK(db.unlocked(99).size() == db.all().size());
+    CHECK(db.unlocked(99, "humano").size() == db.unlocked(99).size());
+    CHECK(db.unlocked(99).size() == db.all().size() - static_cast<size_t>(std::count_if(db.all().begin(), db.all().end(), [](const MountDef& m) { return m.exigeDoma; })));  // [fauna] as que exigem doma ficam de fora
 
     World w{7};
     w.setData(&dados());

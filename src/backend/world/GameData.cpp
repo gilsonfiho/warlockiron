@@ -30,6 +30,12 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
         ok = false;
         if (errors) errors->push_back(err);
     }
+    // [inventario] itens e receitas extras (consumíveis, itens de missão, tecnomagia, lendários)
+    err.clear();
+    if (!itens.appendFromFile(dataPath("itens_inventario.json"), &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
     // [armas] arma de item precisa existir em combate.json
     for (const ItemDef& d : itens.all()) {
         if (!d.armaCombate.empty() && !combate.find(d.armaCombate)) {
@@ -55,7 +61,7 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
         if (errors) errors->push_back(err);
     }
     for (const AbilityDef& a : habilidades.all()) {
-        if (!racas.find(a.raca)) {
+        if (a.raca != AbilityDatabase::kRacaItem && !racas.find(a.raca)) {
             ok = false;
             if (errors) errors->push_back("habilidades.json: '" + a.id + "' aponta para raça inexistente: " + a.raca);
         }
@@ -101,6 +107,31 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
             if (errors) errors->push_back("veiculos.json: distrito inexistente: " + d.distrito);
         }
     }
+    // [missoes] ids de mob, item e facção citados precisam existir (NPCs e distritos são conferidos nos testes)
+    err.clear();
+    {
+        std::vector<std::string> erros;
+        if (!missoes.loadDirectory(dataPath("missoes"), &erros)) ok = false;
+        if (errors) errors->insert(errors->end(), erros.begin(), erros.end());
+    }
+    for (const QuestDef& q : missoes.all()) {
+        auto falta = [&](const std::string& msg) {
+            ok = false;
+            if (errors) errors->push_back("missoes: '" + q.id + "' " + msg);
+        };
+        for (const QuestObjective& o : q.objetivos) {
+            if (o.tipo == ObjectiveType::Matar && !mobs.find(o.alvo)) falta("mata mob inexistente: " + o.alvo);
+            if ((o.tipo == ObjectiveType::Coletar || o.tipo == ObjectiveType::Entregar) && !itens.find(o.alvo)) {
+                falta("usa item inexistente: " + o.alvo);
+            }
+        }
+        for (const QuestItemReward& i : q.recompensa.itens) {
+            if (!itens.find(i.item)) falta("recompensa com item inexistente: " + i.item);
+        }
+        for (const QuestRelationReward& r : q.recompensa.relacoes) {
+            if (!faccoes.find(r.faccao)) falta("recompensa com facção inexistente: " + r.faccao);
+        }
+    }
     // [lore] cânone: ids citados precisam existir nos outros arquivos
     err.clear();
     if (!lore.loadFromFile(dataPath("lore.json"), &err)) {
@@ -116,6 +147,139 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
             ok = false;
             if (errors) errors->push_back("lore.json: '" + e.id + "' aponta para id inexistente: " + e.refId);
         }
+    }
+    // [eldoria] mundos e o gerador de Eldoria (precisa do catálogo da cidade)
+    err.clear();
+    if (!loadJsonFile(dataPath("arcano.json"), arcano, &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
+    err.clear();
+    if (!mundos.loadFromFile(dataPath("mundos.json"), &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
+    err.clear();
+    if (!portais.loadFromFile(dataPath("portais.json"), &err)) {  // [portais]
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
+    for (const RealmDef& m : mundos.all()) {
+        if (m.gerador != "eldoria") continue;
+        err.clear();
+        if (!eldoria.loadFromFile(dataPath(m.arquivo), cidade, arcano, &err)) {
+            ok = false;
+            if (errors) errors->push_back(err);
+        } else if (m.temAmbiente) {
+            eldoria.cidade.mundo.ambiente = m.ambiente;  // céu, luas, nevoa e chão do mundo
+        }
+    }
+    // [fendas] eventos de fenda: mobs (validados na leitura), mundos e tabelas de saque existentes
+    err.clear();
+    if (!eventos.loadFromFile(dataPath("eventos.json"), mobs, &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
+    for (const RiftDef& f : eventos.all()) {
+        if (!mundos.find(f.mundo)) {
+            ok = false;
+            if (errors) errors->push_back("eventos.json: fenda '" + f.id + "' em mundo inexistente: " + f.mundo);
+        }
+        if (!f.recompensa.drops.empty() && !drops.find(f.recompensa.drops)) {
+            ok = false;
+            if (errors) errors->push_back("eventos.json: fenda '" + f.id + "' com tabela de saque inexistente: " + f.recompensa.drops);
+        }
+    }
+    // Áreas de mob e NPCs precisam apontar para um mundo que existe.
+    for (const MobArea& a : mobs.areas()) {
+        if (!mundos.find(a.mundo)) {
+            ok = false;
+            if (errors) errors->push_back("mobs.json: área '" + a.id + "' em mundo inexistente: " + a.mundo);
+        }
+    }
+    // [#94] armas novas (arquivo próprio, mesmo formato de itens.json)
+    err.clear();
+    Json armasRoot;
+    if (!loadJsonFile(dataPath("armas.json"), armasRoot, &err) || !itens.appendFromJson(armasRoot, &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
+    // [#95] materiais temáticos e itens exclusivos de fenda/chefe (mesmo formato de itens.json)
+    err.clear();
+    Json saqueRoot;
+    if (!loadJsonFile(dataPath("itens_saque.json"), saqueRoot, &err) || !itens.appendFromJson(saqueRoot, &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
+    // [fauna] animais de Eldoria: arma, saque, isca, montaria, mundo e distrito precisam existir
+    err.clear();
+    Json faunaRoot;
+    if (!loadJsonFile(dataPath("fauna.json"), faunaRoot, &err) || !itens.appendFromJson(faunaRoot, &err) ||
+        !drops.appendFromJson(faunaRoot, &err) || !fauna.loadFromJson(faunaRoot, mobs, &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
+    // [roupas] peças extras (roupas.json, mesmo formato de itens.json) e conjuntos (conjuntos.json)
+    err.clear();
+    Json roupasRoot;
+    if (!loadJsonFile(dataPath("roupas.json"), roupasRoot, &err) || !itens.appendFromJson(roupasRoot, &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
+    err.clear();
+    Json conjuntosRoot;
+    if (!loadJsonFile(dataPath("conjuntos.json"), conjuntosRoot, &err) || !itens.appendSetsFromJson(conjuntosRoot, &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
+    // [inventario] consumível aponta para uma habilidade de item (raca "item") que existe
+    for (const ItemDef& d : itens.all()) {
+        if (d.efeito.habilidade.empty()) continue;
+        const AbilityDef* a = habilidades.find(d.efeito.habilidade);
+        if (!a || a->raca != AbilityDatabase::kRacaItem) {
+            ok = false;
+            if (errors) errors->push_back("itens: '" + d.id + "' usa habilidade inexistente ou que não é de item: " + d.efeito.habilidade);
+        }
+    }
+    for (const FaunaSpec& s : fauna.all()) {
+        const MobDef* m = mobs.find(s.id);
+        if (m && !m->arma.empty() && !combate.find(m->arma)) {
+            ok = false;
+            if (errors) errors->push_back("fauna.json: '" + s.id + "' com arma inexistente: " + m->arma);
+        }
+        if (m && !m->drops.empty() && !drops.find(m->drops)) {
+            ok = false;
+            if (errors) errors->push_back("fauna.json: '" + s.id + "' com tabela de saque inexistente: " + m->drops);
+        }
+        if (s.doma.ativa) {
+            if (!montarias.find(s.doma.montaria)) {
+                ok = false;
+                if (errors) errors->push_back("fauna.json: '" + s.id + "' doma montaria inexistente: " + s.doma.montaria);
+            }
+            if (!s.doma.isca.empty() && !itens.find(s.doma.isca)) {
+                ok = false;
+                if (errors) errors->push_back("fauna.json: '" + s.id + "' com isca inexistente: " + s.doma.isca);
+            }
+        }
+        for (const FaunaHabitat& h : s.habitats) {
+            const RealmDef* r = mundos.find(h.mundo);
+            if (!r) {
+                ok = false;
+                if (errors) errors->push_back("fauna.json: '" + s.id + "' em mundo inexistente: " + h.mundo);
+                continue;
+            }
+            const CityDefs& defs = r->gerador == "eldoria" ? eldoria.cidade : cidade;
+            if (!defs.findDistrict(h.distrito)) {
+                ok = false;
+                if (errors) errors->push_back("fauna.json: '" + s.id + "' em distrito inexistente: " + h.distrito);
+            }
+        }
+    }
+    // [#95] todo item de drops.json precisa existir em itens.json (raridade e tipo vêm de lá)
+    err.clear();
+    if (!drops.bind(itens, &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
     }
     return ok;
 }

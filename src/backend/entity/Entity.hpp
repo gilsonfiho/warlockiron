@@ -51,16 +51,26 @@ struct WeaponVisual {
     std::string postura;  // ex.: Sword_Idle (só o braço da arma)
     std::string golpe;    // ex.: Sword_Attack
     std::array<uint8_t, 3> cor{255, 255, 255};  // brilho do rastro e do disparo
+    uint8_t raridade = 0;  // [#94] Rarity do item (0 comum .. 4 lendário): brilho da arma na mão
     bool empty() const { return modelo.empty(); }
 };
 
 // [roupas] Peça vestida (cabeça, torso ou pernas): o frontend desenha uma
 // camada sobre o corpo, na região dos ossos do slot, com a cor do item.
 struct WornPiece {
-    std::string item;  // id do item equipado (vazio = nada vestido)
+    std::string item;    // id do item equipado (vazio = nada vestido)
+    std::string modelo;  // pasta em models/outfits (vazio = o id do item)
     std::array<uint8_t, 3> cor{255, 255, 255};
+    bool tingida = false;                   // tintura aplicada: `tinta` pinta o modelo e a casca
+    std::array<uint8_t, 3> tinta{255, 255, 255};
+    float brilho = 0.0f;                    // 0 comum; épico ~0.3; lendário pulsa (raridade)
+    bool pulsa = false;
     bool empty() const { return item.empty(); }
-    bool operator==(const WornPiece& o) const { return item == o.item && cor == o.cor; }
+    const std::string& pasta() const { return modelo.empty() ? item : modelo; }
+    bool operator==(const WornPiece& o) const {
+        return item == o.item && modelo == o.modelo && cor == o.cor && tingida == o.tingida && tinta == o.tinta &&
+               brilho == o.brilho && pulsa == o.pulsa;
+    }
 };
 
 struct Outfit {
@@ -72,6 +82,16 @@ struct Outfit {
 
 // Estado de combate (vida e energia ficam em Stats). Os contadores só sobem:
 // o frontend compara com o último valor visto para tocar golpe e reação.
+// [#94] Efeito de arma em andamento no alvo (queimadura, sangramento, dreno, quebra de defesa).
+struct StatusEffect {
+    std::string id;         // id em combate.json, "efeitos"
+    float tempo = 0.0f;     // s restantes
+    float proximo = 0.0f;   // s até o próximo passo (dano ou dreno)
+    float dano = 0.0f;      // dano por passo (já com a potência da arma)
+    float forca = 0.0f;     // dreno por passo ou fração de defesa perdida
+    uint32_t fonte = 0;     // EntityId de quem aplicou (recebe o dreno e o crédito da morte)
+};
+
 struct CombatState {
     bool vivo = true;
     std::string arma;            // id em combate.json; vazio = arma padrão da raça
@@ -90,6 +110,15 @@ struct CombatState {
     float multDano = 1.0f;       // [mobs] multiplicador extra do dano causado (nível do mob)
     float bonusDano = 0.0f;      // [armas] somado ao dano da arma (equipamento)
     float defesa = 0.0f;         // [armas] reduz o dano recebido (equipamento)
+    // [inventario] bônus do equipamento: chance de crítico, vida/s e resistência extra por tipo de dano
+    float critico = 0.0f;
+    float regenEquip = 0.0f;
+    float resFisico = 0.0f;
+    float resEnergia = 0.0f;
+    float resArcano = 0.0f;
+    float resistenciaExtra(const std::string& tipo) const {
+        return tipo == "fisico" ? resFisico : tipo == "energia" ? resEnergia : tipo == "arcano" ? resArcano : 0.0f;
+    }
     // [golpes] último golpe e combo em andamento
     std::string golpe;                // id do último golpe (combate.json, "golpes")
     uint8_t golpeAnim = 0;            // StrikeAnim do último golpe (o frontend escolhe a pose)
@@ -105,6 +134,9 @@ struct CombatState {
     bool invulneravel = false;        // não recebe dano
     float marca = 0.0f;               // fração de dano extra recebido (Análise de Alvo)
     float marcaTempo = 0.0f;          // s até a marca sumir
+    // [#94] efeitos de arma em andamento e a fração da defesa perdida por eles
+    std::vector<StatusEffect> status;
+    float defesaQuebrada = 0.0f;
 };
 
 // [habilidades] Habilidades de raça do personagem (issue #21).
@@ -135,6 +167,7 @@ struct Entity {
     float raio = 0.35f;
     float altura = 1.8f;
     float escala = 1.0f;     // multiplicador visual (proporção da raça)
+    float elevacao = 0.0f;   // [#82] m acima do chão só no desenho (mob que paira); não muda a física
     bool pilotando = false;  // [pilotar] dentro de um veículo/montaria: sem física nem desenho próprios
 
     // Movimento
@@ -159,6 +192,10 @@ struct Entity {
 
     // [mobs] mob do mundo aberto (id em mobs.json); o nível dele fica em progresso.nivel.
     std::string mobId;
+
+    // [fauna] Só visual: altura do voo acima do chão (m) e pose de pastar (animação "pastar").
+    float alturaVoo = 0.0f;
+    bool pastando = false;
 };
 
 } // namespace warlock

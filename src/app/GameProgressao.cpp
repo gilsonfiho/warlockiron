@@ -51,7 +51,7 @@ void Game::updateProgressao(float dt) {
         descobertas_.insert(distritoAtual_);
         if (!primeiro) {
             std::string nome = distritoAtual_;
-            for (const District& d : city_.distritos) {
+            for (const District& d : layout().distritos) {
                 if (d.id == distritoAtual_) nome = d.nome;
             }
             const Entity* p = world_.player();
@@ -63,6 +63,28 @@ void Game::updateProgressao(float dt) {
     if (!debugXpFeito_ && elapsed_ > 1.5f) {
         debugXpFeito_ = true;
         if (const char* v = std::getenv("WARLOCK_DEBUG_XP")) grantXp(std::atoll(v), "Depuração");
+        // [roupas] WARLOCK_DEBUG_ROUPAS=<conjunto> veste as peças dele; WARLOCK_DEBUG_TINTA=<item de tintura> pinta.
+        if (const char* cj = std::getenv("WARLOCK_DEBUG_ROUPAS")) {
+            if (const ItemSetDef* set = data_.itens.findSet(cj)) {
+                EquipContext ctx = equipContext();
+                ctx.nivel = 99;
+                ctx.atributos = Attributes{20, 20, 20, 20, 20, 20};
+                for (const std::string& id : set->pecas) {
+                    if (inventario_.add(id) < 1) continue;
+                    for (int i = 0; i < inventario_.capacidade(); ++i) {
+                        if (inventario_.slot(i).id == id && inventario_.equip(i, ctx) == EquipResult::Ok) break;
+                    }
+                }
+                if (const char* t = std::getenv("WARLOCK_DEBUG_TINTA")) {
+                    inventario_.add(t);
+                    for (int i = 0; i < inventario_.capacidade(); ++i) {
+                        ItemEffect ef;
+                        if (inventario_.slot(i).id == t && inventario_.use(i, &ef)) break;
+                    }
+                }
+                applyEquipment();
+            }
+        }
         if (std::getenv("WARLOCK_DEBUG_FICHA") && !ficha_.isOpen()) ficha_.open();
     }
 
