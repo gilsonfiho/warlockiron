@@ -172,6 +172,7 @@ void Game::startNewGame(const std::string& nome, const std::string& raca) {
     flags_.clear();
     hud_.reset();
     resetMissoes(Json());  // [missoes]
+    reputacao_.reset(world_.player()->faccaoId);  // [reputacao]
     resetCampanha(Json());  // [campanha]
     resetProgressao({});  // [progressao]
     dropPity_.clear();  // [#95]
@@ -227,6 +228,9 @@ bool Game::continueGame() {
         }
     }
     resetMissoes(s->extra.value("missoes", Json()));  // [missoes] saves antigos abrem sem missões
+    if (const Entity* p = world_.player()) {  // [reputacao] save antigo: refeita pelas missões concluídas
+        reputacao_.fromJson(s->extra.value("reputacao", Json()), p->faccaoId, data_.missoes, missoes_);
+    }
     resetCampanha(s->extra.value("campanha", Json()));  // [campanha] saves antigos abrem no Ato I
     ultimaRaca_ = s->racaId;
     hud_.reset();
@@ -246,6 +250,7 @@ bool Game::saveGame(std::string* mensagem) {
     s.extra["flags"] = Json(std::vector<std::string>(flags_.begin(), flags_.end()));
     s.extra["missoes"] = missoes_.toJson();  // [missoes]
     s.extra["campanha"] = campanha_.toJson();  // [campanha]
+    s.extra["reputacao"] = reputacao_.toJson();  // [reputacao]
     s.inventario = inventario_.toJson();  // [inventario]
     s.extra["glossario"] = glossario_.toJson();  // [glossario]
     s.extra["fendas"] = Json{{"fechadas", rift_.fechadas()}};  // [fendas]
@@ -489,6 +494,8 @@ void Game::updateInterface(float dt) {
         flow_.current() == Screen::Jogo) {
         debugScreenDone_ = true;
         openDiario();
+        // [reputacao] WARLOCK_DEBUG_DIARIO=2 abre na aba da reputação (0 = em andamento, 1 = histórico)
+        if (const char* aba = std::getenv("WARLOCK_DEBUG_DIARIO")) diario_.selectTab(std::atoi(aba));
     }
     // Depuração: WARLOCK_DEBUG_SCREEN=pausa abre a pausa depois de um tempo.
     if (!debugScreenDone_ && debugScreen_ == "pausa" && elapsed_ > debugShotTime_ * 0.6f &&

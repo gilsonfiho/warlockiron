@@ -1,0 +1,12 @@
+{
+  "_comentario": "Reputação do jogador com cada facção (#87), de -100 a 100. Muda junto com 'ajustar_relacao' dos diálogos (uma vez por opção) e com 'relacoes' das recompensas de missão, principais ou secundárias. 'inicial.propria_faccao' é somado ao padrão na facção do próprio personagem. 'faixas': cada uma vale de 'min' até a seguinte; a primeira começa em -100. Diálogos e missões leem o valor com {\"reputacao\": {\"faccao\", \"min\"}}. A relação entre facções (faccoes.json) é outra coisa: é ela que decide quem ataca.",
+  "inicial": { "padrao": 0, "propria_faccao": 10 },
+  "faixas": [
+    { "min": -100, "nome": "Persona non grata", "descricao": "O seu nome está numa lista, e não é a de convidados." },
+    { "min": -40, "nome": "Malvisto", "descricao": "Abaixam a voz quando você chega e contam os talheres quando você sai." },
+    { "min": -10, "nome": "Desconhecido", "descricao": "Ninguém ali perdeu tempo formando uma opinião sobre você." },
+    { "min": 10, "nome": "Conhecido", "descricao": "Já sabem o seu nome e não fecham a porta de primeira." },
+    { "min": 25, "nome": "De confiança", "descricao": "Dividem com você trabalho que não anunciam por aí." },
+    { "min": 60, "nome": "Um dos seus", "descricao": "Falam de você como se sempre tivesse estado ali." }
+  ]
+}

@@ -42,10 +42,10 @@ Todo conteúdo fica em `assets/data/*.json` e é carregado pelo backend. Modelos
 | `core/` | `Vec3`, `AABB`, utilidades de ângulo, `Random` determinístico, `Controls.hpp` (direção relativa à câmera, suavização exponencial) |
 | `data/` | leitura e escrita de JSON (UTF-8, escrita atômica) |
 | `race/` | `RaceDef` (atributos, proporções do corpo, `RaceVisual` com modelo, tinta e nomes de animação), `RaceRegistry`, `computeStats` |
-| `faction/` | `FactionSystem`: relações simétricas -100..100 e atitude (hostil, neutro, amigável) |
+| `faction/` | `FactionSystem`: relações simétricas -100..100 e atitude (hostil, neutro, amigável); `Reputation`: reputação do jogador com cada facção, em faixas (`reputacao.json`) |
 | `entity/` | `Entity` e `MoveInput` (o mesmo comando serve para jogador e NPC) |
 | `world/` | `World` (entidades, física, colisão círculo x caixa, raycast), `GameData` |
-| `campaign/` | `CampaignDatabase` (lê e valida `campanha.json`) e `Campaign` (ato atual, avanço por missões e flags, finais vistos); ver [campanha.md](campanha.md) |
+| `campaign/` | `CampaignDatabase` (lê e valida `campanha.json`) e `Campaign` (ato atual, avanço por missões e flags, finais vistos); `AreaDatabase` (áreas restritas de `areas.json`) e a escolha do lugar delas; ver [campanha.md](campanha.md) |
 | `save/` | `SaveData`, gravação em JSON e reaplicação no mundo; `SavePaths` (pasta de dados do usuário com fallback, `save.json`, `config.json`) |
 | `settings/` | `GameSettings` (volume, sensibilidade, tela cheia, FPS) com limites e JSON tolerante |
 | `player/` | `PlayerName`: regras do nome (2 a 16 letras, caracteres aceitos, normalização) |

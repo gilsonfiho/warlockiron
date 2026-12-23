@@ -24,6 +24,15 @@ void Game::resetCampanha(const Json& salvo) {
     if (const char* id = std::getenv("WARLOCK_DEBUG_ATO"); id && !campanha_.jumpTo(id)) {
         TraceLog(LOG_WARNING, "campanha: ato inexistente: %s", id);
     }
+    // WARLOCK_DEBUG_FLAGS=a,b define flags de história (para testar um ramo sem jogar até ele).
+    if (const char* fs = std::getenv("WARLOCK_DEBUG_FLAGS")) {
+        const std::string lista = fs;
+        for (size_t i = 0; i < lista.size();) {
+            const size_t f = std::min(lista.find(',', i), lista.size());
+            if (f > i) flags_.insert(lista.substr(i, f - i));
+            i = f + 1;
+        }
+    }
     // Prólogo: jogo novo e saves que ainda não o viram. Nos prints automáticos só aparece com
     // WARLOCK_DEBUG_PROLOGO=<página> (0 = a primeira).
     prologo_.close();

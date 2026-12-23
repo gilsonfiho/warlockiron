@@ -3,9 +3,33 @@
   "inicio": "abertura",
   "entradas": [
     { "no": "metades", "condicoes": [{ "missao_ativa": "as_duas_metades" }, { "sem_flag": "vesper_metades" }] },
+    { "no": "noite_conselho", "condicoes": [{ "missao_ativa": "a_mesma_noite" }, { "flag": "lado_conselho" }, { "sem_flag": "vesper_noite" }] },
+    { "no": "noite_circulo", "condicoes": [{ "missao_ativa": "a_mesma_noite" }, { "sem_flag": "vesper_noite" }] },
     { "no": "hostil", "condicoes": [{ "atitude": "hostil" }] }
   ],
   "nos": {
+    "noite_conselho": {
+      "texto": "Sete círculos na margem de um relatório. Por que um engenheiro desenharia luas que nunca viu? Eu lhe fiz uma pergunta uma vez, {jogador}. Qual dos dois está mentindo?",
+      "acoes": [{ "definir_flag": "vesper_noite" }],
+      "opcoes": [
+        { "texto": "Os dois calaram a mesma coisa.", "proximo": "noite_resposta" },
+        { "texto": "Ainda não sei.", "proximo": "noite_resposta" }
+      ]
+    },
+    "noite_circulo": {
+      "texto": "Um selo de máquina no meio de uma página élfica. Por que um escriba copiaria uma marca que nunca viu? Eu lhe fiz uma pergunta uma vez, {jogador}. Qual dos dois está mentindo?",
+      "acoes": [{ "definir_flag": "vesper_noite" }],
+      "opcoes": [
+        { "texto": "Os dois calaram a mesma coisa.", "proximo": "noite_resposta" },
+        { "texto": "Ainda não sei.", "proximo": "noite_resposta" }
+      ]
+    },
+    "noite_resposta": {
+      "texto": "E custou caro, essa resposta? Uma porta se fechou para você. Repare só: a Rede nasceu dos dois mundos e nunca perguntou quem os apresentou. Não acha estranho que ninguém pergunte? Talvez a engenheira saiba para onde o mapa aponta.",
+      "opcoes": [
+        { "texto": "Vou falar com Hilda.", "proximo": "fim" }
+      ]
+    },
     "metades": {
       "texto": "Um cartão que abre uma porta sem endereço. Uma canção que ninguém devia lembrar. Se duas pessoas contam a mesma noite de jeitos diferentes, {jogador}, qual das duas está mentindo?",
       "acoes": [{ "definir_flag": "vesper_metades" }],

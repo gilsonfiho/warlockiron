@@ -131,6 +131,26 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
         for (const QuestRelationReward& r : q.recompensa.relacoes) {
             if (!faccoes.find(r.faccao)) falta("recompensa com facção inexistente: " + r.faccao);
         }
+        for (const QuestReputation& r : q.requisitos.reputacao) {
+            if (!faccoes.find(r.faccao)) falta("pede reputação com facção inexistente: " + r.faccao);
+        }
+    }
+    // [reputacao] [areas]
+    err.clear();
+    if (!reputacao.loadFromFile(dataPath("reputacao.json"), &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
+    err.clear();
+    if (!areas.loadFromFile(dataPath("areas.json"), &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
+    for (const AreaDef& a : areas.all()) {
+        if (a.mundo == "nexo" && !cidade.findDistrict(a.distrito)) {
+            ok = false;
+            if (errors) errors->push_back("areas.json: '" + a.id + "' em distrito inexistente: " + a.distrito);
+        }
     }
     // [campanha] atos e missões obrigatórias (as flags dependem dos diálogos: ver Game::initCampanha)
     if (!campanha.loadFromFile(dataPath("campanha.json"), errors)) ok = false;

@@ -54,6 +54,16 @@ std::vector<DialogueCondition> parseConditions(const Json& arr) {
         else if (k == "missao_pronta") dc.tipo = DialogueCondition::Tipo::MissaoPronta;
         else if (k == "missao_concluida") dc.tipo = DialogueCondition::Tipo::MissaoConcluida;
         else if (k == "missao_falha") dc.tipo = DialogueCondition::Tipo::MissaoFalha;
+        else if (k == "reputacao") {
+            const Json& r = it.value();
+            dc.tipo = DialogueCondition::Tipo::Reputacao;
+            dc.faccao = r.at("faccao").get<std::string>();
+            if (!r.contains("min") && !r.contains("max")) throw std::runtime_error("reputacao precisa de min ou max");
+            dc.min = r.value("min", dc.min);
+            dc.max = r.value("max", dc.max);
+            out.push_back(std::move(dc));
+            continue;
+        }
         else throw std::runtime_error("condição desconhecida: " + k);
         const bool deFaccao = dc.tipo == DialogueCondition::Tipo::AtitudeFaccao;
         if (deFaccao) dc.faccao = it.value().at("faccao").get<std::string>();
@@ -238,6 +248,10 @@ bool checkCondition(const DialogueCondition& c, const DialogueContext& ctx) {
             if (!ok) return false;
         }
         return true;
+    case T::Reputacao: {
+        const int v = ctx.reputacao ? ctx.reputacao->value(c.faccao) : 0;
+        return v >= c.min && v <= c.max;
+    }
     }
     return false;
 }
@@ -250,12 +264,13 @@ bool checkConditions(const std::vector<DialogueCondition>& cs, const DialogueCon
 void applyAction(const DialogueAction& a, DialogueContext& ctx) {
     using T = DialogueAction::Tipo;
     switch (a.tipo) {
-    case T::AjustarRelacao:
-        if (ctx.faccoes && !ctx.faccaoJogador.empty()) {
-            const std::string alvo = a.alvo.empty() ? ctx.faccaoNpc : a.alvo;
-            if (!alvo.empty()) ctx.faccoes->adjustRelation(alvo, ctx.faccaoJogador, a.valor);
-        }
+    case T::AjustarRelacao: {
+        const std::string alvo = a.alvo.empty() ? ctx.faccaoNpc : a.alvo;
+        if (alvo.empty()) break;
+        if (ctx.faccoes && !ctx.faccaoJogador.empty()) ctx.faccoes->adjustRelation(alvo, ctx.faccaoJogador, a.valor);
+        if (ctx.reputacao) ctx.reputacao->adjustOnce(ctx.origem.empty() ? "" : ctx.origem + ":" + alvo, alvo, a.valor);
         break;
+    }
     case T::DefinirFlag:
         if (ctx.flags) ctx.flags->insert(a.alvo);
         break;
@@ -380,6 +395,7 @@ void DialogueSession::enter(const std::string& nodeId) {
         end();
         return;
     }
+    ctx_.origem = def_->id + ":" + node_->id;
     for (const auto& a : node_->acoes) applyAction(a, ctx_);
     refreshOptions();
 }
@@ -404,6 +420,7 @@ bool DialogueSession::escolher(size_t i) {
         return true;
     }
     const DialogueOption& opt = node_->opcoes[idx];
+    ctx_.origem = def_->id + ":" + node_->id + ":" + std::to_string(idx);
     for (const auto& a : opt.acoes) applyAction(a, ctx_);
     if (opt.proximo.empty()) {
         end();

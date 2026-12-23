@@ -244,6 +244,13 @@ private:
     void updateCampanha(float dt);          // avanço de ato e faixa
     void updatePrologue(float dt);          // páginas antes do Ato I
     bool campaignBannerVisible() const;
+    // [areas] áreas restritas e reputação (GameAreas.cpp)
+    void placeAreas();
+    void updateAreas(float dt);
+    void drawAreas() const;
+    const AreaSite* areaSite(const std::string& id) const;
+    bool insideArea(const std::string& id) const;
+    void notifyReputation();
     // [campanha] fim
     // [progressao] nível e XP (GameProgressao.cpp)
 public:
@@ -403,6 +410,10 @@ private:
     // [missoes] fim
     // [campanha]
     Campaign campanha_;
+    Reputation reputacao_;               // do jogador com cada facção
+    std::vector<AreaSite> areaSites_;    // áreas do mundo atual
+    bool areasProntas_ = false;
+    float areaEsbarrao_ = 0.0f;          // s até poder avisar de novo que a barreira está fechada
     fe::ui::AtoBanner atoBanner_;
     fe::ui::Prologo prologo_;
     // [campanha] fim

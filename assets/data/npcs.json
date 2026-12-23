@@ -599,6 +599,14 @@
         "amigavel": "{jogador}, o fogo anunciou que você viria.",
         "hostil": "O fogo não gosta de você. Eu não vou contradizê-lo."
       }
+    },
+    {
+      "id": "otavio_brandt", "nome": "Otávio Brandt", "raca": "humano", "faccao": "conselho_neon",
+      "distrito": "centro_neon", "comportamento": "parado",
+      "descricao": "Arquivista-chefe do Conselho Neon. Guarda onze andares de papel que oficialmente não existe e fala olhando para a câmera.",
+      "parametros": { "distancia_olhar": 5 },
+      "dialogo": "otavio_brandt",
+      "falas": { "amigavel": "{jogador}. Fale baixo, o arquivo escuta.", "neutro": "Protocolo, assunto e urgência. Nessa ordem.", "hostil": "Sem autorização, sem conversa." }
     }
   ]
 }

@@ -106,6 +106,11 @@ QuestDef parseQuest(const Json& j) {
         d.requisitos.flags = optList(r, "flag");
         d.requisitos.semFlags = optList(r, "sem_flag");
         d.requisitos.concluidas = optList(r, "missao_concluida");
+        if (r.contains("reputacao")) {
+            for (const Json& i : r["reputacao"]) {
+                d.requisitos.reputacao.push_back({i.at("faccao").get<std::string>(), i.at("min").get<int>()});
+            }
+        }
     }
     for (const Json& o : j.at("objetivos")) d.objetivos.push_back(parseObjective(o));
     if (d.objetivos.empty()) throw std::runtime_error("missão sem objetivos");
@@ -259,6 +264,9 @@ bool QuestLog::requirementsMet(const QuestDef& def) const {
     }
     for (const std::string& m : r.concluidas) {
         if (!completed(m)) return false;
+    }
+    for (const QuestReputation& p : r.reputacao) {
+        if ((env_.reputacao ? env_.reputacao(p.faccao) : 0) < p.min) return false;
     }
     return true;
 }
@@ -475,7 +483,8 @@ void QuestLog::refresh(const std::string& distritoId, float x, float z) {
                 if (o.tipo == ObjectiveType::Coletar && env_.contarItem) {
                     prog = std::clamp(env_.contarItem(o.alvo), 0, o.quantidade);
                 } else if (o.tipo == ObjectiveType::Chegar) {
-                    const bool noDistrito = !o.alvo.empty() && o.alvo == distritoId;
+                    const bool noDistrito = !o.alvo.empty() &&
+                                            (o.alvo == distritoId || (env_.naArea && env_.naArea(o.alvo)));
                     const float dx = x - o.x;
                     const float dz = z - o.z;
                     const bool naPosicao = o.temPosicao && dx * dx + dz * dz <= o.raio * o.raio;

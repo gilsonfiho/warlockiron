@@ -5,10 +5,31 @@
     { "no": "pulso_entrega", "condicoes": [{ "missao_pronta": "turno_do_reator" }] },
     { "no": "pulso_pedido", "condicoes": [{ "missao_ativa": "turno_do_reator" }, { "sem_flag": "hilda_pulso" }] },
     { "no": "pulso_lembrete", "condicoes": [{ "missao_ativa": "turno_do_reator" }] },
+    { "no": "noite", "condicoes": [{ "missao_ativa": "a_mesma_noite" }, { "sem_flag": "hilda_noite" }, { "flag": "vesper_noite" }] },
     { "no": "bosque_pedido", "condicoes": [{ "missao_disponivel": "raizes_no_mesmo_ritmo" }] },
     { "no": "robo", "condicoes": [{ "raca_jogador": ["robo", "androide"] }] }
   ],
   "nos": {
+    "noite": {
+      "texto": "Me dê isso. Hum. Lembra da marcha dos robôs, para o Centro e para baixo? Ponha a sua leitura por cima da minha, e agora a do RX-90. Três linhas, três medidores que nunca se falaram. Cruzam no mesmo ponto, sob o Centro Neon, mais fundo que qualquer fundação que eu assinei.",
+      "acoes": [{ "definir_flag": "hilda_noite" }],
+      "opcoes": [
+        { "texto": "O que tem lá embaixo?", "proximo": "noite_embaixo" },
+        { "texto": "Vou contar a Mira.", "proximo": "fim" }
+      ]
+    },
+    "noite_embaixo": {
+      "texto": "No mapa, nada. E eu nunca vi um nada puxar tanta força. A cada pulso, o ponto fica um pouco mais raso. Diga isso à detetive, e diga devagar.",
+      "opcoes": [
+        { "texto": "Mais raso?", "proximo": "noite_raso" }
+      ]
+    },
+    "noite_raso": {
+      "texto": "Subindo, {jogador}. Seja o que for, está subindo.",
+      "opcoes": [
+        { "texto": "Vou contar a Mira.", "proximo": "fim" }
+      ]
+    },
     "pulso_pedido": {
       "texto": "Mira mandou você? Aquela mulher ainda vai me custar o emprego. Escute: a cada pulso, o Reator 7 perde força e os Robôs de Carga param no mesmo passo. Depois marcham, todos, contra o duto velho. Pare dois deles antes que furem a parede.",
       "acoes": [{ "definir_flag": "hilda_pulso" }],

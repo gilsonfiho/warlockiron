@@ -325,7 +325,9 @@ struct Historia {
     std::set<std::string> flags;
     std::map<std::string, int> mochila;
     Campaign campanha;
+    Reputation reputacao;
     std::string raca, faccao;
+    std::string lado = "lado_conselho";  // o que escolher no Ato II
 
     explicit Historia(const std::string& r) : raca(r) {
         std::vector<std::string> erros;
@@ -338,7 +340,14 @@ struct Historia {
         env.flags = &flags;
         env.contarItem = [this](const std::string& id) { return mochila[id]; };
         env.portalPerto = [](const std::string&, float) { return true; };
+        env.naArea = [this](const std::string& id) {
+            const AreaDef* a = data.areas.find(id);
+            return a && a->visible(flags) && a->open(flags);  // sem o passe, a barreira segura
+        };
+        env.reputacao = [this](const std::string& f) { return reputacao.value(f); };
         log.setEnv(env);
+        reputacao.bind(&data.reputacao);
+        reputacao.reset(faccao);
         campanha.bind(&data.campanha, &log, &flags);
     }
 
@@ -353,6 +362,7 @@ struct Historia {
         ctx.faccoes = &data.faccoes;
         ctx.flags = &flags;
         ctx.missoes = &log;
+        ctx.reputacao = &reputacao;
         ctx.racaJogador = raca;
         ctx.faccaoJogador = faccao;
         ctx.faccaoNpc = n->faccao;
@@ -361,7 +371,9 @@ struct Historia {
         for (int passo = 0; passo < 12 && s.active(); ++passo) {
             if (s.opcoes().empty()) break;
             size_t escolha = 0;
+            const std::string rota = lado == "lado_conselho" ? "escolha_conselho" : "escolha_circulo";
             for (size_t i = 0; i < s.opcoes().size(); ++i) {
+                if (s.node()->opcoes[s.opcoes()[i].indice].proximo == rota) escolha = i;
                 for (const DialogueAction& a : s.node()->opcoes[s.opcoes()[i].indice].acoes) {
                     if (a.tipo == DialogueAction::Tipo::IniciarMissao || a.tipo == DialogueAction::Tipo::ConcluirMissao) escolha = i;
                 }
@@ -373,7 +385,10 @@ struct Historia {
     void paga() {
         for (const QuestPayout& p : log.takePayouts()) {
             for (const auto& i : p.recompensa.itens) mochila[i.item] += i.quantidade;
-            for (const auto& r : p.recompensa.relacoes) data.faccoes.adjustRelation(r.faccao, faccao, r.valor);
+            for (const auto& r : p.recompensa.relacoes) {
+                data.faccoes.adjustRelation(r.faccao, faccao, r.valor);
+                reputacao.adjust(r.faccao, r.valor);
+            }
         }
     }
     // Um quadro de campanha, como em Game::updateCampanha.
@@ -421,8 +436,7 @@ TEST_CASE("Campanha: o Ato I vai do começo à transição com as sete raças") 
         CHECK(h.campanha.prologuePending());
         h.quadro();
         std::vector<std::string> jogadas;
-        while (!h.ativa().empty() && jogadas.size() < 12) {
-            CHECK(h.campanha.current()->id == "ato_1");
+        while (h.campanha.current()->id == "ato_1" && !h.ativa().empty() && jogadas.size() < 12) {
             jogadas.push_back(h.joga());
             h.quadro();
         }
@@ -431,10 +445,7 @@ TEST_CASE("Campanha: o Ato I vai do começo à transição com as sete raças") 
         CHECK(h.flags.count("ato_2") == 1);
         CHECK(h.mochila["cartao_acesso_limiar"] == 1);
         CHECK(h.mochila["fragmento_do_rito"] == 1);
-        // O Ato II ainda não tem conteúdo: segura o avanço e diz isso ao jogador.
-        CHECK(h.campanha.current()->pendente);
-        CHECK_FALSE(h.campanha.current()->avisoPendente.empty());
-        CHECK_FALSE(h.campanha.update());
+        CHECK(h.ativa() == "duas_portas");  // o Ato II começa sozinho
     }
 }
 
@@ -447,7 +458,7 @@ TEST_CASE("Campanha: quem já tinha feito Luz sem Voz não pula o Ato I nem fica
     h.quadro();
     CHECK(h.campanha.current()->id == "ato_1");
     size_t n = 0;
-    while (!h.ativa().empty() && n < 12) {
+    while (h.campanha.current()->id == "ato_1" && !h.ativa().empty() && n < 12) {
         h.joga();
         h.quadro();
         ++n;
@@ -468,10 +479,105 @@ TEST_CASE("Campanha: RX-90 desfaz a hostilidade de Lethariel") {
     CHECK(h.data.faccoes.relation("circulo_elfico", h.faccao) == depois);
 }
 
-TEST_CASE("Campanha: o Ato I não entrega o mistério do cânone") {
+TEST_CASE("Campanha: os dois ramos do Ato II chegam ao Ato III com as sete raças") {
+    struct Ramo {
+        const char* flag;
+        const char* outro;
+        std::vector<std::string> missoes;
+        const char* passe;
+        const char* passeOutro;
+        const char* prova;
+        const char* faccao;
+        const char* rival;
+    };
+    const Ramo ramos[] = {
+        {"lado_conselho", "lado_circulo", {"duas_portas", "ordem_de_servico", "registro_que_falta", "silencio_de_servico", "a_mesma_noite"},
+         "passe_perimetro", "passe_clareira", "registro_do_desligamento", "conselho_neon", "circulo_elfico"},
+        {"lado_circulo", "lado_conselho", {"duas_portas", "paginas_no_osso", "o_que_as_raizes_viram", "sementes_no_concreto", "a_mesma_noite"},
+         "passe_clareira", "passe_perimetro", "copia_da_ultima_pagina", "circulo_elfico", "conselho_neon"},
+    };
+    for (const Ramo& r : ramos) {
+        for (const char* raca : {"humano", "elfo", "anao", "orc", "androide", "robo", "ia_holografica"}) {
+            CAPTURE(r.flag);
+            CAPTURE(raca);
+            Historia h(raca);
+            h.lado = r.flag;
+            h.campanha.begin();
+            h.quadro();
+            for (int i = 0; i < 12 && h.campanha.current()->id == "ato_1"; ++i) {
+                h.joga();
+                h.quadro();
+            }
+            REQUIRE(h.campanha.current()->id == "ato_2");
+            const int rivalAntes = h.reputacao.value(r.rival);
+            std::vector<std::string> jogadas;
+            while (!h.ativa().empty() && jogadas.size() < 12) {
+                jogadas.push_back(h.joga());
+                h.quadro();
+            }
+            CHECK(jogadas == r.missoes);  // só o ramo escolhido, sem buraco entre as missões
+            CHECK(h.flags.count(r.flag) == 1);
+            CHECK(h.flags.count(r.outro) == 0);
+            CHECK(h.flags.count(r.passe) == 1);  // acesso à área de um lado só
+            CHECK(h.flags.count(r.passeOutro) == 0);
+            CHECK(h.mochila[r.prova] == 1);
+            CHECK(h.reputacao.value(r.faccao) >= 40);
+            CHECK(h.reputacao.value(r.faccao) > h.reputacao.value(r.rival));
+            // O outro lado cobra, mesmo depois do salvo-conduto de Mira (+20 no Conselho).
+            CHECK(h.reputacao.value(r.rival) <= rivalAntes + 5);
+            // A secundária do lado escolhido se abre pela reputação; a do outro, nunca.
+            const bool conselho = std::string(r.flag) == "lado_conselho";
+            CHECK(h.log.available("selos_vencidos") == conselho);
+            CHECK(h.log.available("vigilia_dos_brotos") == !conselho);
+            // O Ato III ainda não tem conteúdo: segura o avanço e diz isso ao jogador.
+            CHECK(h.campanha.current()->id == "ato_3");
+            CHECK(h.campanha.current()->pendente);
+            CHECK_FALSE(h.campanha.current()->avisoPendente.empty());
+            CHECK_FALSE(h.campanha.update());
+        }
+    }
+}
+
+TEST_CASE("Campanha: quem parou no aviso do Ato II antigo continua de onde estava") {
+    Historia h("androide");
+    h.flags = {"prologo_visto", "ato_1", "ato_2", "pista_limiar", "pista_rito", "rx90_apresentou"};
+    Json estados = Json::object();
+    for (const std::string& id : h.data.campanha.find("ato_1")->missoes) {
+        estados[id] = {{"status", "concluida"}, {"progresso", Json::array()}};
+    }
+    h.log.fromJson({{"estados", estados}, {"rastreada", ""}});
+    h.campanha.fromJson(Json::parse(R"({"ato": "ato_2", "concluidos": ["ato_1"], "concluida": false, "finais": []})"));
+    h.reputacao.fromJson(Json(), h.faccao, h.data.missoes, h.log);
+    CHECK(h.reputacao.value("circulo_elfico") == 10);  // refeita por Luz sem Voz
+    CHECK(h.reputacao.value("uniao_sintetica") == h.data.reputacao.inicialPropria());
+    CHECK(h.reputacao.takeChanges().empty());
+    h.quadro();
+    CHECK(h.ativa() == "duas_portas");
+}
+
+TEST_CASE("Campanha: Mira desfaz a hostilidade do Conselho com quem ainda precisa dele") {
+    Historia h("robo");
+    h.flags = {"prologo_visto", "ato_1", "ato_2", "salvo_conduto", "lado_conselho"};
+    h.data.faccoes.setRelation("conselho_neon", h.faccao, -70);
+    for (int i = 0; i < 5 && h.data.faccoes.attitude("conselho_neon", h.faccao) == Attitude::Hostil; ++i) h.fala("mira_santos");
+    CHECK(h.data.faccoes.attitude("conselho_neon", h.faccao) != Attitude::Hostil);
+}
+
+TEST_CASE("Campanha: os Atos I e II não entregam o mistério do cânone") {
     GameData data;
     REQUIRE(data.loadAll(WARLOCK_TEST_ASSETS));
     std::string texto;
+    QuestDatabase ato2;
+    REQUIRE(ato2.loadFile(data.dataPath("missoes/ato_2.json")));
+    for (const QuestDef& q : ato2.all()) {
+        texto += q.descricao + q.textoConclusao;
+        for (const QuestObjective& o : q.objetivos) texto += o.descricao + o.cena.texto;
+    }
+    DialogueRegistry dialogos;
+    REQUIRE(dialogos.loadDirectory(data.dataPath("dialogos")));
+    for (const char* id : {"mira_santos", "otavio_brandt", "lethariel", "vesper", "hilda_pedravolt"}) {
+        for (const auto& [no, n] : dialogos.find(id)->nos) texto += n.texto;
+    }
     for (const RaceDef& r : data.racas.all()) {
         const auto paginas = data.campanha.prologo().pages(r.id, "X");
         CHECK(paginas.size() >= 3);
@@ -483,5 +589,5 @@ TEST_CASE("Campanha: o Ato I não entrega o mistério do cânone") {
         CHECK(q->tipo == MissionKind::Principal);
         texto += q->descricao + q->textoConclusao;
     }
-    for (const char* termo : {"terceira vontade", "Entremundo"}) CHECK(texto.find(termo) == std::string::npos);
+    for (const char* termo : {"terceira vontade", "Entremundo", "entre os mundos"}) CHECK(texto.find(termo) == std::string::npos);
 }
