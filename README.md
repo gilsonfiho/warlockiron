@@ -174,7 +174,7 @@ Tudo o que você encontra (raças, facções, mobs, itens) fica registrado no gl
 
 ### Missões e diário
 
-Os NPCs oferecem missões nas conversas: matar mobs, coletar e entregar itens, falar com alguém ou chegar a um lugar. O **diário** (J) lista o que está em andamento e o histórico, e a missão acompanhada aparece num marcador abaixo do minimapa. O progresso entra no save. Cada distrito do Nexo tem uma missão de exemplo (Circuitos sem Origem, O Compressor de Brokk e Luz sem Voz), e Eldoria tem seis (Fios do Portal, Febre de Mana, Os Anais Partidos, Runas para Quem Ficou, O Peso na Bagagem e Aço de Pedrafunda). O formato e como criar novas está em [docs/missoes.md](docs/missoes.md).
+Os NPCs oferecem missões nas conversas: matar mobs, coletar e entregar itens, falar com alguém ou chegar a um lugar. O **diário** (J) lista o que está em andamento e o histórico, e a missão acompanhada aparece num marcador abaixo do minimapa. O progresso entra no save. A campanha começa sozinha num jogo novo: depois do prólogo, o **Ato I** encadeia seis missões pelos três distritos, com o objetivo atual marcado por um losango dourado no minimapa. O Nexo também tem missões secundárias (Circuitos sem Origem e O Compressor de Brokk), e Eldoria tem seis (Fios do Portal, Febre de Mana, Os Anais Partidos, Runas para Quem Ficou, O Peso na Bagagem e Aço de Pedrafunda). O formato e como criar novas está em [docs/missoes.md](docs/missoes.md).
 
 ![Diário de missões](docs/images/diario_missoes.jpg)
 

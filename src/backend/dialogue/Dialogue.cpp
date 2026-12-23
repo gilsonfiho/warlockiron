@@ -46,6 +46,7 @@ std::vector<DialogueCondition> parseConditions(const Json& arr) {
         else if (k == "raca_jogador_nao") dc.tipo = DialogueCondition::Tipo::RacaJogadorNao;
         else if (k == "faccao_jogador") dc.tipo = DialogueCondition::Tipo::FaccaoJogador;
         else if (k == "atitude") dc.tipo = DialogueCondition::Tipo::Atitude;
+        else if (k == "atitude_faccao") dc.tipo = DialogueCondition::Tipo::AtitudeFaccao;
         else if (k == "flag") dc.tipo = DialogueCondition::Tipo::Flag;
         else if (k == "sem_flag") dc.tipo = DialogueCondition::Tipo::SemFlag;
         else if (k == "missao_disponivel") dc.tipo = DialogueCondition::Tipo::MissaoDisponivel;
@@ -54,8 +55,10 @@ std::vector<DialogueCondition> parseConditions(const Json& arr) {
         else if (k == "missao_concluida") dc.tipo = DialogueCondition::Tipo::MissaoConcluida;
         else if (k == "missao_falha") dc.tipo = DialogueCondition::Tipo::MissaoFalha;
         else throw std::runtime_error("condição desconhecida: " + k);
-        dc.valores = stringList(it.value());
-        if (dc.tipo == DialogueCondition::Tipo::Atitude) {
+        const bool deFaccao = dc.tipo == DialogueCondition::Tipo::AtitudeFaccao;
+        if (deFaccao) dc.faccao = it.value().at("faccao").get<std::string>();
+        dc.valores = stringList(deFaccao ? it.value().at("atitude") : it.value());
+        if (deFaccao || dc.tipo == DialogueCondition::Tipo::Atitude) {
             for (const auto& v : dc.valores) {
                 Attitude a;
                 if (!parseAttitude(v, a)) throw std::runtime_error("atitude desconhecida: " + v);
@@ -179,9 +182,11 @@ const DialogueNode* DialogueDef::node(const std::string& nodeId) const {
     return it == nos.end() ? nullptr : &it->second;
 }
 
-Attitude DialogueContext::atitude() const {
-    if (!faccoes || faccaoNpc.empty() || faccaoJogador.empty()) return Attitude::Neutro;
-    return faccoes->attitude(faccaoNpc, faccaoJogador);
+Attitude DialogueContext::atitude() const { return atitude(faccaoNpc); }
+
+Attitude DialogueContext::atitude(const std::string& faccao) const {
+    if (!faccoes || faccao.empty() || faccaoJogador.empty()) return Attitude::Neutro;
+    return faccoes->attitude(faccao, faccaoJogador);
 }
 
 bool parseAttitude(const std::string& s, Attitude& out) {
@@ -197,8 +202,9 @@ bool checkCondition(const DialogueCondition& c, const DialogueContext& ctx) {
     case T::RacaJogador: return contains(c.valores, ctx.racaJogador);
     case T::RacaJogadorNao: return !contains(c.valores, ctx.racaJogador);
     case T::FaccaoJogador: return contains(c.valores, ctx.faccaoJogador);
-    case T::Atitude: {
-        const Attitude atual = ctx.atitude();
+    case T::Atitude:
+    case T::AtitudeFaccao: {
+        const Attitude atual = c.tipo == T::Atitude ? ctx.atitude() : ctx.atitude(c.faccao);
         for (const auto& v : c.valores) {
             Attitude a;
             if (parseAttitude(v, a) && a == atual) return true;

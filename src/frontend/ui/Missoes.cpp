@@ -120,14 +120,22 @@ void QuestHud::draw(const Fonts& fonts, const Info& in) const {
         const float a = clamp01(std::min(t.t / 0.25f, (kToastDur - t.t) / 0.5f));
         const Color c = avisoCor(t.tipo);
         const float larg = 380 * s;
-        const Rectangle r{28 * s - (1.0f - a) * 40 * s, y, larg, 62 * s};
+        const auto detalhe = wrap(fonts.texto, t.detalhe, 14 * s, larg - 36 * s);
+        const float alt = (t.detalhe.empty() ? 56.0f : 56.0f + 17.0f * static_cast<float>(detalhe.size())) * s;
+        const Rectangle r{28 * s - (1.0f - a) * 40 * s, y, larg, alt};
         fillChamfer(r, 10 * s, withAlpha(cor::Painel, 0.88f * a));
         strokeChamfer(r, 10 * s, 1.4f * s, withAlpha(c, 0.9f * a));
         DrawRectangleRec(Rectangle{r.x, r.y + 10 * s, 4 * s, r.height - 20 * s}, withAlpha(c, a));
         text(fonts.negrito, avisoRotulo(t.tipo), Vector2{r.x + 18 * s, r.y + 8 * s}, 14 * s, withAlpha(c, a));
         text(fonts.negrito, t.titulo, Vector2{r.x + 18 * s, r.y + 26 * s}, 19 * s, withAlpha(cor::Texto, a));
-        if (!t.detalhe.empty()) text(fonts.texto, t.detalhe, Vector2{r.x + 18 * s, r.y + 46 * s}, 13 * s, withAlpha(cor::TextoFraco, a));
-        y += 72 * s;
+        float yd = r.y + 48 * s;
+        if (!t.detalhe.empty()) {
+            for (const std::string& ln : detalhe) {
+                text(fonts.texto, ln, Vector2{r.x + 18 * s, yd}, 14 * s, withAlpha(cor::TextoFraco, a));
+                yd += 17 * s;
+            }
+        }
+        y += alt + 10 * s;
     }
 }
 
@@ -234,6 +242,10 @@ void QuestScreen::draw(const Fonts& fonts, const Context& c) const {
     const Rectangle p = l.painel;
     drawPanel(p, cor::Ambar, 1.0f, 20.0f * s);
     glowText(fonts.titulo, "DIÁRIO DE MISSÕES", Vector2{p.x + 30 * s, p.y + 18 * s}, 34 * s, cor::Ambar, 0.6f);
+    if (!c.ato.empty()) {
+        const Vector2 m = measure(fonts.negrito, c.ato, 18 * s);
+        text(fonts.negrito, c.ato, Vector2{p.x + p.width - 34 * s - m.x, p.y + 30 * s}, 18 * s, cor::Texto);
+    }
     DrawLineEx(Vector2{p.x + 30 * s, p.y + 62 * s}, Vector2{p.x + p.width - 30 * s, p.y + 62 * s}, 1.5f * s,
                withAlpha(cor::Ambar, 0.3f));
 
@@ -257,8 +269,16 @@ void QuestScreen::draw(const Fonts& fonts, const Context& c) const {
     const int n = static_cast<int>(lista.size());
     const int linhas = visibleRows(l);
     if (n == 0) {
+        float y = l.lista.y + 12 * s;
         text(fonts.texto, historico_ ? "Nenhuma missão encerrada ainda." : "Nenhuma missão ativa. Converse com o povo do Nexo.",
-             Vector2{l.lista.x + 8 * s, l.lista.y + 12 * s}, 17 * s, cor::TextoFraco);
+             Vector2{l.lista.x + 8 * s, y}, 17 * s, cor::TextoFraco);
+        y += 38 * s;
+        if (!historico_) {
+            for (const std::string& ln : wrap(fonts.texto, c.semMissoes, 17 * s, l.lista.width - 24 * s)) {
+                text(fonts.texto, ln, Vector2{l.lista.x + 8 * s, y}, 17 * s, cor::Texto);
+                y += 23 * s;
+            }
+        }
     }
     for (int i = topo_; i < std::min(n, topo_ + linhas); ++i) {
         const QuestDef& d = *lista[static_cast<size_t>(i)];

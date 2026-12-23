@@ -2,9 +2,11 @@
 
 #include <filesystem>
 #include <functional>
+#include <map>
 
 #include "campaign/Campaign.hpp"
 #include "dialogue/Dialogue.hpp"
+#include "npc/Npc.hpp"
 #include "save/SaveGame.hpp"
 #include "world/GameData.hpp"
 
@@ -276,4 +278,210 @@ TEST_CASE("Campanha: campanha.json do jogo é válido") {
     CHECK(data.campanha.all().size() == 3);
     REQUIRE(data.campanha.find(data.campanha.inicial()));
     CHECK(data.campanha.find(data.campanha.inicial())->rotulo == "ATO I");
+}
+
+TEST_CASE("Campanha: prólogo por raça e missão inicial") {
+    Json c = exemploCampanha();
+    c["atos"][0]["missao_inicial"] = "m1";
+    c["prologo"] = Json::parse(R"({"flag": "visto", "titulo": "T",
+      "dicas": { "continuar": "c", "comecar": "i", "pular": "p" },
+      "abertura": ["um"], "racas": { "orc": ["orc {jogador}, {jogador}"], "elfo": ["elfo"] }, "fecho": ["fim {jogador}"]})");
+    Jogo j(c);
+    const PrologueDef& p = j.db.prologo();
+    CHECK(p.pages("orc", "Zé") == std::vector<std::string>{"um", "orc Zé, Zé", "fim Zé"});
+    CHECK(p.pages("elfo", "Zé")[1] == "elfo");
+    CHECK(p.pages("orc", "{jogador}").size() == 3);  // nome estranho não trava a troca
+    std::vector<std::string> erros;
+    CHECK(j.db.validatePrologue({"orc", "elfo"}, &erros));
+    CHECK_FALSE(j.db.validatePrologue({"orc", "anao"}, &erros));
+    CHECK(erros.size() == 1);
+
+    j.campanha.begin();
+    CHECK(j.campanha.prologuePending());
+    j.flags.insert("visto");
+    CHECK_FALSE(j.campanha.prologuePending());
+    CHECK(j.campanha.questToStart() == "m1");
+    j.conclui("m1", "npc_a");
+    CHECK(j.campanha.questToStart().empty());
+    j.flags.erase("visto");
+    REQUIRE(j.campanha.update());
+    CHECK_FALSE(j.campanha.prologuePending());  // só no ato inicial
+
+    erros.clear();
+    c["atos"][0]["missao_inicial"] = "sumiu";
+    REQUIRE(j.db.loadFromJson(c, &erros));
+    CHECK_FALSE(j.db.validateQuests(j.missoesDb, &erros));
+    CHECK_FALSE(errosCom([](Json& e) { e["prologo"] = Json::object(); }).empty());
+}
+
+namespace {
+
+// Conversa com um NPC como no jogo e segue sempre a primeira opção que faz a história andar.
+struct Historia {
+    GameData data;
+    DialogueRegistry dialogos;
+    NpcDatabase npcs;
+    QuestLog log;
+    std::set<std::string> flags;
+    std::map<std::string, int> mochila;
+    Campaign campanha;
+    std::string raca, faccao;
+
+    explicit Historia(const std::string& r) : raca(r) {
+        std::vector<std::string> erros;
+        REQUIRE(data.loadAll(WARLOCK_TEST_ASSETS, &erros));
+        REQUIRE(dialogos.loadDirectory(data.dataPath("dialogos")));
+        REQUIRE(npcs.loadFromFile(data.dataPath("npcs.json")));
+        faccao = data.racas.find(r)->faccaoPadrao;
+        log.bind(&data.missoes);
+        QuestEnv env;
+        env.flags = &flags;
+        env.contarItem = [this](const std::string& id) { return mochila[id]; };
+        env.portalPerto = [](const std::string&, float) { return true; };
+        log.setEnv(env);
+        campanha.bind(&data.campanha, &log, &flags);
+    }
+
+    void fala(const std::string& npc) {
+        INFO("conversa com " << npc);
+        const NpcDef* n = npcs.find(npc);
+        REQUIRE(n);
+        // Hostil persegue e ataca: a campanha não pode depender dessa conversa.
+        REQUIRE(data.faccoes.attitude(n->faccao, faccao) != Attitude::Hostil);
+        log.onTalk(npc);
+        DialogueContext ctx;
+        ctx.faccoes = &data.faccoes;
+        ctx.flags = &flags;
+        ctx.missoes = &log;
+        ctx.racaJogador = raca;
+        ctx.faccaoJogador = faccao;
+        ctx.faccaoNpc = n->faccao;
+        DialogueSession s;
+        REQUIRE(s.start(*dialogos.find(n->dialogo), ctx));
+        for (int passo = 0; passo < 12 && s.active(); ++passo) {
+            if (s.opcoes().empty()) break;
+            size_t escolha = 0;
+            for (size_t i = 0; i < s.opcoes().size(); ++i) {
+                for (const DialogueAction& a : s.node()->opcoes[s.opcoes()[i].indice].acoes) {
+                    if (a.tipo == DialogueAction::Tipo::IniciarMissao || a.tipo == DialogueAction::Tipo::ConcluirMissao) escolha = i;
+                }
+            }
+            s.escolher(escolha);
+        }
+        paga();
+    }
+    void paga() {
+        for (const QuestPayout& p : log.takePayouts()) {
+            for (const auto& i : p.recompensa.itens) mochila[i.item] += i.quantidade;
+            for (const auto& r : p.recompensa.relacoes) data.faccoes.adjustRelation(r.faccao, faccao, r.valor);
+        }
+    }
+    // Um quadro de campanha, como em Game::updateCampanha.
+    void quadro() {
+        campanha.update();
+        const std::string inicial = campanha.questToStart();
+        if (!inicial.empty()) log.start(inicial);
+    }
+    std::string ativa() const {
+        const auto ids = log.activeIds();
+        return ids.empty() ? "" : ids.front();
+    }
+    // Cumpre os objetivos da missão ativa e a entrega. Devolve a missão jogada.
+    std::string joga() {
+        const std::string id = ativa();
+        INFO("missão " << id);
+        const QuestDef* q = data.missoes.find(id);
+        REQUIRE(q);
+        for (int guarda = 0; guarda < 30 && log.active(id) && !log.ready(id); ++guarda) {
+            const QuestObjective& o = q->objetivos[static_cast<size_t>(log.currentObjectives(id).front())];
+            switch (o.tipo) {
+            case ObjectiveType::Falar: fala(o.alvo); break;
+            case ObjectiveType::Matar: log.onKill(o.alvo); break;
+            case ObjectiveType::Coletar: ++mochila[o.alvo]; log.refresh("", 0, 0); break;
+            case ObjectiveType::Chegar: log.refresh(o.alvo, 0, 0); break;
+            case ObjectiveType::Portal: log.refresh("", 0, 0); break;
+            case ObjectiveType::Abrir: log.onOpen(o.alvo); break;
+            case ObjectiveType::Entregar: break;
+            }
+        }
+        if (log.active(id)) fala(q->entrega);
+        paga();
+        CHECK(log.completed(id));
+        return id;
+    }
+};
+
+} // namespace
+
+TEST_CASE("Campanha: o Ato I vai do começo à transição com as sete raças") {
+    for (const char* raca : {"humano", "elfo", "anao", "orc", "androide", "robo", "ia_holografica"}) {
+        CAPTURE(raca);
+        Historia h(raca);
+        h.campanha.begin();
+        CHECK(h.campanha.prologuePending());
+        h.quadro();
+        std::vector<std::string> jogadas;
+        while (!h.ativa().empty() && jogadas.size() < 12) {
+            CHECK(h.campanha.current()->id == "ato_1");
+            jogadas.push_back(h.joga());
+            h.quadro();
+        }
+        CHECK(jogadas == h.data.campanha.find("ato_1")->missoes);  // cada uma puxa a próxima, sem buraco
+        CHECK(h.campanha.current()->id == "ato_2");
+        CHECK(h.flags.count("ato_2") == 1);
+        CHECK(h.mochila["cartao_acesso_limiar"] == 1);
+        CHECK(h.mochila["fragmento_do_rito"] == 1);
+        // O Ato II ainda não tem conteúdo: segura o avanço e diz isso ao jogador.
+        CHECK(h.campanha.current()->pendente);
+        CHECK_FALSE(h.campanha.current()->avisoPendente.empty());
+        CHECK_FALSE(h.campanha.update());
+    }
+}
+
+TEST_CASE("Campanha: quem já tinha feito Luz sem Voz não pula o Ato I nem fica preso") {
+    Historia h("elfo");
+    h.flags = {"ato_1", "aliado_bosque", "raizes_cantam"};
+    h.log.fromJson(Json::parse(R"({"estados": {"luz_sem_voz": {"status": "concluida", "progresso": [3, 2, 1]}}})"));
+    h.campanha.fromJson(Json::parse(R"({"ato": "ato_1", "concluidos": [], "concluida": false, "finais": []})"));
+    CHECK(h.campanha.prologuePending());
+    h.quadro();
+    CHECK(h.campanha.current()->id == "ato_1");
+    size_t n = 0;
+    while (!h.ativa().empty() && n < 12) {
+        h.joga();
+        h.quadro();
+        ++n;
+    }
+    CHECK(n == 5);
+    CHECK(h.campanha.current()->id == "ato_2");
+}
+
+TEST_CASE("Campanha: RX-90 desfaz a hostilidade de Lethariel") {
+    Historia h("anao");
+    h.flags.insert("rx90_apresentou");
+    h.data.faccoes.adjustRelation("circulo_elfico", h.faccao, -40);
+    REQUIRE(h.data.faccoes.attitude("circulo_elfico", h.faccao) == Attitude::Hostil);
+    for (int i = 0; i < 5 && h.data.faccoes.attitude("circulo_elfico", h.faccao) == Attitude::Hostil; ++i) h.fala("rx90_jardineiro");
+    const int depois = h.data.faccoes.relation("circulo_elfico", h.faccao);
+    CHECK(depois > FactionSystem::kLimiarHostil);
+    h.fala("rx90_jardineiro");  // sem hostilidade, não há o que somar
+    CHECK(h.data.faccoes.relation("circulo_elfico", h.faccao) == depois);
+}
+
+TEST_CASE("Campanha: o Ato I não entrega o mistério do cânone") {
+    GameData data;
+    REQUIRE(data.loadAll(WARLOCK_TEST_ASSETS));
+    std::string texto;
+    for (const RaceDef& r : data.racas.all()) {
+        const auto paginas = data.campanha.prologo().pages(r.id, "X");
+        CHECK(paginas.size() >= 3);
+        for (const std::string& p : paginas) texto += p;
+    }
+    for (const std::string& id : data.campanha.find("ato_1")->missoes) {
+        const QuestDef* q = data.missoes.find(id);
+        REQUIRE(q);
+        CHECK(q->tipo == MissionKind::Principal);
+        texto += q->descricao + q->textoConclusao;
+    }
+    for (const char* termo : {"terceira vontade", "Entremundo"}) CHECK(texto.find(termo) == std::string::npos);
 }

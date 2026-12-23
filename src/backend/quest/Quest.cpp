@@ -32,6 +32,8 @@ ObjectiveType parseObjectiveType(const std::string& s) {
     if (s == "coletar") return ObjectiveType::Coletar;
     if (s == "entregar") return ObjectiveType::Entregar;
     if (s == "chegar") return ObjectiveType::Chegar;
+    if (s == "abrir") return ObjectiveType::Abrir;
+    if (s == "portal") return ObjectiveType::Portal;
     throw std::runtime_error("tipo de objetivo desconhecido: " + s);
 }
 
@@ -51,7 +53,21 @@ QuestObjective parseObjective(const Json& j) {
         o.z = p[1].get<float>();
         o.raio = j.value("raio", 6.0f);
     }
+    if (j.contains("cena")) {
+        const Json& c = j["cena"];
+        o.cena = {c.value("rotulo", ""), c.at("titulo").get<std::string>(), c.at("texto").get<std::string>()};
+    }
     switch (o.tipo) {
+    case ObjectiveType::Abrir:
+        if (o.alvo != "inventario" && o.alvo != "glossario" && o.alvo != "diario") {
+            throw std::runtime_error("abrir precisa de alvo inventario, glossario ou diario");
+        }
+        o.quantidade = 1;
+        break;
+    case ObjectiveType::Portal:
+        o.raio = j.value("raio", 8.0f);
+        o.quantidade = 1;
+        break;
     case ObjectiveType::Chegar:
         if (o.alvo.empty() && !o.temPosicao) throw std::runtime_error("chegar precisa de alvo (distrito) ou posicao");
         o.quantidade = 1;
@@ -133,6 +149,8 @@ const char* objectiveTypeName(ObjectiveType t) {
     case ObjectiveType::Coletar: return "coletar";
     case ObjectiveType::Entregar: return "entregar";
     case ObjectiveType::Chegar: return "chegar";
+    case ObjectiveType::Abrir: return "abrir";
+    case ObjectiveType::Portal: return "portal";
     }
     return "falar";
 }
@@ -424,6 +442,19 @@ void QuestLog::onKill(const std::string& mobId) {
     }
 }
 
+void QuestLog::onOpen(const std::string& tela) {
+    if (!db_) return;
+    for (const QuestDef& d : db_->all()) {
+        if (!active(d.id)) continue;
+        apply(d, ensure(d), [&](QuestState& s) {
+            for (int i : currentObjectives(d.id)) {
+                const QuestObjective& o = d.objetivos[static_cast<size_t>(i)];
+                if (o.tipo == ObjectiveType::Abrir && o.alvo == tela) s.progresso[static_cast<size_t>(i)] = 1;
+            }
+        });
+    }
+}
+
 void QuestLog::refresh(const std::string& distritoId, float x, float z) {
     if (!db_) return;
     for (const QuestDef& d : db_->all()) {
@@ -449,6 +480,8 @@ void QuestLog::refresh(const std::string& distritoId, float x, float z) {
                     const float dz = z - o.z;
                     const bool naPosicao = o.temPosicao && dx * dx + dz * dz <= o.raio * o.raio;
                     if (noDistrito || naPosicao) prog = 1;
+                } else if (o.tipo == ObjectiveType::Portal && env_.portalPerto) {
+                    if (env_.portalPerto(o.alvo, o.raio)) prog = 1;
                 }
             }
         });

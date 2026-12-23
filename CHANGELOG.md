@@ -3,10 +3,14 @@
 ## [Não lançado]
 
 ### Adicionado
-- Motor da campanha (#85): `assets/data/campanha.json` define os atos (textos, missões obrigatórias, flags de avanço e ato seguinte), com validação ao carregar. O ato avança por missões concluídas e flags dos diálogos, e uma faixa na tela apresenta cada ato novo. Os três atos já têm título e faixa, mas ficam marcados como `pendente` (sem avanço) até o conteúdo da #86, #87 e #88. Formato em `docs/campanha.md`.
+- Motor da campanha (#85): `assets/data/campanha.json` define os atos (textos, missões obrigatórias, flags de avanço e ato seguinte), com validação ao carregar. O ato avança por missões concluídas e flags dos diálogos, e uma faixa na tela apresenta cada ato novo. Os três atos já têm título e faixa; o II e o III ficam marcados como `pendente` (sem avanço) até o conteúdo da #87 e da #88. Formato em `docs/campanha.md`.
+- Ato I da campanha, "O Pulso" (#86): prólogo curto que muda conforme a raça e seis missões encadeadas pelos três distritos (Ninguém Viu Nada, O Que os Drones Vigiam, O Turno do Reator 7, Raízes no Mesmo Ritmo, Luz sem Voz e As Duas Metades), que ensinam conversa, combate, inventário e glossário, mostram o primeiro portal pulsando e entregam as primeiras pistas do Projeto Limiar e do Rito das Sete Luas. Termina na transição para o Ato II, com aviso de que a continuação vem depois.
+- Missões: objetivos `abrir` (tela) e `portal` (chegar perto de um portal), `cena` narrativa ao concluir um objetivo, objetivo atual marcado no minimapa e ato atual no diário. Diálogos: condição `atitude_faccao`.
 
 ### Alterado
 - O save passa à versão 6: `extra["campanha"]` guarda ato atual, atos concluídos e finais vistos. Saves antigos abrem no Ato I.
+- Luz sem Voz virou missão principal do Ato I e só aparece depois de Raízes no Mesmo Ritmo; quem já a concluiu não precisa repetir.
+- Portais estáveis pulsam de leve.
 
 ## [0.2.3] - 2026-12-23
 

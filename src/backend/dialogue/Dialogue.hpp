@@ -22,6 +22,7 @@ namespace warlock {
 //   {"raca_jogador_nao": "elfo"}
 //   {"faccao_jogador": "cla_forja"}
 //   {"atitude": "hostil"}              hostil | neutro | amigavel (lista também vale)
+//   {"atitude_faccao": {"faccao": "circulo_elfico", "atitude": "hostil"}}   atitude de outra facção
 //   {"flag": "ajudou_brokk"}           flag definida
 //   {"sem_flag": "ajudou_brokk"}       flag não definida
 //   [missoes] {"missao_disponivel": "id"}  requisitos cumpridos e ainda não iniciada
@@ -29,10 +30,11 @@ namespace warlock {
 //             {"missao_pronta": "id"}      objetivos feitos, esperando a entrega
 //             {"missao_concluida": "id"}   {"missao_falha": "id"}
 struct DialogueCondition {
-    enum class Tipo { RacaJogador, RacaJogadorNao, FaccaoJogador, Atitude, Flag, SemFlag,
+    enum class Tipo { RacaJogador, RacaJogadorNao, FaccaoJogador, Atitude, AtitudeFaccao, Flag, SemFlag,
                       MissaoDisponivel, MissaoAtiva, MissaoPronta, MissaoConcluida, MissaoFalha };
     Tipo tipo = Tipo::Flag;
     std::vector<std::string> valores;
+    std::string faccao;  // só em atitude_faccao
 };
 
 // Ação executada ao escolher uma opção (ou ao entrar num nó).
@@ -92,7 +94,8 @@ struct DialogueContext {
     std::string racaNpc;
     std::string faccaoNpc;
 
-    Attitude atitude() const;
+    Attitude atitude() const;                            // facção do NPC x facção do jogador
+    Attitude atitude(const std::string& faccao) const;   // qualquer facção x facção do jogador
 };
 
 bool checkCondition(const DialogueCondition& c, const DialogueContext& ctx);

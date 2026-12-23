@@ -18,7 +18,7 @@ namespace warlock {
 // ("Como adicionar missões").
 // ---------------------------------------------------------------------------
 
-enum class ObjectiveType { Falar, Matar, Coletar, Entregar, Chegar };
+enum class ObjectiveType { Falar, Matar, Coletar, Entregar, Chegar, Abrir, Portal };
 enum class QuestStatus { NaoIniciada, Ativa, Concluida, Falha };
 
 const char* questStatusName(QuestStatus s);  // "nao_iniciada" | "ativa" | "concluida" | "falha"
@@ -29,6 +29,15 @@ const char* questStatusName(QuestStatus s);  // "nao_iniciada" | "ativa" | "conc
 //   coletar:  {"tipo": "coletar", "alvo": "<item>", "quantidade": 2}   (conta a mochila)
 //   entregar: {"tipo": "entregar", "alvo": "<item>", "quantidade": 1, "npc": "<npc>"}  (consome ao falar)
 //   chegar:   {"tipo": "chegar", "alvo": "<distrito>"} ou {"tipo": "chegar", "posicao": [x, z], "raio": 6}
+//   abrir:    {"tipo": "abrir", "alvo": "inventario" | "glossario" | "diario"}
+//   portal:   {"tipo": "portal", "alvo": "<distrito>", "raio": 8}   (sem alvo = qualquer portal)
+
+// Faixa mostrada quando o objetivo é cumprido (um momento da história). Vazia = só o aviso comum.
+struct QuestScene {
+    std::string rotulo, titulo, texto;
+    bool empty() const { return titulo.empty(); }
+};
+
 struct QuestObjective {
     ObjectiveType tipo = ObjectiveType::Falar;
     std::string alvo;
@@ -38,6 +47,7 @@ struct QuestObjective {
     bool temPosicao = false;
     float x = 0.0f, z = 0.0f, raio = 6.0f;
     bool opcional = false;  // não conta para concluir
+    QuestScene cena;
 };
 
 // Condições de gatilho. Todas precisam valer. Dá para estender com novos campos
@@ -127,6 +137,8 @@ struct QuestEnv {
     std::function<int()> nivel;
     std::function<int(const std::string&)> contarItem;
     std::function<int(const std::string&, int)> removerItem;  // devolve quantos removeu
+    // Há um portal a até `raio` m do jogador? distrito vazio = qualquer um.
+    std::function<bool(const std::string& distrito, float raio)> portalPerto;
 };
 
 class QuestLog {
@@ -159,7 +171,8 @@ public:
     // --- gatilhos do jogo ---
     void onTalk(const std::string& npcId);         // falar e entregar
     void onKill(const std::string& mobId);         // matar
-    // Chamado de tempos em tempos: coletar (mochila), chegar (distrito/posição) e falhas por flag.
+    void onOpen(const std::string& tela);          // abrir (inventario, glossario, diario)
+    // Chamado de tempos em tempos: coletar (mochila), chegar (distrito/posição), portal e falhas por flag.
     void refresh(const std::string& distritoId, float x, float z);
 
     std::vector<QuestEvent> takeEvents();

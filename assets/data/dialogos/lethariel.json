@@ -4,10 +4,23 @@
   "entradas": [
     { "no": "hostil", "condicoes": [{ "atitude": "hostil" }] },
     { "no": "luz_entrega", "condicoes": [{ "missao_pronta": "luz_sem_voz" }] },
+    { "no": "recado", "condicoes": [{ "missao_disponivel": "luz_sem_voz" }] },
+    { "no": "metades_pedido", "condicoes": [{ "missao_disponivel": "as_duas_metades" }] },
     { "no": "irmao", "condicoes": [{ "raca_jogador": "elfo" }] },
     { "no": "anao", "condicoes": [{ "raca_jogador": "anao" }] }
   ],
   "nos": {
+    "recado": {
+      "texto": "RX-90 quase nunca manda recado por alguém. Disse que você pisa leve. Então pare um instante e sinta o chão, {jogador}. As raízes batem. Ninguém aqui as ensinou a bater.",
+      "opcoes": [
+        { "texto": "Como posso ajudar o Bosque?", "proximo": "luz_pedido" },
+        { "texto": "O Reator 7 bate no mesmo ritmo.", "proximo": "mesmo_ritmo" }
+      ]
+    },
+    "mesmo_ritmo": {
+      "texto": "Um reator de anão e uma raiz de Eldoria no mesmo compasso. Quando eu era menina, diriam que isso é impossível. Hoje só me parece um mau sinal.",
+      "opcoes": [{ "texto": "Como posso ajudar?", "proximo": "luz_pedido" }]
+    },
     "abertura": {
       "texto": "As árvores daqui são feitas de fibra óptica e memória. Cada folha guarda um nome. O que você procura no Bosque, {jogador}?",
       "opcoes": [
@@ -57,7 +70,22 @@
     "luz_entrega": {
       "texto": "Os cristais estão quentes... as raízes estão cantando. Silêncio, por favor. Ah. O que as corrompe vem de bem fundo, mais fundo que o Bosque, mais fundo que a cidade. Obrigada, {jogador}. O Círculo vai se lembrar.",
       "opcoes": [
-        { "texto": "Quando precisar, é só chamar.", "acoes": [{ "concluir_missao": "luz_sem_voz" }], "proximo": "fim" }
+        { "texto": "O que elas estão cantando?", "acoes": [{ "concluir_missao": "luz_sem_voz" }], "proximo": "metades_pedido" }
+      ]
+    },
+    "metades_pedido": {
+      "texto": "A canção do Rito das Sete Luas. Os anais dizem que foi cantada uma única vez, há quarenta e dois anos, e ninguém mais devia conhecer a melodia. Mostre esse cartão. Limiar... São duas metades de uma coisa só, e eu só sei ler a minha. Pergunte a Vesper, que escuta os dois lados. Depois leve tudo a um portal do Bosque e ouça.",
+      "opcoes": [
+        { "texto": "Vou procurar Vesper.", "acoes": [{ "iniciar_missao": "as_duas_metades" }], "proximo": "fim" },
+        { "texto": "O que era o Rito?", "proximo": "rito" },
+        { "texto": "Ainda não.", "proximo": "fim" }
+      ]
+    },
+    "rito": {
+      "texto": "Um caminho para longe de uma ameaça que os anais nunca nomeiam. Faltam oito páginas no sétimo livro, partidas naquela mesma noite. Eu era criança. Lembro que o ar parou, como se o mundo tomasse fôlego. As raízes estão fazendo isso de novo.",
+      "opcoes": [
+        { "texto": "Vou procurar Vesper.", "acoes": [{ "iniciar_missao": "as_duas_metades" }], "proximo": "fim" },
+        { "texto": "Preciso pensar.", "proximo": "fim" }
       ]
     },
     "hostil": {

@@ -19,6 +19,7 @@ void Game::initMissoes() {
     };
     env.contarItem = [this](const std::string& id) { return inventario_.count(id); };
     env.removerItem = [this](const std::string& id, int qtd) { return inventario_.remove(id, qtd); };
+    env.portalPerto = [this](const std::string& distrito, float raio) { return portalPerto(distrito, raio); };
     missoes_.setEnv(std::move(env));
 }
 
@@ -46,6 +47,72 @@ std::string Game::nomeNpc(const std::string& id) const {
 std::string Game::nomeDistrito(const std::string& id) const {
     if (const District* d = data_.cidade.findDistrict(id)) return d->nome;
     return id;
+}
+
+bool Game::portalPerto(const std::string& distrito, float raio) const {
+    const Entity* p = world_.player();
+    if (!p || realm_.traveling()) return false;
+    for (const PortalInfo& po : portalNet_.realm(realm_.current())) {
+        if (distanceXZ(p->pos, po.pos) > raio) continue;
+        const District* d = distrito.empty() ? nullptr : layout().districtAt(po.pos);
+        if (distrito.empty() || (d && d->id == distrito)) return true;
+    }
+    return false;
+}
+
+// O ponto mais perto que resolve o objetivo atual da missão acompanhada. false = não há o que
+// marcar aqui (coletar, abrir telas ou alvo no outro mundo).
+bool Game::objectivePoint(Vec3& out) const {
+    const Entity* p = world_.player();
+    const QuestDef* d = data_.missoes.find(missoes_.tracked());
+    if (!p || !d || !missoes_.active(d->id)) return false;
+    float melhor = 1e9f;
+    auto candidato = [&](const Vec3& v) {
+        const float dist = distanceXZ(v, p->pos);
+        if (dist < melhor) {
+            melhor = dist;
+            out = v;
+        }
+    };
+    auto npc = [&](const std::string& id) {
+        for (const NpcState& s : npcs_.npcs()) {
+            const Entity* e = s.def.id == id ? world_.get(s.entity) : nullptr;
+            if (e) candidato(e->pos);
+        }
+    };
+    if (missoes_.ready(d->id)) {
+        npc(d->entrega);
+        return melhor < 1e9f;
+    }
+    for (int i : missoes_.currentObjectives(d->id)) {
+        const QuestObjective& o = d->objetivos[static_cast<size_t>(i)];
+        switch (o.tipo) {
+        case ObjectiveType::Falar: npc(o.alvo); break;
+        case ObjectiveType::Entregar: npc(o.npc); break;
+        case ObjectiveType::Matar:
+            for (const Entity& e : world_.entities()) {
+                if (e.mobId == o.alvo && e.combate.vivo) candidato(e.pos);
+            }
+            break;
+        case ObjectiveType::Portal:
+            for (const PortalInfo& po : portalNet_.realm(realm_.current())) {
+                const District* dt = layout().districtAt(po.pos);
+                if (o.alvo.empty() || (dt && dt->id == o.alvo)) candidato(po.pos);
+            }
+            break;
+        case ObjectiveType::Chegar:
+            if (o.temPosicao) candidato(Vec3{o.x, 0.0f, o.z});
+            for (const Block& b : layout().quarteiroes) {
+                if (b.distrito < 0 || b.distrito >= static_cast<int>(layout().distritos.size())) continue;
+                if (layout().distritos[static_cast<size_t>(b.distrito)].id == o.alvo) candidato(b.calcada.center());
+            }
+            break;
+        case ObjectiveType::Coletar:
+        case ObjectiveType::Abrir:
+            break;
+        }
+    }
+    return melhor < 1e9f;
 }
 
 void Game::updateMissoes(float dt) {
@@ -83,6 +150,10 @@ void Game::updateMissoes(float dt) {
             break;
         case QuestEvent::Tipo::ObjetivoCompleto:
             aviso(ui::QuestHud::Aviso::Objetivo, *d, detalhe);
+            if (const QuestScene& c = d->objetivos[static_cast<size_t>(ev.objetivo)].cena; !c.empty()) {
+                atoBanner_.show(c.rotulo, c.titulo, c.texto);  // [campanha] momento da história
+                audio_.play(data_.portais.sounds().instavel);
+            }
             break;
         case QuestEvent::Tipo::ProntaParaEntrega:
             aviso(ui::QuestHud::Aviso::Pronta, *d, "Volte a " + nomeNpc(d->entrega));
@@ -117,6 +188,7 @@ void Game::openDiario() {
     diarioAberto_ = true;
     glossarioAberto_ = false;
     diario_.enter();
+    missoes_.onOpen("diario");
     sons_.confirm();
 }
 
@@ -125,6 +197,10 @@ ui::QuestScreen::Context Game::diarioContext() const {
     c.log = &missoes_;
     c.db = &data_.missoes;
     c.data = &data_;
+    if (const ActDef* a = campanha_.current()) {
+        c.ato = a->rotulo + "  ·  " + a->titulo;
+        c.semMissoes = a->pendente && !a->avisoPendente.empty() ? a->avisoPendente : a->resumo;
+    }
     if (const Entity* p = world_.player()) c.nivelJogador = p->progresso.nivel;
     c.nomeNpc = [this](const std::string& id) { return nomeNpc(id); };
     c.nomeDistrito = [this](const std::string& id) { return nomeDistrito(id); };

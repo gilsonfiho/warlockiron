@@ -1,6 +1,26 @@
 {
   "missoes": [
     {
+      "id": "turno_do_reator",
+      "titulo": "O Turno do Reator 7",
+      "distrito": "zona_industrial",
+      "tipo": "principal",
+      "descricao": "A cada pulso dos portais, o Reator 7 perde força por sessenta e três segundos. Hilda Pedravolt, a engenheira-chefe, anotou tudo e ninguém quis ler. Descubra com ela o que os reatores têm a ver com os portais.",
+      "entrega": "hilda_pedravolt",
+      "requisitos": { "missao_concluida": "o_que_os_drones_vigiam" },
+      "objetivos": [
+        { "tipo": "chegar", "alvo": "zona_industrial", "descricao": "Vá à Zona Industrial, a oeste do Centro Neon." },
+        { "tipo": "falar", "alvo": "hilda_pedravolt", "descricao": "Fale com Hilda Pedravolt na ronda do Reator 7." },
+        { "tipo": "matar", "alvo": "robo_carga", "quantidade": 2, "descricao": "Pare 2 Robôs de Carga que marcham no ritmo do pulso. Eles só revidam, mas batem pesado." }
+      ],
+      "recompensa": {
+        "itens": [{ "item": "cartao_acesso_limiar", "quantidade": 1 }, { "item": "nanomedkit", "quantidade": 2 }],
+        "relacoes": [{ "faccao": "cla_forja", "valor": 5 }],
+        "flags": ["pista_limiar"]
+      },
+      "texto_conclusao": "Na garra de um dos robôs havia um cartão mais velho que a cidade, com um selo só: Limiar. Hilda não quis ficar com ele."
+    },
+    {
       "id": "compressor_do_brokk",
       "titulo": "O Compressor de Brokk",
       "distrito": "zona_industrial",

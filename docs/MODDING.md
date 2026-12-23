@@ -150,6 +150,7 @@ Um arquivo por NPC ou por tema. O arquivo pode ter um diálogo só (como abaixo)
 | `raca_jogador_nao` | `{"raca_jogador_nao": "elfo"}` | a raça do jogador não está na lista |
 | `faccao_jogador` | `{"faccao_jogador": "cla_forja"}` | a facção do jogador está na lista |
 | `atitude` | `{"atitude": "hostil"}` | atitude da facção do NPC para a do jogador (`hostil`, `neutro`, `amigavel`) |
+| `atitude_faccao` | `{"atitude_faccao": {"faccao": "circulo_elfico", "atitude": "hostil"}}` | atitude de outra facção para a do jogador |
 | `flag` | `{"flag": "ajudou_brokk"}` | a flag foi definida |
 | `sem_flag` | `{"sem_flag": "ajudou_brokk"}` | a flag não foi definida |
 

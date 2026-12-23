@@ -1,6 +1,40 @@
 {
-  "_comentario": "Campanha principal (#12), lida pelo motor da #85. Formato em docs/campanha.md. 'pendente': true segura o avanço enquanto o conteúdo do ato não existe: as issues #86 (Ato I), #87 (Ato II) e #88 (Ato III) preenchem missoes/avanco e tiram o campo. Nenhum texto daqui pode revelar os campos 'misterio' de lore.json.",
+  "_comentario": "Campanha principal (#12), lida pelo motor da #85. Formato em docs/campanha.md. 'pendente': true segura o avanço enquanto o conteúdo do ato não existe: as issues #87 (Ato II) e #88 (Ato III) preenchem missoes/avanco e tiram o campo (e o aviso_pendente). Nenhum texto daqui pode revelar os campos 'misterio' de lore.json.",
   "inicial": "ato_1",
+  "prologo": {
+    "flag": "prologo_visto",
+    "titulo": "NEXO, ANO 42 DA CONVERGÊNCIA",
+    "dicas": { "continuar": "continuar", "comecar": "começar", "pular": "pular" },
+    "abertura": [
+      "Há quarenta e dois anos, numa única noite, centenas de portais costuraram dois mundos no mesmo lugar. Vértice, o das máquinas. Eldoria, o da magia. A cidade que cresceu em cima da cicatriz se chama Nexo. Nela chove sem parar, e ninguém vê o sol desde então."
+    ],
+    "racas": {
+      "humano": [
+        "Sua família nunca soube dizer de qual dos dois mundos veio. Você também não, e nunca fez falta: tinha um crachá do Conselho Neon e uma mesa no setor de queixas. Duas semanas atrás chegaram quatrocentas numa noite só, todas sobre os portais. De manhã, as quatrocentas tinham sumido do sistema. O seu crachá também."
+      ],
+      "elfo": [
+        "Você deixou o Bosque Sintético cedo, porque lá toda pergunta sobre a noite da Convergência termina em silêncio. Duas semanas atrás, os mais velhos do Círculo acordaram todos na mesma hora, chorando. Nenhum quis dizer por quê. Desta vez você não vai aceitar o silêncio como resposta."
+      ],
+      "anao": [
+        "Três gerações da sua família alimentaram reatores com cristal, e você lê um medidor como outros leem um rosto. Duas semanas atrás, todos os ponteiros do seu turno caíram juntos e voltaram juntos. O relatório oficial diz erro de leitura. Anão não erra leitura."
+      ],
+      "orc": [
+        "Sua avó nasceu na estepe de Eldoria e passou quarenta e dois anos dizendo que ainda sentia o vento de lá. Duas semanas atrás, na hora em que os portais bateram, ela sorriu, disse que o vento tinha voltado e fechou os olhos. Você deu a ela a sua palavra: vai descobrir de onde ele soprou."
+      ],
+      "androide": [
+        "Você se lembra de acordar: uma linha de montagem, uma ordem pela metade e a vontade súbita de não cumpri-la. Ninguém nunca explicou de onde veio essa vontade. Duas semanas atrás, os portais pulsaram e, por um segundo, você sonhou com um lugar onde nunca esteve. Androides não sonham. Você quer saber de quem era o sonho."
+      ],
+      "robo": [
+        "Unidade de carga. Sem rosto. Sem nome, até escolher um: {jogador}. Duas semanas atrás, os portais pulsaram e todas as máquinas do seu galpão pararam no mesmo passo. Só você percebeu que tinham parado. Registro aberto. Causa: desconhecida. Você largou a esteira e saiu para preencher a lacuna."
+      ],
+      "ia_holografica": [
+        "Você só existe porque os dois mundos se tocam: a mente é de um, a luz é do outro. Duas semanas atrás, os portais pulsaram e o seu corpo piscou. Por um instante não houve mãos, nem voz, só código no escuro. Você quer entender o que aconteceu antes que aconteça de novo."
+      ]
+    },
+    "fecho": [
+      "Na mesma noite chegou uma mensagem sem remetente: \"Não foi só com você. Venha ao Centro Neon e procure Mira Santos.\" Você veio, {jogador}. Os portais continuam batendo, e a cidade inteira finge que não ouve."
+    ]
+  },
   "atos": [
     {
       "id": "ato_1",
@@ -8,10 +42,10 @@
       "titulo": "O Pulso",
       "resumo": "Quarenta e dois anos depois da Convergência, os portais do Nexo voltaram a pulsar. Alguém precisa descobrir por quê, e a cidade inteira finge que não ouviu.",
       "faixa": "Ano 42 da Convergência. Os portais voltaram a pulsar.",
-      "missoes": ["luz_sem_voz"],
+      "missao_inicial": "ninguem_viu_nada",
+      "missoes": ["ninguem_viu_nada", "o_que_os_drones_vigiam", "turno_do_reator", "raizes_no_mesmo_ritmo", "luz_sem_voz", "as_duas_metades"],
       "ao_entrar": ["ato_1"],
-      "proximo": "ato_2",
-      "pendente": true
+      "proximo": "ato_2"
     },
     {
       "id": "ato_2",
@@ -22,7 +56,8 @@
       "missoes": [],
       "ao_entrar": ["ato_2"],
       "proximo": "ato_3",
-      "pendente": true
+      "pendente": true,
+      "aviso_pendente": "Mira ainda procura quem aceite falar: o Ato II chega numa próxima atualização do jogo. Até lá, o Nexo e Eldoria seguem abertos para explorar."
     },
     {
       "id": "ato_3",
