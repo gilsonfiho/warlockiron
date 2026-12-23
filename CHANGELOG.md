@@ -2,6 +2,12 @@
 
 ## [Não lançado]
 
+### Adicionado
+- Motor da campanha (#85): `assets/data/campanha.json` define os atos (textos, missões obrigatórias, flags de avanço e ato seguinte), com validação ao carregar. O ato avança por missões concluídas e flags dos diálogos, e uma faixa na tela apresenta cada ato novo. Os três atos já têm título e faixa, mas ficam marcados como `pendente` (sem avanço) até o conteúdo da #86, #87 e #88. Formato em `docs/campanha.md`.
+
+### Alterado
+- O save passa à versão 6: `extra["campanha"]` guarda ato atual, atos concluídos e finais vistos. Saves antigos abrem no Ato I.
+
 ## [0.2.3] - 2026-12-23
 
 Eldoria, o mundo arcano, ganha vida: portais, fendas, missões, mobs, NPCs, fauna, itens, armas, drops e roupas.
