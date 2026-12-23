@@ -1,6 +1,8 @@
 #include "ui/Minimap.hpp"
 
+#include <algorithm>
 #include <cmath>
+#include <utility>
 
 namespace warlock::fe::ui {
 
@@ -41,7 +43,22 @@ void Minimap::draw(const Fonts& fonts, Rectangle area, float px, float pz, float
                 withAlpha(cor::Ciano, 0.05f * (1.0f - static_cast<float>(i) / 12.0f)));
     }
     for (const Dot& d : pontos) {
-        const Vector2 p = toScreen(d.x, d.z);
+        Vector2 p = toScreen(d.x, d.z);
+        if (d.objetivo) {
+            const float margem = 12.0f * s;
+            const float maior = std::max(std::fabs(p.x - c.x), std::fabs(p.y - c.y));
+            const float limite = area.width * 0.5f - margem;
+            if (maior > limite) {
+                p.x = c.x + (p.x - c.x) * limite / maior;
+                p.y = c.y + (p.y - c.y) * limite / maior;
+            }
+            const float r = (5.0f + 0.8f * std::sin(tempo * 4.0f)) * s * d.raio;
+            for (const auto& [raio, cor] : {std::pair<float, Color>{r + 2.0f * s, withAlpha(BLACK, 0.7f)}, {r, d.cor}}) {
+                const Vector2 pts[4] = {{p.x, p.y - raio}, {p.x + raio, p.y}, {p.x, p.y + raio}, {p.x - raio, p.y}};
+                fillConvex(pts, 4, cor);
+            }
+            continue;
+        }
         if (d.portal) {  // [portais] anel colorido com ponto no centro
             DrawCircleV(p, 6.2f * s * d.raio, withAlpha(BLACK, 0.6f));
             DrawRing(p, 3.6f * s * d.raio, 5.2f * s * d.raio, 0.0f, 360.0f, 24, d.cor);

@@ -83,8 +83,9 @@ int Game::run() {
 
 void Game::update(float dt) {
     elapsed_ += std::min(dt, 0.1f);  // o primeiro quadro (carregamento) não conta como tempo de tela
+    const bool noPrologo = prologo_.active();  // [campanha] a tecla que o fecha não vale para o jogo neste quadro
     // [interface] Esc: fecha o diálogo, senão navega entre as telas (jogo <-> pausa...)
-    if (IsKeyPressed(KEY_ESCAPE)) {
+    if (IsKeyPressed(KEY_ESCAPE) && !noPrologo) {
         if (portalMenu_) {  // [portais] Esc fecha o menu de destinos
             portalMenu_ = false;
         } else if (conversa_.active()) {
@@ -99,7 +100,7 @@ void Game::update(float dt) {
         }
     }
     updateInterface(std::min(dt, 0.1f));  // [interface] menus, HUD e ações das telas
-    const bool jogando = flow_.gameplayActive();
+    const bool jogando = flow_.gameplayActive() && !noPrologo && !prologo_.active();
     if (jogando) updateRealms(dt);  // [eldoria] travessia dos portais
 
     if (jogando) {
@@ -174,7 +175,7 @@ void Game::update(float dt) {
 }
 
 void Game::fixedUpdate(float dt) {
-    if (flow_.simulationPaused()) return;  // [interface] pausa congela o mundo
+    if (flow_.simulationPaused() || (flow_.inGame() && prologo_.active())) return;  // [interface] pausa e prólogo congelam o mundo
     npcs_.update(world_, dt);  // [npcs] IA no mesmo passo fixo, antes da física
     // [combate] golpe do jogador, recargas e renascimento antes da física
     if (golpePedido_) {

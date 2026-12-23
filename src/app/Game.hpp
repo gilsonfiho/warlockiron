@@ -68,6 +68,7 @@
 #include "campaign/Campaign.hpp"  // [campanha]
 #include "quest/Quest.hpp"  // [missoes]
 #include "ui/AtoBanner.hpp"  // [campanha]
+#include "ui/Prologo.hpp"
 #include "ui/Missoes.hpp"
 // [inventario] fim
 // [audio]
@@ -234,11 +235,14 @@ private:
     fe::ui::QuestScreen::Context diarioContext() const;
     std::string nomeNpc(const std::string& id) const;
     std::string nomeDistrito(const std::string& id) const;
+    bool portalPerto(const std::string& distrito, float raio) const;
+    bool objectivePoint(Vec3& out) const;  // onde fica o objetivo da missão acompanhada (minimapa)
     // [missoes] fim
     // [campanha] atos da história (GameCampanha.cpp)
     void initCampanha(std::vector<std::string>& erros);  // liga às missões e flags; confere as flags de avanço
     void resetCampanha(const Json& salvo);  // novo jogo (nulo) ou save carregado
     void updateCampanha(float dt);          // avanço de ato e faixa
+    void updatePrologue(float dt);          // páginas antes do Ato I
     bool campaignBannerVisible() const;
     // [campanha] fim
     // [progressao] nível e XP (GameProgressao.cpp)
@@ -400,6 +404,7 @@ private:
     // [campanha]
     Campaign campanha_;
     fe::ui::AtoBanner atoBanner_;
+    fe::ui::Prologo prologo_;
     // [campanha] fim
     // [glossario]
     Glossary glossario_;

@@ -402,6 +402,10 @@ void Game::updateInterface(float dt) {
         break;
     }
     case Screen::Jogo:
+        if (prologo_.active()) {  // [campanha] nada anda até o prólogo acabar
+            updatePrologue(dt);
+            break;
+        }
         updateDistrict();
         hud_.update(dt, hudInfo());
         updateProgressao(dt);  // [progressao]
@@ -663,6 +667,11 @@ ui::Hud::Info Game::hudInfo() const {
         d.portal = true;
         in.pontos.push_back(d);
     }
+    if (Vec3 alvo; objectivePoint(alvo)) {  // [missoes] objetivo atual, preso à borda quando está longe
+        ui::Minimap::Dot d{alvo.x, alvo.z, ui::cor::Ambar, 1.5f};
+        d.objetivo = true;
+        in.pontos.push_back(d);
+    }
     return in;
 }
 
@@ -692,10 +701,11 @@ void Game::drawInterface() {
         pause_.draw(fonts_, blur_, atual == Screen::Pausa);
     } else {
         drawCityScene();
-        if (!conversa_.active() && !ficha_.isOpen() && atual != Screen::Inventario) hud_.draw(fonts_, hudInfo());  // [progressao] ficha esconde o HUD
-        if (!conversa_.active() && !ficha_.isOpen() && atual != Screen::Inventario) riftHud_.draw(fonts_, riftHudInfo(), static_cast<float>(elapsed_));  // [fendas]
-        if (!conversa_.active() && !ficha_.isOpen() && atual != Screen::Inventario) xpHud_.draw(fonts_, xpHudInfo());  // [progressao]
-        if (!conversa_.active() && !ficha_.isOpen() && atual != Screen::Inventario) missoesHud_.draw(fonts_, missoesHudInfo());  // [missoes]
+        const bool hudVisivel = !conversa_.active() && !ficha_.isOpen() && atual != Screen::Inventario && !prologo_.active();
+        if (hudVisivel) hud_.draw(fonts_, hudInfo());  // [progressao] ficha esconde o HUD
+        if (hudVisivel) riftHud_.draw(fonts_, riftHudInfo(), static_cast<float>(elapsed_));  // [fendas]
+        if (hudVisivel) xpHud_.draw(fonts_, xpHudInfo());  // [progressao]
+        if (hudVisivel) missoesHud_.draw(fonts_, missoesHudInfo());  // [missoes]
         if (campaignBannerVisible()) atoBanner_.draw(fonts_);  // [campanha]
         drawNpcUi();
         drawPortalMenu();  // [portais]
@@ -707,6 +717,7 @@ void Game::drawInterface() {
         }
         combatFx_.draw(uiFont_, camera_.camera(), world_, npcs_, data_.combate.regras);  // [combate]
     }
+    if (atual == Screen::Jogo) prologo_.draw(fonts_);  // [campanha]
     if (atual == Screen::Opcoes) options_.draw(fonts_);
     if (flow_.inGame()) drawTravelOverlay();  // [eldoria] vórtice e tela de carregamento
     if (fade_ > 0.005f) {

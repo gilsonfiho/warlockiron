@@ -1,5 +1,6 @@
 #pragma once
 
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
@@ -26,7 +27,22 @@ struct ActDef {
     std::vector<std::string> flags;     // avanco.flag: todas definidas
     std::vector<std::string> aoEntrar;  // flags definidas ao entrar no ato
     std::string proximo;                // "" = ato final
+    std::string missaoInicial;          // começa sozinha ao entrar no ato ("" = nenhuma)
     bool pendente = false;              // conteúdo ainda não existe: nunca avança
+    std::string avisoPendente;          // o que dizer ao jogador enquanto o ato não tem conteúdo
+};
+
+// Prólogo mostrado antes do ato inicial: páginas de abertura, as da raça do jogador e as de fecho.
+struct PrologueDef {
+    std::string flag;    // definida ao terminar (ou pular): não mostra de novo
+    std::string titulo;
+    std::string dicaContinuar, dicaComecar, dicaPular;
+    std::vector<std::string> abertura, fecho;
+    std::map<std::string, std::vector<std::string>> racas;
+
+    bool empty() const { return flag.empty(); }
+    // Textos na ordem, com {jogador} trocado pelo nome.
+    std::vector<std::string> pages(const std::string& raca, const std::string& jogador) const;
 };
 
 class CampaignDatabase {
@@ -36,12 +52,16 @@ public:
     bool loadFromFile(const std::string& path, std::vector<std::string>* errors = nullptr);
     bool loadFromJson(const Json& root, std::vector<std::string>* errors = nullptr);
 
-    // Missões obrigatórias precisam existir.
+    // Missões obrigatórias e iniciais precisam existir.
     bool validateQuests(const QuestDatabase& missoes, std::vector<std::string>* errors = nullptr) const;
     // Flags de avanço precisam ser definidas por alguém: `conhecidas` traz as dos
     // diálogos e das missões; as de ao_entrar entram sozinhas.
     bool validateFlags(const std::set<std::string>& conhecidas, std::vector<std::string>* errors = nullptr) const;
 
+    // Toda raça jogável precisa do seu trecho de prólogo.
+    bool validatePrologue(const std::vector<std::string>& racas, std::vector<std::string>* errors = nullptr) const;
+
+    const PrologueDef& prologo() const { return prologo_; }
     const ActDef* find(const std::string& id) const;
     const std::vector<ActDef>& all() const { return atos_; }
     const std::string& inicial() const { return inicial_; }
@@ -50,6 +70,7 @@ public:
 private:
     std::vector<ActDef> atos_;
     std::string inicial_;
+    PrologueDef prologo_;
 };
 
 struct CampaignEvent {
@@ -74,6 +95,10 @@ public:
     const std::vector<std::string>& completedActs() const { return concluidos_; }
     bool actCompleted(const std::string& id) const;
     bool finished() const { return concluida_; }
+    // Ainda no ato inicial e sem a flag do prólogo.
+    bool prologuePending() const;
+    // Missão inicial do ato atual, se ainda puder começar ("" = nada a iniciar).
+    std::string questToStart() const;
     // Missões obrigatórias e flags do ato, sem olhar `pendente`.
     bool conditionMet(const ActDef& ato) const;
 

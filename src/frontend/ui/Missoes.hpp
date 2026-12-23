@@ -59,6 +59,8 @@ public:
         const QuestDatabase* db = nullptr;
         const GameData* data = nullptr;
         int nivelJogador = 1;
+        std::string ato;         // [campanha] "ATO I  ·  O Pulso"
+        std::string semMissoes;  // texto da lista vazia (resumo do ato ou aviso de conteúdo futuro)
         std::function<std::string(const std::string&)> nomeNpc;      // id de NPC -> nome
         std::function<std::string(const std::string&)> nomeDistrito; // id de distrito -> nome
     };

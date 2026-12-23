@@ -135,6 +135,9 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
     // [campanha] atos e missões obrigatórias (as flags dependem dos diálogos: ver Game::initCampanha)
     if (!campanha.loadFromFile(dataPath("campanha.json"), errors)) ok = false;
     if (!campanha.validateQuests(missoes, errors)) ok = false;
+    std::vector<std::string> idsRacas;
+    for (const RaceDef& r : racas.all()) idsRacas.push_back(r.id);
+    if (!campanha.validatePrologue(idsRacas, errors)) ok = false;
     // [lore] cânone: ids citados precisam existir nos outros arquivos
     err.clear();
     if (!lore.loadFromFile(dataPath("lore.json"), &err)) {

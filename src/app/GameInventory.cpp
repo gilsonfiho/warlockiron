@@ -126,6 +126,7 @@ void Game::openInventory() {
         glossarioAberto_ = false;  // [glossario]
         syncGlossaryInventory();
         inventarioUi_.enter();
+        missoes_.onOpen("inventario");  // [missoes]
         sons_.confirm();
     }
 }
@@ -173,6 +174,7 @@ void Game::updateInventory(float dt) {
     case Tipo::Glossario:  // [glossario]
         glossarioAberto_ = true;
         glossarioUi_.enter();
+        missoes_.onOpen("glossario");  // [missoes]
         sons_.confirm();
         break;
     case Tipo::Equipar: {
