@@ -50,7 +50,7 @@ void Fonts::load(const std::string& assetsDir) {
 void Fonts::unload() {
     Font* fs[3] = {&titulo, &texto, &negrito};
     for (int i = 0; i < 3; ++i) {
-        if (owns_[i]) UnloadFont(*fs[i]);
+        if (owns_[i]) unloadUiFont(*fs[i]);
         owns_[i] = false;
         *fs[i] = Font{};
     }
@@ -146,11 +146,11 @@ void drawVignette(float alpha) {
 }
 
 Vector2 measure(const Font& f, const std::string& t, float size) {
-    return MeasureTextEx(f, t.c_str(), size, size * 0.04f);
+    return measureText(f, t.c_str(), size);
 }
 
 void text(const Font& f, const std::string& t, Vector2 pos, float size, Color c) {
-    DrawTextEx(f, t.c_str(), Vector2{std::round(pos.x), std::round(pos.y)}, size, size * 0.04f, c);
+    drawText(f, t.c_str(), pos.x, pos.y, size, c);
 }
 
 void textCentered(const Font& f, const std::string& t, float cx, float y, float size, Color c) {
@@ -166,7 +166,7 @@ void glowText(const Font& f, const std::string& t, Vector2 pos, float size, Colo
             for (int i = 0; i < 8; ++i) {
                 const float a = static_cast<float>(i) * (2.0f * PI / 8.0f);
                 const Vector2 p{pos.x + std::cos(a) * raios[k], pos.y + std::sin(a) * raios[k]};
-                DrawTextEx(f, t.c_str(), p, size, size * 0.04f, withAlpha(c, alfas[k] * brilho));
+                drawText(f, t.c_str(), p.x, p.y, size, withAlpha(c, alfas[k] * brilho));
             }
         }
     }
