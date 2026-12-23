@@ -200,6 +200,16 @@ const QuestDef* QuestDatabase::find(const std::string& id) const {
     return nullptr;
 }
 
+std::set<std::string> QuestDatabase::definedFlags() const {
+    std::set<std::string> out;
+    for (const QuestDef& d : missoes_) {
+        out.insert(d.aoIniciar.begin(), d.aoIniciar.end());
+        out.insert(d.recompensa.flags.begin(), d.recompensa.flags.end());
+        out.insert(d.aoFalhar.begin(), d.aoFalhar.end());
+    }
+    return out;
+}
+
 // --- QuestLog ------------------------------------------------------------------
 
 void QuestLog::clear() {

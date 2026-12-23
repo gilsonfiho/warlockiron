@@ -132,6 +132,9 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
             if (!faccoes.find(r.faccao)) falta("recompensa com facção inexistente: " + r.faccao);
         }
     }
+    // [campanha] atos e missões obrigatórias (as flags dependem dos diálogos: ver Game::initCampanha)
+    if (!campanha.loadFromFile(dataPath("campanha.json"), errors)) ok = false;
+    if (!campanha.validateQuests(missoes, errors)) ok = false;
     // [lore] cânone: ids citados precisam existir nos outros arquivos
     err.clear();
     if (!lore.loadFromFile(dataPath("lore.json"), &err)) {

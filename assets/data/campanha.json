@@ -1,0 +1,39 @@
+{
+  "_comentario": "Campanha principal (#12), lida pelo motor da #85. Formato em docs/campanha.md. 'pendente': true segura o avanço enquanto o conteúdo do ato não existe: as issues #86 (Ato I), #87 (Ato II) e #88 (Ato III) preenchem missoes/avanco e tiram o campo. Nenhum texto daqui pode revelar os campos 'misterio' de lore.json.",
+  "inicial": "ato_1",
+  "atos": [
+    {
+      "id": "ato_1",
+      "rotulo": "ATO I",
+      "titulo": "O Pulso",
+      "resumo": "Quarenta e dois anos depois da Convergência, os portais do Nexo voltaram a pulsar. Alguém precisa descobrir por quê, e a cidade inteira finge que não ouviu.",
+      "faixa": "Ano 42 da Convergência. Os portais voltaram a pulsar.",
+      "missoes": ["luz_sem_voz"],
+      "ao_entrar": ["ato_1"],
+      "proximo": "ato_2",
+      "pendente": true
+    },
+    {
+      "id": "ato_2",
+      "rotulo": "ATO II",
+      "titulo": "Duas Versões",
+      "resumo": "O Conselho Neon guarda os arquivos do Projeto Limiar. Os elfos guardam os anais do Rito das Sete Luas. Cada lado conta metade da história e culpa o outro pelo resto.",
+      "faixa": "Todo mundo tem uma versão daquela noite. Escolha em quem acreditar.",
+      "missoes": [],
+      "ao_entrar": ["ato_2"],
+      "proximo": "ato_3",
+      "pendente": true
+    },
+    {
+      "id": "ato_3",
+      "rotulo": "ATO III",
+      "titulo": "A Última Noite",
+      "resumo": "As pistas dos dois mundos levam ao mesmo lugar, sob o Centro Neon. O que começou na Noite dos Portais ainda não terminou.",
+      "faixa": "O que se abriu há 42 anos nunca chegou a se fechar.",
+      "missoes": [],
+      "ao_entrar": ["ato_3"],
+      "proximo": "",
+      "pendente": true
+    }
+  ]
+}

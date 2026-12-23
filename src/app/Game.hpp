@@ -65,7 +65,9 @@
 #include "ui/InventoryScreen.hpp"
 #include "glossary/Glossary.hpp"  // [glossario]
 #include "ui/GlossaryScreen.hpp"
+#include "campaign/Campaign.hpp"  // [campanha]
 #include "quest/Quest.hpp"  // [missoes]
+#include "ui/AtoBanner.hpp"  // [campanha]
 #include "ui/Missoes.hpp"
 // [inventario] fim
 // [audio]
@@ -233,6 +235,12 @@ private:
     std::string nomeNpc(const std::string& id) const;
     std::string nomeDistrito(const std::string& id) const;
     // [missoes] fim
+    // [campanha] atos da história (GameCampanha.cpp)
+    void initCampanha(std::vector<std::string>& erros);  // liga às missões e flags; confere as flags de avanço
+    void resetCampanha(const Json& salvo);  // novo jogo (nulo) ou save carregado
+    void updateCampanha(float dt);          // avanço de ato e faixa
+    bool campaignBannerVisible() const;
+    // [campanha] fim
     // [progressao] nível e XP (GameProgressao.cpp)
 public:
     // Soma XP ao jogador (abate, missão, descoberta...) e avisa na tela.
@@ -389,6 +397,10 @@ private:
     bool diarioAberto_ = false;
     float missoesVarredura_ = 0.0f;
     // [missoes] fim
+    // [campanha]
+    Campaign campanha_;
+    fe::ui::AtoBanner atoBanner_;
+    // [campanha] fim
     // [glossario]
     Glossary glossario_;
     fe::ui::GlossaryScreen glossarioUi_;

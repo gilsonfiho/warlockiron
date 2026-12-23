@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "ability/Ability.hpp"
+#include "campaign/Campaign.hpp"
 #include "city/CityDefs.hpp"
 #include "combat/CombatDefs.hpp"
 #include "faction/Faction.hpp"
@@ -40,6 +41,7 @@ struct GameData {
     AbilityDatabase habilidades;  // [habilidades] habilidades.json
     TrafficDefs veiculos;
     QuestDatabase missoes;  // [missoes] missoes/*.json: diário e campanha
+    CampaignDatabase campanha;  // [campanha] campanha.json: atos da história (#85)
     LoreDatabase lore;  // [lore] lore.json: cânone dos dois mundos
     PortalDefs portais;        // [portais] portais.json: estados, custo e textos (#46)
     RealmDatabase mundos;      // [eldoria] mundos.json: Nexo e Eldoria

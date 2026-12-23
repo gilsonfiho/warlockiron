@@ -325,6 +325,22 @@ bool DialogueRegistry::loadFromJson(const Json& root, std::vector<std::string>* 
     return ok;
 }
 
+std::set<std::string> DialogueRegistry::definedFlags() const {
+    std::set<std::string> out;
+    auto coleta = [&](const std::vector<DialogueAction>& acoes) {
+        for (const DialogueAction& a : acoes) {
+            if (a.tipo == DialogueAction::Tipo::DefinirFlag) out.insert(a.alvo);
+        }
+    };
+    for (const auto& [id, d] : dialogos_) {
+        for (const auto& [noId, no] : d.nos) {
+            coleta(no.acoes);
+            for (const DialogueOption& o : no.opcoes) coleta(o.acoes);
+        }
+    }
+    return out;
+}
+
 const DialogueDef* DialogueRegistry::find(const std::string& id) const {
     const auto it = dialogos_.find(id);
     return it == dialogos_.end() ? nullptr : &it->second;

@@ -1,0 +1,49 @@
+// [campanha] Liga o motor da campanha (backend) às missões, às flags, ao save e à
+// faixa de transição de ato (issue #85).
+#include "Game.hpp"
+
+#include <cstdlib>
+
+namespace warlock {
+
+void Game::initCampanha(std::vector<std::string>& erros) {
+    campanha_.bind(&data_.campanha, &missoes_, &flags_);
+    // As missões já foram conferidas no GameData; as flags dependem também dos diálogos.
+    std::set<std::string> flags = data_.missoes.definedFlags();
+    const std::set<std::string> dosDialogos = dialogos_.definedFlags();
+    flags.insert(dosDialogos.begin(), dosDialogos.end());
+    data_.campanha.validateFlags(flags, &erros);
+}
+
+// Chamar depois de carregar flags e missões.
+void Game::resetCampanha(const Json& salvo) {
+    atoBanner_.reset();
+    campanha_.fromJson(salvo);  // nulo (jogo novo e saves antigos) = Ato I, com a faixa
+    // WARLOCK_DEBUG_ATO=<id> vai direto a um ato.
+    if (const char* id = std::getenv("WARLOCK_DEBUG_ATO"); id && !campanha_.jumpTo(id)) {
+        TraceLog(LOG_WARNING, "campanha: ato inexistente: %s", id);
+    }
+}
+
+void Game::updateCampanha(float dt) {
+    if (!world_.player()) return;
+    // A faixa espera a conversa, a ficha e a travessia terminarem para não passar escondida.
+    if (campaignBannerVisible()) atoBanner_.update(dt);
+    campanha_.update();
+    for (const CampaignEvent& ev : campanha_.takeEvents()) {
+        const ActDef* a = data_.campanha.find(ev.ato);
+        if (!a) continue;
+        if (ev.tipo == CampaignEvent::Tipo::NovoAto) {
+            atoBanner_.show(a->rotulo, a->titulo, a->faixa);
+            TraceLog(LOG_INFO, "campanha: entrou em %s", a->id.c_str());
+        } else {
+            TraceLog(LOG_INFO, "campanha: concluída em %s", a->id.c_str());  // epílogo e créditos na #89
+        }
+    }
+}
+
+bool Game::campaignBannerVisible() const {
+    return flow_.current() == Screen::Jogo && !conversa_.active() && !ficha_.isOpen() && !realm_.traveling();
+}
+
+} // namespace warlock

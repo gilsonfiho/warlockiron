@@ -115,6 +115,8 @@ public:
 
     const DialogueDef* find(const std::string& id) const;
     size_t size() const { return dialogos_.size(); }
+    // Flags que algum diálogo define (ações dos nós e das opções).
+    std::set<std::string> definedFlags() const;
     void clear() { dialogos_.clear(); }
 
 private:

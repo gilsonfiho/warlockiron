@@ -89,6 +89,8 @@ public:
 
     const QuestDef* find(const std::string& id) const;
     const std::vector<QuestDef>& all() const { return missoes_; }
+    // Flags que alguma missão define (ao iniciar, concluir ou falhar).
+    std::set<std::string> definedFlags() const;
     size_t size() const { return missoes_.size(); }
     void clear() { missoes_.clear(); }
 
