@@ -3,6 +3,8 @@
   "inicio": "abertura",
   "entradas": [
     { "no": "hostil", "condicoes": [{ "atitude": "hostil" }] },
+    { "no": "descer_entrega", "condicoes": [{ "missao_pronta": "raiz_que_desce" }] },
+    { "no": "descer_pedido", "condicoes": [{ "missao_ativa": "raiz_que_desce" }] },
     { "no": "luz_entrega", "condicoes": [{ "missao_pronta": "luz_sem_voz" }] },
     { "no": "recado", "condicoes": [{ "missao_disponivel": "luz_sem_voz" }] },
     { "no": "metades_pedido", "condicoes": [{ "missao_disponivel": "as_duas_metades" }] },
@@ -22,6 +24,18 @@
     { "no": "anao", "condicoes": [{ "raca_jogador": "anao" }] }
   ],
   "nos": {
+    "descer_pedido": {
+      "texto": "Há ecos sentados sobre a tampa, gente que a voz quase levou. Dissipe-os e a raiz faz o resto.",
+      "opcoes": [
+        { "texto": "Vou limpar o caminho.", "proximo": "fim" }
+      ]
+    },
+    "descer_entrega": {
+      "texto": "A tampa está aberta e a raiz desceu até onde pôde. Os nossos cantaram para uma voz que fingia ser caminho. Desta vez, se a raiz tocar você lá embaixo, não é a voz. Sou eu.",
+      "opcoes": [
+        { "texto": "Eu vou saber.", "proximo": "fim", "acoes": [{ "concluir_missao": "raiz_que_desce" }, { "iniciar_missao": "sob_o_centro_neon" }] }
+      ]
+    },
     "versao_do_circulo": {
       "texto": "A detetive pediu a nossa versão, e o Círculo votou a noite toda para eu poder dá-la. Sete arquimagos cantaram para abrir um caminho. Fugíamos de algo. O caminho se abriu, sim, mas para baixo de uma cidade de aço que ninguém tinha chamado.",
       "acoes": [{ "definir_flag": "ouviu_circulo" }],

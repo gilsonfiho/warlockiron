@@ -1,0 +1,193 @@
+{
+  "_comentario": "Ato III da campanha (#88). a_porta_debaixo é comum; a entrada do subsolo abre por um dos lados escolhidos no Ato II (ordem_de_abertura ou raiz_que_desce, flag entrada_aberta); depois o Poço do Limiar e a última noite, contra o chefe de chefes.json. Formato em docs/missoes.md.",
+  "missoes": [
+    {
+      "id": "a_porta_debaixo",
+      "titulo": "A Porta Debaixo",
+      "distrito": "centro_neon",
+      "tipo": "principal",
+      "descricao": "Tudo aponta para baixo do Centro Neon, e está subindo. Mira procura a entrada, e Hilda é a única que consegue ler as plantas de um andar que ninguém desenhou.",
+      "entrega": "mira_santos",
+      "requisitos": {
+        "flag": "ato_3"
+      },
+      "objetivos": [
+        {
+          "tipo": "falar",
+          "alvo": "mira_santos",
+          "descricao": "Volte a Mira Santos, no Centro Neon."
+        },
+        {
+          "tipo": "falar",
+          "alvo": "hilda_pedravolt",
+          "descricao": "Leve as plantas do subsolo a Hilda Pedravolt, na Zona Industrial."
+        }
+      ],
+      "recompensa": {
+        "xp": 200,
+        "itens": [
+          {
+            "item": "nanomedkit",
+            "quantidade": 2
+          }
+        ]
+      },
+      "texto_conclusao": "Há um poço sob o Centro, lacrado por dentro. A tampa só obedece a quem a fechou."
+    },
+    {
+      "id": "ordem_de_abertura",
+      "titulo": "Ordem de Abertura",
+      "distrito": "centro_neon",
+      "tipo": "principal",
+      "descricao": "O lacre do poço é do Conselho. Brandt tem a autoridade para rompê-lo e, pela primeira vez, nenhuma vontade de carimbar em três vias.",
+      "entrega": "otavio_brandt",
+      "requisitos": {
+        "flag": "lado_conselho",
+        "missao_concluida": "a_porta_debaixo"
+      },
+      "objetivos": [
+        {
+          "tipo": "falar",
+          "alvo": "otavio_brandt",
+          "descricao": "Peça a Otávio Brandt a ordem de abertura."
+        },
+        {
+          "tipo": "matar",
+          "alvo": "androide_desertor",
+          "quantidade": 2,
+          "descricao": "Afaste 2 Androides Desertores que se juntaram sobre o poço."
+        }
+      ],
+      "recompensa": {
+        "xp": 220,
+        "itens": [
+          {
+            "item": "celula_energia",
+            "quantidade": 2
+          },
+          {
+            "item": "nanomedkit",
+            "quantidade": 2
+          }
+        ],
+        "relacoes": [
+          {
+            "faccao": "conselho_neon",
+            "valor": 5
+          }
+        ],
+        "flags": [
+          "entrada_aberta"
+        ]
+      },
+      "texto_conclusao": "A tampa reconheceu a assinatura de Brandt. Ele não tirou os olhos do papel enquanto assinava."
+    },
+    {
+      "id": "raiz_que_desce",
+      "titulo": "A Raiz que Desce",
+      "distrito": "bosque_sintetico",
+      "tipo": "principal",
+      "descricao": "Onde a ferramenta não entra, a raiz entra. Lethariel aceita abrir o poço por baixo, se alguém calar os ecos que cercam o lugar.",
+      "entrega": "lethariel",
+      "requisitos": {
+        "flag": "lado_circulo",
+        "missao_concluida": "a_porta_debaixo"
+      },
+      "objetivos": [
+        {
+          "tipo": "falar",
+          "alvo": "lethariel",
+          "descricao": "Peça a Lethariel que abra o poço."
+        },
+        {
+          "tipo": "matar",
+          "alvo": "espectro_neon",
+          "quantidade": 2,
+          "descricao": "Dissipe 2 Espectros de Neon no Centro Neon."
+        }
+      ],
+      "recompensa": {
+        "xp": 220,
+        "itens": [
+          {
+            "item": "elixir_arcano",
+            "quantidade": 3
+          }
+        ],
+        "relacoes": [
+          {
+            "faccao": "circulo_elfico",
+            "valor": 5
+          }
+        ],
+        "flags": [
+          "entrada_aberta"
+        ]
+      },
+      "texto_conclusao": "A raiz levantou a tampa como quem levanta uma pedra de rio. Lá de baixo subiu um hálito quente."
+    },
+    {
+      "id": "sob_o_centro_neon",
+      "titulo": "Sob o Centro Neon",
+      "distrito": "centro_neon",
+      "tipo": "principal",
+      "descricao": "O poço está aberto. Vá até a borda e veja o que sobrou da sala que o Conselho jura ter desligado.",
+      "entrega": "mira_santos",
+      "requisitos": {
+        "flag": "entrada_aberta"
+      },
+      "objetivos": [
+        {
+          "tipo": "chegar",
+          "alvo": "poco_do_limiar",
+          "descricao": "Chegue ao Poço do Limiar, no Centro Neon.",
+          "cena": {
+            "rotulo": "POÇO DO LIMIAR",
+            "titulo": "A Máquina Fria",
+            "texto": "A primeira plataforma é a sala de controle. A máquina está desligada, como disseram. A impressora do canto, não: há quarenta e dois anos ela recebe a mesma fileira de números, vinda do outro lado. O primeiro lote é anterior ao Projeto Limiar."
+          }
+        }
+      ],
+      "recompensa": {
+        "xp": 240,
+        "itens": [
+          {
+            "item": "elixir_arcano",
+            "quantidade": 1
+          }
+        ]
+      },
+      "texto_conclusao": "Os números chegaram antes do projeto que deveria tê-los calculado."
+    },
+    {
+      "id": "a_ultima_noite",
+      "titulo": "A Última Noite",
+      "distrito": "centro_neon",
+      "tipo": "principal",
+      "descricao": "A Câmara do Limiar fica no fundo do poço, e o que chamou os dois mundos ainda está lá. Desça com Mira quando estiver pronto: não há volta antes do fim.",
+      "requisitos": {
+        "missao_concluida": "sob_o_centro_neon"
+      },
+      "objetivos": [
+        {
+          "tipo": "matar",
+          "alvo": "o_chamador",
+          "descricao": "Desça à Câmara do Limiar e cale o Chamador."
+        }
+      ],
+      "recompensa": {
+        "xp": 600,
+        "flags": [
+          "noite_encerrada"
+        ],
+        "relacoes": [
+          {
+            "faccao": "cidadaos",
+            "valor": 10
+          }
+        ]
+      },
+      "texto_conclusao": "Ninguém chamou. Pela primeira vez em quarenta e dois anos, o Nexo passou sessenta e três segundos em silêncio, e depois mais sessenta e três."
+    }
+  ]
+}

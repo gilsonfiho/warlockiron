@@ -67,6 +67,7 @@ struct NpcDef {
     NpcBarks falas;
 
     // [mobs] Mob do mundo aberto: sempre hostil ao jogador, sem conversa.
+    bool implacavel = false;     // [chefe] nunca desiste da briga
     bool mob = false;
     bool agressivo = true;       // false: só revida quando apanha
     float raioAgressao = 0.0f;   // m; 0 = raio_agressao de combate.json

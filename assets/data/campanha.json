@@ -1,5 +1,5 @@
 {
-  "_comentario": "Campanha principal (#12), lida pelo motor da #85. Formato em docs/campanha.md. 'pendente': true segura o avanço enquanto o conteúdo do ato não existe: a issue #88 (Ato III) preenche missoes/avanco e tira o campo (e o aviso_pendente). Nenhum texto daqui pode revelar os campos 'misterio' de lore.json.",
+  "_comentario": "Campanha principal (#12), lida pelo motor da #85. Formato em docs/campanha.md. Os três atos estão completos; os finais (#89) partem de aviso_conclusao e das flags. Os atos I e II não podem revelar os campos 'misterio' de lore.json.",
   "inicial": "ato_1",
   "prologo": {
     "flag": "prologo_visto",
@@ -65,11 +65,12 @@
       "titulo": "A Última Noite",
       "resumo": "As pistas dos dois mundos levam ao mesmo lugar, sob o Centro Neon. O que começou na Noite dos Portais ainda não terminou.",
       "faixa": "O que se abriu há 42 anos nunca chegou a se fechar.",
-      "missoes": [],
+      "missao_inicial": "a_porta_debaixo",
+      "missoes": ["a_porta_debaixo", "sob_o_centro_neon", "a_ultima_noite"],
+      "avanco": { "flag": "noite_encerrada" },
       "ao_entrar": ["ato_3"],
       "proximo": "",
-      "pendente": true,
-      "aviso_pendente": "Mira procura uma entrada para o subsolo: o Ato III chega numa próxima atualização do jogo. Até lá, o Nexo e Eldoria seguem abertos para explorar."
+      "aviso_conclusao": "O Chamador caiu, mas a passagem continua aberta e alguém precisa decidir o que fazer com ela. Os finais chegam numa próxima atualização. Até lá, o Nexo e Eldoria seguem abertos para explorar."
     }
   ]
 }

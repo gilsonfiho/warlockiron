@@ -1,5 +1,6 @@
 #pragma once
 
+#include "boss/Boss.hpp"
 #include <string>
 #include <vector>
 
@@ -45,6 +46,7 @@ struct GameData {
     AbilityDatabase habilidades;  // [habilidades] habilidades.json
     TrafficDefs veiculos;
     QuestDatabase missoes;  // [missoes] missoes/*.json: diário e campanha
+    BossDatabase chefes;  // [chefe] chefes.json: chefes em fases (#88)
     CampaignDatabase campanha;  // [campanha] campanha.json: atos da história (#85)
     LoreDatabase lore;  // [lore] lore.json: cânone dos dois mundos
     PortalDefs portais;        // [portais] portais.json: estados, custo e textos (#46)

@@ -245,6 +245,7 @@ bool Game::saveGame(std::string* mensagem) {
     SaveData s = captureSave(world_, &data_.faccoes);
     updateDistrict();
     s.distritoAtual = distritoAtual_;
+    if (arena_) s.posicao = voltaPos_;  // [chefe] o save nunca fica dentro da câmara
     s.seedMundo = city_.seed;  // [eldoria] a semente é sempre a da cidade; o mundo vai em extra["mundos"]
     s.extra["mundos"] = realm_.toJson();
     s.extra["flags"] = Json(std::vector<std::string>(flags_.begin(), flags_.end()));
@@ -267,6 +268,7 @@ void Game::returnToMainMenu() {
     resetDriving();  // [pilotar] (antes do autosave: o jogador desce do veículo)
     if (world_.player()) {
         saveGame(nullptr);  // autosave ao sair para o menu
+        leaveArena();       // [chefe] o menu mostra a mesma cidade: tira chefe e Sentinela
         characters_.forget(world_.playerId());
         world_.remove(world_.playerId());
     }
@@ -522,7 +524,7 @@ void Game::updateMenuCamera(float dt) {
 
 void Game::updateDistrict() {
     const Entity* p = world_.player();
-    if (!p) return;
+    if (!p || arena_) return;  // [chefe] a câmara não é distrito (nem rende XP de descoberta)
     if (const District* d = layout().districtAt(p->pos)) distritoAtual_ = d->id;
 }
 
@@ -589,7 +591,9 @@ ui::Hud::Info Game::hudInfo() const {
     in.vidaMax = p->stats.vidaMax;
     in.energia = p->stats.energia;
     in.energiaMax = p->stats.energiaMax;
-    if (const District* d = layout().districtAt(p->pos)) {
+    if (arena_) {  // [chefe]
+        in.distritoNome = arena_->titulo;
+    } else if (const District* d = layout().districtAt(p->pos)) {
         in.distritoId = d->id;
         in.distritoNome = d->nome;
         in.corDistrito = districtColor(*d);
@@ -649,7 +653,7 @@ ui::Hud::Info Game::hudInfo() const {
         in.habilidades.push_back(std::move(h));
     }
     in.mostrarFps = settings_.mostrarFps;
-    in.minimapa = !hud_.minimap().empty();
+    in.minimapa = !arena_ && !hud_.minimap().empty();  // [chefe] sem mapa lá embaixo
     in.px = p->pos.x;
     in.pz = p->pos.z;
     in.playerYaw = p->yaw;
@@ -713,6 +717,7 @@ void Game::drawInterface() {
         if (hudVisivel) riftHud_.draw(fonts_, riftHudInfo(), static_cast<float>(elapsed_));  // [fendas]
         if (hudVisivel) xpHud_.draw(fonts_, xpHudInfo());  // [progressao]
         if (hudVisivel) missoesHud_.draw(fonts_, missoesHudInfo());  // [missoes]
+        if (hudVisivel) drawBossHud();  // [chefe]
         if (campaignBannerVisible()) atoBanner_.draw(fonts_);  // [campanha]
         drawNpcUi();
         drawPortalMenu();  // [portais]

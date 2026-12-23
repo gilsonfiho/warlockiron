@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <fstream>
 #include <doctest/doctest.h>
 
@@ -243,7 +244,9 @@ TEST_CASE("Spawn de todos os NPCs do jogo") {
     const auto idsEldoria = NpcSpawner::spawnAll(db, w, npcs,
         [](const std::string&, Random& r) { return Vec3{r.range(-5, 5), 0, r.range(-5, 5)}; },
         rng, nullptr, "eldoria");
-    CHECK(ids.size() + idsEldoria.size() == db.size());
+    // [chefe] quem vive na câmara ("limiar") só nasce quando o jogador desce
+    const auto naCamara = std::count_if(db.all().begin(), db.all().end(), [](const NpcDef& n) { return n.mundo == "limiar"; });
+    CHECK(ids.size() + idsEldoria.size() + static_cast<size_t>(naCamara) == db.size());
     CHECK(idsEldoria.size() >= 3);
     step(w, npcs, 5.0f);  // sem jogador: IA roda sem travar
     for (EntityId id : ids) CHECK(w.get(id)->pos.y == doctest::Approx(0.0f));

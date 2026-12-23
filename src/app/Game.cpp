@@ -1,4 +1,5 @@
 #include "Game.hpp"
+#include "campaign/ArenaFx.hpp"  // [chefe]
 
 #include <algorithm>
 #include <cmath>
@@ -147,7 +148,7 @@ void Game::update(float dt) {
                 if (IsKeyPressed(KEY_ONE + k)) habilidadePedida_ = k;
             }
         }
-        updateMontarias(dt, controla, &in);  // [montarias] H monta/desmonta, N troca; sem golpes montado
+        if (!arena_) updateMontarias(dt, controla, &in);  // [montarias] H monta/desmonta, N troca; sem golpes montado
         if (debugWalk_ && jogando) {
             in.direcao = directionFromYaw(camera_.yaw());
             in.correr = std::fmod(elapsed_, 4.0f) > 1.5f;
@@ -220,7 +221,8 @@ void Game::fixedUpdate(float dt) {
     traffic_.update(dt, &world_);  // [veiculos] depois da física: empurra quem encostou
     handleCombatEvents();  // [combate]
     updateMobs(dt);        // [mobs] corpos somem, vagas renascem, recompensas
-    updateRifts(dt);       // [fendas] timer, ondas e recompensa dos eventos de fenda
+    if (!arena_) updateRifts(dt);  // [fendas] timer, ondas e recompensa dos eventos de fenda
+    updateChefe(dt);       // [chefe] câmara, fases e golpes do chefe
     alvoInteracao_ = conversa_.active() ? kInvalidEntity : interacao_.findTarget(world_, npcs_);  // [npcs]
     // [chao] itens caídos envelhecem e o mais perto do jogador vira alvo do E
     const InventoryConfig& inv = data_.itens.config();
@@ -330,6 +332,7 @@ void Game::draw() {
 void Game::buildWorld(uint64_t seed) {
     seedCidade_ = seed;  // [portais] o Nexo continua existindo (e com portais) quando se está em Eldoria
     resetDriving();  // [pilotar]
+    forgetArena();   // [chefe]
     conversa_.end(npcs_);
     dialogueUi_.reset();
     for (const Entity& e : world_.entities()) characters_.forget(e.id);
@@ -386,6 +389,7 @@ void Game::drawCityScene() {
     renderer().draw(cam, env_, elapsed_);
     arcano_.drawSolid(cam, env_, elapsed_);   // [arcano]
     env_.setEmissive(0.0f);
+    if (arena_) fe::drawArenaRoom(*arena_, static_cast<float>(elapsed_));  // [chefe] antes dos hologramas (translúcidos)
     for (const Entity& e : world_.entities()) {
         if (!dentroDoRaio(e) || e.pilotando) continue;  // [npcs] culling por distância; [pilotar] no veículo
         if (e.montaria.ativa()) drawMounted(e);  // [montarias] montaria + cavaleiro na sela
@@ -397,8 +401,9 @@ void Game::drawCityScene() {
     if (flow_.inGame()) habilidadeFx_.draw(world_, data_.habilidades, elapsed_);  // [habilidades]
     arcano_.drawGlow(cam, env_, elapsed_);    // [arcano] runas, glifos, portais, partículas
     if (flow_.inGame()) drawAreas();          // [areas]
+    if (flow_.inGame()) drawArena();          // [chefe]
     if (showColliders_) renderer().drawColliders(cam);
-    env_.drawRain(cam);
+    if (!arena_) env_.drawRain(cam);  // [chefe] não chove lá embaixo
     EndMode3D();
 }
 
@@ -515,6 +520,7 @@ void Game::handleCombatEvents() {
         audioCombatEvent(ev);       // [audio]
         mobs_.onDeath(world_, ev);  // [mobs] XP e saque
         if (ev.tipo == CombatEventType::Renascer && ev.alvo == world_.playerId()) {
+            if (arena_) resetFight(3.0f);  // [chefe] tenta de novo, sem perder o progresso do ato
             if (const Entity* p = world_.player()) {
                 camera_.reset(*p);
                 camera_.setYawPitch(p->yaw, 0.32f);
@@ -720,6 +726,9 @@ void Game::updateArcano(float dt) {
         if (!e || !e->combate.vivo) continue;
         const auto& b = f.spec->brilho;
         auraBuf_.push_back({fe::toRl({e->pos.x, e->pos.y + e->alturaVoo, e->pos.z}), Color{b[0], b[1], b[2], 255}, e->altura});
+    }
+    if (const Entity* c = world_.get(chefeId_); c && c->combate.vivo) {  // [chefe] destaca o vulto no escuro
+        auraBuf_.push_back({fe::toRl(c->pos), Color{220, 80, 255, 255}, c->altura});
     }
     arcano_.setAuras(auraBuf_);
     // Abrir um diálogo conjura um círculo de runas e um surto de partículas.

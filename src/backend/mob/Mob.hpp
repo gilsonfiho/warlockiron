@@ -67,6 +67,7 @@ struct MobDef {
     // Recompensa
     int xp = 10;             // XP com o jogador no mesmo nível (progressao.json ajusta pela diferença)
     std::string drops;       // id da tabela em drops.json
+    bool implacavel = false;  // [chefe] nunca desiste da briga nem se cura voltando
     bool chefe = false;      // [#95] chefe: tabela exclusiva (chefe: true em drops.json) e conjunto temático garantido
 
     // [fauna] Animal do mundo (fauna.json): a IA é do FaunaSystem, não dos NPCs hostis.

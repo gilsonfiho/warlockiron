@@ -10,6 +10,13 @@
   },
   "mobs": [
     {
+      "id": "o_chamador", "origem": "hibrido", "nome": "O Chamador", "tipo": "criatura_magica", "distrito": "centro_neon", "nivel": 9,
+      "descricao": "A voz que soprou números a Vértice e profecias a Eldoria. Tomou corpo na Câmara do Limiar para terminar de atravessar.",
+      "raca": "humano", "modelo": "models/characters/arcane_warden.glb", "escala": 2.3, "tinta": [235, 140, 255],
+      "vida": 400, "energia": 500, "dano": 0.45, "arma": "lamina_runica", "velocidade": 3.0, "voo": 0.35,
+      "comportamento": "parado", "percepcao": 60, "implacavel": true, "xp": 600, "drops": "o_chamador", "chefe": true
+    },
+    {
       "id": "drone_vigia", "origem": "tecnologico", "nome": "Drone Vigia", "tipo": "drone", "distrito": "centro_neon", "nivel": 2,
       "descricao": "Olho voador das corporações. Patrulha as avenidas e dá choque em quem chega perto demais.",
       "raca": "robo", "modelo": "models/characters/robot_eyedrone.glb",

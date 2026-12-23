@@ -26,6 +26,19 @@
       "negado": "As raízes só abrem para quem o Círculo chama",
       "vida_por_segundo": 3,
       "energia_por_segundo": 5
+    },
+    {
+      "id": "poco_do_limiar",
+      "nome": "Poço do Limiar",
+      "mundo": "nexo",
+      "distrito": "centro_neon",
+      "raio": 5,
+      "cor": [200, 90, 255],
+      "aparece": ["ato_3"],
+      "acesso": "entrada_aberta",
+      "negado": "A tampa não cede. Falta abrir de um lado que você conhece",
+      "vida_por_segundo": 3,
+      "energia_por_segundo": 5
     }
   ]
 }

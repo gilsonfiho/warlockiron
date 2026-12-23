@@ -2,6 +2,18 @@
   "id": "mira_santos",
   "inicio": "abertura",
   "entradas": [
+    { "no": "depois_do_fim", "condicoes": [{ "flag": "chamado_calado" }] },
+    { "no": "porta_entrega", "condicoes": [{ "missao_pronta": "a_porta_debaixo" }] },
+    { "no": "porta_inicio", "condicoes": [{ "missao_ativa": "a_porta_debaixo" }] },
+    { "no": "abrir_conselho", "condicoes": [{ "missao_disponivel": "ordem_de_abertura" }] },
+    { "no": "abrir_circulo", "condicoes": [{ "missao_disponivel": "raiz_que_desce" }] },
+    { "no": "lembrete_conselho", "condicoes": [{ "missao_ativa": "ordem_de_abertura" }] },
+    { "no": "lembrete_circulo", "condicoes": [{ "missao_ativa": "raiz_que_desce" }] },
+    { "no": "poco_entrega", "condicoes": [{ "missao_pronta": "sob_o_centro_neon" }] },
+    { "no": "poco_lembrete", "condicoes": [{ "missao_ativa": "sob_o_centro_neon" }] },
+    { "no": "poco_pedido", "condicoes": [{ "missao_disponivel": "sob_o_centro_neon" }] },
+    { "no": "descida", "condicoes": [{ "missao_disponivel": "a_ultima_noite" }] },
+    { "no": "descida", "condicoes": [{ "missao_ativa": "a_ultima_noite" }] },
     { "no": "chegou", "condicoes": [{ "missao_pronta": "ninguem_viu_nada" }] },
     { "no": "drones_entrega", "condicoes": [{ "missao_pronta": "o_que_os_drones_vigiam" }] },
     { "no": "metades_entrega", "condicoes": [{ "missao_pronta": "as_duas_metades" }] },
@@ -18,10 +30,95 @@
     { "no": "noite_pedido", "condicoes": [{ "missao_disponivel": "a_mesma_noite" }] },
     { "no": "noite_lembrete", "condicoes": [{ "missao_ativa": "a_mesma_noite" }] },
     { "no": "lado_lembrete_conselho", "condicoes": [{ "flag": "lado_conselho" }, { "sem_flag": "verdade_ouvida" }] },
-    { "no": "lado_lembrete_circulo", "condicoes": [{ "flag": "lado_circulo" }, { "sem_flag": "verdade_ouvida" }] },
-    { "no": "espera_ato_3", "condicoes": [{ "flag": "ato_3" }] }
+    { "no": "lado_lembrete_circulo", "condicoes": [{ "flag": "lado_circulo" }, { "sem_flag": "verdade_ouvida" }] }
   ],
   "nos": {
+    "porta_inicio": {
+      "texto": "Achei as plantas do subsolo do Centro. Tem um andar a mais, e o carimbo está raspado. Hilda lê planta raspada como eu leio mentira. Leve para ela.",
+      "opcoes": [
+        { "texto": "Levo agora.", "proximo": "fim" },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
+      ]
+    },
+    "porta_entrega": {
+      "texto": "Um poço, lacrado por dentro. Fica a três quadras do meu escritório, e eu passei anos pisando em cima. Quem consegue abrir depende de quem você escolheu: Brandt tem o lacre, Lethariel tem a raiz.",
+      "opcoes": [
+        { "texto": "Vou falar com Brandt.", "proximo": "fim", "acoes": [{ "concluir_missao": "a_porta_debaixo" }, { "iniciar_missao": "ordem_de_abertura" }], "condicoes": [{ "flag": "lado_conselho" }] },
+        { "texto": "Vou falar com Lethariel.", "proximo": "fim", "acoes": [{ "concluir_missao": "a_porta_debaixo" }, { "iniciar_missao": "raiz_que_desce" }], "condicoes": [{ "flag": "lado_circulo" }] }
+      ]
+    },
+    "abrir_conselho": {
+      "texto": "O lacre do poço é do Conselho. Brandt é o seu homem.",
+      "opcoes": [
+        { "texto": "Vou até ele.", "proximo": "fim", "acoes": [{ "iniciar_missao": "ordem_de_abertura" }] },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
+      ]
+    },
+    "abrir_circulo": {
+      "texto": "Aquela tampa não sai na força. Lethariel é a sua pessoa.",
+      "opcoes": [
+        { "texto": "Vou até lá.", "proximo": "fim", "acoes": [{ "iniciar_missao": "raiz_que_desce" }] },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
+      ]
+    },
+    "lembrete_conselho": {
+      "texto": "Brandt primeiro, poço depois. E se tiver androide sentado na tampa, não peça licença.",
+      "opcoes": [
+        { "texto": "Pode deixar.", "proximo": "fim" },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
+      ]
+    },
+    "lembrete_circulo": {
+      "texto": "Lethariel primeiro, poço depois. Espectro gosta de buraco, limpe o caminho.",
+      "opcoes": [
+        { "texto": "Pode deixar.", "proximo": "fim" },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
+      ]
+    },
+    "poco_pedido": {
+      "texto": "Está aberto. Vá até a borda e olhe. Eu seguro a corda, figurativamente.",
+      "opcoes": [
+        { "texto": "Vou olhar.", "proximo": "fim", "acoes": [{ "iniciar_missao": "sob_o_centro_neon" }] },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
+      ]
+    },
+    "poco_lembrete": {
+      "texto": "O poço é o círculo que brilha aqui no Centro. Se parecer que ele respira, é porque respira.",
+      "opcoes": [
+        { "texto": "Estou indo.", "proximo": "fim" },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
+      ]
+    },
+    "poco_entrega": {
+      "texto": "Números que chegaram antes de quem devia ter calculado. Então tem alguém do outro lado da linha, {jogador}. A câmara fica lá no fundo, e o elevador só faz uma viagem: a volta só religa quando aquilo parar. Se quiser salvar o jogo, é agora.",
+      "opcoes": [
+        { "texto": "Vamos descer agora.", "proximo": "descida_vai", "acoes": [{ "concluir_missao": "sob_o_centro_neon" }, { "iniciar_missao": "a_ultima_noite" }, { "definir_flag": "descer_agora" }] },
+        { "texto": "Quero salvar o jogo antes.", "proximo": "fim", "acoes": [{ "concluir_missao": "sob_o_centro_neon" }, { "definir_flag": "salvar_agora" }] },
+        { "texto": "Preciso me preparar.", "proximo": "fim", "acoes": [{ "concluir_missao": "sob_o_centro_neon" }] }
+      ]
+    },
+    "descida": {
+      "texto": "Ponto sem volta: depois que o elevador descer, você só sobe quando aquilo lá embaixo parar. Leve cura, confira o equipamento e, se quiser, salve o jogo antes (Esc > Salvar jogo, ou peça aqui).",
+      "opcoes": [
+        { "texto": "Vamos descer agora.", "proximo": "descida_vai", "acoes": [{ "iniciar_missao": "a_ultima_noite" }, { "definir_flag": "descer_agora" }] },
+        { "texto": "Quero salvar o jogo antes.", "proximo": "fim", "acoes": [{ "definir_flag": "salvar_agora" }] },
+        { "texto": "Ainda não.", "proximo": "fim" },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
+      ]
+    },
+    "descida_vai": {
+      "texto": "Vai. E volta, que eu ainda não paguei você.",
+      "opcoes": [
+        { "texto": "Volto.", "proximo": "fim" }
+      ]
+    },
+    "depois_do_fim": {
+      "texto": "Sessenta e três segundos de silêncio, depois mais sessenta e três. Ele se calou. Mas você viu: a passagem continua lá, e os dragões continuam segurando. Fechar, manter ou abrir do jeito certo, alguém vai ter de escolher, e tanto o Conselho quanto o Círculo já querem ser esse alguém. Descanse. Essa conversa é a próxima.",
+      "opcoes": [
+        { "texto": "Vamos pensar com calma.", "proximo": "fim" },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
+      ]
+    },
     "intercede": {
       "texto": "O Conselho riscou o seu nome de novo? Você tem talento. Liguei para o único guarda que ainda me atende e pedi outra chance. Não gaste esta.",
       "acoes": [{ "ajustar_relacao": { "faccao": "conselho_neon", "valor": 20 } }],
@@ -138,13 +235,6 @@
       "texto": "Ninguém mentiu. É isso que me assusta. Os dois contaram a verdade até a parte em que ficaram com medo.",
       "opcoes": [
         { "texto": "Então falta a parte do medo.", "proximo": "fim" }
-      ]
-    },
-    "espera_ato_3": {
-      "texto": "Estou procurando um jeito de descer. As plantas do subsolo têm um andar que ninguém desenhou, e toda pessoa a quem pergunto muda de assunto na mesma palavra. Quando eu achar a entrada, você vai ser a primeira pessoa a saber. Até lá, descanse. Lá embaixo não deve ter onde sentar.",
-      "opcoes": [
-        { "texto": "Eu volto.", "proximo": "fim" },
-        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
       ]
     },
     "chegou": {

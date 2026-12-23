@@ -199,7 +199,7 @@ TEST_CASE("Áreas: leitura, flags e barreira") {
 TEST_CASE("Áreas: cabem na cidade, longe do que precisa ficar aberto") {
     GameData d;
     REQUIRE(d.loadAll(WARLOCK_TEST_ASSETS));
-    REQUIRE(d.areas.all().size() == 2);
+    REQUIRE(d.areas.all().size() == 3);
     for (const uint64_t seed : {d.cidade.mundo.seed, uint64_t{1}, uint64_t{77}}) {
         const CityLayout c = generateCity(seed, d.cidade);
         for (const AreaDef& a : d.areas.all()) {
