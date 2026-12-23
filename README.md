@@ -293,4 +293,6 @@ Próximos passos, todos ligados ao mistério dos portais:
 
 ## Licenças e créditos
 
+O código e o conteúdo próprios do WarlockIron estão sob a [licença MIT](LICENSE). Bibliotecas, modelos, texturas, sons e fontes de terceiros continuam sob as licenças dos autores; os avisos das bibliotecas estão em [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
+
 Todos os modelos 3D, texturas e sons vêm de pacotes livres, quase todos CC0 (Quaternius, Kenney, KayKit, Poly Haven, OpenGameArt e outros), com poucos itens em CC-BY e fontes em SIL OFL 1.1. A lista completa, com autores e links, está em [`assets/CREDITS.md`](assets/CREDITS.md).
