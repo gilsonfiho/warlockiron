@@ -1,8 +1,56 @@
 {
   "id": "hilda_pedravolt",
   "inicio": "abertura",
-  "entradas": [{ "no": "robo", "condicoes": [{ "raca_jogador": ["robo", "androide"] }] }],
+  "entradas": [
+    { "no": "pulso_entrega", "condicoes": [{ "missao_pronta": "turno_do_reator" }] },
+    { "no": "pulso_pedido", "condicoes": [{ "missao_ativa": "turno_do_reator" }, { "sem_flag": "hilda_pulso" }] },
+    { "no": "pulso_lembrete", "condicoes": [{ "missao_ativa": "turno_do_reator" }] },
+    { "no": "bosque_pedido", "condicoes": [{ "missao_disponivel": "raizes_no_mesmo_ritmo" }] },
+    { "no": "robo", "condicoes": [{ "raca_jogador": ["robo", "androide"] }] }
+  ],
   "nos": {
+    "pulso_pedido": {
+      "texto": "Mira mandou você? Aquela mulher ainda vai me custar o emprego. Escute: a cada pulso, o Reator 7 perde força e os Robôs de Carga param no mesmo passo. Depois marcham, todos, contra o duto velho. Pare dois deles antes que furem a parede.",
+      "acoes": [{ "definir_flag": "hilda_pulso" }],
+      "opcoes": [
+        { "texto": "Tem alguém dentro deles?", "proximo": "pulso_ninguem" },
+        { "texto": "Eu cuido disso.", "proximo": "fim" }
+      ]
+    },
+    "pulso_ninguem": {
+      "texto": "Fiz a mesma pergunta. A União Sintética conferiu um por um: são carcaças, nunca despertaram. O que me tira o sono é outra coisa. Se não tem ninguém dentro, quem está dando a ordem?",
+      "opcoes": [{ "texto": "Vou descobrir.", "proximo": "fim" }]
+    },
+    "pulso_lembrete": {
+      "texto": "Dois Robôs de Carga, aqui na Zona. Eles não atacam primeiro, mas não fique na frente do punho.",
+      "opcoes": [
+        { "texto": "Já volto.", "proximo": "fim" },
+        { "texto": "Quero saber de outra coisa.", "proximo": "abertura" }
+      ]
+    },
+    "pulso_entrega": {
+      "texto": "Pararam. E olhe o que um deles trazia na garra: um cartão. Sem foto, sem nome, só um selo, Limiar. Conheço todo selo usado nesta Zona desde o Pacto. Este é mais velho que o Pacto. Mais velho que a cidade.",
+      "opcoes": [
+        { "texto": "O que é Limiar?", "acoes": [{ "concluir_missao": "turno_do_reator" }], "proximo": "limiar" },
+        { "texto": "Para onde eles marchavam?", "acoes": [{ "concluir_missao": "turno_do_reator" }], "proximo": "marcha" }
+      ]
+    },
+    "limiar": {
+      "texto": "Um projeto de Vértice, de antes de tudo. Perguntei ao Conselho uma vez. No dia seguinte ganhei uma promoção e o conselho de não perguntar de novo. Leve o cartão. Eu tenho reator para cuidar.",
+      "opcoes": [{ "texto": "Mais alguém percebeu o ritmo?", "proximo": "bosque_pedido" }]
+    },
+    "marcha": {
+      "texto": "Achei que fosse para o duto. Não era. Tracei a linha no mapa: eles iam para o Centro Neon, e para baixo. Bem para baixo. Leve o cartão. Eu não quero isso na minha mesa.",
+      "opcoes": [{ "texto": "Mais alguém percebeu o ritmo?", "proximo": "bosque_pedido" }]
+    },
+    "bosque_pedido": {
+      "texto": "O RX-90, jardineiro do Bosque Sintético. Ele me manda leituras de solo, e as raízes de lá batem igual ao meu reator. Fale com ele antes de procurar Lethariel. A guardiã não recebe qualquer um, mas escuta aquele robô.",
+      "opcoes": [
+        { "texto": "Vou ao Bosque.", "acoes": [{ "iniciar_missao": "raizes_no_mesmo_ritmo" }], "proximo": "fim" },
+        { "texto": "Ainda não.", "proximo": "fim" },
+        { "texto": "Quero saber de outra coisa.", "proximo": "abertura" }
+      ]
+    },
     "abertura": {
       "texto": "Reator 7, pressão nominal, temperatura nominal, e você no meio da minha ronda. Nome e função, rápido.",
       "opcoes": [

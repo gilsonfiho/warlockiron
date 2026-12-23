@@ -1,6 +1,44 @@
 {
-  "_comentario": "Missões do Centro Neon. Formato no README (Como adicionar missões). Todo texto narrativo mora aqui e nos diálogos; o código só executa. tipo: principal | secundaria. ordem: sequencial (padrão) | livre. Objetivos: falar, matar, coletar, entregar, chegar. xp omitido = fórmula de progressao.json.",
+  "_comentario": "Missões do Centro Neon. Formato em docs/missoes.md. As principais são do Ato I da campanha (#86), na ordem: ninguem_viu_nada, o_que_os_drones_vigiam, turno_do_reator (Zona Industrial), raizes_no_mesmo_ritmo, luz_sem_voz e as_duas_metades (Bosque). Todo texto narrativo mora aqui e nos diálogos; o código só executa. tipo: principal | secundaria. ordem: sequencial (padrão) | livre. Objetivos: falar, matar, coletar, entregar, chegar, abrir, portal. xp omitido = fórmula de progressao.json.",
   "missoes": [
+    {
+      "id": "ninguem_viu_nada",
+      "titulo": "Ninguém Viu Nada",
+      "distrito": "centro_neon",
+      "tipo": "principal",
+      "descricao": "Uma mensagem sem remetente trouxe você ao Centro Neon atrás de Mira Santos. Os portais da cidade voltaram a pulsar, mas pergunte na rua e todo mundo muda de assunto. ECO, a guia holográfica, fala com qualquer um. É um começo.",
+      "entrega": "mira_santos",
+      "objetivos": [
+        { "tipo": "falar", "alvo": "eco", "descricao": "Fale com ECO, a guia holográfica. Siga o losango dourado no minimapa." },
+        { "tipo": "abrir", "alvo": "inventario", "descricao": "Abra o inventário (I) e confira o que você trouxe." },
+        { "tipo": "abrir", "alvo": "glossario", "descricao": "No inventário, abra o glossário (G). A aba CRÔNICAS conta a história da cidade." },
+        { "tipo": "falar", "alvo": "mira_santos", "descricao": "Encontre Mira Santos, que anda pela chuva do Centro Neon." }
+      ],
+      "recompensa": {
+        "itens": [{ "item": "nanomedkit", "quantidade": 2 }],
+        "relacoes": [{ "faccao": "cidadaos", "valor": 5 }]
+      },
+      "texto_conclusao": "Mira mandou trinta mensagens iguais. Você foi a única pessoa que respondeu, ou a única que chegou."
+    },
+    {
+      "id": "o_que_os_drones_vigiam",
+      "titulo": "O Que os Drones Vigiam",
+      "distrito": "centro_neon",
+      "tipo": "principal",
+      "descricao": "O Conselho Neon chama os pulsos de \"variação luminosa decorativa\", mas pôs Drones Vigia para rondar as ruas dos portais. Mira quer dois a menos no ar e alguém que chegue perto de um portal para dizer o que sente.",
+      "entrega": "mira_santos",
+      "requisitos": { "missao_concluida": "ninguem_viu_nada" },
+      "objetivos": [
+        { "tipo": "matar", "alvo": "drone_vigia", "quantidade": 2, "descricao": "Derrube 2 Drones Vigia no Centro Neon (clique esquerdo golpeia, 1 a 4 usam habilidades)." },
+        { "tipo": "portal", "alvo": "centro_neon", "raio": 8, "descricao": "Chegue perto de um portal do Centro Neon.",
+          "cena": { "rotulo": "PORTAL DO CENTRO NEON", "titulo": "Um Pulso", "texto": "O anel bate uma vez, como um coração. Você conta sem querer: sessenta e três segundos de silêncio. Então ele bate de novo. Na calçada, ninguém levanta os olhos." } }
+      ],
+      "recompensa": {
+        "itens": [{ "item": "celula_energia", "quantidade": 2 }],
+        "relacoes": [{ "faccao": "cidadaos", "valor": 5 }]
+      },
+      "texto_conclusao": "Sessenta e três segundos entre uma batida e outra. Mira já tinha ouvido esse número, de alguém que não costuma errar conta."
+    },
     {
       "id": "circuitos_sem_origem",
       "titulo": "Circuitos sem Origem",

@@ -1,7 +1,78 @@
 {
   "id": "mira_santos",
   "inicio": "abertura",
+  "entradas": [
+    { "no": "chegou", "condicoes": [{ "missao_pronta": "ninguem_viu_nada" }] },
+    { "no": "drones_entrega", "condicoes": [{ "missao_pronta": "o_que_os_drones_vigiam" }] },
+    { "no": "metades_entrega", "condicoes": [{ "missao_pronta": "as_duas_metades" }] },
+    { "no": "drones_pedido", "condicoes": [{ "missao_disponivel": "o_que_os_drones_vigiam" }] },
+    { "no": "drones_lembrete", "condicoes": [{ "missao_ativa": "o_que_os_drones_vigiam" }] },
+    { "no": "reator_pedido", "condicoes": [{ "missao_disponivel": "turno_do_reator" }] },
+    { "no": "reator_lembrete", "condicoes": [{ "missao_ativa": "turno_do_reator" }] },
+    { "no": "espera", "condicoes": [{ "flag": "ato_2" }, { "sem_flag": "ato_3" }] }
+  ],
   "nos": {
+    "chegou": {
+      "texto": "Você recebeu a mensagem. Não faça essa cara, mandei trinta iguais, para gente que sentiu os portais e abriu a boca. Vinte e nove não vieram. Prefiro não pensar no motivo.",
+      "opcoes": [
+        { "texto": "Por que os portais voltaram a pulsar?", "acoes": [{ "concluir_missao": "ninguem_viu_nada" }], "proximo": "drones_pedido" },
+        { "texto": "O que você quer de mim?", "acoes": [{ "concluir_missao": "ninguem_viu_nada" }], "proximo": "drones_pedido" }
+      ]
+    },
+    "drones_pedido": {
+      "texto": "O Conselho diz que é enfeite, mas encheu de Drones Vigia as ruas dos portais. Ninguém vigia enfeite. Derrube dois, chegue perto de um portal aqui do Centro e me conte o que sentiu. Eu não consigo: eles já conhecem o meu rosto.",
+      "opcoes": [
+        { "texto": "Dois drones e um portal. Feito.", "acoes": [{ "iniciar_missao": "o_que_os_drones_vigiam" }], "proximo": "fim" },
+        { "texto": "Preciso me preparar antes.", "proximo": "fim" },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
+      ]
+    },
+    "drones_lembrete": {
+      "texto": "Dois Drones Vigia no chão, depois um portal do Centro. Chegue perto e preste atenção no ritmo.",
+      "opcoes": [
+        { "texto": "Já volto.", "proximo": "fim" },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
+      ]
+    },
+    "drones_entrega": {
+      "texto": "Sessenta e três segundos. Você também contou, então. É o mesmo número que uma engenheira da Zona Industrial me passou: a cada pulso, o Reator 7 perde força. Sempre por sessenta e três segundos.",
+      "opcoes": [
+        { "texto": "Portal e reator no mesmo ritmo?", "acoes": [{ "concluir_missao": "o_que_os_drones_vigiam" }], "proximo": "reator_pedido" }
+      ]
+    },
+    "reator_pedido": {
+      "texto": "Hilda Pedravolt. Anã, prancheta na mão, nunca pulou uma ronda nem mentiu num relatório. Vá até a Zona Industrial, a oeste, e veja o que ela tem. Diga que fui eu que mandei. Ela vai reclamar, mas vai falar.",
+      "opcoes": [
+        { "texto": "Vou até ela.", "acoes": [{ "iniciar_missao": "turno_do_reator" }], "proximo": "fim" },
+        { "texto": "Ainda não.", "proximo": "fim" },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
+      ]
+    },
+    "reator_lembrete": {
+      "texto": "Hilda Pedravolt, Reator 7, Zona Industrial. Não tropece nos cabos dela.",
+      "opcoes": [
+        { "texto": "Estou indo.", "proximo": "fim" },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
+      ]
+    },
+    "metades_entrega": {
+      "texto": "Um cartão do Projeto Limiar e a canção do Rito das Sete Luas, na mesma batida. O Conselho jura que desligou o projeto uma semana antes daquela noite. Os elfos juram que o Rito só abria um caminho. Cada um culpa o outro, e os dois escondem papel.",
+      "opcoes": [
+        { "texto": "E quem está dizendo a verdade?", "acoes": [{ "concluir_missao": "as_duas_metades" }], "proximo": "metades_fecho" },
+        { "texto": "Então vamos ouvir os dois.", "acoes": [{ "concluir_missao": "as_duas_metades" }], "proximo": "metades_fecho" }
+      ]
+    },
+    "metades_fecho": {
+      "texto": "Se eu soubesse, não morava na chuva. Fique com isto: uma lasca de cristal que deixaram na minha porta, embrulhada em folha. Ela pulsa junto. A parte fácil acabou, {jogador}. Daqui em diante, quem ouvir um lado vai ser visto pelo outro.",
+      "opcoes": [{ "texto": "Que vejam.", "proximo": "fim" }]
+    },
+    "espera": {
+      "texto": "Bati em duas portas, a do Conselho e a do Círculo. Ninguém abriu ainda, mas as luzes se apagaram depressa demais. Quando alguém aceitar falar, você vai ser a primeira pessoa a saber. Até lá, ande pela cidade. Pelo outro lado dos portais também.",
+      "opcoes": [
+        { "texto": "Eu volto.", "proximo": "fim" },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
+      ]
+    },
     "abertura": {
       "texto": "Chuva ácida, néon piscando e um estranho me encarando. Ou você é cliente, ou é problema. Qual dos dois?",
       "opcoes": [
