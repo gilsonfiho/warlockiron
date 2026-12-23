@@ -45,6 +45,7 @@ Todo conteúdo fica em `assets/data/*.json` e é carregado pelo backend. Modelos
 | `faction/` | `FactionSystem`: relações simétricas -100..100 e atitude (hostil, neutro, amigável) |
 | `entity/` | `Entity` e `MoveInput` (o mesmo comando serve para jogador e NPC) |
 | `world/` | `World` (entidades, física, colisão círculo x caixa, raycast), `GameData` |
+| `campaign/` | `CampaignDatabase` (lê e valida `campanha.json`) e `Campaign` (ato atual, avanço por missões e flags, finais vistos); ver [campanha.md](campanha.md) |
 | `save/` | `SaveData`, gravação em JSON e reaplicação no mundo; `SavePaths` (pasta de dados do usuário com fallback, `save.json`, `config.json`) |
 | `settings/` | `GameSettings` (volume, sensibilidade, tela cheia, FPS) com limites e JSON tolerante |
 | `player/` | `PlayerName`: regras do nome (2 a 16 letras, caracteres aceitos, normalização) |

@@ -279,6 +279,7 @@ void Game::loadContent() {
     if (!npcDb_.loadFromFile(data_.dataPath("npcs.json"), &err)) erros.push_back(err);
     dialogos_.loadDirectory(data_.dataPath("dialogos"), &erros);
     initMissoes();  // [missoes]
+    initCampanha(erros);  // [campanha]
     for (const auto& e : erros) TraceLog(LOG_WARNING, "%s", e.c_str());
 }
 

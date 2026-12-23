@@ -172,6 +172,7 @@ void Game::startNewGame(const std::string& nome, const std::string& raca) {
     flags_.clear();
     hud_.reset();
     resetMissoes(Json());  // [missoes]
+    resetCampanha(Json());  // [campanha]
     resetProgressao({});  // [progressao]
     dropPity_.clear();  // [#95]
     distritoAtual_.clear();
@@ -226,6 +227,7 @@ bool Game::continueGame() {
         }
     }
     resetMissoes(s->extra.value("missoes", Json()));  // [missoes] saves antigos abrem sem missões
+    resetCampanha(s->extra.value("campanha", Json()));  // [campanha] saves antigos abrem no Ato I
     ultimaRaca_ = s->racaId;
     hud_.reset();
     resetProgressao(s->descobertas);  // [progressao]
@@ -243,6 +245,7 @@ bool Game::saveGame(std::string* mensagem) {
     s.extra["mundos"] = realm_.toJson();
     s.extra["flags"] = Json(std::vector<std::string>(flags_.begin(), flags_.end()));
     s.extra["missoes"] = missoes_.toJson();  // [missoes]
+    s.extra["campanha"] = campanha_.toJson();  // [campanha]
     s.inventario = inventario_.toJson();  // [inventario]
     s.extra["glossario"] = glossario_.toJson();  // [glossario]
     s.extra["fendas"] = Json{{"fechadas", rift_.fechadas()}};  // [fendas]
@@ -403,6 +406,7 @@ void Game::updateInterface(float dt) {
         hud_.update(dt, hudInfo());
         updateProgressao(dt);  // [progressao]
         updateMissoes(dt);  // [missoes]
+        updateCampanha(dt);  // [campanha]
         if (IsKeyPressed(KEY_J) && !conversa_.active() && !inspecting_ && !ficha_.isOpen()) openDiario();  // [missoes]
         if (IsKeyPressed(KEY_I) && !conversa_.active() && !inspecting_ && !ficha_.isOpen()) openInventory();  // [inventario]
         break;
@@ -692,6 +696,7 @@ void Game::drawInterface() {
         if (!conversa_.active() && !ficha_.isOpen() && atual != Screen::Inventario) riftHud_.draw(fonts_, riftHudInfo(), static_cast<float>(elapsed_));  // [fendas]
         if (!conversa_.active() && !ficha_.isOpen() && atual != Screen::Inventario) xpHud_.draw(fonts_, xpHudInfo());  // [progressao]
         if (!conversa_.active() && !ficha_.isOpen() && atual != Screen::Inventario) missoesHud_.draw(fonts_, missoesHudInfo());  // [missoes]
+        if (campaignBannerVisible()) atoBanner_.draw(fonts_);  // [campanha]
         drawNpcUi();
         drawPortalMenu();  // [portais]
         ficha_.draw(fonts_, fichaInfo());  // [progressao]
