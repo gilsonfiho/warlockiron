@@ -759,9 +759,9 @@ void ArcanoRenderer::drawGlow(const Camera3D& cam, Environment& env, float tempo
 
     drawPortalVortex(v, env, tempo);
 
+    EndBlendMode();
     rlEnableBackfaceCulling();
     rlEnableDepthMask();
-    EndBlendMode();
 }
 
 } // namespace warlock::fe
