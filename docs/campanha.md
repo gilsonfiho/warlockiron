@@ -37,7 +37,7 @@ O motor da campanha (#85) guarda em que ponto da história o jogador está. Os a
 - `ao_entrar`: flags definidas ao entrar no ato. É o que libera conteúdo: use `"requisitos": { "flag": "ato_2" }` nas missões ou `{ "flag": "ato_2" }` nos diálogos. As flags dos atos anteriores continuam valendo; para algo exclusivo do Ato I, some `"sem_flag": "ato_2"`.
 - `proximo`: ato seguinte; `""` marca o ato final, que conclui a campanha.
 - `missao_inicial`: missão que começa sozinha quando o jogador está no ato e ela está disponível. Precisa existir.
-- `pendente`: o conteúdo do ato ainda não existe, então ele nunca avança. O Ato I já está completo (#86); as issues #87 e #88 tiram o campo ao preencher os outros dois.
+- `pendente`: o conteúdo do ato ainda não existe, então ele nunca avança. Os Atos I (#86) e II (#87) já estão completos; a #88 tira o campo ao preencher o Ato III.
 - `aviso_pendente`: texto de um ato `pendente`. Aparece numa segunda faixa logo depois da transição e no diário quando não há missão ativa, para o jogador saber que a história continua em outra versão. Sai junto com `pendente`.
 
 O **prólogo** é uma tela de páginas mostrada uma vez, antes de o jogador ganhar o controle: `abertura`, depois as páginas da raça e por fim `fecho`. Ao terminar (ou pular com Esc) define a `flag`, que vai no save. Toda raça jogável precisa ter páginas em `racas`.
@@ -55,7 +55,42 @@ O **prólogo** é uma tela de páginas mostrada uma vez, antes de o jogador ganh
 
 O Círculo Élfico começa hostil a orcs, e NPC hostil não conversa. A apresentação de RX-90 melhora essa relação; sem ela a campanha trava para quem joga de orc. O teste do Ato I roda com as sete raças para garantir isso.
 
-Para ramos exclusivos (Ato II), faça cada ramo terminar definindo a mesma flag e use essa flag em `avanco`; não liste missões de um só ramo em `missoes`, ou quem escolheu o outro lado fica preso.
+## Ato II: Duas Versões
+
+O jogador ouve os dois lados e escolhe um em conversa com Mira, ao entregar Duas Portas. A escolha pede confirmação e não tem volta.
+
+| Ordem | Conselho Neon | Círculo Élfico |
+|-------|---------------|----------------|
+| 1 | Duas Portas (Mira, Otávio Brandt, Lethariel) | a mesma |
+| 2 | Ordem de Serviço (Otávio, Orin) | A Última Página (Lethariel, Ilvaren em Eldoria) |
+| 3 | O Registro que Falta (Perímetro Zero) | O Que as Raízes Viram (Clareira Velada) |
+| 4 | Silêncio de Serviço | Sementes no Concreto |
+| 5 | A Mesma Noite (Vesper, Hilda, Mira) | a mesma |
+| Secundária | Selos Vencidos (Orin, reputação 40) | Vigília dos Brotos (Lethariel, reputação 40) |
+
+Os dois ramos terminam na flag `verdade_ouvida`, que está em `avanco`. Para ramos exclusivos, siga esse padrão: cada ramo define a mesma flag no fim, e missões de um só ramo ficam fora de `missoes`, ou quem escolheu o outro lado fica preso.
+
+Flags que o Ato III (#88) e os finais (#89) podem ler, todas no save:
+
+| Flag | Quando |
+|------|--------|
+| `lado_conselho` / `lado_circulo` | a escolha (sempre uma só) |
+| `passe_perimetro` / `passe_clareira` | acesso à área do lado escolhido |
+| `abafador_no_bosque` / `semente_no_centro` | o que o jogador fez contra o outro lado |
+| `verdade_ouvida` | fim do ramo |
+| `versao_completa` | as duas metades juntas, fim do ato |
+
+Mira tem um salvo-conduto (`salvo_conduto`) que melhora a relação com o Conselho antes da escolha e, se o Conselho voltar a ficar hostil, ela intercede de novo. Sem isso uma raça malvista ficaria sem com quem falar. Os testes percorrem os dois ramos com as sete raças.
+
+## Reputação
+
+`assets/data/reputacao.json` define o valor inicial, o bônus na facção do próprio personagem e as faixas (de Persona non grata a Um dos seus). O valor vai de -100 a 100 e muda com `ajustar_relacao` nos diálogos (uma vez por opção) e com `relacoes` nas recompensas de qualquer missão. É diferente da relação entre facções (`faccoes.json`), que decide quem ataca.
+
+Diálogos e missões leem o valor com `"reputacao": { "faccao": "conselho_neon", "min": 40 }` (aceita `max`). A aba REPUTAÇÃO do diário mostra todas as facções. No save fica em `extra["reputacao"]`; um save sem o campo recalcula o valor pelas missões já concluídas.
+
+## Áreas restritas
+
+`assets/data/areas.json` lista círculos dentro de um distrito: `aparece` (flags que fazem a área existir), `acesso` (flag que abre a barreira), `negado` (aviso para quem é barrado) e a recuperação de vida e energia de quem entra. O lugar sai da semente da cidade, longe de portais e NPCs. O objetivo `chegar` aceita o id da área.
 
 ## Validação
 
@@ -67,4 +102,4 @@ Desde a versão 6 o save tem `extra["campanha"]`: `{"ato", "concluidos", "conclu
 
 ## Código
 
-`src/backend/campaign/Campaign.*` (dados e máquina de estados, testados em `tests/test_campanha.cpp`), `src/app/GameCampanha.cpp` (ligação com o jogo) e `src/frontend/ui/AtoBanner.*` (faixa). Depuração: `WARLOCK_DEBUG_ATO=<id>` vai direto a um ato, com os anteriores concluídos; `WARLOCK_DEBUG_PROLOGO=<página>` mostra o prólogo nos prints automáticos (0 é a primeira página). A tela do prólogo é `src/frontend/ui/Prologo.*`.
+`src/backend/campaign/Campaign.*` (dados e máquina de estados, testados em `tests/test_campanha.cpp`), `src/backend/campaign/Area.*` (áreas) e `src/backend/faction/Reputation.*` (reputação), testados em `tests/test_reputacao.cpp`, `src/app/GameCampanha.cpp` e `src/app/GameAreas.cpp` (ligação com o jogo), `src/frontend/campaign/AreaFx.*` (barreira) e `src/frontend/ui/AtoBanner.*` (faixa). Depuração: `WARLOCK_DEBUG_ATO=<id>` vai direto a um ato, com os anteriores concluídos; `WARLOCK_DEBUG_PROLOGO=<página>` mostra o prólogo nos prints automáticos (0 é a primeira página); `WARLOCK_DEBUG_FLAGS=a,b` define flags ao entrar; `WARLOCK_DEBUG_AREA=<id>` leva à área; `WARLOCK_DEBUG_SCREEN=diario` com `WARLOCK_DEBUG_DIARIO=2` abre a aba de reputação. A tela do prólogo é `src/frontend/ui/Prologo.*`.

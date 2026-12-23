@@ -28,7 +28,7 @@ const char* questStatusName(QuestStatus s);  // "nao_iniciada" | "ativa" | "conc
 //   matar:    {"tipo": "matar", "alvo": "<mob>", "quantidade": 3}
 //   coletar:  {"tipo": "coletar", "alvo": "<item>", "quantidade": 2}   (conta a mochila)
 //   entregar: {"tipo": "entregar", "alvo": "<item>", "quantidade": 1, "npc": "<npc>"}  (consome ao falar)
-//   chegar:   {"tipo": "chegar", "alvo": "<distrito>"} ou {"tipo": "chegar", "posicao": [x, z], "raio": 6}
+//   chegar:   {"tipo": "chegar", "alvo": "<distrito ou área de areas.json>"} ou {"tipo": "chegar", "posicao": [x, z], "raio": 6}
 //   abrir:    {"tipo": "abrir", "alvo": "inventario" | "glossario" | "diario"}
 //   portal:   {"tipo": "portal", "alvo": "<distrito>", "raio": 8}   (sem alvo = qualquer portal)
 
@@ -52,8 +52,13 @@ struct QuestObjective {
 
 // Condições de gatilho. Todas precisam valer. Dá para estender com novos campos
 // sem mexer nas missões antigas.
+struct QuestReputation {
+    std::string faccao;
+    int min = 0;
+};
 struct QuestRequirements {
     int nivelMin = 0;
+    std::vector<QuestReputation> reputacao;   // reputação mínima do jogador, por facção
     std::vector<std::string> flags;           // todas definidas
     std::vector<std::string> semFlags;        // nenhuma definida
     std::vector<std::string> concluidas;      // missões que precisam estar concluídas
@@ -139,6 +144,8 @@ struct QuestEnv {
     std::function<int(const std::string&, int)> removerItem;  // devolve quantos removeu
     // Há um portal a até `raio` m do jogador? distrito vazio = qualquer um.
     std::function<bool(const std::string& distrito, float raio)> portalPerto;
+    std::function<bool(const std::string& area)> naArea;             // [areas] o jogador está dentro da área?
+    std::function<int(const std::string& faccao)> reputacao;         // [reputacao] sem ela, 0
 };
 
 class QuestLog {

@@ -4,10 +4,12 @@
 #include <vector>
 
 #include "ability/Ability.hpp"
+#include "campaign/Area.hpp"
 #include "campaign/Campaign.hpp"
 #include "city/CityDefs.hpp"
 #include "combat/CombatDefs.hpp"
 #include "faction/Faction.hpp"
+#include "faction/Reputation.hpp"
 #include "fauna/Fauna.hpp"
 #include "item/Item.hpp"
 #include "lore/Lore.hpp"
@@ -30,6 +32,8 @@ struct GameData {
     std::string assetsDir;
     RaceRegistry racas;
     FactionSystem faccoes;
+    ReputationDefs reputacao;  // [reputacao] reputacao.json: faixas e valores iniciais
+    AreaDatabase areas;        // [areas] areas.json: áreas restritas da campanha
     ProgressionDef progressao;  // progressao.json: nível e XP
     CityDefs cidade;  // distritos.json, modelos_cidade.json e mundo.json
     ItemRegistry itens;  // itens.json (itens e configuração do inventário)

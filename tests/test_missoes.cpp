@@ -364,7 +364,8 @@ TEST_CASE("missoes: dados do jogo são consistentes") {
             if (o.tipo == ObjectiveType::Falar) CHECK(npcs.find(o.alvo) != nullptr);
             if (o.tipo == ObjectiveType::Entregar) CHECK(npcs.find(o.npc) != nullptr);
             if ((o.tipo == ObjectiveType::Chegar || o.tipo == ObjectiveType::Portal) && !o.alvo.empty()) {
-                CHECK((d.cidade.findDistrict(o.alvo) != nullptr || d.eldoria.cidade.findDistrict(o.alvo) != nullptr));
+                CHECK((d.cidade.findDistrict(o.alvo) != nullptr || d.eldoria.cidade.findDistrict(o.alvo) != nullptr ||
+                       d.areas.find(o.alvo) != nullptr));  // [areas]
             }
         }
         for (const auto& c : q.requisitos.concluidas) CHECK(d.missoes.find(c) != nullptr);
@@ -410,6 +411,7 @@ TEST_CASE("missoes: as missões de exemplo são jogáveis do início ao fim") {
         env.contarItem = [&](const std::string& id) { return mochila[id]; };
         env.removerItem = [&](const std::string& id, int n) { mochila[id] -= n; return n; };
         env.portalPerto = [](const std::string&, float) { return true; };
+        env.reputacao = [](const std::string&) { return 100; };
         log.bind(&d.missoes);
         log.setEnv(env);
         // Pré-requisitos já cumpridos, como num save.

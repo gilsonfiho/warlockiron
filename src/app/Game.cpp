@@ -216,6 +216,7 @@ void Game::fixedUpdate(float dt) {
     combat_.update(world_, dt);
     fixedDriving(dt);   // [pilotar] antes da física: o jogador vai junto com o veículo
     world_.update(dt);  // [jogabilidade]
+    updateAreas(dt);    // [areas] depois da física: a barreira tem a última palavra
     traffic_.update(dt, &world_);  // [veiculos] depois da física: empurra quem encostou
     handleCombatEvents();  // [combate]
     updateMobs(dt);        // [mobs] corpos somem, vagas renascem, recompensas
@@ -353,6 +354,8 @@ void Game::buildWorld(uint64_t seed) {
     inspectCam_.reset({c.x, 0.0f, c.z}, 95.0f);
     mobs_.setRealm(mundoId);  // [eldoria] só nascem os mobs deste mundo
     initNpcs();  // [npcs]
+    areaSites_.clear();  // [areas] recolocadas quando os portais do mundo estiverem prontos
+    areasProntas_ = false;
     // [mobs] longe do ponto de partida, que é a área segura
     mobs_.setSafePoint(c);
     initMobs();
@@ -393,6 +396,7 @@ void Game::drawCityScene() {
     drawGroundLoot();  // [chao]
     if (flow_.inGame()) habilidadeFx_.draw(world_, data_.habilidades, elapsed_);  // [habilidades]
     arcano_.drawGlow(cam, env_, elapsed_);    // [arcano] runas, glifos, portais, partículas
+    if (flow_.inGame()) drawAreas();          // [areas]
     if (showColliders_) renderer().drawColliders(cam);
     env_.drawRain(cam);
     EndMode3D();
@@ -437,7 +441,7 @@ void Game::updateNpcs(float dt) {
         return;
     }
     if (IsKeyPressed(KEY_E) && alvoInteracao_ != kInvalidEntity && p && p->combate.vivo &&
-        conversa_.begin(world_, npcs_, dialogos_, alvoInteracao_, &data_.faccoes, &flags_, &missoes_)) {
+        conversa_.begin(world_, npcs_, dialogos_, alvoInteracao_, &data_.faccoes, &flags_, &missoes_, &reputacao_)) {
         dialogueUi_.reset();
         camera_.setEnabled(false);  // mouse livre para escolher opções
         return;
@@ -494,7 +498,7 @@ void Game::debugNpcs() {
         camera_.reset(*p);
         camera_.setYawPitch(p->yaw + 0.45f, 0.3f);  // de lado: os dois aparecem
         if (std::getenv("WARLOCK_DEBUG_DIALOGO") &&
-            conversa_.begin(world_, npcs_, dialogos_, s.entity, &data_.faccoes, &flags_, &missoes_)) {
+            conversa_.begin(world_, npcs_, dialogos_, s.entity, &data_.faccoes, &flags_, &missoes_, &reputacao_)) {
             dialogueUi_.reset();
         }
         return;

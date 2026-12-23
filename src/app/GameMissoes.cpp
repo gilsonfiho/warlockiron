@@ -20,6 +20,9 @@ void Game::initMissoes() {
     env.contarItem = [this](const std::string& id) { return inventario_.count(id); };
     env.removerItem = [this](const std::string& id, int qtd) { return inventario_.remove(id, qtd); };
     env.portalPerto = [this](const std::string& distrito, float raio) { return portalPerto(distrito, raio); };
+    env.naArea = [this](const std::string& id) { return insideArea(id); };
+    env.reputacao = [this](const std::string& f) { return reputacao_.value(f); };
+    reputacao_.bind(&data_.reputacao);
     missoes_.setEnv(std::move(env));
 }
 
@@ -46,6 +49,7 @@ std::string Game::nomeNpc(const std::string& id) const {
 
 std::string Game::nomeDistrito(const std::string& id) const {
     if (const District* d = data_.cidade.findDistrict(id)) return d->nome;
+    if (const District* d = data_.eldoria.cidade.findDistrict(id)) return d->nome;
     return id;
 }
 
@@ -102,6 +106,7 @@ bool Game::objectivePoint(Vec3& out) const {
             break;
         case ObjectiveType::Chegar:
             if (o.temPosicao) candidato(Vec3{o.x, 0.0f, o.z});
+            if (const AreaSite* a = areaSite(o.alvo)) candidato(a->pos);
             for (const Block& b : layout().quarteiroes) {
                 if (b.distrito < 0 || b.distrito >= static_cast<int>(layout().distritos.size())) continue;
                 if (layout().distritos[static_cast<size_t>(b.distrito)].id == o.alvo) candidato(b.calcada.center());
@@ -179,8 +184,10 @@ void Game::updateMissoes(float dt) {
         }
         for (const QuestRelationReward& rel : r.relacoes) {
             data_.faccoes.adjustRelation(rel.faccao, jogador->faccaoId, rel.valor);
+            reputacao_.adjust(rel.faccao, rel.valor);
         }
     }
+    notifyReputation();
 }
 
 void Game::openDiario() {
@@ -197,6 +204,7 @@ ui::QuestScreen::Context Game::diarioContext() const {
     c.log = &missoes_;
     c.db = &data_.missoes;
     c.data = &data_;
+    c.reputacao = &reputacao_;
     if (const ActDef* a = campanha_.current()) {
         c.ato = a->rotulo + "  ·  " + a->titulo;
         c.semMissoes = a->pendente && !a->avisoPendente.empty() ? a->avisoPendente : a->resumo;
