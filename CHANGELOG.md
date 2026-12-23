@@ -2,7 +2,13 @@
 
 ## [Não lançado]
 
+## [0.2.3] - 2026-12-23
+
+Eldoria, o mundo arcano, ganha vida: portais, fendas, missões, mobs, NPCs, fauna, itens, armas, drops e roupas.
+
 ### Adicionado
+- Mobs de Eldoria: 16 mobs novos com tipos fera e humanoide, defesa, voo visual, investida por arma, drops e o distrito Serra de Pedrafunda; detalhe de ataque e defesa no glossário.
+- NPCs de Eldoria: 14 NPCs novos nas cinco regiões, diálogos com ramos por raça e atitude e seis missões ligadas a eles.
 - Roupas (#96, primeira parte): 11 conjuntos de armadura em `assets/data/conjuntos.json` (cyberpunk e arcano para humano, elfo, anão, orc e sintéticos, mais a Regalia da Convergência lendária) com bônus acumulados aos 2 e aos 3 pedaços, mostrados e somados no inventário e perdidos ao desequipar. 23 peças novas em `assets/data/roupas.json` (variantes de cor dos modelos existentes, ao menos um épico e um lendário por slot), cinco tinturas e um solvente (consumíveis que pintam as peças vestidas; a cor vai no save e no ícone), brilho por raridade (épico brilha, lendário pulsa) e NPCs de corpo-base (humano, elfo, anão e orc) que agora saem vestidos com o conjunto da raça e do mundo (`vestes_npc`). Corrigidos os buracos de pele nas costas das roupas 3D. Falta: modelos de androide/robô, slots de luvas/botas/capa e a pré-visualização 3D no inventário.
 - Drops dos mobs (#95): `drops.json` ganha grupos (materiais, consumíveis, equipamento, conjunto do chefe) com raridade por peso, escala com o nível do mob (`nivel_min`, quantidade e pesos), camadas por mundo, origem e distrito e tabela própria para cada variação (Alfa, Cavaleiro, Incendiário...). No máximo um equipamento por abate (chefe até dois, com um item do conjunto garantido). Pity em `extra["drops"]` (raro garantido em 30 abates sem ele, épico em 100; saves antigos começam em zero). Fendas têm item exclusivo por tipo e bônus de conclusão rápida. 18 itens novos em `itens_saque.json` (materiais por origem e por mundo ligados à lore, exclusivos de fenda). Feedback por raridade: coluna de luz, anéis e raios, som próprio (raro, épico, lendário), item raro dura mais no chão, aviso de abate com destaque e aviso de mochila cheia no abate. R pega tudo ao alcance; o item guarda o dono e uma janela de prioridade (preparação para o loot compartilhado da #10). `WARLOCK_DEBUG_LOOT=1` solta um item de cada raridade.
 - Armas (#94): catálogo de 26 armas (12 de Vértice, 8 de Eldoria e 6 híbridas) em dez categorias (espada, adaga, lança, pesada, pistola, fuzil, escopeta, arco, cajado e punho), cada uma com comportamento próprio em `combate.json` e lore ligada a `lore.json`. Nove efeitos de arma em dados (queimadura, sangramento, choque, dreno de energia, impacto, perfurar defesa, explosão e dois únicos de armas lendárias), com chance por golpe, duração, resistência do alvo e testes. Estilos novos com golpes forte e aéreo e combos próprios (adagas, lança, fuzil em rajada, escopeta, cajado e punho). Tabela de raridades com faixa de DPS, preço, efeitos e nível. Dezesseis modelos `.glb` novos com materiais emissivos e variação por raridade, brilho da arma na mão por raridade, rastro na cor do tipo de dano, ícone por categoria no inventário e tooltip com dano, alcance, recarga, DPS, tipo de dano, golpes, efeitos e comparação com a arma equipada. Todas as armas caem de algum saque (fendas e chefes têm armas exclusivas).
@@ -24,6 +30,12 @@
 - O save passa à versão 5 (portais descobertos valem para a viagem rápida; saves v4 abrem normalmente). Desde a versão 4 guarda o mundo atual, o portal de retorno, os portais descobertos e os mundos visitados em `extra["mundos"]`. Saves antigos abrem no Nexo.
 - Mobs e NPCs têm o campo `mundo` (padrão `nexo`); só nascem os do mundo atual.
 - Cenário do mundo arcano chama-se Eldoria em todo o repositório (antes Valdúria nos primeiros rascunhos).
+
+### Corrigido
+- A travessia entre mundos pelo portal é tratada como viagem rápida no mesmo mundo (#101).
+- O renderer de Eldoria é descarregado antes de fechar a janela (#102).
+- Posição do save fora do mapa ou dentro de prédio volta ao ponto de partida (#103).
+- Mobs humanoides sem armas soltas; o javali virou lobo de guerra (#100).
 
 ## [0.2.2] - 2026-12-17
 
