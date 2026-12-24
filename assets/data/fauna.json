@@ -35,7 +35,7 @@
       "descricao": "Cervo de pelagem prateada cujas galhadas guardam a luz das sete luas. Pasta na relva em volta do portal-âncora e some entre as árvores ao menor ruído.",
       "raca": "orc", "modelo": "models/fauna/cervo.glb",
       "anim": { "parado": "Idle", "andar": "Walk", "correr": "Gallop", "atacar": "Attack_Headbutt", "dano": "Idle_HitReact1", "morrer": "Death", "pastar": "Eating" },
-      "escala": 0.9, "vida": 70, "energia": 60, "dano": 0.6, "velocidade": 4.2, "ritmo": 0.5, "raio_vagar": 11,
+      "escala": 0.9, "raio": 0.75, "vida": 70, "energia": 60, "dano": 0.6, "velocidade": 4.2, "ritmo": 0.5, "raio_vagar": 11,
       "xp": 22, "drops": "cervo_de_luz",
       "fauna": {
         "comportamento": "pacifico",
@@ -55,7 +55,7 @@
       "descricao": "Branco como a Lua Prata e tão desconfiado quanto belo. O chifre espiralado só acende perto de quem não quer lhe fazer mal. Foge de qualquer passo apressado.",
       "raca": "orc", "modelo": "models/fauna/unicornio.glb",
       "anim": { "parado": "Idle", "andar": "Walk", "correr": "Gallop", "atacar": "Attack_Headbutt", "dano": "Idle_HitReact1", "morrer": "Death", "pastar": "Eating" },
-      "escala": 1.0, "vida": 160, "energia": 90, "dano": 0.8, "velocidade": 4.8, "ritmo": 0.45, "raio_vagar": 9,
+      "escala": 1.0, "raio": 1, "vida": 160, "energia": 90, "dano": 0.8, "velocidade": 4.8, "ritmo": 0.45, "raio_vagar": 9,
       "xp": 90, "drops": "unicornio_arisco",
       "fauna": {
         "comportamento": "pacifico",
@@ -82,7 +82,7 @@
       "descricao": "Raposa arcana de pelo violeta. Cada cauda pisca num compasso diferente, e dizem que contam quantas luas faltam para o próximo feitiço.",
       "raca": "orc", "modelo": "models/fauna/raposa.glb",
       "anim": { "parado": "Idle", "andar": "Walk", "correr": "Gallop", "atacar": "Attack", "dano": "Idle_HitReact1", "morrer": "Death", "pastar": "Eating" },
-      "escala": 0.55, "vida": 50, "energia": 60, "dano": 0.5, "velocidade": 4.6, "ritmo": 0.55, "raio_vagar": 9,
+      "escala": 0.55, "raio": 0.7, "vida": 50, "energia": 60, "dano": 0.5, "velocidade": 4.6, "ritmo": 0.55, "raio_vagar": 9,
       "xp": 40, "drops": "raposa_de_duas_caudas",
       "fauna": {
         "comportamento": "pacifico",
@@ -101,7 +101,7 @@
       "descricao": "Bisão de lombo rubro que os clãs orcs criam solto na estepe. Pasta em manada, tolera visitas e responde a quem o fere com uma investida que derruba um cavalo.",
       "raca": "orc", "modelo": "models/fauna/bisao.glb",
       "anim": { "parado": "Idle", "andar": "Walk", "correr": "Gallop", "atacar": "Attack_Headbutt", "dano": "Idle_HitReact1", "morrer": "Death", "pastar": "Eating" },
-      "escala": 1.15, "vida": 240, "energia": 90, "dano": 1.2, "arma": "chifrada_bisao", "velocidade": 3.4, "ritmo": 0.4, "raio_vagar": 12,
+      "escala": 1.15, "raio": 1.5, "vida": 240, "energia": 90, "dano": 1.2, "arma": "chifrada_bisao", "velocidade": 3.4, "ritmo": 0.4, "raio_vagar": 12,
       "xp": 85, "drops": "bisao_da_estepe",
       "fauna": {
         "comportamento": "neutro",
@@ -117,7 +117,7 @@
       "descricao": "Lagarto de corrida de crista âmbar, parente livre dos raptores de sela dos clãs. Marca o ninho com arranhões nas pedras e não deixa ninguém chegar perto.",
       "raca": "orc", "modelo": "models/fauna/raptor.glb",
       "anim": { "parado": "Idle_Loop", "andar": "Walk_Loop", "correr": "Trot_Loop", "atacar": "Trot_Loop", "dano": "Idle_Loop", "morrer": "Death" },
-      "escala": 0.85, "tinta": [200, 215, 150], "vida": 170, "energia": 100, "dano": 1.3, "arma": "investida_raptor", "velocidade": 4.4, "ritmo": 0.5, "raio_vagar": 8,
+      "escala": 0.85, "raio": 1.3, "tinta": [200, 215, 150], "vida": 170, "energia": 100, "dano": 1.3, "arma": "investida_raptor", "velocidade": 4.4, "ritmo": 0.5, "raio_vagar": 8,
       "xp": 120, "drops": "raptor_selvagem",
       "fauna": {
         "comportamento": "territorial",
@@ -133,7 +133,7 @@
       "descricao": "Metade águia, metade cavalo, sem sela nem dono. Os anões de Pedrafunda o veem sobre os picos e o chamam de \"relâmpago de penas\": decola antes de qualquer um chegar a trinta passos.",
       "raca": "orc", "modelo": "models/fauna/hipogrifo.glb",
       "anim": { "parado": "Idle_Loop", "andar": "Walk_Loop", "correr": "Fly_Loop", "atacar": "Trot_Loop", "dano": "Idle_Loop", "morrer": "Death" },
-      "escala": 0.8, "vida": 150, "energia": 100, "dano": 1.0, "velocidade": 4.0, "ritmo": 0.45, "raio_vagar": 10,
+      "escala": 0.8, "raio": 0.9, "vida": 150, "energia": 100, "dano": 1.0, "velocidade": 4.0, "ritmo": 0.45, "raio_vagar": 10,
       "xp": 110, "drops": "hipogrifo_selvagem",
       "fauna": {
         "comportamento": "pacifico",
@@ -151,7 +151,7 @@
       "descricao": "O que a Convergência deixou do rebanho sagrado de Ael'Thirien: cervos de névoa verde que andam entre as colunas e atravessam o frio sem deixar pegada.",
       "raca": "orc", "modelo": "models/fauna/cervo_espectral.glb",
       "anim": { "parado": "Idle", "andar": "Walk", "correr": "Gallop", "atacar": "Attack_Headbutt", "dano": "Idle_HitReact1", "morrer": "Death", "pastar": "Eating" },
-      "escala": 0.9, "vida": 90, "energia": 80, "dano": 0.7, "velocidade": 3.8, "ritmo": 0.4, "raio_vagar": 10,
+      "escala": 0.9, "raio": 0.8, "vida": 90, "energia": 80, "dano": 0.7, "velocidade": 3.8, "ritmo": 0.4, "raio_vagar": 10,
       "xp": 55, "drops": "cervo_espectral",
       "fauna": {
         "comportamento": "pacifico",
@@ -170,7 +170,7 @@
       "descricao": "Carneiro de lã cinzenta e dura como granito, criado nos terraços da fortaleza de Pedrafunda. Mansinho, até levar uma pedrada: aí vira uma cabeçada de bigorna.",
       "raca": "orc", "modelo": "models/fauna/carneiro.glb",
       "anim": { "parado": "Idle", "andar": "Walk", "correr": "Gallop", "atacar": "Attack_Headbutt", "dano": "Idle_HitReact1", "morrer": "Death", "pastar": "Eating" },
-      "escala": 0.75, "vida": 90, "energia": 60, "dano": 0.9, "arma": "cabecada_carneiro", "velocidade": 3.0, "ritmo": 0.4, "raio_vagar": 9,
+      "escala": 0.75, "raio": 0.5, "vida": 90, "energia": 60, "dano": 0.9, "arma": "cabecada_carneiro", "velocidade": 3.0, "ritmo": 0.4, "raio_vagar": 9,
       "xp": 30, "drops": "carneiro_de_pedra",
       "fauna": {
         "comportamento": "neutro",

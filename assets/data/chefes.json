@@ -64,7 +64,7 @@
         {
           "flag": "lado_circulo",
           "reforco": "vagalume_runico",
-          "reforco_dano": 0.3,
+          "reforco_dano": 0.15,
           "entrada": "A voz de Lethariel desce pela pedra: \"Plantei o que pude aí embaixo. Quando a raiz tocar você, respire.\"",
           "ajuda": { "tipo": "cura", "intervalo": 14, "valor": 50, "aviso": "As raízes do Círculo fecham as suas feridas" }
         }

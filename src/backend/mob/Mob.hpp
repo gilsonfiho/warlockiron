@@ -44,6 +44,7 @@ struct MobDef {
     RaceAnimNames anim;      // opcional: nomes das animações do modelo próprio
     bool temAnim = false;
     float escala = 1.0f;     // tamanho em relação à raça base
+    float raio = 0.0f;       // [#127] m de colisão; 0 = da raça x escala (quadrúpedes são mais compridos)
     bool temTinta = false;
     std::array<uint8_t, 3> tinta{255, 255, 255};
 

@@ -13,7 +13,7 @@
       "id": "o_chamador", "origem": "hibrido", "nome": "O Chamador", "tipo": "criatura_magica", "distrito": "centro_neon", "nivel": 9,
       "descricao": "A voz que soprou números a Vértice e profecias a Eldoria. Tomou corpo na Câmara do Limiar para terminar de atravessar.",
       "raca": "humano", "modelo": "models/characters/arcane_warden.glb", "escala": 2.3, "tinta": [235, 140, 255],
-      "vida": 440, "energia": 500, "dano": 0.25, "arma": "lamina_runica", "velocidade": 3.0, "voo": 0.35,
+      "vida": 484, "energia": 500, "dano": 0.275, "arma": "lamina_runica", "velocidade": 3.0, "voo": 0.35,
       "comportamento": "parado", "percepcao": 60, "implacavel": true, "xp": 600, "drops": "o_chamador", "chefe": true
     },
     {
@@ -21,7 +21,7 @@
       "descricao": "Olho voador das corporações. Patrulha as avenidas e dá choque em quem chega perto demais.",
       "raca": "robo", "modelo": "models/characters/robot_eyedrone.glb",
       "anim": { "parado": "Idle", "andar": "Idle", "correr": "Charging", "atacar": "Attack", "dano": "Hit", "morrer": "Hit" },
-      "escala": 0.95, "tinta": [140, 220, 255],
+      "escala": 0.95, "raio": 0.85, "tinta": [140, 220, 255],
       "vida": 40, "energia": 60, "dano": 0.8, "arma": "choque_servo", "velocidade": 4.6,
       "comportamento": "patrulha", "patrulha": [[0, 0, 0], [7, 0, 0], [7, 0, 7], [0, 0, 7]], "ritmo": 0.5,
       "percepcao": 12, "xp": 18, "drops": "drone_vigia"
@@ -45,7 +45,7 @@
     {
       "id": "robo_carga", "origem": "tecnologico", "nome": "Robô de Carga", "tipo": "robo", "distrito": "zona_industrial", "nivel": 4,
       "descricao": "Carregador pesado dos galpões. Ignora quem passa, mas revida com o punho hidráulico.",
-      "raca": "robo", "escala": 1.35, "tinta": [255, 205, 70],
+      "raca": "robo", "escala": 1.35, "raio": 1.1, "tinta": [255, 205, 70],
       "vida": 120, "energia": 80, "dano": 0.85, "arma": "punho_hidraulico", "velocidade": 3.0,
       "comportamento": "patrulha", "patrulha": [[0, 0, 0], [10, 0, 0], [10, 0, 4]], "ritmo": 0.45,
       "agressivo": false, "xp": 40, "drops": "robo_carga"
@@ -63,7 +63,7 @@
       "descricao": "Drone de manutenção com o maçarico desregulado. Rápido e teimoso.",
       "raca": "robo", "modelo": "models/characters/robot_eyedrone.glb",
       "anim": { "parado": "Idle", "andar": "Idle", "correr": "Charging", "atacar": "Attack", "dano": "Hit", "morrer": "Hit" },
-      "escala": 1.1, "tinta": [255, 140, 50],
+      "escala": 1.1, "raio": 0.95, "tinta": [255, 140, 50],
       "vida": 70, "energia": 80, "dano": 1.0, "arma": "choque_servo", "velocidade": 5.0,
       "comportamento": "vagando", "raio_vagar": 10, "ritmo": 0.6,
       "percepcao": 13, "xp": 60, "drops": "drone_industrial"
@@ -73,7 +73,7 @@
       "descricao": "Constructo bioluminescente que os elfos soltaram no bosque. Brilha antes de atacar.",
       "raca": "robo", "modelo": "models/characters/robot_eyedrone.glb",
       "anim": { "parado": "Idle", "andar": "Look", "correr": "Charging", "atacar": "Attack", "dano": "Hit", "morrer": "Hit" },
-      "escala": 0.65, "tinta": [120, 255, 190],
+      "escala": 0.65, "raio": 0.55, "tinta": [120, 255, 190],
       "vida": 45, "energia": 90, "dano": 1.0, "arma": "pulso_holografico", "velocidade": 4.8,
       "comportamento": "vagando", "raio_vagar": 7, "ritmo": 0.4,
       "percepcao": 11, "xp": 48, "drops": "bioluminescente"
@@ -98,7 +98,7 @@
       "descricao": "Lobo de névoa e luar. Caça em silêncio pelas trilhas da floresta ancestral e some quando a lua baixa.",
       "raca": "orc", "modelo": "models/characters/fox.glb",
       "anim": { "parado": "Survey", "andar": "Walk", "correr": "Run", "atacar": "Run", "dano": "Survey", "morrer": "Survey" },
-      "escala": 0.5, "tinta": [150, 200, 255], "vida": 55, "energia": 70, "dano": 1.0, "arma": "mordida_espectral", "velocidade": 5.0,
+      "escala": 0.5, "raio": 0.5, "tinta": [150, 200, 255], "vida": 55, "energia": 70, "dano": 1.0, "arma": "mordida_espectral", "velocidade": 5.0,
       "comportamento": "vagando", "raio_vagar": 10, "ritmo": 0.5, "percepcao": 12, "xp": 30, "drops": "lobo_espectral"
     },
     {
@@ -120,7 +120,7 @@
       "descricao": "Filhote que ficou para trás na Noite dos Portais. Os clãs orcs o chamam de Brasa-da-Estepe e o evitam: ele ainda não aprendeu a poupar quem chega perto do covil.",
       "raca": "orc", "modelo": "models/mounts/dragon.glb",
       "anim": { "parado": "Idle", "andar": "Walk", "correr": "Run", "atacar": "Run", "dano": "Idle", "morrer": "Idle" },
-      "escala": 0.8, "vida": 380, "energia": 120, "dano": 1.2, "arma": "sopro_draconico", "velocidade": 4.2,
+      "escala": 0.8, "raio": 0.95, "vida": 380, "energia": 120, "dano": 1.2, "arma": "sopro_draconico", "velocidade": 4.2,
       "comportamento": "vagando", "raio_vagar": 5, "ritmo": 0.35, "percepcao": 11, "xp": 260, "drops": "filhote_dragao", "chefe": true
     },
     {
@@ -146,7 +146,7 @@
       "descricao": "O líder da matilha de névoa. Uiva quando a fenda se abre e os outros lobos respondem de qualquer lugar.",
       "raca": "orc", "modelo": "models/characters/fox.glb",
       "anim": { "parado": "Survey", "andar": "Walk", "correr": "Run", "atacar": "Run", "dano": "Survey", "morrer": "Survey" },
-      "escala": 0.8, "tinta": [190, 160, 255],
+      "escala": 0.8, "raio": 0.85, "tinta": [190, 160, 255],
       "vida": 120, "energia": 80, "dano": 1.15, "arma": "mordida_espectral", "velocidade": 5.6,
       "comportamento": "vagando", "raio_vagar": 8, "ritmo": 0.5,
       "percepcao": 14, "xp": 70, "drops": "lobo_alfa_espectral"
@@ -163,7 +163,7 @@
       "descricao": "Drone de perseguição das corporações, afinado para rastrear assinaturas arcanas. Quando uma fenda abre, ele já está a caminho.",
       "raca": "robo", "modelo": "models/characters/robot_eyedrone.glb",
       "anim": { "parado": "Idle", "andar": "Idle", "correr": "Charging", "atacar": "Attack", "dano": "Hit", "morrer": "Hit" },
-      "escala": 1.0, "tinta": [255, 70, 80],
+      "escala": 1.0, "raio": 0.9, "tinta": [255, 70, 80],
       "vida": 62, "energia": 80, "dano": 1.0, "arma": "choque_servo", "velocidade": 6.0,
       "comportamento": "vagando", "raio_vagar": 9, "ritmo": 0.6,
       "percepcao": 15, "xp": 50, "drops": "drone_cacador"
@@ -171,7 +171,7 @@
     {
       "id": "cao_de_caca", "origem": "tecnologico", "nome": "Cão de Caça Cibernético", "tipo": "robo", "distrito": "zona_industrial", "nivel": 4,
       "descricao": "Quadrúpede de segurança com mandíbula de aço. Atravessa as fendas atrás do cheiro de magia, que ele confunde com vazamento de energia.",
-      "raca": "robo", "escala": 0.85, "tinta": [120, 255, 240],
+      "raca": "robo", "escala": 0.85, "raio": 0.7, "tinta": [120, 255, 240],
       "vida": 75, "energia": 70, "dano": 1.0, "arma": "garras_ferrugem", "velocidade": 6.0,
       "comportamento": "vagando", "raio_vagar": 8, "ritmo": 0.55,
       "percepcao": 13, "xp": 40, "drops": "cao_de_caca"
@@ -179,7 +179,7 @@
     {
       "id": "mecha_corrompido", "origem": "tecnologico", "nome": "Mecha Corrompido", "tipo": "robo", "distrito": "zona_industrial", "nivel": 7,
       "descricao": "Mecha de carga com o firmware devorado por runas. Pesado, lento e muito, muito forte.",
-      "raca": "robo", "escala": 1.6, "tinta": [255, 100, 60],
+      "raca": "robo", "escala": 1.6, "raio": 1.3, "tinta": [255, 100, 60],
       "vida": 190, "energia": 90, "dano": 1.2, "arma": "punho_hidraulico", "velocidade": 3.2,
       "comportamento": "vagando", "raio_vagar": 5, "ritmo": 0.35,
       "percepcao": 10, "xp": 90, "drops": "mecha_corrompido"
@@ -187,14 +187,14 @@
     {
       "id": "sentinela_da_fenda", "origem": "tecnologico", "nome": "Sentinela da Fenda", "tipo": "robo", "distrito": "zona_industrial", "nivel": 10,
       "descricao": "Colosso de segurança que o Projeto Limiar enviou para lacrar a fenda à força. Só para quando o portal fecha, ou quando ele cai.",
-      "raca": "robo", "escala": 2.1, "tinta": [255, 70, 70],
+      "raca": "robo", "escala": 2.1, "raio": 1.7, "tinta": [255, 70, 70],
       "vida": 360, "energia": 120, "dano": 1.3, "arma": "punho_hidraulico", "velocidade": 3.4,
       "comportamento": "parado", "percepcao": 12, "xp": 230, "drops": "sentinela_da_fenda", "chefe": true
     },
     {
       "id": "golem_sucata_runica", "origem": "hibrido", "nome": "Golem de Sucata Rúnica", "tipo": "mutante", "distrito": "zona_industrial", "nivel": 6,
       "descricao": "Montanha de chapas e fios que as runas animaram. Nasceu da fusão dos dois mundos e não pertence a nenhum deles.",
-      "raca": "robo", "escala": 1.7, "tinta": [190, 140, 255],
+      "raca": "robo", "escala": 1.7, "raio": 1.35, "tinta": [190, 140, 255],
       "vida": 170, "energia": 90, "dano": 1.15, "arma": "martelo_forja", "velocidade": 3.0,
       "comportamento": "vagando", "raio_vagar": 5, "ritmo": 0.35,
       "percepcao": 9, "xp": 75, "drops": "golem_sucata_runica"
@@ -227,7 +227,7 @@
       "descricao": "Mana que escorreu dos portais e ganhou corpo. Rasteja pelo capim da estepe atrás de qualquer coisa quente, e ainda é fraca demais para entender o que é.",
       "raca": "orc", "modelo": "models/creatures/gosma_runica.glb",
       "anim": { "parado": "Slime_Idle", "andar": "Slime_Walk", "correr": "Slime_Walk", "atacar": "Slime_Walk", "dano": "Slime_Idle", "morrer": "Slime_Death" },
-      "escala": 0.42, "tinta": [140, 255, 200],
+      "escala": 0.42, "raio": 0.45, "tinta": [140, 255, 200],
       "vida": 32, "energia": 40, "dano": 0.8, "arma": "toque_gosma", "velocidade": 2.4,
       "comportamento": "vagando", "raio_vagar": 6, "ritmo": 0.3,
       "percepcao": 6, "xp": 10, "drops": "gosma_runica"
@@ -237,7 +237,7 @@
       "descricao": "Lobo que os clãs de Garra-Rubra criam para a guerra e nunca conseguiram domar. Abaixa o focinho, mostra as presas e investe em linha reta: quem sai do caminho a tempo ainda ganha um golpe de volta.",
       "raca": "orc", "modelo": "models/characters/fox.glb",
       "anim": { "parado": "Survey", "andar": "Walk", "correr": "Run", "atacar": "Run", "dano": "Survey", "morrer": "Survey" },
-      "escala": 0.7, "tinta": [175, 85, 55],
+      "escala": 0.7, "raio": 0.75, "tinta": [175, 85, 55],
       "vida": 85, "energia": 70, "dano": 1.0, "arma": "presas_lobo", "velocidade": 5.8,
       "comportamento": "vagando", "raio_vagar": 9, "ritmo": 0.35,
       "percepcao": 11, "xp": 34, "drops": "lobo_de_guerra"

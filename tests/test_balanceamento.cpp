@@ -127,6 +127,16 @@ Resultado luta(const std::string& raca, int nivel, const std::string& mob, const
             const Entity* e = w.get(id);
             if (e && e->combate.vivo && (!alvo || distanceXZ(e->pos, p->pos) < distanceXZ(alvo->pos, p->pos))) alvo = e;
         }
+        // [#127] Reforço que encostou vem antes do chefe: é fraco, e agora que tem corpo não dá para ignorá-lo.
+        if (chefe && pil.desvia && alvo && alvo->id == inimigos.front()) {
+            const Entity* reforco = nullptr;
+            for (const EntityId id : inimigos) {
+                const Entity* e = id == inimigos.front() ? nullptr : w.get(id);
+                if (e && e->combate.vivo && distanceXZ(e->pos, p->pos) < 4.0f &&
+                    (!reforco || distanceXZ(e->pos, p->pos) < distanceXZ(reforco->pos, p->pos))) reforco = e;
+            }
+            if (reforco) alvo = reforco;
+        }
         if (!alvo) {
             r.venceu = true;
             break;
@@ -166,6 +176,16 @@ Resultado luta(const std::string& raca, int nivel, const std::string& mob, const
         } else if (folga > arma.alcance * 0.7f) {
             in.direcao = normalizeXZ(alvo->pos - p->pos);
             in.correr = true;
+        }
+        // [#127] Mob é sólido: com um corpo no caminho, contorna pelo lado mais aberto, como um jogador faria.
+        for (const EntityId id : inimigos) {
+            const Entity* e = w.get(id);
+            if (!e || !e->combate.vivo || distanceXZ(e->pos, p->pos) - e->raio - p->raio > 0.6f) continue;
+            const Vec3 n = normalizeXZ(p->pos - e->pos);
+            const float contra = dot(in.direcao, n);
+            if (contra >= 0.0f) continue;
+            const Vec3 lado{-n.z, 0.0f, n.x};
+            in.direcao = lado * (dot(in.direcao, lado) >= 0.0f ? 1.0f : -1.0f);
         }
         w.setInput(pid, in);
         if (folga <= arma.alcance) combat.attack(w, pid, &mira, nullptr, pil.forte ? AttackInput::Forte : AttackInput::Leve);
