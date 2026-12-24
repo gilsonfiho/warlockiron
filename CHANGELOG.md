@@ -3,6 +3,7 @@
 ## [Não lançado]
 
 ### Adicionado
+- Baú e vendedor (#126): ao lado do ponto de partida do Nexo há um baú (tecla E) com 48 espaços sem limite de peso, que vai no save, e Nadir Troca-Tudo, que compra o que está na mochila e vende consumíveis, materiais e equipamento simples (`assets/data/loja.json`).
 - Criação de itens (#125): 93 receitas em `assets/data/receitas.json` fazem armas, armaduras, implantes, acessórios, consumíveis, tinturas e materiais. Todo material passa a servir para alguma receita, e uma peça simples pode ser melhorada em outra. Receitas de peças raras em diante exigem nível.
 - Desmontar equipamento (tecla Z no inventário, com confirmação): a peça vira materiais conforme o mundo e a raridade. Favoritos não são desmontados nem gastos em receitas.
 - Aba Receitas refeita: lista com rolagem, o que o item faz, ingredientes que faltam, busca por item ou ingrediente, filtro por categoria e só as possíveis, e criar todas de uma vez (Shift+Enter). A tecla C num item da mochila mostra as receitas dele.

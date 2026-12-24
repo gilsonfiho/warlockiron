@@ -171,6 +171,10 @@ Os testes exigem que todo material entre em alguma receita, que a saída valha n
 
 Para prints: `WARLOCK_DEBUG_SCREEN=inventario`, `WARLOCK_DEBUG_ITENS=id:qtd,...`, `WARLOCK_DEBUG_INVENTARIO=7[,busca]` (7 é a aba Receitas) e `WARLOCK_DEBUG_INV_SEL=<n>` (espaço da mochila ou número da receita).
 
+## Baú e loja (#126)
+
+`assets/data/loja.json`: `vendedor` (NPC de `npcs.json`), `margem` (preço de compra = `valor` x margem; abaixo de 1.5, comprar ingredientes e criar passa a dar lucro), `capacidade_bau` e `estoque` (ids de itens). A venda paga `valor` x `fracao_venda` (`itens.json`). Qualquer diálogo abre a loja com a ação `definir_flag: abrir_loja`. O NPC com `"perto_de": "ponto_de_partida"` nasce ao lado do baú. O baú vai no save em `extra["bau"]`. Prints: `WARLOCK_DEBUG_SCREEN=bau` ou `loja`.
+
 ## Roupas, conjuntos e tinturas (#96)
 
 - `assets/data/roupas.json`: itens extras no formato de `itens.json`. `modelo` aponta a pasta de `models/outfits` usada pela peça (variante de cor de um modelo existente) e `tinta_base` [r,g,b] refaz a textura na cor pedida (faixas neon não mudam). Consumíveis com `efeito: {"tinta": [r,g,b]}` pintam todas as peças vestidas e `{"limpar_tinta": true}` remove a tinta.
