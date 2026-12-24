@@ -12,7 +12,8 @@ namespace {
 
 constexpr float kFlecha = 0.85f;      // m; um pouco maior que a real, para ler de longe
 constexpr float kVirote = 0.5f;
-constexpr float kRastro = 5.0f;       // m de rastro atrás da flecha
+constexpr float kRastro = 9.0f;       // m de rastro atrás da flecha
+constexpr float kRastroFica = 0.35f;  // s que o caminho da flecha continua aceso depois do impacto
 constexpr float kImpacto = 0.32f;     // s do clarão
 constexpr float kSome = 0.4f;         // s finais em que a flecha cravada apaga
 constexpr float kCravada = 1.4f;      // s cravada (igual ao CombatShots)
@@ -146,6 +147,22 @@ void ProjectileFx::draw(const Camera3D& cam, const std::vector<Projectile>& proj
         if (!v.some && apaga > 0.0f) {  // enterrada um palmo
             const Vector3 cauda = Vector3Subtract(v.pos, Vector3Scale(v.direcao, comp * 0.75f));
             drawArrow(cauda, v.direcao, comp * (0.4f + 0.6f * apaga), v.cor, 0.6f * apaga);
+        }
+        // O voo dura poucos décimos de segundo: o caminho fica aceso um instante, para o olho acompanhar.
+        if (p.tempo < kRastroFica) {
+            const float resta = 1.0f - p.tempo / kRastroFica;
+            const Vec3 d = p.origem - p.pos;
+            const float longe = std::sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
+            const Vector3 fim = Vector3Add(v.pos, Vector3Scale(toRl(d), std::min(1.0f, kRastro * 1.6f * escala / std::max(0.01f, longe))));
+            BeginBlendMode(BLEND_ADDITIVE);
+            rlDisableDepthMask();
+            rlDisableBackfaceCulling();
+            ribbon(cam, v.pos, fim, 0.14f * escala * resta, v.cor, 0.5f * resta);
+            ribbon(cam, v.pos, fim, 0.04f * escala * resta, ColorLerp(v.cor, WHITE, 0.6f), 0.9f * resta);
+            rlDrawRenderBatchActive();
+            rlEnableBackfaceCulling();
+            EndBlendMode();
+            rlEnableDepthMask();
         }
         if (p.tempo < kImpacto) {
             const float u = p.tempo / kImpacto;
