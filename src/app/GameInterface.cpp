@@ -79,11 +79,16 @@ void Game::initInterface() {
     if (debugScreen_ == "criacao") {
         flow_.handle(FlowEvent::NovoJogo);
         enterCreation();
+        if (!debugClasse_.empty()) {  // [classes] abre direto no passo da classe
+            creation_.enter(data_, characters_, kNomePadrao, ultimaRaca_, debugClasse_,
+                            ui::CharacterCreation::Modo::Novo);
+            creation_.avancar(data_);
+        }
     } else if (debugScreen_ == "jogo" || debugScreen_ == "pausa" || debugScreen_ == "inventario" ||
                debugScreen_ == "glossario" || debugScreen_ == "diario" || debugScreen_ == "bau" || debugScreen_ == "loja") {
         startNewGame(kNomePadrao, debugRace_.empty() ? "humano" : debugRace_, debugClasse_);
     } else if (debugScreen_ == "continuar") {  // abre o save existente (testa o Continuar)
-        continueGame();
+        continuarOuEscolherClasse();
     } else if (debugScreen_ == "opcoes") {
         flow_.handle(FlowEvent::AbrirOpcoes);
         options_.enter(settings_);
@@ -192,6 +197,30 @@ void Game::startNewGame(const std::string& nome, const std::string& raca, const 
     }
     // Começar já é um bom ponto de save: o Continuar passa a funcionar.
     if (debugShot_.empty()) saveGame(nullptr);
+}
+
+// [classes] #146: antes de abrir um save que ainda não escolheu a classe, oferece a escolha.
+void Game::continuarOuEscolherClasse() {
+    auto s = readSave(savePath_);
+    if (s) normalizeSave(*s, data_);
+    if (!s || !precisaEscolherClasse(*s, data_)) {
+        continueGame();
+        return;
+    }
+    flow_.handle(FlowEvent::NovoJogo);
+    creation_.enter(data_, characters_, s->nomeJogador, s->racaId, s->classeId, ui::CharacterCreation::Modo::SoClasse,
+                    s->progresso);
+}
+
+void Game::confirmarClasse() {
+    std::string err;
+    auto s = readSave(savePath_, &err);
+    if (s) normalizeSave(*s, data_);
+    if (!s || !escolherClasse(*s, data_, creation_.classeId()) || !writeSave(savePath_, *s, &err)) {
+        TraceLog(LOG_WARNING, "save: classe não gravada: %s", err.c_str());
+    }
+    flow_.handle(FlowEvent::Voltar);
+    continueGame();
 }
 
 bool Game::continueGame() {
@@ -317,6 +346,10 @@ void Game::handleEscape() {
         if (flow_.current() == Screen::MenuPrincipal) enterMainMenu();
         break;
     case Screen::CriacaoPersonagem:
+        if (creation_.voltarPasso()) {  // [classes] do passo da classe para o da raça
+            sons_.back();
+            break;
+        }
         characters_.setShader(env_.litShader());
         montariasFx_.setShader(env_.litShader());  // [montarias]
         flow_.handle(FlowEvent::Voltar);
@@ -356,7 +389,7 @@ void Game::updateInterface(float dt) {
             enterCreation();
             break;
         case ui::MainMenu::Action::Continuar:
-            continueGame();
+            continuarOuEscolherClasse();
             break;
         case ui::MainMenu::Action::Opcoes:
             flow_.handle(FlowEvent::AbrirOpcoes);
@@ -376,7 +409,8 @@ void Game::updateInterface(float dt) {
             handleEscape();
             break;
         case ui::CharacterCreation::Action::Comecar:
-            startNewGame(creation_.nome(), creation_.racaId());
+            if (creation_.modo() == ui::CharacterCreation::Modo::SoClasse) confirmarClasse();
+            else startNewGame(creation_.nome(), creation_.racaId(), creation_.classeId());
             break;
         case ui::CharacterCreation::Action::Nenhuma:
             break;

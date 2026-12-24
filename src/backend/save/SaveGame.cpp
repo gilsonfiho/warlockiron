@@ -87,6 +87,17 @@ bool normalizeSave(SaveData& s, const GameData& data) {
     return mudou;
 }
 
+bool precisaEscolherClasse(const SaveData& s, const GameData& data) {
+    return !s.classeEscolhida && !data.classes.forRace(s.racaId).empty();
+}
+
+bool escolherClasse(SaveData& s, const GameData& data, const std::string& classeId) {
+    if (!data.classes.findFor(s.racaId, classeId)) return false;
+    s.classeId = classeId;
+    s.classeEscolhida = true;
+    return true;
+}
+
 bool writeSave(const std::string& path, const SaveData& s, std::string* err) {
     return saveJsonFile(path, saveToJson(s), err);
 }
