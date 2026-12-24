@@ -20,7 +20,7 @@ const GameData& dados() {
     return d;
 }
 
-// Classes com números de verdade: os do jogo ainda são neutros (#144 e #145).
+// Classes com números de teste, para não depender do ajuste do jogo.
 GameData dadosComNumeros() {
     GameData d = dados();
     std::string err;
@@ -69,6 +69,40 @@ TEST_CASE("classes.json: cada raça tem a sua lista e uma classe padrão") {
     }
     CHECK(d.classes.findFor("robo", "mago") == nullptr);
     CHECK(d.classes.findFor("elfo", "mago") != nullptr);
+}
+
+TEST_CASE("Humanoides: cada classe se diferencia na ficha, no golpe e na resistência") {
+    const GameData& d = dados();
+    CombatSystem c;
+    for (const char* raca : {"humano", "elfo", "anao", "orc"}) {
+        CAPTURE(raca);
+        World w(1);
+        w.setData(&d);
+        const EntityId alvo = w.spawnCharacter("N", "humano", EntityKind::Npc, {0, 0, 1});
+        std::map<std::string, Entity> e;
+        std::map<std::string, float> bate;
+        for (const char* classe : {"guerreiro", "mago", "arqueiro", "hacker"}) {
+            const EntityId id = w.spawnCharacter("J", raca, EntityKind::Player, {}, 0.0f, "", classe);
+            e[classe] = *w.get(id);
+            bate[classe] = c.computeDamage(w, *w.get(id), *w.get(alvo));
+        }
+        for (const char* outra : {"mago", "arqueiro", "hacker"}) {
+            CAPTURE(outra);
+            CHECK(e["guerreiro"].stats.vidaMax > e[outra].stats.vidaMax);
+        }
+        for (const char* outra : {"guerreiro", "arqueiro", "hacker"}) {
+            CAPTURE(outra);
+            CHECK(e["mago"].stats.energiaMax > e[outra].stats.energiaMax);
+            CHECK(bate["arqueiro"] >= bate[outra]);
+        }
+        CHECK(e["arqueiro"].velocidade > e["hacker"].velocidade);
+        CHECK(e["hacker"].velocidade > e["guerreiro"].velocidade);
+        CHECK(bate["mago"] < bate["hacker"]);
+        const auto resiste = [&](const char* classe, const char* tipo) { return d.classes.find(classe)->resistencia(tipo); };
+        CHECK(resiste("guerreiro", "fisico") > 0.0f);
+        CHECK(resiste("mago", "arcano") > 0.0f);
+        CHECK(resiste("hacker", "energia") > 0.0f);
+    }
 }
 
 TEST_CASE("Classe inválida no JSON é recusada com o motivo") {

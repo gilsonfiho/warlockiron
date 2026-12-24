@@ -77,6 +77,7 @@ TEST_CASE("Dano considera força, multiplicador e resistência da raça") {
     const EntityId robo = w.spawnCharacter("R", "robo", EntityKind::Npc, {0, 0, 1}, 0.0f);
     const EntityId holo = w.spawnCharacter("H", "ia_holografica", EntityKind::Npc, {0, 0, 1}, 0.0f);
     const EntityId hum = w.spawnCharacter("U", "humano", EntityKind::Npc, {0, 0, 1}, 0.0f);
+    w.get(pid)->classeId.clear();  // só a raça; a classe tem testes próprios
     const Entity& p = *w.get(pid);
 
     const WeaponDef& punhos = c.weaponFor(w, p);
