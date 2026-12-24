@@ -7,6 +7,7 @@
 
 #include "data/Json.hpp"
 #include "entity/Entity.hpp"
+#include "item/ItemQuantity.hpp"
 #include "race/Race.hpp"
 
 namespace warlock {
@@ -71,11 +72,6 @@ struct ItemEffect {
     bool antidoto = false;
     std::string som;  // id em audio.json (vazio = som padrão)
     bool vazio() const { return vida == 0.0f && energia == 0.0f && habilidade.empty() && !antidoto && !tinge && !limpaTinta; }
-};
-
-struct ItemQuantity {
-    std::string id;
-    int qtd = 1;
 };
 
 // Receita de criação: consome as entradas e entrega a saída.

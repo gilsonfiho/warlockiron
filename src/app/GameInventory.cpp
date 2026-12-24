@@ -27,7 +27,8 @@ void Game::newInventory(const std::string& raca) {
     // [#94] WARLOCK_DEBUG_ARMA: mochila maior e sem limite de peso, para caber todas as armas nos prints
     negociando_ = false;
     inventario_ = std::getenv("WARLOCK_DEBUG_ARMA") ? Inventory(&data_.itens, 42, 999.0f) : Inventory(&data_.itens);
-    inventario_.giveStarterKit(raca);
+    const Entity* jogador = world_.player();
+    inventario_.giveStarterKit(raca, jogador ? data_.classes.find(jogador->classeId) : nullptr);
     // Começa vestindo o que o kit trouxe.
     const EquipContext ctx = equipContext();
     for (int i = 0; i < inventario_.capacidade(); ++i) {

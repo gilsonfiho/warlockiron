@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "data/Json.hpp"
+#include "item/ItemQuantity.hpp"
 #include "race/Race.hpp"
 
 namespace warlock {
@@ -24,6 +25,10 @@ struct ClassDef {
     std::map<std::string, float> resistencias; // tipo de dano -> fração somada à da raça
     std::vector<std::string> crescimento;      // ciclo de atributos ganhos com o nível
 
+    std::map<std::string, std::vector<ItemQuantity>> kit; // "padrao" e um por raça (#147)
+
+    // Kit inicial da classe: "padrao" + o da raça. Vazio = vale o kit por raça de itens.json.
+    std::vector<ItemQuantity> kitInicial(const std::string& racaId) const;
     bool permiteRaca(const std::string& racaId) const;
     float resistencia(const std::string& tipo) const;
 };
