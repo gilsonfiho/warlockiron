@@ -252,7 +252,7 @@ void Hud::drawAbilities(const Fonts& fonts, const Info& in) const {
         strokeChamfer(r, 8 * s, 1.4f * s, withAlpha(c, 0.85f));
         text(fonts.negrito, tecla, Vector2{r.x + 6 * s, r.y + 3 * s}, 15 * s, cor::Texto);
         // Nome embaixo, em até duas linhas.
-        const std::vector<std::string> linhas = wrap(fonts.texto, h.nome, 13 * s, lado + gap - 2 * s);
+        const std::vector<std::string> linhas = wrap(fonts.texto, h.nome, 13 * s, lado + gap - 10 * s);
         float ny = r.y + r.height + 4 * s;
         for (size_t l = 0; l < linhas.size() && l < 2; ++l) {
             textCentered(fonts.texto, linhas[l], m.x, ny, 13 * s, withAlpha(cor::Texto, h.bloqueada ? 0.5f : 0.9f));

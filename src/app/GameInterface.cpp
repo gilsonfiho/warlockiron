@@ -773,6 +773,13 @@ void Game::drawInterface() {
 
 void Game::debugScreenshot() {
     if (debugShot_.empty() || elapsed_ <= debugShotTime_) return;
+    // [habilidades] WARLOCK_DEBUG_SHOT_HAB=1 espera a próxima habilidade usada, para o print pegar o efeito
+    if (std::getenv("WARLOCK_DEBUG_SHOT_HAB")) {
+        static const uint32_t antes = world_.player() ? world_.player()->habilidades.usos : 0;
+        static float uso = -1.0f;
+        if (uso < 0.0f && world_.player() && world_.player()->habilidades.usos != antes) uso = elapsed_;
+        if (uso < 0.0f || elapsed_ - uso < 0.2f) return;
+    }
     // TakeScreenshot da raylib 5.5 erra o tamanho com escala de DPI no Windows.
     const int w = GetRenderWidth();
     const int h = GetRenderHeight();
