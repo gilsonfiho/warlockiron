@@ -12,7 +12,7 @@ Além da raça, o jogador tem uma classe, e cada raça oferece a sua lista. Esta
 | Robô | Blindado, Artilheiro | Blindado |
 | IA holográfica | Generalista, Especialista | Generalista |
 
-A classe ainda não aparece na interface (#146).
+Na criação do personagem a classe é escolhida depois da raça (#146).
 
 ## Números dos humanoides (#144)
 
@@ -83,6 +83,10 @@ O save passa para a versão 7, com dois campos novos em `jogador`:
 
 Saves da versão 6 e anteriores abrem com a classe padrão da raça e `classe_escolhida: false`; nível, XP, atributos, inventário, missões e campanha não mudam. Classe inexistente, ou de outra raça, também volta para a padrão (`normalizeSave`). Personagens criados antes da tela de classe (#146) ficam na mesma situação, então essa tela pode oferecer a escolha uma vez a todos eles.
 
+## Tela de criação
+
+`CharacterCreation` tem dois passos: nome e raça, depois classe (`classes.forRace(raca)`, com descrição, atributos e ficha). No Continuar, um save com `classe_escolhida: false` abre antes a mesma tela só no passo da classe (`precisaEscolherClasse` e `escolherClasse` em `save/SaveGame.hpp`); voltar leva ao menu sem mudar o save. Para prints: `WARLOCK_DEBUG_SCREEN=criacao` com `WARLOCK_DEBUG_CLASSE` e `WARLOCK_DEBUG_RACE` abre no passo da classe.
+
 ## Código
 
 - `src/backend/charclass/CharacterClass.*`: `ClassDef` e `ClassRegistry` (`forRace`, `findFor`, `defaultFor`, `attributesAt`), em `GameData::classes`.
@@ -92,8 +96,6 @@ Saves da versão 6 e anteriores abrem com a classe padrão da raça e `classe_es
 - Testes em `tests/test_classes.cpp`. Depuração: `WARLOCK_DEBUG_CLASSE=<id>`, junto com `WARLOCK_DEBUG_RACE=<id>`.
 
 ## Próximas etapas (formato combinado, ainda não lido pelo jogo)
-
-**Tela de criação (#146).** Listar `classes.forRace(raca)` com nome e descrição e chamar `startNewGame(nome, raca, classe)`. Num save com `classe_escolhida: false`, oferecer a escolha e gravar `classeId` e `classeEscolhida`; depois, refazer a ficha com `applyProgressionStats` e `applyEquipment`.
 
 **Itens iniciais (#147).** Bloco `kit_inicial` em cada classe, com os mesmos pares `item` e `qtd` do `kit_inicial` de `itens.json`:
 

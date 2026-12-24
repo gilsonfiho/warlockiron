@@ -150,6 +150,8 @@ private:
     // [classes] classe vazia = a padrão da raça, marcada como ainda não escolhida.
     void startNewGame(const std::string& nome, const std::string& raca, const std::string& classe = {});
     bool continueGame();
+    void continuarOuEscolherClasse();  // [classes] Continuar do menu (#146)
+    void confirmarClasse();
     bool saveGame(std::string* mensagem);
     void returnToMainMenu();
     void openPause();
