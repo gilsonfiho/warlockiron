@@ -11,6 +11,9 @@
 - Habilidades por classe (#148): cada uma das 10 classes ganhou quatro habilidades ativas, liberadas nos níveis 1, 4, 8 e 12 (`assets/data/habilidades.json`). A tela de habilidades (tecla K) mostra as da classe e as da raça e equipa qualquer uma nas teclas 1 a 4; a escolha vai no save. As habilidades agora podem deixar os efeitos de combate nos alvos (sangramento, queimadura, choque...), têm símbolo próprio na barra e efeitos visuais novos: onda de luz nas áreas e raio nos tiros.
 - Árvore de habilidades (#149): a tecla K abre a árvore da classe, com as ativas para equipar e dois ramos de passivas que evoluem com 1 ponto por nível (80 passivas novas, em `assets/data/habilidades.json` e `assets/data/arvores.json`). Elas aumentam dano, crítico, vida, energia, defesa, velocidade e regeneração, e baixam custo e recarga das habilidades. Os pontos podem ser devolvidos sem custo, e saves antigos recebem os dos níveis que já têm.
 
+### Alterado
+- Balanceamento de raças e classes (#150): as 22 combinações foram simuladas na campanha inteira e contra O Chamador. Arqueiro, Guerreiro, Generalista e Especialista ficaram mais fortes; Hacker, Infiltrador, Blindado e Artilheiro, um pouco mais fracos; o Mago causa mais dano com a Chama Rúnica e menos com o cajado; Sangue Quente (orc) passa de +10% para +5% de dano. Os golpes do Chamador avisados no chão ficaram mais fortes e frequentes, então ficar parado nos círculos deixa de funcionar. Testes automáticos conferem cada combinação.
+
 ## [0.2.4] - 2026-12-24
 
 Campanha completa em três atos com finais, criação de itens, baú e vendedor, pular e pousar, tiro com arco, galope das montarias e motoristas nos veículos.

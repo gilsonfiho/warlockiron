@@ -5,6 +5,7 @@
 #include <cstdio>
 
 #include "ability/AbilitySystem.hpp"
+#include "ability/SkillTree.hpp"
 #include "boss/Boss.hpp"
 #include "item/Inventory.hpp"
 #include "mob/MobSystem.hpp"
@@ -29,6 +30,7 @@ struct Resultado {
     bool venceu = false;
     float tempo = 0.0f;
     float vida = 0.0f;  // fração que sobrou
+    float sofrido = 0.0f;  // dano recebido, em barras de vida (1 = uma vida inteira)
     int curas = 0;
 };
 
@@ -43,7 +45,33 @@ struct Piloto {
     std::map<std::string, int> curas;  // consumíveis na mochila
     bool forte = false;      // usa o golpe forte, que atordoa
     bool distancia = false;  // com arma de longo alcance, foge do corpo a corpo
+    // [#150] Classe escolhida na criação: luta com a arma e as habilidades dela. Vazio = personagem sem escolha.
+    std::string classe;
+    int ramo = -1;           // ramo da árvore em que gasta os pontos (-1 = guarda todos)
 };
+
+// Gasta os pontos como quem segue um ramo até o fim e só depois passa para o outro.
+void gastaPontos(const GameData& d, Entity& e, int ramo) {
+    const SkillTreeDef* arvore = d.arvores.find(e.classeId);
+    REQUIRE(arvore);
+    for (const int r : {ramo, 1 - ramo}) {
+        // Do nó mais avançado para o primeiro: abre o próximo assim que pode e volta para completar.
+        for (bool subiu = true; subiu;) {
+            subiu = false;
+            for (auto n = arvore->nos.rbegin(); n != arvore->nos.rend() && !subiu; ++n) {
+                subiu = n->ramo == r && SkillTree::upgrade(d, e, n->habilidade) == SkillUpgrade::Ok;
+            }
+        }
+    }
+}
+
+// Usa a habilidade quando ela alcança o alvo; a que só cura espera fazer falta.
+bool valeUsar(const AbilityDef& a, const Entity& p, float folga, float alcanceArma) {
+    const AbilityEffect& f = a.efeito;
+    if (f.temAlvo()) return folga <= (f.raio > 0.0f ? f.raio : f.alcance);
+    if (f.cura > 0.0f && p.stats.vida > p.stats.vidaMax * 0.75f) return false;
+    return folga <= std::max(2.5f, alcanceArma);
+}
 
 Resultado luta(const std::string& raca, int nivel, const std::string& mob, const std::set<std::string>& flags,
                const Piloto& pil, uint64_t semente = 1, int quantos = 1) {
@@ -66,11 +94,13 @@ Resultado luta(const std::string& raca, int nivel, const std::string& mob, const
         const float m = chefe->raio;
         w.setBounds(AABB{{centro.x - m, 0.0f, centro.z - m}, {centro.x + m, 50.0f, centro.z + m}});
     }
-    const EntityId pid = w.spawnCharacter("Rook", raca, EntityKind::Player, chefe ? chefe->entrada : Vec3{0, 0, -8});
+    const EntityId pid = w.spawnCharacter("Rook", raca, EntityKind::Player, chefe ? chefe->entrada : Vec3{0, 0, -8}, 0.0f,
+                                        "", pil.classe);
     Inventory inv(&d.itens);
     {   // Kit inicial vestido, como em Game::newInventory e Game::applyEquipment.
         Entity* p = w.get(pid);
         addXp(p->progresso, d.progressao.xpTotalAte(nivel), d.progressao, raca);
+        if (pil.ramo >= 0) gastaPontos(d, *p, pil.ramo);
         const RaceDef* r = d.racas.find(raca);
         inv.giveStarterKit(raca, d.classes.find(p->classeId));
         EquipContext ctx;
@@ -82,7 +112,7 @@ Resultado luta(const std::string& raca, int nivel, const std::string& mob, const
             const ItemDef* it = st.empty() ? nullptr : d.itens.find(st.id);
             if (it && it->equipavel() && inv.equipped(it->slot).empty()) inv.equip(i, ctx);
         }
-        if (pil.armaDaRaca) {
+        if (pil.armaDaRaca && pil.classe.empty()) {
             for (int i = inv.capacidade() - 1; i >= 0; --i) {
                 const ItemStack& st = inv.slot(i);
                 const ItemDef* it = st.empty() ? nullptr : d.itens.find(st.id);
@@ -117,9 +147,18 @@ Resultado luta(const std::string& raca, int nivel, const std::string& mob, const
     auto curas = pil.curas;
     std::map<std::string, float> espera;  // recarga de cada consumível
     float aviso = 0.0f;   // s desde que o golpe do chefe apareceu no chão
+    float vidaVista = w.get(pid)->stats.vida;
+    // Soma só as quedas de vida; cura e regeneração não contam.
+    auto mede = [&] {
+        const Stats& st = w.get(pid)->stats;
+        r.sofrido += std::max(0.0f, vidaVista - st.vida) / st.vidaMax;
+        vidaVista = st.vida;
+    };
     for (float t = 0.0f; t < 600.0f; t += kDt) {
         r.tempo = t;
+        mede();
         npcs.update(w, kDt);
+        mede();
         Entity* p = w.get(pid);
         // --- piloto ---
         const Entity* alvo = nullptr;
@@ -189,12 +228,19 @@ Resultado luta(const std::string& raca, int nivel, const std::string& mob, const
         }
         w.setInput(pid, in);
         if (folga <= arma.alcance) combat.attack(w, pid, &mira, nullptr, pil.forte ? AttackInput::Forte : AttackInput::Leve);
-        if (pil.habilidades && folga <= 2.5f) {
+        if (!pil.classe.empty()) {
+            const auto teclas = AbilitySystem::loadout(w, *p);
+            for (size_t s = 0; pil.habilidades && s < teclas.size(); ++s) {
+                if (teclas[s] && valeUsar(*teclas[s], *p, folga, arma.alcance)) hab.useSlot(w, combat, pid, static_cast<int>(s), &mira);
+            }
+        } else if (pil.habilidades && folga <= 2.5f) {
             for (int s = 0; s < 4; ++s) hab.useSlot(w, combat, pid, s, &mira);
         }
         // --- passo do jogo ---
         hab.update(w, kDt);
+        mede();
         combat.update(w, kDt);
+        mede();
         w.update(kDt);
         combat.takeEvents();
         p = w.get(pid);
@@ -209,6 +255,7 @@ Resultado luta(const std::string& raca, int nivel, const std::string& mob, const
             for (const BossEvent& ev : briga.update(kDt, c->stats.vida / c->stats.vidaMax, c->pos, p->pos)) {
                 if (ev.tipo == BossEvent::Tipo::Golpe && ev.golpe.hits(p->pos, p->raio)) {
                     combat.applyAbilityDamage(w, *c, *p, ev.golpe.ataque.dano, "arcano", ev.golpe.ataque.nome);
+                    mede();
                 } else if (ev.tipo == BossEvent::Tipo::Ajuda) {
                     const BossVariant& v = *briga.variant();
                     if (v.ajuda == BossAidType::Silencio) c->combate.atordoado = c->combate.travaGolpe = v.valor;
@@ -232,6 +279,7 @@ Resultado luta(const std::string& raca, int nivel, const std::string& mob, const
         }
         if (!p->combate.vivo) break;
     }
+    mede();
     const Entity* p = w.get(pid);
     r.vida = p->stats.vida / p->stats.vidaMax;
     return r;
@@ -259,7 +307,7 @@ constexpr int kSementes = 8;
 
 struct Media {
     int vitorias = 0;
-    float tempo = 0.0f, vida = 0.0f, curas = 0.0f;
+    float tempo = 0.0f, vida = 0.0f, curas = 0.0f, sofrido = 0.0f;
 };
 
 Media lutas(const std::string& raca, int nivel, const std::string& mob, const char* lado, Piloto p) {
@@ -270,6 +318,7 @@ Media lutas(const std::string& raca, int nivel, const std::string& mob, const ch
         m.vitorias += r.venceu;
         m.tempo += r.tempo / kSementes;
         m.vida += r.vida / kSementes;
+        m.sofrido += r.sofrido / kSementes;
         m.curas += static_cast<float>(r.curas) / kSementes;
     }
     return m;
@@ -292,6 +341,76 @@ Media chefe(const Historia& h, Piloto p = {}) {
     REQUIRE(l.mob == "o_chamador");
     p.curas = metade(l.mochila);
     return lutas(h.raca, l.nivel, l.mob, h.lado.c_str(), p);
+}
+
+} // namespace
+
+// [#150] Raça x classe.
+namespace {
+
+struct Combo {
+    std::string raca, classe;
+};
+
+std::vector<Combo> combos() {
+    std::vector<Combo> v;
+    for (const char* raca : kRacas) {
+        for (const ClassDef* c : dados().classes.forRace(raca)) v.push_back({raca, c->id});
+    }
+    return v;
+}
+
+// Lutas da história, jogada uma vez só por raça e lado (a classe não muda o caminho).
+const std::vector<Historia::Luta>& lutasDaHistoria(const std::string& raca, const std::string& lado) {
+    static std::map<std::string, std::vector<Historia::Luta>> feitas;
+    const auto it = feitas.find(raca + lado);
+    return it != feitas.end() ? it->second : feitas.emplace(raca + lado, joga(raca.c_str(), lado.c_str()).lutas).first->second;
+}
+
+// Metade das curas da história mais as do kit da classe.
+std::map<std::string, int> curasDaClasse(const Combo& c, const std::map<std::string, int>& mochila) {
+    std::map<std::string, int> total = mochila;
+    Inventory inv(&dados().itens);
+    inv.giveStarterKit(c.raca, dados().classes.find(c.classe));
+    for (int i = 0; i < inv.capacidade(); ++i) {
+        if (!inv.slot(i).empty()) total[inv.slot(i).id] += inv.slot(i).qtd;
+    }
+    std::map<std::string, int> curas;
+    for (const auto& [id, qtd] : total) {
+        const ItemDef* it = dados().itens.find(id);
+        if (it && it->efeito.vida > 0.0f) curas[id] = qtd / 2;
+    }
+    return curas;
+}
+
+Media chefeComClasse(const std::string& raca, const char* lado, Piloto p) {
+    const Historia::Luta l = lutasDaHistoria(raca, lado).back();
+    p.curas = curasDaClasse({raca, p.classe}, l.mochila);
+    return lutas(raca, l.nivel, l.mob, lado, p);
+}
+
+// Com as quatro habilidades da classe e boa parte da árvore, só com o kit inicial e as mesmas curas para todos.
+Media nivelAlto(const Combo& c, int nivel, int ramo) {
+    Piloto p;
+    p.classe = c.classe;
+    p.ramo = ramo;
+    p.curas = {{"nanomedkit", 5}};
+    return lutas(c.raca, nivel, "o_chamador", "lado_conselho", p);
+}
+
+// A luta comum da história em que a combinação mais sofre, sem usar cura.
+Media piorDaHistoria(const Combo& c, const char* lado, Piloto p) {
+    p.classe = c.classe;
+    Media pior;
+    pior.vitorias = kSementes;
+    std::set<std::string> vistas;
+    const std::vector<Historia::Luta> daHistoria = lutasDaHistoria(c.raca, lado);
+    for (const Historia::Luta& l : daHistoria) {
+        if (l.mob == "o_chamador" || !vistas.insert(l.mob + std::to_string(l.nivel)).second) continue;
+        const Media m = lutas(c.raca, l.nivel, l.mob, lado, p);
+        if (m.vitorias < pior.vitorias || (m.vitorias == pior.vitorias && m.sofrido > pior.sofrido)) pior = m;
+    }
+    return pior;
 }
 
 } // namespace
@@ -361,6 +480,92 @@ TEST_CASE("Balanceamento: o Chamador é vencível pelos dois lados, mas cobra") 
     CHECK(vitorias <= kSementes);
 }
 
+TEST_CASE("Balanceamento: toda raça e classe vence a história sem cura") {
+    REQUIRE(combos().size() == 22);
+    for (const Combo& c : combos()) {
+        for (const char* lado : kLados) {
+            CAPTURE(c.raca);
+            CAPTURE(c.classe);
+            CAPTURE(lado);
+            CHECK(piorDaHistoria(c, lado, {}).vitorias >= 6);
+        }
+    }
+}
+
+TEST_CASE("Balanceamento: nenhuma raça e classe foge da média contra o Chamador") {
+    std::vector<float> sofridos, tempos;
+    for (const Combo& c : combos()) {
+        CAPTURE(c.raca);
+        CAPTURE(c.classe);
+        Piloto p;
+        p.classe = c.classe;
+        float sofrido = 0.0f, tempo = 0.0f;
+        for (const char* lado : kLados) {
+            CAPTURE(lado);
+            const Media m = chefeComClasse(c.raca, lado, p);
+            CHECK(m.vitorias >= 6);
+            CHECK(m.curas >= 1.0f);
+            sofrido += m.sofrido / kLados.size();
+            tempo += m.tempo / kLados.size();
+        }
+        sofridos.push_back(sofrido);
+        tempos.push_back(tempo);
+    }
+    const auto mediana = [](std::vector<float> v) {
+        std::sort(v.begin(), v.end());
+        return v[v.size() / 2];
+    };
+    const float sofridoMeio = mediana(sofridos), tempoMeio = mediana(tempos);
+    for (size_t i = 0; i < sofridos.size(); ++i) {
+        CAPTURE(combos()[i].raca);
+        CAPTURE(combos()[i].classe);
+        CHECK(sofridos[i] >= sofridoMeio * 0.55f);  // forte demais
+        CHECK(sofridos[i] <= sofridoMeio * 1.75f);  // fraca demais
+        CHECK(tempos[i] >= tempoMeio * 0.55f);
+        CHECK(tempos[i] <= tempoMeio * 1.65f);
+    }
+}
+
+TEST_CASE("Balanceamento: ninguém vence o Chamador sempre, parado nos círculos e sem cura") {
+    int total = 0;
+    for (const Combo& c : combos()) {
+        CAPTURE(c.raca);
+        CAPTURE(c.classe);
+        Piloto p;
+        p.classe = c.classe;
+        p.desvia = false;
+        const int v = lutas(c.raca, 7, "o_chamador", "lado_conselho", p).vitorias;
+        CHECK(v < kSementes);
+        total += v;
+    }
+    CHECK(total <= static_cast<int>(combos().size()));  // em média, no máximo 1 de 8
+}
+
+TEST_CASE("Balanceamento: os dois ramos da árvore ajudam sem decidir a luta, com qualquer raça e classe") {
+    for (const Combo& c : combos()) {
+        CAPTURE(c.raca);
+        CAPTURE(c.classe);
+        Piloto p;
+        p.classe = c.classe;
+        const Media semPontos = chefeComClasse(c.raca, "lado_conselho", p);
+        for (const int ramo : {0, 1}) {
+            CAPTURE(ramo);
+            p.ramo = ramo;
+            const Media m = chefeComClasse(c.raca, "lado_conselho", p);
+            CHECK(m.vitorias >= 6);
+            CHECK(m.sofrido >= semPontos.sofrido * 0.6f);
+            CHECK(m.sofrido <= semPontos.sofrido * 1.25f);
+            // Com as quatro habilidades da classe, o mesmo chefe fica mais fácil, mas não cai num instante.
+            for (const int nivel : {12, 20}) {
+                CAPTURE(nivel);
+                const Media alto = nivelAlto(c, nivel, ramo);
+                CHECK(alto.vitorias >= 7);
+                CHECK(alto.tempo >= 10.0f);
+            }
+        }
+    }
+}
+
 // Tabela para ajustar números: warlock_tests -ns -tc="Balanceamento: relatório"
 TEST_CASE("Balanceamento: relatório" * doctest::skip()) {
     for (const char* lado : kLados) {
@@ -393,5 +598,34 @@ TEST_CASE("Balanceamento: relatório" * doctest::skip()) {
                 linha("sem cura", lutas(raca, l.nivel, l.mob, lado, {}));
             }
         }
+    }
+}
+
+// Tabela de raça x classe: warlock_tests -ns -tc="Balanceamento: relatório das classes"
+// Por luta: vitórias, segundos, dano sofrido (em barras de vida) e curas usadas.
+TEST_CASE("Balanceamento: relatório das classes" * doctest::skip()) {
+    auto coluna = [](const Media& m) {
+        std::printf(" | %d %4.1fs %4.2f %3.1fc", m.vitorias, static_cast<double>(m.tempo), static_cast<double>(m.sofrido),
+                    static_cast<double>(m.curas));
+    };
+    std::printf("%-28s | chefe, conselho    | conselho, ramo 1   | conselho, ramo 2   | chefe, círculo     | parado, sem cura   | "
+                "história, sem cura | nível 12, ramo 1   | nível 20, ramo 2\n", "");
+    for (const Combo& c : combos()) {
+        std::printf("%-14s %-13s", c.raca.c_str(), c.classe.c_str());
+        Piloto p;
+        p.classe = c.classe;
+        for (const int ramo : {-1, 0, 1}) {
+            p.ramo = ramo;
+            coluna(chefeComClasse(c.raca, "lado_conselho", p));
+        }
+        p.ramo = -1;
+        coluna(chefeComClasse(c.raca, "lado_circulo", p));
+        Piloto parado = p;
+        parado.desvia = false;
+        coluna(lutas(c.raca, 7, "o_chamador", "lado_conselho", parado));
+        coluna(piorDaHistoria(c, "lado_conselho", p));
+        coluna(nivelAlto(c, 12, 0));
+        coluna(nivelAlto(c, 20, 1));
+        std::printf("\n");
     }
 }

@@ -1,5 +1,5 @@
 {
-  "// nota": "Classes por raça (issue #143). Formato completo em docs/classes.md. racas: quem pode escolher a classe. Ajustes opcionais, somados à raça: atributos, vida, energia, velocidade e dano (multiplicadores), resistencias e crescimento (ciclo de atributos: +1 a cada regras.crescimento_a_cada_niveis). kit_inicial: itens do personagem novo (padrao + o da raça), no lugar do kit de itens.json (#147). padrao: classe de quem ainda não escolheu (saves antigos). Humanoides com números desde a #144, máquinas desde a #145.",
+  "// nota": "Classes por raça (issue #143). Formato completo em docs/classes.md. racas: quem pode escolher a classe. Ajustes opcionais, somados à raça: atributos, vida, energia, velocidade e dano (multiplicadores), resistencias e crescimento (ciclo de atributos: +1 a cada regras.crescimento_a_cada_niveis). kit_inicial: itens do personagem novo (padrao + o da raça), no lugar do kit de itens.json (#147). padrao: classe de quem ainda não escolheu (saves antigos). Humanoides com números desde a #144, máquinas desde a #145; ajustadas na #150.",
   "regras": { "crescimento_a_cada_niveis": 3 },
   "padrao": {
     "humano": "guerreiro",
@@ -13,7 +13,7 @@
   "classes": [
     { "id": "guerreiro", "nome": "Guerreiro", "racas": ["humano", "elfo", "anao", "orc"],
       "atributos": { "forca": 1, "vigor": 2 }, "energia": -10,
-      "velocidade": 0.97, "resistencias": { "fisico": 0.05 },
+      "velocidade": 0.97, "resistencias": { "fisico": 0.05 }, "dano": 1.1,
       "crescimento": ["forca", "vigor"],
       "kit_inicial": {
         "padrao": [ { "item": "nanomedkit", "qtd": 3 }, { "item": "celula_energia", "qtd": 2 }, { "item": "calca_tatica", "qtd": 1 }, { "item": "coturno_rua", "qtd": 1 }, { "item": "bandagem_sintetica", "qtd": 3 } ],
@@ -25,7 +25,7 @@
       "descricao": "Vive na linha de frente: aguenta o golpe e devolve mais forte." },
     { "id": "mago", "nome": "Mago", "racas": ["humano", "elfo", "anao", "orc"],
       "atributos": { "magia": 3, "intelecto": 2 }, "vida": -10, "energia": 30,
-      "dano": 0.95, "resistencias": { "arcano": 0.15 },
+      "dano": 0.9, "resistencias": { "arcano": 0.15 },
       "crescimento": ["magia", "intelecto", "magia"],
       "kit_inicial": {
         "padrao": [ { "item": "nanomedkit", "qtd": 3 }, { "item": "celula_energia", "qtd": 2 }, { "item": "calca_tatica", "qtd": 1 }, { "item": "coturno_rua", "qtd": 1 }, { "item": "elixir_arcano", "qtd": 2 } ],
@@ -37,7 +37,7 @@
       "descricao": "Canaliza a mana que vazou pelos portais e luta com feitiços a distância." },
     { "id": "arqueiro", "nome": "Arqueiro", "racas": ["humano", "elfo", "anao", "orc"],
       "atributos": { "agilidade": 2, "vigor": 1 },
-      "dano": 1.1,
+      "dano": 1.4, "vida": 5,
       "crescimento": ["agilidade", "forca", "agilidade"],
       "kit_inicial": {
         "padrao": [ { "item": "nanomedkit", "qtd": 3 }, { "item": "celula_energia", "qtd": 2 }, { "item": "calca_tatica", "qtd": 1 }, { "item": "coturno_rua", "qtd": 1 }, { "item": "estimulante_neural", "qtd": 2 } ],
@@ -49,7 +49,7 @@
       "descricao": "Escolhe o terreno, mantém distância e resolve a briga antes de ela chegar perto." },
     { "id": "hacker", "nome": "Hacker", "racas": ["humano", "elfo", "anao", "orc"],
       "atributos": { "tecnologia": 3, "intelecto": 2 }, "energia": 15,
-      "resistencias": { "energia": 0.15 },
+      "resistencias": { "energia": 0.15 }, "dano": 0.92, "vida": -25,
       "crescimento": ["tecnologia", "intelecto"],
       "kit_inicial": {
         "padrao": [ { "item": "nanomedkit", "qtd": 3 }, { "item": "celula_energia", "qtd": 2 }, { "item": "calca_tatica", "qtd": 1 }, { "item": "coturno_rua", "qtd": 1 }, { "item": "granada_pulso_emp", "qtd": 2 }, { "item": "visor_hud", "qtd": 1 } ],
@@ -71,7 +71,7 @@
       "descricao": "Protocolos de combate de Vértice, agora a serviço da própria vontade." },
     { "id": "infiltrador", "nome": "Infiltrador", "racas": ["androide"],
       "atributos": { "agilidade": 3, "tecnologia": 1 }, "vida": -10,
-      "velocidade": 1.03, "dano": 1.08,
+      "velocidade": 1.03, "dano": 1.02,
       "crescimento": ["agilidade", "tecnologia"],
       "kit_inicial": {
         "padrao": [ { "item": "nanomedkit", "qtd": 3 }, { "item": "celula_energia", "qtd": 2 }, { "item": "calca_tatica", "qtd": 1 }, { "item": "coturno_rua", "qtd": 1 }, { "item": "estimulante_neural", "qtd": 2 } ],
@@ -80,7 +80,7 @@
       "descricao": "Silencioso e preciso, entra sem ser visto e sai antes do alarme." },
     { "id": "blindado", "nome": "Blindado", "racas": ["robo"],
       "atributos": { "vigor": 2 }, "energia": -10,
-      "velocidade": 0.95, "dano": 0.88, "resistencias": { "energia": 0.15 },
+      "velocidade": 0.95, "dano": 0.88, "resistencias": { "energia": 0.15 }, "vida": -15,
       "crescimento": ["vigor", "forca", "vigor"],
       "kit_inicial": {
         "padrao": [ { "item": "nanomedkit", "qtd": 3 }, { "item": "celula_energia", "qtd": 2 }, { "item": "calca_tatica", "qtd": 1 }, { "item": "coturno_rua", "qtd": 1 }, { "item": "kit_reparo", "qtd": 2 } ],
@@ -88,8 +88,8 @@
       },
       "descricao": "Um muro de aço industrial entre os aliados e o perigo." },
     { "id": "artilheiro", "nome": "Artilheiro", "racas": ["robo"],
-      "atributos": { "tecnologia": 3 }, "vida": -45, "energia": 10,
-      "velocidade": 0.94, "dano": 1.07,
+      "atributos": { "tecnologia": 3 }, "vida": -65, "energia": 10,
+      "velocidade": 0.94, "dano": 1.05,
       "crescimento": ["tecnologia", "forca"],
       "kit_inicial": {
         "padrao": [ { "item": "nanomedkit", "qtd": 3 }, { "item": "celula_energia", "qtd": 2 }, { "item": "calca_tatica", "qtd": 1 }, { "item": "coturno_rua", "qtd": 1 }, { "item": "kit_reparo", "qtd": 1 } ],
@@ -97,7 +97,7 @@
       },
       "descricao": "Plataforma de tiro ambulante: lenta para chegar, difícil de ignorar." },
     { "id": "generalista", "nome": "Generalista", "racas": ["ia_holografica"],
-      "atributos": { "forca": 1, "agilidade": 1, "intelecto": 1, "vigor": 1, "tecnologia": 1, "magia": 1 },
+      "atributos": { "forca": 1, "agilidade": 1, "intelecto": 1, "vigor": 1, "tecnologia": 1, "magia": 1 }, "vida": 38, "dano": 1.03, "resistencias": { "arcano": 0.1 },
       "crescimento": ["intelecto", "vigor", "tecnologia", "agilidade", "magia", "forca"],
       "kit_inicial": {
         "padrao": [ { "item": "nanomedkit", "qtd": 3 }, { "item": "celula_energia", "qtd": 2 }, { "item": "calca_tatica", "qtd": 1 }, { "item": "coturno_rua", "qtd": 1 }, { "item": "bandagem_sintetica", "qtd": 2 } ],
@@ -105,8 +105,8 @@
       },
       "descricao": "Modelo amplo, treinado para tudo: adapta-se a qualquer situação." },
     { "id": "especialista", "nome": "Especialista", "racas": ["ia_holografica"],
-      "atributos": { "intelecto": 3, "magia": 2 }, "vida": -5, "energia": 25,
-      "dano": 1.05, "resistencias": { "arcano": 0.1 },
+      "atributos": { "intelecto": 3, "magia": 2 }, "vida": 18, "energia": 25,
+      "dano": 1.1, "resistencias": { "arcano": 0.15 },
       "crescimento": ["intelecto", "magia", "intelecto"],
       "kit_inicial": {
         "padrao": [ { "item": "nanomedkit", "qtd": 3 }, { "item": "celula_energia", "qtd": 2 }, { "item": "calca_tatica", "qtd": 1 }, { "item": "coturno_rua", "qtd": 1 }, { "item": "elixir_arcano", "qtd": 2 } ],

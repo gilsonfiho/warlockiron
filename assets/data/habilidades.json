@@ -42,8 +42,8 @@
       "cor": [255, 90, 40], "efeito": { "duracao": 8, "mult_dano": 1.35 } },
 
     { "id": "sangue_quente", "raca": "orc", "tipo": "passiva", "nivel": 1, "nome": "Sangue Quente",
-      "descricao": "Orcs batem como quem tem algo a provar: +10% de dano causado.",
-      "cor": [200, 255, 90], "efeito": { "mult_dano": 1.10 } },
+      "descricao": "Orcs batem como quem tem algo a provar: +5% de dano causado.",
+      "cor": [200, 255, 90], "efeito": { "mult_dano": 1.05 } },
     { "id": "investida", "raca": "orc", "tipo": "ativa", "nivel": 1, "nome": "Investida", "custo": 18, "recarga": 7,
       "descricao": "O orc dispara para a frente e atropela quem estiver no caminho.",
       "cor": [190, 255, 80], "efeito": { "impulso": 16, "dano": 22, "tipo_dano": "fisico", "alcance": 3.5, "angulo": 60, "atordoa": 0.8 } },
@@ -108,7 +108,7 @@
 
     { "id": "chama_runica", "classe": "mago", "tipo": "ativa", "nivel": 1, "nome": "Chama Rúnica", "custo": 14, "recarga": 5,
       "descricao": "Uma runa acesa na palma da mão dispara fogo arcano, e o alvo segue queimando.",
-      "cor": [255, 130, 60], "efeito": { "dano": 18, "tipo_dano": "arcano", "alcance": 11, "angulo": 18, "aplica": [{ "efeito": "queimadura" }] } },
+      "cor": [255, 130, 60], "efeito": { "dano": 21, "tipo_dano": "arcano", "alcance": 11, "angulo": 18, "aplica": [{ "efeito": "queimadura" }] } },
     { "id": "veu_mana", "classe": "mago", "tipo": "ativa", "nivel": 4, "nome": "Véu de Mana", "custo": 18, "recarga": 20,
       "descricao": "Tece a mana em volta do corpo: apara golpes e devolve energia aos poucos.",
       "cor": [130, 140, 255], "efeito": { "duracao": 6, "reducao_dano": 0.3, "regen_energia": 4.0 } },
@@ -121,7 +121,7 @@
 
     { "id": "tiro_perfurante", "classe": "arqueiro", "tipo": "ativa", "nivel": 1, "nome": "Tiro Perfurante", "custo": 14, "recarga": 6,
       "descricao": "Um disparo em linha reta que atravessa a fila e fura a armadura.",
-      "cor": [190, 255, 150], "efeito": { "dano": 20, "tipo_dano": "fisico", "alcance": 14, "angulo": 12, "aplica": [{ "efeito": "quebra_defesa" }] } },
+      "cor": [190, 255, 150], "efeito": { "dano": 24, "tipo_dano": "fisico", "alcance": 14, "angulo": 12, "aplica": [{ "efeito": "quebra_defesa" }] } },
     { "id": "salto_cacador", "classe": "arqueiro", "tipo": "ativa", "nivel": 4, "nome": "Salto do Caçador", "custo": 14, "recarga": 10,
       "descricao": "Troca de posição num salto e volta a atirar mais rápido e com mais firmeza.",
       "cor": [120, 255, 190], "efeito": { "impulso": 13, "duracao": 4, "mult_velocidade": 1.3, "mult_dano": 1.1 } },
