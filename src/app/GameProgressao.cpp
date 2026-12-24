@@ -63,6 +63,7 @@ void Game::updateProgressao(float dt) {
     if (!debugXpFeito_ && elapsed_ > 1.5f) {
         debugXpFeito_ = true;
         if (const char* v = std::getenv("WARLOCK_DEBUG_XP")) grantXp(std::atoll(v), "Depuração");
+        debugWardrobe();
         // [roupas] WARLOCK_DEBUG_ROUPAS=<conjunto> veste as peças dele; WARLOCK_DEBUG_TINTA=<item de tintura> pinta.
         if (const char* cj = std::getenv("WARLOCK_DEBUG_ROUPAS")) {
             if (const ItemSetDef* set = data_.itens.findSet(cj)) {

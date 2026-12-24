@@ -31,6 +31,7 @@ constexpr StatInfo kStatInfo[kStats] = {
 constexpr Nome kSlots[] = {
     {"arma", "Arma"},         {"cabeca", "Cabeça"},     {"torso", "Torso"},
     {"pernas", "Pernas"},     {"implante", "Implante"}, {"acessorio", "Acessório"},
+    {"maos", "Mãos"},         {"pes", "Pés"},           {"costas", "Costas"},
     {"", "—"},
 };
 constexpr Nome kRaridades[] = {
@@ -242,6 +243,11 @@ ItemDef parseItem(const Json& j) {
         d.visual.mao = v.value("mao", d.visual.mao);
         d.visual.postura = v.value("postura", std::string());
         d.visual.golpe = v.value("golpe", std::string());
+        if (v.contains("arco")) {  // [#124]
+            d.visual.arco.pega = v["arco"].value("pega", 0.0f);
+            d.visual.arco.pontaY = v["arco"].value("ponta_y", 0.0f);
+            d.visual.arco.pontaZ = v["arco"].value("ponta_z", 0.0f);
+        }
         d.visual.cor = d.cor;
         d.visual.raridade = static_cast<uint8_t>(d.raridade);  // [#94]
     }
@@ -253,9 +259,15 @@ ItemDef parseItem(const Json& j) {
 ItemRecipe parseRecipe(const Json& j) {
     ItemRecipe r;
     r.id = j.at("id").get<std::string>();
-    r.nome = j.value("nome", r.id);
+    r.nome = j.value("nome", std::string());  // vazio: finish() usa o nome do item criado
+    r.nivel = std::max(1, j.value("nivel", 1));
     for (const Json& e : j.at("entrada")) r.entradas.push_back({e.at("item").get<std::string>(), std::max(1, e.value("qtd", 1))});
     r.saida = {j.at("saida").at("item").get<std::string>(), std::max(1, j.at("saida").value("qtd", 1))};
+    for (size_t a = 0; a < r.entradas.size(); ++a) {
+        for (size_t b = a + 1; b < r.entradas.size(); ++b) {
+            if (r.entradas[a].id == r.entradas[b].id) throw std::runtime_error("receita '" + r.id + "': entrada repetida: " + r.entradas[a].id);
+        }
+    }
     if (r.entradas.empty()) throw std::runtime_error("receita '" + r.id + "' sem entradas");
     return r;
 }
@@ -282,6 +294,7 @@ bool ItemRegistry::loadFromJson(const Json& root, std::string* err) {
             cfg.fracaoVenda = std::clamp(c.value("fracao_venda", cfg.fracaoVenda), 0.0f, 1.0f);
             cfg.pesoAviso = std::clamp(c.value("peso_aviso", cfg.pesoAviso), 0.0f, 1.0f);
             cfg.pesoCritico = std::clamp(c.value("peso_critico", cfg.pesoCritico), 0.0f, 1.0f);
+            cfg.roupaSaveAntigo = c.value("roupa_save_antigo", std::vector<std::string>{});  // [roupas]
             if (c.contains("kit_inicial")) {
                 for (const auto& [chave, valor] : c["kit_inicial"].items()) {
                     if (chave == "padrao") cfg.kitPadrao = readKit(valor);
@@ -291,6 +304,7 @@ bool ItemRegistry::loadFromJson(const Json& root, std::string* err) {
         }
         itens_ = std::move(loaded);
         receitas_.clear();
+        desmonte_ = {};
         config_ = std::move(cfg);
         return finish(root, err);
     } catch (const std::exception& e) {
@@ -300,7 +314,7 @@ bool ItemRegistry::loadFromJson(const Json& root, std::string* err) {
 }
 
 bool ItemRegistry::appendFromJson(const Json& root, std::string* err) {
-    if (!root.contains("itens") && !root.contains("receitas") && !root.contains("mundos")) return true;
+    if (!root.contains("itens") && !root.contains("receitas") && !root.contains("mundos") && !root.contains("desmontar")) return true;
     try {
         std::vector<ItemDef> extra;
         if (root.contains("itens")) {
@@ -349,13 +363,30 @@ bool ItemRegistry::finish(const Json& root, std::string* err) {
                 if (!strictId(kMundos, m, alvo->mundo)) throw std::runtime_error("item '" + id + "': mundo inválido '" + m + "'");
             }
         }
-        for (const ItemRecipe& r : receitas_) {
+        if (root.contains("desmontar")) {  // [criacao] { mundo: { raridade: [ {item, qtd} ] } }
+            for (const auto& [mundoId, porRaridade] : root["desmontar"].items()) {
+                ItemWorld m = ItemWorld::Nenhum;
+                if (mundoId != "nenhum" && !strictId(kMundos, mundoId, m)) throw std::runtime_error("desmontar: mundo inválido '" + mundoId + "'");
+                for (const auto& [rarId, lista] : porRaridade.items()) {
+                    Rarity rar = Rarity::Comum;
+                    if (!strictId(kRaridades, rarId, rar)) throw std::runtime_error("desmontar: raridade inválida '" + rarId + "'");
+                    std::vector<ItemQuantity> rende = readKit(lista);
+                    for (const ItemQuantity& q : rende) {
+                        if (!find(q.id)) throw std::runtime_error("desmontar: item inexistente: " + q.id);
+                        if (q.qtd < 1) throw std::runtime_error("desmontar: quantidade inválida de " + q.id);
+                    }
+                    desmonte_[static_cast<size_t>(m)][static_cast<size_t>(rar)] = std::move(rende);
+                }
+            }
+        }
+        for (ItemRecipe& r : receitas_) {
             for (const ItemQuantity& q : r.entradas) {
                 if (!find(q.id)) throw std::runtime_error("receita '" + r.id + "': item inexistente: " + q.id);
             }
             const ItemDef* saida = find(r.saida.id);
             if (!saida) throw std::runtime_error("receita '" + r.id + "': item inexistente: " + r.saida.id);
             if (saida->equipavel() && r.saida.qtd > 1) throw std::runtime_error("receita '" + r.id + "': equipamento sai um por vez");
+            if (r.nome.empty()) r.nome = saida->nome;
         }
         return true;
     } catch (const std::exception& e) {
@@ -392,6 +423,12 @@ std::vector<const ItemRecipe*> ItemRegistry::recipesMaking(const std::string& id
     return out;
 }
 
+const std::vector<ItemQuantity>& ItemRegistry::salvage(const ItemDef& d) const {
+    static const std::vector<ItemQuantity> nada;
+    if (!d.equipavel()) return nada;
+    return desmonte_[static_cast<size_t>(d.mundo)][static_cast<size_t>(d.raridade)];
+}
+
 ItemBonus itemSetBonus(const ItemSetDef& s, int vestidas) {
     ItemBonus b;
     for (const ItemSetBonus& g : s.bonus) {
@@ -399,6 +436,20 @@ ItemBonus itemSetBonus(const ItemSetDef& s, int vestidas) {
     }
     return b;
 }
+
+WornPiece* outfitPiece(Outfit& o, EquipSlot s) {
+    switch (s) {
+    case EquipSlot::Cabeca: return &o.cabeca;
+    case EquipSlot::Torso: return &o.torso;
+    case EquipSlot::Pernas: return &o.pernas;
+    case EquipSlot::Maos: return &o.maos;
+    case EquipSlot::Pes: return &o.pes;
+    case EquipSlot::Costas: return &o.costas;
+    default: return nullptr;
+    }
+}
+
+const WornPiece* outfitPiece(const Outfit& o, EquipSlot s) { return outfitPiece(const_cast<Outfit&>(o), s); }
 
 WornPiece wornPieceFor(const ItemDef& d) {
     WornPiece w;
@@ -435,9 +486,7 @@ Outfit ItemRegistry::npcOutfit(const std::string& raca, const std::string& mundo
         if (!d) continue;
         if (!d->requisitos.racas.empty() &&
             std::find(d->requisitos.racas.begin(), d->requisitos.racas.end(), raca) == d->requisitos.racas.end()) continue;
-        if (d->slot == EquipSlot::Cabeca) o.cabeca = wornPieceFor(*d);
-        else if (d->slot == EquipSlot::Torso) o.torso = wornPieceFor(*d);
-        else if (d->slot == EquipSlot::Pernas) o.pernas = wornPieceFor(*d);
+        if (WornPiece* w = outfitPiece(o, d->slot)) *w = wornPieceFor(*d);
     }
     return o;
 }

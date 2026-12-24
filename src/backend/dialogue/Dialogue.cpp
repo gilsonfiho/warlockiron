@@ -46,6 +46,7 @@ std::vector<DialogueCondition> parseConditions(const Json& arr) {
         else if (k == "raca_jogador_nao") dc.tipo = DialogueCondition::Tipo::RacaJogadorNao;
         else if (k == "faccao_jogador") dc.tipo = DialogueCondition::Tipo::FaccaoJogador;
         else if (k == "atitude") dc.tipo = DialogueCondition::Tipo::Atitude;
+        else if (k == "atitude_faccao") dc.tipo = DialogueCondition::Tipo::AtitudeFaccao;
         else if (k == "flag") dc.tipo = DialogueCondition::Tipo::Flag;
         else if (k == "sem_flag") dc.tipo = DialogueCondition::Tipo::SemFlag;
         else if (k == "missao_disponivel") dc.tipo = DialogueCondition::Tipo::MissaoDisponivel;
@@ -53,9 +54,21 @@ std::vector<DialogueCondition> parseConditions(const Json& arr) {
         else if (k == "missao_pronta") dc.tipo = DialogueCondition::Tipo::MissaoPronta;
         else if (k == "missao_concluida") dc.tipo = DialogueCondition::Tipo::MissaoConcluida;
         else if (k == "missao_falha") dc.tipo = DialogueCondition::Tipo::MissaoFalha;
+        else if (k == "reputacao") {
+            const Json& r = it.value();
+            dc.tipo = DialogueCondition::Tipo::Reputacao;
+            dc.faccao = r.at("faccao").get<std::string>();
+            if (!r.contains("min") && !r.contains("max")) throw std::runtime_error("reputacao precisa de min ou max");
+            dc.min = r.value("min", dc.min);
+            dc.max = r.value("max", dc.max);
+            out.push_back(std::move(dc));
+            continue;
+        }
         else throw std::runtime_error("condição desconhecida: " + k);
-        dc.valores = stringList(it.value());
-        if (dc.tipo == DialogueCondition::Tipo::Atitude) {
+        const bool deFaccao = dc.tipo == DialogueCondition::Tipo::AtitudeFaccao;
+        if (deFaccao) dc.faccao = it.value().at("faccao").get<std::string>();
+        dc.valores = stringList(deFaccao ? it.value().at("atitude") : it.value());
+        if (deFaccao || dc.tipo == DialogueCondition::Tipo::Atitude) {
             for (const auto& v : dc.valores) {
                 Attitude a;
                 if (!parseAttitude(v, a)) throw std::runtime_error("atitude desconhecida: " + v);
@@ -179,9 +192,11 @@ const DialogueNode* DialogueDef::node(const std::string& nodeId) const {
     return it == nos.end() ? nullptr : &it->second;
 }
 
-Attitude DialogueContext::atitude() const {
-    if (!faccoes || faccaoNpc.empty() || faccaoJogador.empty()) return Attitude::Neutro;
-    return faccoes->attitude(faccaoNpc, faccaoJogador);
+Attitude DialogueContext::atitude() const { return atitude(faccaoNpc); }
+
+Attitude DialogueContext::atitude(const std::string& faccao) const {
+    if (!faccoes || faccao.empty() || faccaoJogador.empty()) return Attitude::Neutro;
+    return faccoes->attitude(faccao, faccaoJogador);
 }
 
 bool parseAttitude(const std::string& s, Attitude& out) {
@@ -197,8 +212,9 @@ bool checkCondition(const DialogueCondition& c, const DialogueContext& ctx) {
     case T::RacaJogador: return contains(c.valores, ctx.racaJogador);
     case T::RacaJogadorNao: return !contains(c.valores, ctx.racaJogador);
     case T::FaccaoJogador: return contains(c.valores, ctx.faccaoJogador);
-    case T::Atitude: {
-        const Attitude atual = ctx.atitude();
+    case T::Atitude:
+    case T::AtitudeFaccao: {
+        const Attitude atual = c.tipo == T::Atitude ? ctx.atitude() : ctx.atitude(c.faccao);
         for (const auto& v : c.valores) {
             Attitude a;
             if (parseAttitude(v, a) && a == atual) return true;
@@ -232,6 +248,10 @@ bool checkCondition(const DialogueCondition& c, const DialogueContext& ctx) {
             if (!ok) return false;
         }
         return true;
+    case T::Reputacao: {
+        const int v = ctx.reputacao ? ctx.reputacao->value(c.faccao) : 0;
+        return v >= c.min && v <= c.max;
+    }
     }
     return false;
 }
@@ -244,12 +264,13 @@ bool checkConditions(const std::vector<DialogueCondition>& cs, const DialogueCon
 void applyAction(const DialogueAction& a, DialogueContext& ctx) {
     using T = DialogueAction::Tipo;
     switch (a.tipo) {
-    case T::AjustarRelacao:
-        if (ctx.faccoes && !ctx.faccaoJogador.empty()) {
-            const std::string alvo = a.alvo.empty() ? ctx.faccaoNpc : a.alvo;
-            if (!alvo.empty()) ctx.faccoes->adjustRelation(alvo, ctx.faccaoJogador, a.valor);
-        }
+    case T::AjustarRelacao: {
+        const std::string alvo = a.alvo.empty() ? ctx.faccaoNpc : a.alvo;
+        if (alvo.empty()) break;
+        if (ctx.faccoes && !ctx.faccaoJogador.empty()) ctx.faccoes->adjustRelation(alvo, ctx.faccaoJogador, a.valor);
+        if (ctx.reputacao) ctx.reputacao->adjustOnce(ctx.origem.empty() ? "" : ctx.origem + ":" + alvo, alvo, a.valor);
         break;
+    }
     case T::DefinirFlag:
         if (ctx.flags) ctx.flags->insert(a.alvo);
         break;
@@ -325,6 +346,22 @@ bool DialogueRegistry::loadFromJson(const Json& root, std::vector<std::string>* 
     return ok;
 }
 
+std::set<std::string> DialogueRegistry::definedFlags() const {
+    std::set<std::string> out;
+    auto coleta = [&](const std::vector<DialogueAction>& acoes) {
+        for (const DialogueAction& a : acoes) {
+            if (a.tipo == DialogueAction::Tipo::DefinirFlag) out.insert(a.alvo);
+        }
+    };
+    for (const auto& [id, d] : dialogos_) {
+        for (const auto& [noId, no] : d.nos) {
+            coleta(no.acoes);
+            for (const DialogueOption& o : no.opcoes) coleta(o.acoes);
+        }
+    }
+    return out;
+}
+
 const DialogueDef* DialogueRegistry::find(const std::string& id) const {
     const auto it = dialogos_.find(id);
     return it == dialogos_.end() ? nullptr : &it->second;
@@ -358,6 +395,7 @@ void DialogueSession::enter(const std::string& nodeId) {
         end();
         return;
     }
+    ctx_.origem = def_->id + ":" + node_->id;
     for (const auto& a : node_->acoes) applyAction(a, ctx_);
     refreshOptions();
 }
@@ -382,6 +420,7 @@ bool DialogueSession::escolher(size_t i) {
         return true;
     }
     const DialogueOption& opt = node_->opcoes[idx];
+    ctx_.origem = def_->id + ":" + node_->id + ":" + std::to_string(idx);
     for (const auto& a : opt.acoes) applyAction(a, ctx_);
     if (opt.proximo.empty()) {
         end();

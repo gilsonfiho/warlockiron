@@ -39,7 +39,18 @@ public:
     void drawColliders(const Camera3D& cam) const;
     // [veiculos] Desenha um modelo do catálogo (carregado uma vez) com a
     // transformação dada (escala e frente_yaw do catálogo já aplicadas aqui).
-    void drawModel(const std::string& id, Vector3 pos, float yaw, Environment& env, float emissivo = 0.0f);
+    // Com `semVidro`, as malhas de vidro ficam de fora para drawGlass, depois de
+    // quem está dentro.
+    void drawModel(const std::string& id, Vector3 pos, float yaw, Environment& env, float emissivo = 0.0f,
+                   bool semVidro = false);
+    // [motorista] Só os vidros, translúcidos (com blend ligado e sem escrever profundidade).
+    void drawGlass(const std::string& id, Vector3 pos, float yaw, Environment& env);
+
+    // [motorista] Caixa dos vidros de um modelo, em metros e no espaço do veículo
+    // (é o tamanho da cabine). Falso se o modelo não tem vidro separado.
+    bool glassBounds(const std::string& id, Environment& env, BoundingBox& caixa);
+    // [motorista] Bloco iluminado pela cena (peças do interior dos carros).
+    void drawBox(const Matrix& transform, Color cor, Environment& env);
 
     const Stats& stats() const { return stats_; }
 
@@ -91,6 +102,8 @@ private:
     std::string assetsDir_;
     const CityDefs* defs_ = nullptr;  // [veiculos]
     std::map<std::string, ModelEntry> models_;
+    Mesh cubo_{};  // [motorista] cubo unitário das peças do interior
+    Material matCubo_{};
     std::map<std::string, Texture2D> textures_;
     std::map<std::string, SignTexture> signTextures_;
     std::vector<Instance> instances_;

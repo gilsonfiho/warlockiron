@@ -18,6 +18,7 @@ Color avisoCor(QuestHud::Aviso a) {
     case QuestHud::Aviso::Pronta: return cor::Ambar;
     case QuestHud::Aviso::Concluida: return cor::Violeta;
     case QuestHud::Aviso::Falha: return cor::Erro;
+    case QuestHud::Aviso::Reputacao: return cor::Magenta;
     }
     return cor::Ciano;
 }
@@ -29,6 +30,7 @@ const char* avisoRotulo(QuestHud::Aviso a) {
     case QuestHud::Aviso::Pronta: return "PRONTA PARA ENTREGA";
     case QuestHud::Aviso::Concluida: return "MISSÃO CONCLUÍDA";
     case QuestHud::Aviso::Falha: return "MISSÃO FALHOU";
+    case QuestHud::Aviso::Reputacao: return "REPUTAÇÃO";
     }
     return "";
 }
@@ -61,7 +63,7 @@ void QuestHud::reset() {
 
 void QuestHud::notify(Aviso tipo, const std::string& titulo, const std::string& detalhe) {
     toasts_.push_back(Toast{tipo, titulo, detalhe, 0.0f});
-    while (toasts_.size() > 3) toasts_.pop_front();
+    while (toasts_.size() > 4) toasts_.pop_front();
 }
 
 void QuestHud::update(float dt) {
@@ -120,14 +122,22 @@ void QuestHud::draw(const Fonts& fonts, const Info& in) const {
         const float a = clamp01(std::min(t.t / 0.25f, (kToastDur - t.t) / 0.5f));
         const Color c = avisoCor(t.tipo);
         const float larg = 380 * s;
-        const Rectangle r{28 * s - (1.0f - a) * 40 * s, y, larg, 62 * s};
+        const auto detalhe = wrap(fonts.texto, t.detalhe, 14 * s, larg - 36 * s);
+        const float alt = (t.detalhe.empty() ? 56.0f : 56.0f + 17.0f * static_cast<float>(detalhe.size())) * s;
+        const Rectangle r{28 * s - (1.0f - a) * 40 * s, y, larg, alt};
         fillChamfer(r, 10 * s, withAlpha(cor::Painel, 0.88f * a));
         strokeChamfer(r, 10 * s, 1.4f * s, withAlpha(c, 0.9f * a));
         DrawRectangleRec(Rectangle{r.x, r.y + 10 * s, 4 * s, r.height - 20 * s}, withAlpha(c, a));
         text(fonts.negrito, avisoRotulo(t.tipo), Vector2{r.x + 18 * s, r.y + 8 * s}, 14 * s, withAlpha(c, a));
         text(fonts.negrito, t.titulo, Vector2{r.x + 18 * s, r.y + 26 * s}, 19 * s, withAlpha(cor::Texto, a));
-        if (!t.detalhe.empty()) text(fonts.texto, t.detalhe, Vector2{r.x + 18 * s, r.y + 46 * s}, 13 * s, withAlpha(cor::TextoFraco, a));
-        y += 72 * s;
+        float yd = r.y + 48 * s;
+        if (!t.detalhe.empty()) {
+            for (const std::string& ln : detalhe) {
+                text(fonts.texto, ln, Vector2{r.x + 18 * s, yd}, 14 * s, withAlpha(cor::TextoFraco, a));
+                yd += 17 * s;
+            }
+        }
+        y += alt + 10 * s;
     }
 }
 
@@ -147,8 +157,9 @@ QuestScreen::Layout QuestScreen::layout() const {
     l.painel = Rectangle{(screenW() - W) * 0.5f, (screenH() - H) * 0.5f, W, H};
     const float x = l.painel.x;
     const float y = l.painel.y;
-    l.abaAtivas = Rectangle{x + 30 * s, y + 70 * s, 170 * s, 34 * s};
-    l.abaHistorico = Rectangle{x + 210 * s, y + 70 * s, 170 * s, 34 * s};
+    l.abas[0] = Rectangle{x + 30 * s, y + 70 * s, 136 * s, 34 * s};
+    l.abas[1] = Rectangle{x + 172 * s, y + 70 * s, 104 * s, 34 * s};
+    l.abas[2] = Rectangle{x + 282 * s, y + 70 * s, 98 * s, 34 * s};
     l.lista = Rectangle{x + 30 * s, y + 118 * s, 350 * s, H - 118 * s - 64 * s};
     l.detalhe = Rectangle{x + 400 * s, y + 70 * s, W - 430 * s, H - 70 * s - 64 * s};
     l.linha = 54 * s;
@@ -161,12 +172,12 @@ int QuestScreen::visibleRows(const Layout& l) const {
 
 std::vector<const QuestDef*> QuestScreen::items(const Context& c) const {
     std::vector<const QuestDef*> out;
-    if (!c.db || !c.log) return out;
+    if (!c.db || !c.log || aba_ == kReputacao) return out;
     for (const QuestDef& d : c.db->all()) {
         const QuestStatus st = c.log->status(d.id);
         const bool ativa = st == QuestStatus::Ativa;
         const bool fim = st == QuestStatus::Concluida || st == QuestStatus::Falha;
-        if (historico_ ? fim : ativa) out.push_back(&d);
+        if (aba_ == kHistorico ? fim : ativa) out.push_back(&d);
     }
     // Principais primeiro, depois a ordem dos arquivos.
     std::stable_sort(out.begin(), out.end(), [](const QuestDef* a, const QuestDef* b) {
@@ -180,9 +191,9 @@ QuestScreen::Action QuestScreen::update(float dt, const Context& c, const UiSoun
     if (!c.log || !c.db) return {};
     const Layout l = layout();
     const auto lista = items(c);
-    const int n = static_cast<int>(lista.size());
+    const int n = aba_ == kReputacao && c.data ? static_cast<int>(c.data->faccoes.all().size()) : static_cast<int>(lista.size());
     const int antes = sel_;
-    const bool tabAntes = historico_;
+    const int tabAntes = aba_;
     const Vector2 mouse = GetMousePosition();
     const bool moveu = std::fabs(mouse.x - ultimoMouse_.x) + std::fabs(mouse.y - ultimoMouse_.y) > 0.5f;
     ultimoMouse_ = mouse;
@@ -190,13 +201,15 @@ QuestScreen::Action QuestScreen::update(float dt, const Context& c, const UiSoun
 
     if (IsKeyPressed(KEY_J) || IsKeyPressed(KEY_I)) return Action{Action::Tipo::Fechar, {}};
     if (clique) {
-        if (CheckCollisionPointRec(mouse, l.abaAtivas)) historico_ = false;
-        if (CheckCollisionPointRec(mouse, l.abaHistorico)) historico_ = true;
+        for (int i = 0; i < kAbas; ++i) {
+            if (CheckCollisionPointRec(mouse, l.abas[i])) aba_ = i;
+        }
     }
-    if (IsKeyPressed(KEY_TAB) || keyPressedAny({KEY_LEFT, KEY_RIGHT, KEY_A, KEY_D})) historico_ = !historico_;
+    if (IsKeyPressed(KEY_TAB) || keyPressedAny({KEY_RIGHT, KEY_D})) aba_ = (aba_ + 1) % kAbas;
+    if (keyPressedAny({KEY_LEFT, KEY_A})) aba_ = (aba_ + kAbas - 1) % kAbas;
     if (keyPressedAny({KEY_UP, KEY_W})) sel_ = std::max(0, sel_ - 1);
     if (keyPressedAny({KEY_DOWN, KEY_S})) sel_ = std::min(n - 1, sel_ + 1);
-    if (historico_ != tabAntes) {
+    if (aba_ != tabAntes) {
         sel_ = 0;
         topo_ = 0;
         if (sons) sons->confirm();
@@ -217,7 +230,7 @@ QuestScreen::Action QuestScreen::update(float dt, const Context& c, const UiSoun
     topo_ = std::clamp(topo_, 0, std::max(0, n - linhas));
     if (sel_ != antes && sons) sons->hover();
 
-    if (IsKeyPressed(KEY_T) && !historico_ && sel_ < n) {
+    if (IsKeyPressed(KEY_T) && aba_ == 0 && sel_ < n) {
         if (sons) sons->confirm();
         return Action{Action::Tipo::Acompanhar, lista[static_cast<size_t>(sel_)]->id};
     }
@@ -234,6 +247,10 @@ void QuestScreen::draw(const Fonts& fonts, const Context& c) const {
     const Rectangle p = l.painel;
     drawPanel(p, cor::Ambar, 1.0f, 20.0f * s);
     glowText(fonts.titulo, "DIÁRIO DE MISSÕES", Vector2{p.x + 30 * s, p.y + 18 * s}, 34 * s, cor::Ambar, 0.6f);
+    if (!c.ato.empty()) {
+        const Vector2 m = measure(fonts.negrito, c.ato, 18 * s);
+        text(fonts.negrito, c.ato, Vector2{p.x + p.width - 34 * s - m.x, p.y + 30 * s}, 18 * s, cor::Texto);
+    }
     DrawLineEx(Vector2{p.x + 30 * s, p.y + 62 * s}, Vector2{p.x + p.width - 30 * s, p.y + 62 * s}, 1.5f * s,
                withAlpha(cor::Ambar, 0.3f));
 
@@ -246,19 +263,29 @@ void QuestScreen::draw(const Fonts& fonts, const Context& c) const {
     auto aba = [&](Rectangle r, const std::string& rotulo, bool ativa, Color destaque) {
         fillChamfer(r, 8 * s, withAlpha(ativa ? Color{30, 22, 64, 255} : cor::Painel, 0.9f));
         strokeChamfer(r, 8 * s, ativa ? 2.2f * s : 1.0f * s, withAlpha(ativa ? destaque : cor::Desabilitado, ativa ? 1.0f : 0.6f));
-        const Vector2 m = measure(fonts.negrito, rotulo, 15 * s);
-        text(fonts.negrito, rotulo, Vector2{r.x + (r.width - m.x) * 0.5f, r.y + (r.height - m.y) * 0.5f}, 15 * s,
+        const Vector2 m = measure(fonts.negrito, rotulo, 14 * s);
+        text(fonts.negrito, rotulo, Vector2{r.x + (r.width - m.x) * 0.5f, r.y + (r.height - m.y) * 0.5f}, 14 * s,
              ativa ? destaque : cor::TextoFraco);
     };
-    aba(l.abaAtivas, "EM ANDAMENTO " + std::to_string(nAtivas), !historico_, cor::Ciano);
-    aba(l.abaHistorico, "HISTÓRICO " + std::to_string(nHist), historico_, cor::Violeta);
+    aba(l.abas[0], "EM ANDAMENTO " + std::to_string(nAtivas), aba_ == 0, cor::Ciano);
+    aba(l.abas[1], "HISTÓRICO " + std::to_string(nHist), aba_ == kHistorico, cor::Violeta);
+    aba(l.abas[2], "REPUTAÇÃO", aba_ == kReputacao, cor::Magenta);
+    if (aba_ == kReputacao) drawReputation(fonts, c, l);
 
     const auto lista = items(c);
     const int n = static_cast<int>(lista.size());
     const int linhas = visibleRows(l);
-    if (n == 0) {
-        text(fonts.texto, historico_ ? "Nenhuma missão encerrada ainda." : "Nenhuma missão ativa. Converse com o povo do Nexo.",
-             Vector2{l.lista.x + 8 * s, l.lista.y + 12 * s}, 17 * s, cor::TextoFraco);
+    if (n == 0 && aba_ != kReputacao) {
+        float y = l.lista.y + 12 * s;
+        text(fonts.texto, aba_ == kHistorico ? "Nenhuma missão encerrada ainda." : "Nenhuma missão ativa. Converse com o povo do Nexo.",
+             Vector2{l.lista.x + 8 * s, y}, 17 * s, cor::TextoFraco);
+        y += 38 * s;
+        if (aba_ == 0) {
+            for (const std::string& ln : wrap(fonts.texto, c.semMissoes, 17 * s, l.lista.width - 24 * s)) {
+                text(fonts.texto, ln, Vector2{l.lista.x + 8 * s, y}, 17 * s, cor::Texto);
+                y += 23 * s;
+            }
+        }
     }
     for (int i = topo_; i < std::min(n, topo_ + linhas); ++i) {
         const QuestDef& d = *lista[static_cast<size_t>(i)];
@@ -288,8 +315,10 @@ void QuestScreen::draw(const Fonts& fonts, const Context& c) const {
 
     // Detalhe.
     const Rectangle d = l.detalhe;
-    fillChamfer(d, 14 * s, withAlpha(Color{8, 10, 24, 255}, 0.85f));
-    strokeChamfer(d, 14 * s, 1.2f * s, withAlpha(cor::Ambar, 0.45f));
+    if (aba_ != kReputacao) {
+        fillChamfer(d, 14 * s, withAlpha(Color{8, 10, 24, 255}, 0.85f));
+        strokeChamfer(d, 14 * s, 1.2f * s, withAlpha(cor::Ambar, 0.45f));
+    }
     if (sel_ >= 0 && sel_ < n) {
         const QuestDef& q = *lista[static_cast<size_t>(sel_)];
         const QuestState* st = c.log->state(q.id);
@@ -355,6 +384,63 @@ void QuestScreen::draw(const Fonts& fonts, const Context& c) const {
     const float y = p.y + p.height - 44 * s;
     const char* pares[][2] = {{"Tab", "abas"}, {"W/S", "navegar"}, {"T", "acompanhar"}, {"J/Esc", "fechar"}};
     for (const auto& par : pares) x += keyHint(fonts.texto, par[0], par[1], Vector2{x, y}, 16 * s, 1.0f) + 18 * s;
+}
+
+// Uma linha por facção com o valor e a barra (centro = 0); à direita, quem ela é e o que a faixa quer dizer.
+void QuestScreen::drawReputation(const Fonts& fonts, const Context& c, const Layout& l) const {
+    if (!c.reputacao) return;
+    const float s = l.s;
+    const auto& faccoes = c.data->faccoes.all();
+    const int n = static_cast<int>(faccoes.size());
+    auto corDe = [](int v) { return v > 0 ? cor::Ok : (v < 0 ? cor::Erro : cor::TextoFraco); };
+    auto barra = [&](Rectangle r, int v) {
+        DrawRectangleRec(r, withAlpha(cor::Desabilitado, 0.45f));
+        const float meio = r.x + r.width * 0.5f;
+        const float larg = r.width * 0.5f * std::fabs(static_cast<float>(v)) / static_cast<float>(Reputation::kMax);
+        DrawRectangleRec(Rectangle{v < 0 ? meio - larg : meio, r.y, larg, r.height}, corDe(v));
+        DrawRectangleRec(Rectangle{meio - 1 * s, r.y - 2 * s, 2 * s, r.height + 4 * s}, cor::Texto);
+    };
+    auto comSinal = [](int v) { return (v > 0 ? "+" : "") + std::to_string(v); };
+    for (int i = topo_; i < std::min(n, topo_ + visibleRows(l)); ++i) {
+        const FactionDef& f = faccoes[static_cast<size_t>(i)];
+        const int v = c.reputacao->value(f.id);
+        const bool foco = i == sel_;
+        const Rectangle r{l.lista.x, l.lista.y + static_cast<float>(i - topo_) * l.linha, l.lista.width - 10 * s, l.linha - 4 * s};
+        fillChamfer(r, 6 * s, withAlpha(foco ? Color{30, 26, 64, 255} : Color{12, 14, 32, 255}, 0.9f));
+        strokeChamfer(r, 6 * s, foco ? 2.0f * s : 1.0f * s, withAlpha(foco ? cor::Magenta : cor::Desabilitado, foco ? 1.0f : 0.6f));
+        text(fonts.negrito, f.nome, Vector2{r.x + 14 * s, r.y + 8 * s}, 17 * s, cor::Texto);
+        const std::string valor = comSinal(v);
+        const Vector2 m = measure(fonts.negrito, valor, 17 * s);
+        text(fonts.negrito, valor, Vector2{r.x + r.width - 14 * s - m.x, r.y + 8 * s}, 17 * s, corDe(v));
+        barra(Rectangle{r.x + 14 * s, r.y + 34 * s, r.width - 28 * s, 5 * s}, v);
+    }
+
+    const Rectangle d = l.detalhe;
+    fillChamfer(d, 14 * s, withAlpha(Color{8, 10, 24, 255}, 0.85f));
+    strokeChamfer(d, 14 * s, 1.2f * s, withAlpha(cor::Magenta, 0.45f));
+    if (sel_ < 0 || sel_ >= n) return;
+    const FactionDef& f = faccoes[static_cast<size_t>(sel_)];
+    const int v = c.reputacao->value(f.id);
+    const float x = d.x + 26 * s;
+    const float larg = d.width - 52 * s;
+    float y = d.y + 22 * s;
+    glowText(fonts.titulo, f.nome, Vector2{x, y}, 30 * s, cor::Magenta, 0.6f);
+    y += 48 * s;
+    auto paragrafo = [&](const std::string& t, Color cr) {
+        for (const std::string& ln : wrap(fonts.texto, t, 17 * s, larg)) {
+            text(fonts.texto, ln, Vector2{x, y}, 17 * s, cr);
+            y += 23 * s;
+        }
+    };
+    paragrafo(f.descricao, cor::Texto);
+    y += 22 * s;
+    if (const ReputationTier* t = c.data->reputacao.tier(v)) {
+        text(fonts.negrito, t->nome + "  ·  " + comSinal(v), Vector2{x, y}, 20 * s, corDe(v));
+        y += 32 * s;
+        barra(Rectangle{x, y, larg, 8 * s}, v);
+        y += 26 * s;
+        paragrafo(t->descricao, cor::TextoFraco);
+    }
 }
 
 } // namespace warlock::fe::ui

@@ -1,11 +1,44 @@
 {
   "id": "eco",
   "inicio": "abertura",
-  "entradas": [{ "no": "ia", "condicoes": [{ "raca_jogador": "ia_holografica" }] }],
+  "entradas": [
+    { "no": "chegada", "condicoes": [{ "missao_ativa": "ninguem_viu_nada" }, { "sem_flag": "eco_boas_vindas" }] },
+    { "no": "ia", "condicoes": [{ "raca_jogador": "ia_holografica" }] }
+  ],
   "nos": {
+    "boato_conselho": {
+      "texto": "Trending topic! \"Pessoa misteriosa entra no Perímetro Zero e sai viva.\" Nota quatro vírgula seis! O Bosque deu uma estrela, sem comentário. Só uma folha seca.",
+      "opcoes": [
+        { "texto": "Obrigado, eu acho.", "proximo": "fim" }
+      ]
+    },
+    "boato_circulo": {
+      "texto": "Trending topic! \"Pessoa misteriosa abraça árvore e árvore abraça de volta.\" Nota quatro vírgula seis! O Conselho pediu para remover a avaliação. E o seu cadastro. Eu perdi o e-mail!",
+      "opcoes": [
+        { "texto": "Obrigado, ECO.", "proximo": "fim" }
+      ]
+    },
+    "chegada": {
+      "texto": "Olá, {jogador}! Eu sou ECO, sua guia oficial do Centro Neon! Motivo da visita: turismo, compras ou pulsos? Ops. Que pulsos? Não há pulsos! O Conselho prefere \"variação luminosa decorativa\".",
+      "acoes": [{ "definir_flag": "eco_boas_vindas" }],
+      "opcoes": [
+        { "texto": "Variação decorativa? Os portais estão batendo.", "proximo": "variacao" },
+        { "texto": "Procuro Mira Santos.", "proximo": "onde_mira" }
+      ]
+    },
+    "variacao": {
+      "texto": "Quarenta e dois anos quietinhos e, há duas semanas, tum, tum, tum! Lindo, não? Já indexei oitocentas perguntas sobre isso. Tenho autorização para responder zero.",
+      "opcoes": [{ "texto": "E quem responderia? Procuro Mira Santos.", "proximo": "onde_mira" }]
+    },
+    "onde_mira": {
+      "texto": "Detetive sem licença, nota dois vírgula um! Ela anda pela chuva, aqui no Centro mesmo. Dica de guia: antes de ir, confira a sua bagagem e leia as CRÔNICAS no glossário. É a versão oficial da história. A outra, só ela conta.",
+      "opcoes": [{ "texto": "Entendido, ECO.", "proximo": "fim" }]
+    },
     "abertura": {
       "texto": "Olá! Eu sou ECO, sua guia holográfica oficial do Centro Neon! Hoje a chuva ácida está em nível dois: leve, quase refrescante! Como posso ajudar?",
       "opcoes": [
+        { "texto": "O que estão dizendo de mim?", "condicoes": [{ "flag": "lado_circulo" }], "proximo": "boato_circulo" },
+        { "texto": "O que estão dizendo de mim?", "condicoes": [{ "flag": "lado_conselho" }], "proximo": "boato_conselho" },
         { "texto": "Me fala dos distritos.", "proximo": "distritos" },
         { "texto": "Você sabe tudo sobre todos?", "proximo": "fofoca" },
         { "texto": "Nada, obrigado.", "proximo": "fim" }

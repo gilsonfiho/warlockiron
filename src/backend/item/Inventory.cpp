@@ -39,6 +39,9 @@ const char* describe(CraftResult r) {
     case CraftResult::Ok: return "Criado";
     case CraftResult::SemMateriais: return "Faltam materiais";
     case CraftResult::SemEspaco: return "Mochila cheia";
+    case CraftResult::NivelInsuficiente: return "Nível insuficiente para esta receita";
+    case CraftResult::Favorito: return "Item favorito: tire a marca antes";
+    case CraftResult::NaoDesmonta: return "Só equipamento pode ser desmontado";
     }
     return "";
 }
@@ -216,6 +219,7 @@ bool Inventory::unequip(EquipSlot es, int destino) {
     if (destino >= 0 && destino < capacidade() && espacos_[static_cast<size_t>(destino)].empty()) {
         espacos_[static_cast<size_t>(destino)] = e;
         e = {};
+        tinta_[static_cast<size_t>(es)] = {};  // [roupas]
         return true;
     }
     for (ItemStack& s : espacos_) {
@@ -257,7 +261,7 @@ ItemBonus Inventory::setBonus() const {
 
 bool Inventory::dye(const std::array<uint8_t, 3>& cor) {
     bool algum = false;
-    for (EquipSlot es : {EquipSlot::Cabeca, EquipSlot::Torso, EquipSlot::Pernas}) {
+    for (EquipSlot es : kBodySlots) {
         const size_t i = static_cast<size_t>(es);
         if (equipado_[i].empty()) continue;
         tinta_[i] = {true, cor};
@@ -290,9 +294,7 @@ Outfit Inventory::outfit() const {
         return w;
     };
     Outfit o;
-    o.cabeca = peca(EquipSlot::Cabeca);
-    o.torso = peca(EquipSlot::Torso);
-    o.pernas = peca(EquipSlot::Pernas);
+    for (EquipSlot es : kBodySlots) *outfitPiece(o, es) = peca(es);
     return o;
 }
 
@@ -439,15 +441,44 @@ void Inventory::organize() {
 }
 
 // --- Criação ---------------------------------------------------------------------------
-bool Inventory::canCraft(const ItemRecipe& r) const {
+CraftResult Inventory::checkCraft(const ItemRecipe& r, int nivel) const {
+    if (nivel < r.nivel) return CraftResult::NivelInsuficiente;
+    if (craftableTimes(r) < 1) return CraftResult::SemMateriais;
     for (const ItemQuantity& q : r.entradas) {
-        if (count(q.id) < q.qtd) return false;
+        const ItemDef* d = def(q.id);
+        if (d && d->equipavel() && isFavorite(q.id)) return CraftResult::Favorito;
     }
-    return true;
+    return CraftResult::Ok;
 }
 
-CraftResult Inventory::craft(const ItemRecipe& r) {
-    if (!canCraft(r)) return CraftResult::SemMateriais;
+int Inventory::craftableTimes(const ItemRecipe& r) const {
+    int vezes = r.entradas.empty() ? 0 : count(r.entradas.front().id) / r.entradas.front().qtd;
+    for (const ItemQuantity& q : r.entradas) vezes = std::min(vezes, count(q.id) / q.qtd);
+    return vezes;
+}
+
+CraftResult Inventory::canSalvage(int slot) const {
+    const ItemStack& s = this->slot(slot);
+    const ItemDef* d = s.empty() ? nullptr : def(s.id);
+    if (!d || itens_->salvage(*d).empty()) return CraftResult::NaoDesmonta;
+    return isFavorite(d->id) ? CraftResult::Favorito : CraftResult::Ok;
+}
+
+CraftResult Inventory::salvage(int slot) {
+    const CraftResult r = canSalvage(slot);
+    if (r != CraftResult::Ok) return r;
+    Inventory teste = *this;  // ensaia: ou cabe tudo, ou nada muda
+    const std::vector<ItemQuantity>& rende = itens_->salvage(*def(this->slot(slot).id));
+    teste.removeAt(slot, 1);
+    for (const ItemQuantity& q : rende) {
+        if (teste.add(q.id, q.qtd) < q.qtd) return CraftResult::SemEspaco;
+    }
+    *this = std::move(teste);
+    return CraftResult::Ok;
+}
+
+CraftResult Inventory::craft(const ItemRecipe& r, int nivel) {
+    if (const CraftResult c = checkCraft(r, nivel); c != CraftResult::Ok) return c;
     Inventory teste = *this;  // ensaia: só vale se a saída couber depois de gastar as entradas
     for (const ItemQuantity& q : r.entradas) teste.remove(q.id, q.qtd);
     if (teste.add(r.saida.id, r.saida.qtd) < r.saida.qtd) return CraftResult::SemEspaco;
@@ -499,17 +530,34 @@ bool Inventory::fromJson(const Json& j, std::string* err) {
     try {
         clear();
         moeda_ = std::max(0, j.value("moeda", 0));
+        const int formato = j.value("formato", 1);
+        std::vector<std::pair<EquipSlot, std::string>> migradas;
         if (j.contains("equipado") && j["equipado"].is_object()) {
             for (const auto& [chave, valor] : j["equipado"].items()) {
                 const EquipSlot es = equipSlotFromId(chave);
                 if (es == EquipSlot::Nenhum || !valor.is_string()) continue;
                 const ItemDef* d = def(valor.get<std::string>());
-                if (d && d->slot == es) equipado_[static_cast<size_t>(es)] = {d->id, 1};
+                if (!d || !d->equipavel()) continue;
+                if (d->slot == es) equipado_[static_cast<size_t>(es)] = {d->id, 1};
+                else if (formato < 3 && es == EquipSlot::Pernas) migradas.push_back({d->slot, d->id});  // botas eram "pernas"
+            }
+        }
+        // [roupas] Save de antes dos slots novos: a peça vai para o slot dela e, para ninguém voltar descalço ou
+        // sem calça (o modelo antigo cobria as duas coisas), a outra metade recebe uma peça comum.
+        const bool tinhaPernas = formato < 3 && j.contains("equipado") && j["equipado"].contains("pernas");
+        for (const auto& [es, id] : migradas) {
+            if (equipado_[static_cast<size_t>(es)].empty()) equipado_[static_cast<size_t>(es)] = {id, 1};
+        }
+        if (tinhaPernas && itens_) {
+            for (const std::string& id : itens_->config().roupaSaveAntigo) {
+                const ItemDef* d = def(id);
+                if (d && d->equipavel() && equipado_[static_cast<size_t>(d->slot)].empty()) equipado_[static_cast<size_t>(d->slot)] = {id, 1};
             }
         }
         if (j.contains("tintas") && j["tintas"].is_object()) {  // [roupas]
             for (const auto& [chave, valor] : j["tintas"].items()) {
-                const EquipSlot es = equipSlotFromId(chave);
+                EquipSlot es = equipSlotFromId(chave);
+                if (es == EquipSlot::Pernas && !migradas.empty()) es = migradas.front().first;  // a tinta acompanha a peça
                 if (es == EquipSlot::Nenhum || !valor.is_array() || valor.size() < 3 || equipado_[static_cast<size_t>(es)].empty()) continue;
                 tinta_[static_cast<size_t>(es)] = {true, {static_cast<uint8_t>(valor[0].get<int>()), static_cast<uint8_t>(valor[1].get<int>()),
                                                          static_cast<uint8_t>(valor[2].get<int>())}};

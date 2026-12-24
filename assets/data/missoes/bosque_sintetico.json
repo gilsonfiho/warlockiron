@@ -1,12 +1,31 @@
 {
   "missoes": [
     {
+      "id": "raizes_no_mesmo_ritmo",
+      "titulo": "Raízes no Mesmo Ritmo",
+      "distrito": "bosque_sintetico",
+      "tipo": "principal",
+      "descricao": "As leituras de solo do Bosque Sintético batem no mesmo ritmo do Reator 7. Hilda recebeu os números de RX-90, o jardineiro. Ele pode apresentar você a Lethariel, a guardiã, que não recebe qualquer um.",
+      "requisitos": { "missao_concluida": "turno_do_reator" },
+      "objetivos": [
+        { "tipo": "chegar", "alvo": "bosque_sintetico", "descricao": "Vá ao Bosque Sintético, a leste do Centro Neon." },
+        { "tipo": "falar", "alvo": "rx90_jardineiro", "descricao": "Fale primeiro com RX-90, o robô jardineiro." },
+        { "tipo": "falar", "alvo": "lethariel", "descricao": "Fale com Lethariel, a guardiã do Bosque." }
+      ],
+      "recompensa": {
+        "xp": 300,
+        "itens": [{ "item": "elixir_arcano", "quantidade": 1 }]
+      },
+      "texto_conclusao": "Um robô velho garantiu que você pisa leve. No Bosque, isso vale mais que qualquer crachá."
+    },
+    {
       "id": "luz_sem_voz",
       "titulo": "Luz sem Voz",
       "distrito": "bosque_sintetico",
       "tipo": "principal",
       "descricao": "Os vagalumes rúnicos do Bosque Sintético sempre cantaram com as raízes de luz. Agora brilham sem voz e atacam quem passa. Lethariel suspeita que a mana corrompida venha de algo enterrado sob a cidade, e quer cristais para ler o que as raízes ainda lembram.",
       "entrega": "lethariel",
+      "requisitos": { "missao_concluida": "raizes_no_mesmo_ritmo" },
       "objetivos": [
         { "tipo": "matar", "alvo": "vagalume_runico", "quantidade": 3, "descricao": "Apague 3 Vagalumes Rúnicos corrompidos no Bosque Sintético." },
         { "tipo": "coletar", "alvo": "cristal_arcano", "quantidade": 2, "descricao": "Reúna 2 Cristais Arcanos para Lethariel." },
@@ -18,6 +37,26 @@
         "flags": ["aliado_bosque", "raizes_cantam"]
       },
       "texto_conclusao": "As raízes cantaram por um instante, e o que cantaram Lethariel guardou para si. Disse apenas que a corrupção tem origem muito mais fundo que o Bosque."
+    },
+    {
+      "id": "as_duas_metades",
+      "titulo": "As Duas Metades",
+      "distrito": "bosque_sintetico",
+      "tipo": "principal",
+      "descricao": "De um lado, um cartão do Projeto Limiar. Do outro, a canção do Rito das Sete Luas, que as raízes não deviam lembrar. Lethariel só sabe ler uma das metades. Vesper, o oráculo da Rede, escuta os dois lados.",
+      "entrega": "mira_santos",
+      "requisitos": { "missao_concluida": ["turno_do_reator", "luz_sem_voz"] },
+      "objetivos": [
+        { "tipo": "falar", "alvo": "vesper", "descricao": "Pergunte a Vesper, escondido entre as árvores do Bosque." },
+        { "tipo": "portal", "alvo": "bosque_sintetico", "raio": 8, "descricao": "Leve o que você descobriu até um portal do Bosque.",
+          "cena": { "rotulo": "PORTAL DO BOSQUE SINTÉTICO", "titulo": "As Metades se Encaixam", "texto": "O cartão esquenta no seu bolso, e o anel zumbe no mesmo tom da canção das raízes. Máquina e magia, uma batida só. Dura sessenta e três segundos. Alguém precisa saber disso." } }
+      ],
+      "recompensa": {
+        "itens": [{ "item": "fragmento_do_rito", "quantidade": 1 }, { "item": "elixir_arcano", "quantidade": 1 }],
+        "relacoes": [{ "faccao": "cidadaos", "valor": 10 }],
+        "flags": ["pista_rito"]
+      },
+      "texto_conclusao": "Duas histórias sobre a mesma noite, e cada lado culpa o outro. Mira guardou as anotações e disse que a parte fácil acabou."
     }
   ]
 }

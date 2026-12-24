@@ -79,6 +79,7 @@ MobDef parseMobDef(const Json& j) {
         m.temAnim = true;
     }
     m.escala = j.value("escala", m.escala);
+    m.raio = std::max(0.0f, j.value("raio", m.raio));
     if (j.contains("tinta")) {
         const Json& t = j["tinta"];
         for (size_t i = 0; i < 3; ++i) m.tinta[i] = static_cast<uint8_t>(std::clamp(t.at(i).get<int>(), 0, 255));
@@ -102,6 +103,7 @@ MobDef parseMobDef(const Json& j) {
     m.percepcao = j.value("percepcao", m.percepcao);
     m.xp = j.value("xp", m.xp);
     m.drops = j.value("drops", std::string());
+    m.implacavel = j.value("implacavel", false);
     m.chefe = j.value("chefe", false);  // [#95] chefe: tabela própria, conjunto garantido e mais de um equipamento
     if (m.nivel < 1 || m.vida <= 0.0f || m.escala <= 0.0f || m.xp < 0) {
         throw std::runtime_error("nível, vida, escala ou xp inválidos");
@@ -220,6 +222,7 @@ NpcDef MobDatabase::toNpcDef(const MobDef& m) const {
     n.externo = m.fauna;  // [fauna] quem pensa é o FaunaSystem
     n.agressivo = m.agressivo;
     n.raioAgressao = m.percepcao;
+    n.implacavel = m.implacavel;
     return n;
 }
 

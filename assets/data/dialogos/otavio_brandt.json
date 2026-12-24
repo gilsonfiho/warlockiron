@@ -1,0 +1,194 @@
+{
+  "id": "otavio_brandt",
+  "inicio": "abertura",
+  "entradas": [
+    { "no": "hostil", "condicoes": [{ "atitude": "hostil" }] },
+    { "no": "abertura_entrega", "condicoes": [{ "missao_pronta": "ordem_de_abertura" }] },
+    { "no": "abertura_pedido", "condicoes": [{ "missao_ativa": "ordem_de_abertura" }] },
+    { "no": "ordem_entrega", "condicoes": [{ "missao_pronta": "ordem_de_servico" }] },
+    { "no": "registro_entrega", "condicoes": [{ "missao_pronta": "registro_que_falta" }] },
+    { "no": "silencio_entrega", "condicoes": [{ "missao_pronta": "silencio_de_servico" }] },
+    { "no": "ordem_pedido", "condicoes": [{ "missao_ativa": "ordem_de_servico" }, { "sem_flag": "brandt_ordem" }] },
+    { "no": "ordem_lembrete", "condicoes": [{ "missao_ativa": "ordem_de_servico" }] },
+    { "no": "registro_pedido", "condicoes": [{ "missao_disponivel": "registro_que_falta" }] },
+    { "no": "registro_lembrete", "condicoes": [{ "missao_ativa": "registro_que_falta" }] },
+    { "no": "silencio_pedido", "condicoes": [{ "missao_disponivel": "silencio_de_servico" }] },
+    { "no": "silencio_lembrete", "condicoes": [{ "missao_ativa": "silencio_de_servico" }] },
+    { "no": "lado_circulo", "condicoes": [{ "flag": "lado_circulo" }] },
+    { "no": "aliado", "condicoes": [{ "flag": "lado_conselho" }] },
+    { "no": "primeira", "condicoes": [{ "missao_ativa": "duas_portas" }, { "sem_flag": "ouviu_conselho" }] },
+    { "no": "aguarda", "condicoes": [{ "flag": "ouviu_conselho" }] }
+  ],
+  "nos": {
+    "abertura_pedido": {
+      "texto": "O poço. Eu carimbei a ordem de lacre quando era estagiário e fingi que era um almoxarifado. Assino a abertura, mas há androides desertores rondando a tampa. Algo os chama até lá.",
+      "opcoes": [
+        { "texto": "Eu tiro os androides de lá.", "proximo": "fim" }
+      ]
+    },
+    "abertura_entrega": {
+      "texto": "Assinado. Levei o abafador para a borda, aquele mesmo. Não calou o pulso no Bosque, mas aqui, perto da fonte, ele faz a coisa engasgar. Vou deixá-lo ligado enquanto você estiver embaixo.",
+      "opcoes": [
+        { "texto": "Obrigado, Brandt.", "proximo": "fim", "acoes": [{ "concluir_missao": "ordem_de_abertura" }, { "iniciar_missao": "sob_o_centro_neon" }] }
+      ]
+    },
+    "hostil": {
+      "texto": "O salvo-conduto venceu. Fale com quem o emitiu e volte com a papelada em ordem.",
+      "opcoes": [
+        { "texto": "Entendido.", "proximo": "fim" }
+      ]
+    },
+    "primeira": {
+      "texto": "Você é a pessoa da detetive. Otávio Brandt, arquivista-chefe. Guardo onze andares de papel que oficialmente não existe. Pergunte o que quiser sobre o Limiar. Se eu olhar para a câmera, mude de assunto.",
+      "acoes": [{ "definir_flag": "ouviu_conselho" }],
+      "opcoes": [
+        { "texto": "O que era o Projeto Limiar?", "proximo": "limiar" },
+        { "texto": "Os elfos dizem que a culpa foi de vocês.", "proximo": "culpa" }
+      ]
+    },
+    "limiar": {
+      "texto": "Um acelerador de energia dimensional. A ideia era abrir uma fresta e puxar energia de graça. Foi desligado uma semana antes da Noite dos Portais, e a ordem está assinada. O Conselho usa essa assinatura há quarenta e dois anos como quem usa um guarda-chuva.",
+      "opcoes": [
+        { "texto": "E você acredita nela?", "proximo": "acredita" },
+        { "texto": "Então a culpa foi do Rito.", "proximo": "culpa" }
+      ]
+    },
+    "culpa": {
+      "texto": "Sete arquimagos cantando para rasgar o céu, e a culpa é da máquina que estava na tomada errada? Os elfos têm belos anais. Pergunte a eles por que faltam páginas.",
+      "opcoes": [
+        { "texto": "E no seu arquivo, não falta nada?", "proximo": "acredita" }
+      ]
+    },
+    "acredita": {
+      "texto": "Acredito na assinatura. O que me tira o sono é a pasta seguinte, que foi parar num perímetro onde nem eu entro. Venha trabalhar comigo e nós a abrimos. Mas entenda: o Conselho não divide informante com o Círculo.",
+      "opcoes": [
+        { "texto": "Vou pensar e falo com Mira.", "proximo": "fim" }
+      ]
+    },
+    "aguarda": {
+      "texto": "Decida com calma e avise a sua detetive. Eu espero há quarenta e dois anos. Mais uma tarde não me mata.",
+      "opcoes": [
+        { "texto": "O que era o Projeto Limiar?", "proximo": "limiar" },
+        { "texto": "Até logo.", "proximo": "fim" }
+      ]
+    },
+    "ordem_pedido": {
+      "texto": "Você veio. Ótimo, porque já preenchi o formulário. O Perímetro Zero só abre com uma chave de serviço, e a última foi vista num duto da Zona Industrial, onde agora moram mutantes. Limpe o ninho, traga a chave e peça a Orin que a valide. Ele resmunga, mas carimba.",
+      "acoes": [{ "definir_flag": "brandt_ordem" }],
+      "opcoes": [
+        { "texto": "Dois mutantes e um carimbo.", "proximo": "fim" },
+        { "texto": "Por que ninguém buscou essa chave antes?", "proximo": "ordem_porque" }
+      ]
+    },
+    "ordem_porque": {
+      "texto": "Buscaram. Três equipes. O relatório das três é a mesma frase: \"não havia nada para buscar\". Na mesma letra.",
+      "opcoes": [
+        { "texto": "Vou conferir.", "proximo": "fim" }
+      ]
+    },
+    "ordem_lembrete": {
+      "texto": "Mutantes da Ferrugem, dois, no duto da Zona Industrial. Depois Orin, aqui no Centro, para validar a chave.",
+      "opcoes": [
+        { "texto": "Estou nisso.", "proximo": "fim" }
+      ]
+    },
+    "ordem_entrega": {
+      "texto": "Chave original, carimbo de hoje. Quarenta e dois anos de burocracia vencidos numa tarde. Pronto: a barreira do Perímetro Zero reconhece você.",
+      "opcoes": [
+        { "texto": "O que eu procuro lá dentro?", "acoes": [{ "concluir_missao": "ordem_de_servico" }], "proximo": "registro_pedido" }
+      ]
+    },
+    "registro_pedido": {
+      "texto": "O registro do desligamento. Não a ordem, que essa todo mundo já viu. O registro: o que os medidores marcaram depois que apertaram o botão. Entre no perímetro, chegue ao terminal e copie tudo. Tudo, {jogador}, até o que estiver rabiscado na margem.",
+      "opcoes": [
+        { "texto": "Vou entrar.", "acoes": [{ "iniciar_missao": "registro_que_falta" }], "proximo": "fim" },
+        { "texto": "Ainda não.", "proximo": "fim" }
+      ]
+    },
+    "registro_lembrete": {
+      "texto": "O Perímetro Zero é a barreira azul aqui no Centro. O terminal fica bem no meio. Leve o cartão do Limiar.",
+      "opcoes": [
+        { "texto": "Certo.", "proximo": "fim" }
+      ]
+    },
+    "registro_entrega": {
+      "texto": "Desligado sete dias antes, como manda a lenda. E o medidor... subindo. Sete dias com a máquina fria e o ponteiro subindo. E isto na margem? Sete círculos. Não é marca de engenheiro. Alguém daqui sabia das luas.",
+      "opcoes": [
+        { "texto": "Então o Conselho conhecia o Rito.", "acoes": [{ "concluir_missao": "registro_que_falta" }], "proximo": "silencio_pedido" },
+        { "texto": "De onde vinha a energia?", "acoes": [{ "concluir_missao": "registro_que_falta" }], "proximo": "silencio_pedido" }
+      ]
+    },
+    "silencio_pedido": {
+      "texto": "Não sei, e já entreguei cópia a quem não devia. O Conselho leu e quer agir: um abafador num portal do Bosque Sintético, para calar o pulso. O Círculo vai chamar isso de agressão, e talvez seja. Mas se o pulso parar, teremos a prova de que a causa está do lado deles.",
+      "opcoes": [
+        { "texto": "Eu instalo o abafador.", "acoes": [{ "iniciar_missao": "silencio_de_servico" }], "proximo": "fim" },
+        { "texto": "E se não parar?", "proximo": "silencio_senao" },
+        { "texto": "Preciso de um tempo.", "proximo": "fim" }
+      ]
+    },
+    "silencio_senao": {
+      "texto": "Então eu perco o emprego e nós dois ganhamos uma pergunta bem pior.",
+      "opcoes": [
+        { "texto": "Eu instalo o abafador.", "acoes": [{ "iniciar_missao": "silencio_de_servico" }], "proximo": "fim" },
+        { "texto": "Preciso de um tempo.", "proximo": "fim" }
+      ]
+    },
+    "silencio_lembrete": {
+      "texto": "Um portal do Bosque Sintético. Encaixe o abafador na base do anel e conte sessenta e três segundos. Cuidado com os vagalumes: eles não gostam de silêncio.",
+      "opcoes": [
+        { "texto": "Já volto.", "proximo": "fim" }
+      ]
+    },
+    "silencio_entrega": {
+      "texto": "Voltou mais forte. Então a causa não está no Bosque, e o abafador só a irritou. O Conselho vai arquivar isso como sucesso. Eu vou arquivar como medo. Leve a cópia do registro à sua detetive. Se eu sumir, a gaveta é a quarta.",
+      "opcoes": [
+        { "texto": "O que eu digo a ela?", "acoes": [{ "concluir_missao": "silencio_de_servico" }, { "iniciar_missao": "a_mesma_noite" }], "proximo": "silencio_fecho" }
+      ]
+    },
+    "silencio_fecho": {
+      "texto": "Que o Conselho falou a verdade e mesmo assim escondeu a metade. Antes, mostre os sete círculos a Vesper, que escuta os dois lados, e peça a Hilda Pedravolt que ponha a leitura no mapa.",
+      "opcoes": [
+        { "texto": "Cuide-se, Otávio.", "proximo": "fim" }
+      ]
+    },
+    "lado_circulo": {
+      "texto": "Soube que você escolheu as árvores. Sem mágoa, mas com protocolo: a minha gaveta está fechada para você, e o Perímetro Zero também. Se os elfos acharem a página que falta, leia com cuidado. Eu leria.",
+      "opcoes": [
+        { "texto": "Os dois lados escondem coisas.", "proximo": "lado_circulo_2" },
+        { "texto": "Até logo, arquivista.", "proximo": "fim" }
+      ]
+    },
+    "lado_circulo_2": {
+      "texto": "Claro que escondem. A diferença é que o meu lado numera as páginas.",
+      "opcoes": [
+        { "texto": "Até logo.", "proximo": "fim" }
+      ]
+    },
+    "aliado": {
+      "texto": "{jogador}. A gaveta continua no lugar, e eu também. Por enquanto. O Perímetro Zero está aberto para você descansar: é o único lugar do Centro sem câmera.",
+      "opcoes": [
+        { "texto": "Alguma novidade no arquivo?", "proximo": "novidade" },
+        { "texto": "Cuide-se.", "proximo": "fim" }
+      ]
+    },
+    "novidade": {
+      "texto": "Pediram a planta do subsolo três vezes esta semana. Três departamentos diferentes, a mesma letra. Tranquei a sala e engoli a chave. Metaforicamente. A chave era grande.",
+      "opcoes": [
+        { "texto": "Faz bem.", "proximo": "fim" }
+      ]
+    },
+    "abertura": {
+      "texto": "Otávio Brandt, Arquivo Central. Se é reclamação, terceiro andar. Se é elogio, desconfio. Se é sobre portais, eu não estou aqui.",
+      "opcoes": [
+        { "texto": "Você sabe algo sobre os portais?", "proximo": "portais" },
+        { "texto": "Engano meu.", "proximo": "fim" }
+      ]
+    },
+    "portais": {
+      "texto": "Sei em que gaveta está a pergunta. A resposta exige autorização, e a autorização exige uma pessoa que não atende o telefone desde o ano sete.",
+      "opcoes": [
+        { "texto": "Entendi o recado.", "proximo": "fim" }
+      ]
+    }
+  }
+}

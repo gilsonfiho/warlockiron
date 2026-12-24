@@ -136,6 +136,8 @@ Derrotar mobs e inimigos dá XP ajustado pela diferença de nível. A cada níve
 
 Nove mobs (criaturas mágicas, drones, robôs e mutantes) espalhados pelos três distritos, do nível 2 ao 8. Cada um tem sua tabela de saque, e os itens vão direto para o inventário (tecla I), onde você equipa armas e usa consumíveis.
 
+Todo item serve para algo: na aba Receitas os materiais viram armas, armaduras, implantes, consumíveis e tinturas, e uma peça simples pode ser melhorada em outra. C mostra as receitas do item escolhido e Z desmonta um equipamento em materiais.
+
 ![Inventário com arma, visor e jaqueta equipados](docs/images/inventario.jpg)
 
 ### Veículos e trânsito
@@ -174,7 +176,7 @@ Tudo o que você encontra (raças, facções, mobs, itens) fica registrado no gl
 
 ### Missões e diário
 
-Os NPCs oferecem missões nas conversas: matar mobs, coletar e entregar itens, falar com alguém ou chegar a um lugar. O **diário** (J) lista o que está em andamento e o histórico, e a missão acompanhada aparece num marcador abaixo do minimapa. O progresso entra no save. Cada distrito do Nexo tem uma missão de exemplo (Circuitos sem Origem, O Compressor de Brokk e Luz sem Voz), e Eldoria tem seis (Fios do Portal, Febre de Mana, Os Anais Partidos, Runas para Quem Ficou, O Peso na Bagagem e Aço de Pedrafunda). O formato e como criar novas está em [docs/missoes.md](docs/missoes.md).
+Os NPCs oferecem missões nas conversas: matar mobs, coletar e entregar itens, falar com alguém ou chegar a um lugar. O **diário** (J) lista o que está em andamento e o histórico, e a missão acompanhada aparece num marcador abaixo do minimapa. O progresso entra no save. A campanha começa sozinha num jogo novo: depois do prólogo, o **Ato I** encadeia seis missões pelos três distritos, com o objetivo atual marcado por um losango dourado no minimapa. No **Ato II** você ouve o Conselho Neon e o Círculo Élfico e escolhe um lado: cada um tem as próprias missões, diálogos e uma área que só abre para os seus. No **Ato III** o lado escolhido abre o subsolo do Centro Neon, e a história termina num chefe em fases. A sua **reputação** com cada facção aparece numa aba do diário. O Nexo também tem missões secundárias (Circuitos sem Origem e O Compressor de Brokk), e Eldoria tem seis (Fios do Portal, Febre de Mana, Os Anais Partidos, Runas para Quem Ficou, O Peso na Bagagem e Aço de Pedrafunda). O formato e como criar novas está em [docs/missoes.md](docs/missoes.md).
 
 ![Diário de missões](docs/images/diario_missoes.jpg)
 
@@ -195,9 +197,10 @@ NPCs com rotinas (parados, vagando ou patrulhando), diálogos ramificados com es
 | Habilidades | 1, 2, 3, 4 | |
 | Girar a câmera / zoom | mouse / roda do mouse | analógico direito |
 | Soltar o cursor | segurar Alt | |
-| Falar com NPC / atravessar portal | E | |
+| Falar com NPC / atravessar portal / abrir o baú | E | |
 | Escolher opção do diálogo | 1-9, setas + Enter ou mouse | |
 | Inventário | I | |
+| No baú e na loja: passar o item / a pilha | clique ou Enter / com Shift (Tab troca de lado) | |
 | Glossário (dentro do inventário) | G | |
 | Diário de missões | J | |
 | Ficha do personagem | C | |
@@ -275,7 +278,7 @@ tests/       testes do backend (doctest + CTest)
 tools/       scripts de setup e build
 ```
 
-Documentação: [GDD](docs/GDD.md), [Arquitetura](docs/ARQUITETURA.md), [Gitflow](docs/GITFLOW.md), [Assets](docs/ASSETS.md), [Guia técnico](docs/MODDING.md) e [Changelog](CHANGELOG.md).
+Documentação: [GDD](docs/GDD.md), [Missões](docs/missoes.md), [Campanha](docs/campanha.md), [Arquitetura](docs/ARQUITETURA.md), [Gitflow](docs/GITFLOW.md), [Assets](docs/ASSETS.md), [Guia técnico](docs/MODDING.md) e [Changelog](CHANGELOG.md).
 
 ## Roadmap
 
@@ -292,5 +295,7 @@ Próximos passos, todos ligados ao mistério dos portais:
 - [#10](https://github.com/gilsonfiho/warlockiron/issues/10) Servidor headless e multiplayer (futuro)
 
 ## Licenças e créditos
+
+O código e o conteúdo próprios do WarlockIron estão sob a [licença MIT](LICENSE). Bibliotecas, modelos, texturas, sons e fontes de terceiros continuam sob as licenças dos autores; os avisos das bibliotecas estão em [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
 
 Todos os modelos 3D, texturas e sons vêm de pacotes livres, quase todos CC0 (Quaternius, Kenney, KayKit, Poly Haven, OpenGameArt e outros), com poucos itens em CC-BY e fontes em SIL OFL 1.1. A lista completa, com autores e links, está em [`assets/CREDITS.md`](assets/CREDITS.md).

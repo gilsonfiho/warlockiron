@@ -1,8 +1,32 @@
 {
   "id": "rx90_jardineiro",
   "inicio": "abertura",
-  "entradas": [{ "no": "elfo", "condicoes": [{ "raca_jogador": "elfo" }] }],
+  "entradas": [
+    { "no": "apresenta", "condicoes": [{ "missao_ativa": "raizes_no_mesmo_ritmo" }, { "sem_flag": "rx90_apresentou" }] },
+    { "no": "intercede", "condicoes": [{ "flag": "rx90_apresentou" }, { "atitude_faccao": { "faccao": "circulo_elfico", "atitude": "hostil" } }] },
+    { "no": "elfo", "condicoes": [{ "raca_jogador": "elfo" }] }
+  ],
   "nos": {
+    "apresenta": {
+      "texto": "Bzzt... Hilda avisou. As raízes... batem. Como um peito. Os brotos... se assustam. Lethariel vai querer... contar a você. Ela não gosta... de estranhos. Mas gosta... de mim. Já mandei... o recado: esta pessoa... pisa leve.",
+      "acoes": [{ "definir_flag": "rx90_apresentou" }, { "ajustar_relacao": { "faccao": "circulo_elfico", "valor": 20 } }],
+      "opcoes": [
+        { "texto": "Vou falar com ela, RX-90.", "proximo": "fim" },
+        { "texto": "Desde quando as raízes batem?", "proximo": "raizes" }
+      ]
+    },
+    "raizes": {
+      "texto": "Quatorze dias... seis horas. Eu conto. Antes disso... só cantavam. Trezentos e doze brotos... e todos... viraram para o mesmo lado. Para baixo.",
+      "opcoes": [{ "texto": "Vou contar isso a Lethariel.", "proximo": "fim" }]
+    },
+    "intercede": {
+      "texto": "Bzzt... Lethariel está... brava com você. Eu expliquei... de novo. Disse que foi... sem querer. Foi... sem querer?",
+      "acoes": [{ "ajustar_relacao": { "faccao": "circulo_elfico", "valor": 20 } }],
+      "opcoes": [
+        { "texto": "Foi. Valeu, RX-90.", "proximo": "fim" },
+        { "texto": "Vou pisar mais leve.", "proximo": "fim" }
+      ]
+    },
     "abertura": {
       "texto": "Bzzt... visitante. Cuidado... com os brotos. Este aqui... nasceu ontem. Chamei de... Esperança.",
       "opcoes": [

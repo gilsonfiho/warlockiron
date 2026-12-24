@@ -6,7 +6,9 @@ Este script:
   * horse.glb / riding_lizard.glb: solda os vértices duplicados, aplica
     subdivisão Catmull-Clark (o peso dos ossos é interpolado) e sombreamento
     suave, mantendo esqueleto, nomes das malhas (campo `pecas`) e clipes;
-    ganham também um clipe Idle_Loop (respiração, cabeça e cauda);
+    ganham também um clipe Idle_Loop (respiração, cabeça e cauda); o cavalo
+    ganha as marchas de MARCHAS (passo, trote, meio galope e galope) e o
+    raptor, a corrida Run_Loop;
   * hippogriff.glb: parte do cavalo refinado, troca a cabeça equina por uma
     cabeça de águia (bico curvo, olhos de rapina, tufos), põe colar de penas
     no pescoço, garras de águia nas patas dianteiras, cauda de penas e
@@ -174,6 +176,230 @@ def acao_idle(arm, nome='Idle_Loop', n=60, pescoco='Neck', cabeca='Head', cauda=
     return bpy.data.actions[nome]
 
 
+# ------------------------------------------------------------------ marchas
+# Marchas do cavalo por cinemática inversa: cada casco segue um caminho (apoio
+# reto no chão, balanço em arco) e a perna é resolvida para alcançá-lo.
+# contato: fase em que cada casco toca o chão; apoio: fração do ciclo no chão;
+# passada: quanto o casco recua durante o apoio (m do modelo); tempo em quadros.
+# velocidade natural (m/s do modelo) = passada / (apoio * quadros / FPS).
+MARCHAS = {
+    'Walk_Stride': dict(quadros=32, apoio=0.62, passada=0.78, ergue=0.20, base=-0.045, sobe=0.012, fase_sobe=0.0, vezes=2,
+                        arfa=0.8, fase_arfa=0.1, dobra=0.5, pescoco=4, nod=4, cauda=4,
+                        contato={'HL': 0.0, 'FL': 0.25, 'HR': 0.5, 'FR': 0.75}),
+    'Trot_Stride': dict(quadros=20, apoio=0.40, passada=0.92, ergue=0.32, base=-0.065, sobe=0.035, fase_sobe=0.45, vezes=2,
+                        arfa=0.6, fase_arfa=0.0, dobra=0.5, pescoco=2, nod=1.5, cauda=18,
+                        contato={'HL': 0.0, 'FR': 0.0, 'HR': 0.5, 'FL': 0.5}),
+    # três tempos: posterior externo; diagonal; anterior da mão. Depois, suspensão
+    'Canter_Loop': dict(quadros=17, apoio=0.25, passada=1.15, ergue=0.42, base=-0.10, sobe=0.055, fase_sobe=0.88, vezes=1,
+                        arfa=6.0, fase_arfa=0.10, dobra=6.0, pescoco=9, nod=6, cauda=32,
+                        contato={'HR': 0.0, 'HL': 0.20, 'FR': 0.24, 'FL': 0.46}),
+    # quatro tempos: posteriores, anteriores e suspensão com as patas recolhidas
+    'Gallop_Loop': dict(quadros=14, apoio=0.20, passada=1.28, ergue=0.50, base=-0.13, sobe=0.065, fase_sobe=0.87, vezes=1,
+                        arfa=7.0, fase_arfa=0.08, dobra=10.0, pescoco=23, nod=8, cauda=52,
+                        contato={'HR': 0.0, 'HL': 0.11, 'FR': 0.33, 'FL': 0.46}),
+}
+
+
+def _spline(pts, s):
+    """Catmull-Rom não uniforme (Hermite) por [(s, y, z)]; tangentes por diferenças."""
+    i = 1
+    while i < len(pts) - 3 and s > pts[i + 1][0]:
+        i += 1
+    a, b, c, d = pts[i - 1], pts[i], pts[i + 1], pts[i + 2]
+    h = c[0] - b[0]
+    t = (s - b[0]) / h
+    res = []
+    for k in (1, 2):
+        m0 = (c[k] - a[k]) / (c[0] - a[0]) * h
+        m1 = (d[k] - b[k]) / (d[0] - b[0]) * h
+        res.append((2 * t**3 - 3 * t**2 + 1) * b[k] + (t**3 - 2 * t**2 + t) * m0 +
+                   (-2 * t**3 + 3 * t**2) * c[k] + (t**3 - t**2) * m1)
+    return res
+
+
+def caminho_casco(p, m, frente):
+    """(y relativo à articulação de cima, altura, ângulo do casco) na fase p desde o contato."""
+    meia, ap, e = m['passada'] / 2, m['apoio'], m['ergue']
+    centro = 0.02 if frente else -0.06
+    if p < ap:
+        t = p / ap
+        rola = max(0.0, (t - 0.65) / 0.35)  # o casco rola na ponta antes de sair
+        return centro - meia + 2 * meia * t, -0.02 * math.sin(math.pi * t) + 0.05 * rola**2, 35 * rola**2
+    s = (p - ap) / (1 - ap)
+    pts = [(-0.20, meia * 0.6, 0.0), (0.0, meia, 0.05), (0.22, meia * 0.86, e * (0.75 if frente else 0.85)),
+           (0.48, meia * 0.02, e), (0.72, -meia * 0.86, e * (0.72 if frente else 0.50)), (0.90, -meia * 1.12, e * 0.24),
+           (1.0, -meia, 0.0), (1.15, -meia * 0.7, 0.0)]
+    y, z = _spline(pts, s)
+    # o casco dobra para trás no recolhimento e abre para pousar
+    ang = 35 + 45 * math.sin(math.pi * min(1.0, s / 0.75)) if s < 0.375 else 80 * max(0.0, 1 - (s - 0.375) / 0.5)
+    return centro + y, max(z, 0.0), ang * min(1.0, e / 0.4)
+
+
+def _rx(graus):
+    return Matrix.Rotation(math.radians(graus), 4, 'X')
+
+
+def _em_torno(pivo, rot):
+    return Matrix.Translation(pivo) @ rot @ Matrix.Translation(-Vector(pivo))
+
+
+def resolver_perna(topo, juntas, alvo, sinais):
+    """Dobra a perna (juntas em repouso) por um único ângulo até a distância certa
+    e a aponta para o alvo. Devolve as novas juntas e o ângulo (graus, eixo X) de cada osso."""
+    segs = [juntas[i + 1] - juntas[i] for i in range(len(juntas) - 1)]
+
+    def cadeia(phi):
+        pts, ang, angs = [Vector((0, 0, 0))], 0.0, []
+        for i, sg in enumerate(segs):
+            ang += sinais[i] * phi
+            angs.append(ang)
+            pts.append(pts[-1] + _rx(ang).to_3x3() @ sg)
+        return pts, angs
+
+    alvo_v = alvo - topo
+    lo, hi = -12.0, 120.0
+    for _ in range(40):  # distância cai conforme a perna dobra
+        meio = (lo + hi) / 2
+        if cadeia(meio)[0][-1].length > alvo_v.length:
+            lo = meio
+        else:
+            hi = meio
+    pts, angs = cadeia((lo + hi) / 2)
+    f = pts[-1]
+    gira = math.degrees(math.atan2(alvo_v.z, alvo_v.y) - math.atan2(f.z, f.y))
+    gira = (gira + 180) % 360 - 180
+    r = _rx(gira).to_3x3()
+    return [topo + r @ p for p in pts], [a + gira for a in angs]
+
+
+def aplicar_deltas(arm, quadro, deltas):
+    """deltas: {osso: matriz do mundo que leva o osso do repouso à pose}. Filho sem delta segue o pai."""
+    final = {}
+    for b in arm.data.bones:  # a ordem já traz o pai antes do filho
+        base = (final[b.parent.name] @ b.parent.matrix_local.inverted() @ b.matrix_local) if b.parent else b.matrix_local
+        final[b.name] = deltas[b.name] @ b.matrix_local if b.name in deltas else base.copy()
+        local = base.inverted() @ final[b.name]
+        pb = arm.pose.bones[b.name]
+        qn = local.to_quaternion()
+        if pb.rotation_quaternion.dot(qn) < 0:
+            qn.negate()
+        pb.rotation_quaternion = qn
+        pb.location = local.to_translation()
+        pb.keyframe_insert('rotation_quaternion', frame=quadro)
+        pb.keyframe_insert('location', frame=quadro)
+
+
+def acao_marcha(arm, nome):
+    m = MARCHAS[nome]
+    nova_acao(arm, nome)
+    cab = {b.name: b.head_local.copy() for b in arm.data.bones}
+    n = m['quadros']
+
+    def onda(p, fase, vezes=1):
+        return math.cos(2 * math.pi * (p - fase) * vezes)
+
+    for k in range(n + 1):
+        p = k / n
+        # corpo: sobe na suspensão, desce no apoio; arfa (frente alta quando os posteriores pousam)
+        altura = m['base'] + m['sobe'] * onda(p, m['fase_sobe'], m['vezes'])
+        arfa = -m['arfa'] * onda(p, m['fase_arfa'], m['vezes'])
+        corpo = Matrix.Translation((0, 0, altura)) @ _em_torno((0, 0.05, 1.25), _rx(arfa))
+        # lombo: a garupa se recolhe na suspensão e se abre no impulso dos posteriores
+        lombo = -m['dobra'] * onda(p, 0.93, m['vezes'])
+        D = {'Hips': corpo @ _em_torno(cab['Hips'], _rx(lombo)), 'Chest': corpo}
+        # pescoço estica quando a frente desce; a cabeça quase não gira
+        nod = onda(p, m['fase_arfa'] + 0.5 / m['vezes'], m['vezes'])
+        base_p = corpo @ cab['Neck']
+        D['Neck'] = Matrix.Translation(base_p) @ _rx(m['pescoco'] + m['nod'] * nod) @ Matrix.Translation(-cab['Neck'])
+        base_c = D['Neck'] @ cab['Head']
+        D['Head'] = Matrix.Translation(base_c) @ _rx(m['pescoco'] * 0.15 + m['nod'] * 0.45 * onda(p, m['fase_arfa'] + 0.6 / m['vezes'], m['vezes'])) \
+            @ Matrix.Translation(-cab['Head'])
+        # cauda ao vento, com a onda correndo até a ponta
+        ant = D['Hips']
+        for i, c in enumerate(('TailBase', 'TailMid', 'TailTip')):
+            ponto = ant @ cab[c]
+            ang = m['cauda'] * (1.0 + 0.10 * i) + (3 + m['cauda'] * 0.14) * onda(p, 0.15 + 0.16 * i, m['vezes'])
+            D[c] = Matrix.Translation(ponto) @ _rx(ang) @ Matrix.Translation(-cab[c])
+            ant = D[c]
+        for perna, contato in m['contato'].items():
+            frente, suf = perna[0] == 'F', perna[1]
+            nomes = ['ForeUpper.', 'ForeLower.', 'ForeHoof.'] if frente else \
+                ['HindUpper.', 'HindLower.', 'HindCannon.', 'HindHoof.']
+            nomes = [x + suf for x in nomes]
+            juntas = [cab[x] for x in nomes]
+            y, z, casco = caminho_casco((p - contato) % 1.0, m, frente)
+            topo = D['Chest' if frente else 'Hips'] @ juntas[0]
+            alvo = Vector((juntas[-1].x, juntas[0].y + y, juntas[-1].z + z))
+            # a escápula (e o quadril) desliza um pouco quando a perna não alcança o chão
+            alcance = sum((juntas[i + 1] - juntas[i]).length for i in range(len(juntas) - 1)) * 0.995
+            falta = (alvo - topo).length - alcance
+            if falta > 0:
+                topo = topo + (alvo - topo).normalized() * min(falta, 0.12)
+            pts, angs = resolver_perna(topo, juntas, alvo, [0, 1] if frente else [0, 1, -1.15])
+            for i, nm in enumerate(nomes[:-1]):
+                D[nm] = Matrix.Translation(pts[i]) @ _rx(angs[i]) @ Matrix.Translation(-juntas[i])
+            D[nomes[-1]] = Matrix.Translation(pts[-1]) @ _rx(casco) @ Matrix.Translation(-juntas[-1])
+        aplicar_deltas(arm, k, D)  # começa no quadro 0 para o ciclo fechar sem engasgo
+    return bpy.data.actions[nome]
+
+
+# Raptor: corrida em diagonal com o corpo serpenteando, como lagarto de verdade.
+CORRIDA_LAGARTO = dict(quadros=14, apoio=0.24, passada=1.25, ergue=0.34, base=-0.05, sobe=0.045)
+
+
+def _dois_ossos(topo, juntas, alvo):
+    """IK de dois ossos em 3D; o joelho fica no plano do repouso (patas abertas)."""
+    a, b = (juntas[1] - juntas[0]).length, (juntas[2] - juntas[1]).length
+    v = alvo - topo
+    d = max(abs(a - b) + 0.02, min(v.length, (a + b) * 0.999))
+    u = v.normalized()
+    polo = juntas[1] - juntas[0]
+    polo = (polo - u * polo.dot(u)).normalized()
+    x = (a * a - b * b + d * d) / (2 * d)
+    joelho = topo + u * x + polo * math.sqrt(max(a * a - x * x, 0.0))
+    return joelho, topo + u * d
+
+
+def acao_corrida_lagarto(arm, nome='Run_Loop'):
+    m = CORRIDA_LAGARTO
+    nova_acao(arm, nome)
+    cab = {b.name: b.head_local.copy() for b in arm.data.bones}
+    n = m['quadros']
+    rz = lambda g: Matrix.Rotation(math.radians(g), 4, 'Z')
+    for k in range(n + 1):
+        p = k / n
+        o = lambda fase, vezes=1: math.cos(2 * math.pi * (p - fase) * vezes)
+        corpo = Matrix.Translation((0, 0, m['base'] + m['sobe'] * o(0.43, 2)))
+        D = {'Hips': corpo @ _em_torno(cab['Hips'], rz(9 * o(0.18)) @ _rx(1.5 * o(0.1, 2)))}
+        quadril = D['Hips']
+        meio = quadril @ cab['Chest']
+        D['Chest'] = Matrix.Translation(meio) @ rz(-9 * o(0.18)) @ _rx(-3 + 1.5 * o(0.3, 2)) @ Matrix.Translation(-cab['Chest'])
+        pp = D['Chest'] @ cab['Neck']
+        D['Neck'] = Matrix.Translation(pp) @ rz(-3 * o(0.22)) @ _rx(12 + 2 * o(0.2, 2)) @ Matrix.Translation(-cab['Neck'])
+        pc = D['Neck'] @ cab['Head']
+        D['Head'] = Matrix.Translation(pc) @ _rx(4 + 2 * o(0.3, 2)) @ Matrix.Translation(-cab['Head'])
+        ant = D['Hips']
+        for i, c in enumerate(('TailBase', 'TailMid', 'TailTip', 'TailEnd')):
+            pt = ant @ cab[c]
+            D[c] = Matrix.Translation(pt) @ rz((13 + 5 * i) * o(0.34 + 0.13 * i)) @ _rx(10 + 2 * o(0.2 * i, 2)) @ \
+                Matrix.Translation(-cab[c])
+            ant = D[c]
+        for perna, contato in {'HL': 0.0, 'FR': 0.03, 'HR': 0.5, 'FL': 0.53}.items():
+            frente, suf = perna[0] == 'F', perna[1]
+            nomes = [('Fore' if frente else 'Hind') + x + suf for x in ('Upper.', 'Lower.', 'Foot.')]
+            juntas = [cab[x] for x in nomes]
+            y, z, pe = caminho_casco((p - contato) % 1.0, m, frente)
+            topo = D['Chest' if frente else 'Hips'] @ juntas[0]
+            alvo = Vector((juntas[2].x * 0.92, juntas[2].y + y, juntas[2].z + z))
+            joelho, tornozelo = _dois_ossos(topo, juntas, alvo)
+            for i, (de, ate) in enumerate(((topo, joelho), (joelho, tornozelo))):
+                r = (juntas[i + 1] - juntas[i]).rotation_difference(ate - de).to_matrix().to_4x4()
+                D[nomes[i]] = Matrix.Translation(de) @ r @ Matrix.Translation(-juntas[i])
+            D[nomes[2]] = Matrix.Translation(tornozelo) @ _rx(pe * 0.6) @ Matrix.Translation(-juntas[2])
+        aplicar_deltas(arm, k, D)  # começa no quadro 0 para o ciclo fechar sem engasgo
+    return bpy.data.actions[nome]
+
+
 # ------------------------------------------------------------------ cavalo / lagarto
 def cavalo():
     limpar()
@@ -182,6 +408,8 @@ def cavalo():
                   ('hoof', 1), ('eye', 0), ('nostril', 1), ('saddlecloth', 1), ('saddle', 1)], 1,
                  sem_ajuste=('saddlecloth', 'border', 'stirrup', 'rein', 'strap', 'leather', 'band'))
     acao_idle(arm)
+    for nome in MARCHAS:
+        acao_marcha(arm, nome)
     return arm
 
 
@@ -190,6 +418,7 @@ def lagarto():
     arm = importar('riding_lizard.glb')
     refinar_tudo([('body', 2), ('head', 2), ('eyelid', 1), ('cheek rim', 1), ('ridge', 0), ('toe', 2), ('claw', 1),
                   ('eye', 0), ('pupil', 0), ('glint', 0), ('socket', 1)], 1)
+    acao_corrida_lagarto(arm)
     return arm
 
 
@@ -458,16 +687,21 @@ def hipogrifo():
     for lado in (-1, 1):
         ua, ub = Vector(bones['ForeUpper.' + ('L' if lado > 0 else 'R')][0]), \
             Vector(bones['ForeUpper.' + ('L' if lado > 0 else 'R')][1])
+        bm_pc, bm_pe = bmesh.new(), bmesh.new()
         for k in range(3):
             centro = ua + (ub - ua) * (0.55 + 0.17 * k)
             for j in range(9):
                 ang = 2 * math.pi * (j + 0.5 * k) / 9
                 radial = Vector((math.cos(ang), math.sin(ang), 0))
                 p, nrm = superficie(centro, radial)
-                if p is None:
+                if p is None or (p - centro).length > 0.2:  # o raio pegou o peito ou a outra perna
                     continue
                 d = (Vector((0, 0, -1)) * 0.9 + nrm * 0.1).normalized()
-                pena(bm_c if (j + k) % 2 else bm_e, p - nrm * 0.01, d, nrm, 0.15, 0.08, curva=0.10)
+                pena(bm_pc if (j + k) % 2 else bm_pe, p - nrm * 0.01, d, nrm, 0.15, 0.08, curva=0.10)
+        # presas só ao osso da perna: com o peito junto elas se soltavam no galope
+        suf = 'L' if lado > 0 else 'R'
+        nova_parte(arm, 'Hipogrifo penas claras perna ' + suf, bm_pc, M['Plumagem'], ['ForeUpper.' + suf], niveis=1)
+        nova_parte(arm, 'Hipogrifo penas escuras perna ' + suf, bm_pe, M['PenaEscura'], ['ForeUpper.' + suf], niveis=1)
     pesc = ['Head', 'Neck', 'Chest', 'ForeUpper.L', 'ForeUpper.R']
     nova_parte(arm, 'Hipogrifo penas claras', bm_c, M['Plumagem'], pesc, niveis=1)
     nova_parte(arm, 'Hipogrifo penas douradas', bm_d, M['PenaDourada'], pesc, niveis=1)

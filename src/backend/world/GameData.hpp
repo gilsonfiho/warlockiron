@@ -1,14 +1,20 @@
 #pragma once
 
+#include "boss/Boss.hpp"
 #include <string>
 #include <vector>
 
 #include "ability/Ability.hpp"
+#include "campaign/Area.hpp"
+#include "campaign/Campaign.hpp"
+#include "campaign/Endings.hpp"
 #include "city/CityDefs.hpp"
 #include "combat/CombatDefs.hpp"
 #include "faction/Faction.hpp"
+#include "faction/Reputation.hpp"
 #include "fauna/Fauna.hpp"
 #include "item/Item.hpp"
+#include "item/Shop.hpp"
 #include "lore/Lore.hpp"
 #include "mob/Mob.hpp"
 #include "mount/Mount.hpp"
@@ -29,9 +35,12 @@ struct GameData {
     std::string assetsDir;
     RaceRegistry racas;
     FactionSystem faccoes;
+    ReputationDefs reputacao;  // [reputacao] reputacao.json: faixas e valores iniciais
+    AreaDatabase areas;        // [areas] areas.json: áreas restritas da campanha
     ProgressionDef progressao;  // progressao.json: nível e XP
     CityDefs cidade;  // distritos.json, modelos_cidade.json e mundo.json
     ItemRegistry itens;  // itens.json (itens e configuração do inventário)
+    ShopDef loja;  // [comercio] loja.json: vendedor, estoque e baú
     CombatDefs combate;  // combate.json: armas, regras e IA hostil
     MobDatabase mobs;    // mobs.json: mobs, níveis e áreas de spawn
     DropDatabase drops;  // drops.json: tabelas de saque
@@ -40,6 +49,9 @@ struct GameData {
     AbilityDatabase habilidades;  // [habilidades] habilidades.json
     TrafficDefs veiculos;
     QuestDatabase missoes;  // [missoes] missoes/*.json: diário e campanha
+    BossDatabase chefes;  // [chefe] chefes.json: chefes em fases (#88)
+    CampaignDatabase campanha;  // [campanha] campanha.json: atos da história (#85)
+    EndingDatabase finais;      // [finais] finais.json: epílogo e créditos (#89)
     LoreDatabase lore;  // [lore] lore.json: cânone dos dois mundos
     PortalDefs portais;        // [portais] portais.json: estados, custo e textos (#46)
     RealmDatabase mundos;      // [eldoria] mundos.json: Nexo e Eldoria

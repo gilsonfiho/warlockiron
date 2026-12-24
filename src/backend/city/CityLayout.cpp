@@ -88,7 +88,8 @@ bool CityLayout::isFree(const Vec3& p, float raio) const {
         return false;
     }
     for (const Placement& inst : instancias) {
-        if (inst.colide && circleTouchesBox(p, raio, inst.colisao)) return false;
+        // [#128] quem está em cima do obstáculo não está dentro dele
+        if (inst.colide && p.y < inst.colisao.max.y - 0.05f && circleTouchesBox(p, raio, inst.colisao)) return false;
     }
     return true;
 }
@@ -103,15 +104,15 @@ Vec3 CityLayout::posicaoSegura(const Vec3& p) const {
 std::vector<AABB> CityLayout::colliders() const {
     std::vector<AABB> out;
     for (const Placement& inst : instancias) {
-        if (inst.colide) out.push_back(inst.colisao);
+        if (!inst.colide) continue;
+        if (inst.relevo.empty()) out.push_back(inst.colisao);
+        else out.insert(out.end(), inst.relevo.begin(), inst.relevo.end());
     }
     return out;
 }
 
 void CityLayout::applyTo(World& world) const {
-    for (const Placement& inst : instancias) {
-        if (inst.colide) world.addCollider(inst.colisao);
-    }
+    for (const AABB& box : colliders()) world.addCollider(box);
     // [#59] Calçadas e miolo dos quarteirões ficam na altura do meio-fio.
     for (const Block& b : quarteiroes) {
         const RectXZ& c = b.calcada;

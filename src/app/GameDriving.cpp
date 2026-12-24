@@ -25,7 +25,16 @@ void Game::resetDriving() {
 
 void Game::enterVehicle(uint32_t id) {
     Entity* p = world_.player();
-    if (!p || !traffic_.takeControl(id)) return;
+    if (!p) return;
+    if (const Vehicle* alvo = traffic_.find(id)) {  // [motorista] sintéticos não dirigem carro
+        const RaceDef* r = data_.racas.find(p->racaId);
+        if (r && !traffic_.type(*alvo).aceitaPiloto(r->sintetico)) {
+            combatFx_.pushNotice(p->pos, traffic_.type(*alvo).nome, {r->nome + " não dirige carros"});
+            audio_.play(data_.portais.sounds().negado);
+            return;
+        }
+    }
+    if (!traffic_.takeControl(id)) return;
     Vehicle* v = traffic_.find(id);
     v->vel = 0.0f;
     conduzindo_.tipo = RideKind::Veiculo;
@@ -91,7 +100,7 @@ void Game::updateDriving(float dt, bool controla) {
     }
     static const bool debug = std::getenv("WARLOCK_DEBUG_DIRIGIR") != nullptr;
     if (debug) {
-        c.acelerar = 1.0f;
+        c.acelerar = std::getenv("WARLOCK_DEBUG_DIRIGIR_CAM") ? 0.0f : 1.0f;
         c.virar = std::fmod(elapsed_, 6.0f) > 4.5f ? 0.6f : 0.0f;
     }
     if (!p->combate.vivo) c = RideControl{};
@@ -128,6 +137,33 @@ void Game::fixedDriving(float dt) {
     p->yaw = v->yaw;
 }
 
+// Quem está à vista em cima dos veículos: o jogador e os pilotos do tráfego.
+void Game::drawRiders() {
+    if (!traffic_.defs()) return;
+    for (const Vehicle& v : traffic_.vehicles()) {
+        const VehicleType& t = traffic_.type(v);
+        if (!t.piloto.visivel) continue;
+        Entity piloto;
+        if (v.controle == VehicleControl::Jogador) {
+            const Entity* p = world_.player();
+            if (!p || !p->pilotando) continue;
+            piloto = *p;
+        } else {
+            piloto.racaId = traffic_.pilotRace(v);
+            if (piloto.racaId.empty()) continue;
+            piloto.vestes = data_.itens.npcOutfit(piloto.racaId, "nexo", v.id);
+        }
+        piloto.pos = v.pos;
+        piloto.yaw = v.yaw;
+        if (!dentroDoRaio(piloto)) continue;
+        const fe::RiderSeat lugar{fe::toRl(t.piloto.assento), fe::toRl(t.piloto.mao), fe::toRl(t.piloto.pe), t.piloto.tronco, t.piloto.teto, t.piloto.volante > 0.0f};
+        Vector3 pos = fe::toRl(v.pos);
+        pos.y += fe::TrafficRenderer::flutua(v, t, elapsed_);
+        characters_.drawRider(piloto, lugar, pos, elapsed_ + static_cast<float>(v.id));
+        if (t.piloto.volante > 0.0f && !t.piloto.aroNoModelo) fe::TrafficRenderer::drawWheel(pos, v.yaw, t.piloto);
+    }
+}
+
 void Game::updateDrivingAudio() {
     const Vehicle* v = conduzindo_.active() ? traffic_.find(conduzindo_.id) : nullptr;
     if (!v || flow_.simulationPaused()) {
@@ -144,9 +180,12 @@ void Game::updateDrivingAudio() {
 
 // WARLOCK_DEBUG_DIRIGIR=1: põe o jogador ao lado do veículo mais perto, entra
 // e acelera sozinho (para prints junto com WARLOCK_DEBUG_SHOT). Prefere um
-// carro estacionado no meio-fio, que também tem que dar para dirigir.
+// carro estacionado no meio-fio, que também tem que dar para dirigir. Com o id
+// de um tipo de veiculos.json (moto_sintetica), entra no mais perto desse tipo.
+// WARLOCK_DEBUG_DIRIGIR_CAM=<rad> deixa o veículo parado e gira a câmera em volta dele.
 void Game::debugDriving() {
-    static const bool ligado = std::getenv("WARLOCK_DEBUG_DIRIGIR") != nullptr;
+    static const char* tipo = std::getenv("WARLOCK_DEBUG_DIRIGIR");
+    static const bool ligado = tipo != nullptr;
     static bool feito = false;
     if (!ligado || feito || elapsed_ < 0.5f) return;
     Entity* p = world_.player();
@@ -154,7 +193,9 @@ void Game::debugDriving() {
     feito = true;
     const Vehicle* melhor = nullptr;
     float melhorDist = 1e9f;
+    const bool porTipo = traffic_.defs() && traffic_.defs()->find(tipo) != nullptr;
     for (const Vehicle& v : traffic_.vehicles()) {
+        if (porTipo && traffic_.type(v).id != tipo) continue;
         const float d = distanceXZ(v.pos, p->pos) + (v.controle == VehicleControl::Estacionado ? 0.0f : 1000.0f);
         if (d < melhorDist) {
             melhorDist = d;
@@ -162,6 +203,11 @@ void Game::debugDriving() {
         }
     }
     if (melhor) enterVehicle(melhor->id);
+    if (const char* cam = std::getenv("WARLOCK_DEBUG_DIRIGIR_CAM"); cam && melhor) {
+        camera_.setYawPitch(melhor->yaw + static_cast<float>(std::atof(cam)), 0.08f);
+        camera_.settings().distanciaInicial = 3.0f;
+        camera_.resetZoom();
+    }
 }
 
 } // namespace warlock

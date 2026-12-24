@@ -32,6 +32,8 @@ ObjectiveType parseObjectiveType(const std::string& s) {
     if (s == "coletar") return ObjectiveType::Coletar;
     if (s == "entregar") return ObjectiveType::Entregar;
     if (s == "chegar") return ObjectiveType::Chegar;
+    if (s == "abrir") return ObjectiveType::Abrir;
+    if (s == "portal") return ObjectiveType::Portal;
     throw std::runtime_error("tipo de objetivo desconhecido: " + s);
 }
 
@@ -51,7 +53,21 @@ QuestObjective parseObjective(const Json& j) {
         o.z = p[1].get<float>();
         o.raio = j.value("raio", 6.0f);
     }
+    if (j.contains("cena")) {
+        const Json& c = j["cena"];
+        o.cena = {c.value("rotulo", ""), c.at("titulo").get<std::string>(), c.at("texto").get<std::string>()};
+    }
     switch (o.tipo) {
+    case ObjectiveType::Abrir:
+        if (o.alvo != "inventario" && o.alvo != "glossario" && o.alvo != "diario") {
+            throw std::runtime_error("abrir precisa de alvo inventario, glossario ou diario");
+        }
+        o.quantidade = 1;
+        break;
+    case ObjectiveType::Portal:
+        o.raio = j.value("raio", 8.0f);
+        o.quantidade = 1;
+        break;
     case ObjectiveType::Chegar:
         if (o.alvo.empty() && !o.temPosicao) throw std::runtime_error("chegar precisa de alvo (distrito) ou posicao");
         o.quantidade = 1;
@@ -90,6 +106,11 @@ QuestDef parseQuest(const Json& j) {
         d.requisitos.flags = optList(r, "flag");
         d.requisitos.semFlags = optList(r, "sem_flag");
         d.requisitos.concluidas = optList(r, "missao_concluida");
+        if (r.contains("reputacao")) {
+            for (const Json& i : r["reputacao"]) {
+                d.requisitos.reputacao.push_back({i.at("faccao").get<std::string>(), i.at("min").get<int>()});
+            }
+        }
     }
     for (const Json& o : j.at("objetivos")) d.objetivos.push_back(parseObjective(o));
     if (d.objetivos.empty()) throw std::runtime_error("missão sem objetivos");
@@ -133,6 +154,8 @@ const char* objectiveTypeName(ObjectiveType t) {
     case ObjectiveType::Coletar: return "coletar";
     case ObjectiveType::Entregar: return "entregar";
     case ObjectiveType::Chegar: return "chegar";
+    case ObjectiveType::Abrir: return "abrir";
+    case ObjectiveType::Portal: return "portal";
     }
     return "falar";
 }
@@ -200,6 +223,16 @@ const QuestDef* QuestDatabase::find(const std::string& id) const {
     return nullptr;
 }
 
+std::set<std::string> QuestDatabase::definedFlags() const {
+    std::set<std::string> out;
+    for (const QuestDef& d : missoes_) {
+        out.insert(d.aoIniciar.begin(), d.aoIniciar.end());
+        out.insert(d.recompensa.flags.begin(), d.recompensa.flags.end());
+        out.insert(d.aoFalhar.begin(), d.aoFalhar.end());
+    }
+    return out;
+}
+
 // --- QuestLog ------------------------------------------------------------------
 
 void QuestLog::clear() {
@@ -231,6 +264,9 @@ bool QuestLog::requirementsMet(const QuestDef& def) const {
     }
     for (const std::string& m : r.concluidas) {
         if (!completed(m)) return false;
+    }
+    for (const QuestReputation& p : r.reputacao) {
+        if ((env_.reputacao ? env_.reputacao(p.faccao) : 0) < p.min) return false;
     }
     return true;
 }
@@ -414,6 +450,19 @@ void QuestLog::onKill(const std::string& mobId) {
     }
 }
 
+void QuestLog::onOpen(const std::string& tela) {
+    if (!db_) return;
+    for (const QuestDef& d : db_->all()) {
+        if (!active(d.id)) continue;
+        apply(d, ensure(d), [&](QuestState& s) {
+            for (int i : currentObjectives(d.id)) {
+                const QuestObjective& o = d.objetivos[static_cast<size_t>(i)];
+                if (o.tipo == ObjectiveType::Abrir && o.alvo == tela) s.progresso[static_cast<size_t>(i)] = 1;
+            }
+        });
+    }
+}
+
 void QuestLog::refresh(const std::string& distritoId, float x, float z) {
     if (!db_) return;
     for (const QuestDef& d : db_->all()) {
@@ -434,11 +483,14 @@ void QuestLog::refresh(const std::string& distritoId, float x, float z) {
                 if (o.tipo == ObjectiveType::Coletar && env_.contarItem) {
                     prog = std::clamp(env_.contarItem(o.alvo), 0, o.quantidade);
                 } else if (o.tipo == ObjectiveType::Chegar) {
-                    const bool noDistrito = !o.alvo.empty() && o.alvo == distritoId;
+                    const bool noDistrito = !o.alvo.empty() &&
+                                            (o.alvo == distritoId || (env_.naArea && env_.naArea(o.alvo)));
                     const float dx = x - o.x;
                     const float dz = z - o.z;
                     const bool naPosicao = o.temPosicao && dx * dx + dz * dz <= o.raio * o.raio;
                     if (noDistrito || naPosicao) prog = 1;
+                } else if (o.tipo == ObjectiveType::Portal && env_.portalPerto) {
+                    if (env_.portalPerto(o.alvo, o.raio)) prog = 1;
                 }
             }
         });

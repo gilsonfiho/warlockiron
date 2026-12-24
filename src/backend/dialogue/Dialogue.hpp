@@ -7,6 +7,7 @@
 
 #include "data/Json.hpp"
 #include "faction/Faction.hpp"
+#include "faction/Reputation.hpp"
 #include "quest/Quest.hpp"
 
 namespace warlock {
@@ -22,22 +23,28 @@ namespace warlock {
 //   {"raca_jogador_nao": "elfo"}
 //   {"faccao_jogador": "cla_forja"}
 //   {"atitude": "hostil"}              hostil | neutro | amigavel (lista também vale)
+//   {"atitude_faccao": {"faccao": "circulo_elfico", "atitude": "hostil"}}   atitude de outra facção
 //   {"flag": "ajudou_brokk"}           flag definida
 //   {"sem_flag": "ajudou_brokk"}       flag não definida
 //   [missoes] {"missao_disponivel": "id"}  requisitos cumpridos e ainda não iniciada
 //             {"missao_ativa": "id"}       em andamento (inclui as prontas para entrega)
 //             {"missao_pronta": "id"}      objetivos feitos, esperando a entrega
 //             {"missao_concluida": "id"}   {"missao_falha": "id"}
+//   {"reputacao": {"faccao": "conselho_neon", "min": 20, "max": 60}}   min e/ou max, inclusivos
 struct DialogueCondition {
-    enum class Tipo { RacaJogador, RacaJogadorNao, FaccaoJogador, Atitude, Flag, SemFlag,
-                      MissaoDisponivel, MissaoAtiva, MissaoPronta, MissaoConcluida, MissaoFalha };
+    enum class Tipo { RacaJogador, RacaJogadorNao, FaccaoJogador, Atitude, AtitudeFaccao, Flag, SemFlag,
+                      MissaoDisponivel, MissaoAtiva, MissaoPronta, MissaoConcluida, MissaoFalha, Reputacao };
     Tipo tipo = Tipo::Flag;
     std::vector<std::string> valores;
+    std::string faccao;  // só em atitude_faccao e reputacao
+    int min = Reputation::kMin;  // só em reputacao
+    int max = Reputation::kMax;
 };
 
 // Ação executada ao escolher uma opção (ou ao entrar num nó).
 //   {"ajustar_relacao": 10}                               facção do NPC x facção do jogador
-//   {"ajustar_relacao": {"faccao": "rede_ia", "valor": -5}}
+//   {"ajustar_relacao": {"faccao": "rede_ia", "valor": -5}}   a reputação do jogador muda junto,
+//                                                         uma vez só por opção
 //   {"definir_flag": "ajudou_brokk"}
 //   {"remover_flag": "ajudou_brokk"}
 //   [missoes] {"iniciar_missao": "id"}   oferece/inicia (só se disponível)
@@ -85,6 +92,8 @@ struct DialogueContext {
     FactionSystem* faccoes = nullptr;          // ações de relação (opcional)
     std::set<std::string>* flags = nullptr;    // flags do jogo (opcional)
     QuestLog* missoes = nullptr;               // [missoes] diário de missões (opcional)
+    Reputation* reputacao = nullptr;           // [reputacao] do jogador (opcional)
+    std::string origem;                        // "dialogo:nó:opção" da ação em curso
     std::string nomeJogador;
     std::string racaJogador;
     std::string faccaoJogador;
@@ -92,7 +101,8 @@ struct DialogueContext {
     std::string racaNpc;
     std::string faccaoNpc;
 
-    Attitude atitude() const;
+    Attitude atitude() const;                            // facção do NPC x facção do jogador
+    Attitude atitude(const std::string& faccao) const;   // qualquer facção x facção do jogador
 };
 
 bool checkCondition(const DialogueCondition& c, const DialogueContext& ctx);
@@ -115,6 +125,8 @@ public:
 
     const DialogueDef* find(const std::string& id) const;
     size_t size() const { return dialogos_.size(); }
+    // Flags que algum diálogo define (ações dos nós e das opções).
+    std::set<std::string> definedFlags() const;
     void clear() { dialogos_.clear(); }
 
 private:

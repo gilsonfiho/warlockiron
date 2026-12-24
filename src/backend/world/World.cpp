@@ -6,6 +6,23 @@
 #include "world/Collision.hpp"
 
 namespace warlock {
+namespace {
+
+bool circleOverBox(const Vec3& p, float r, const AABB& b) {
+    const float dx = p.x - clampf(p.x, b.min.x, b.max.x);
+    const float dz = p.z - clampf(p.z, b.min.z, b.max.z);
+    return dx * dx + dz * dz < r * r;
+}
+
+bool circleOverSupport(const Vec3& p, float r, const Apoio& a) {
+    const Vec3 d{p.x - a.centro.x, 0.0f, p.z - a.centro.z};
+    const Vec3 f = directionFromYaw(a.yaw);
+    const float frente = std::max(0.0f, std::fabs(dot(d, f)) - a.meioComprimento);
+    const float lado = std::max(0.0f, std::fabs(d.x * -f.z + d.z * f.x) - a.meiaLargura);
+    return frente * frente + lado * lado < r * r;
+}
+
+} // namespace
 
 World::World(uint64_t seed) : seed_(seed), rng_(seed) {}
 
@@ -18,6 +35,7 @@ void World::reset(uint64_t seed) {
     entities_.clear();
     colliders_.clear();
     pisos_.clear();
+    apoios_.clear();
     hasBounds_ = false;
 }
 
@@ -97,7 +115,78 @@ void World::setInput(EntityId id, const MoveInput& input) {
 
 void World::update(float dt) {
     tempo_ += dt;
+    anteriores_.clear();
+    for (const auto& e : entities_) anteriores_.push_back(e.pos);
     for (auto& e : entities_) stepEntity(e, dt);
+    separatePlayersFromMobs(dt);
+}
+
+bool World::solidFor(const Entity& jogador, const Entity& npc) const {
+    if (npc.kind != EntityKind::Npc || !npc.combate.vivo) return false;
+    if (!npc.mobId.empty()) return true;
+    return data_ && data_->faccoes.attitude(npc.faccaoId, jogador.faccaoId) == Attitude::Hostil;
+}
+
+// [#127] Jogador e mob não ocupam o mesmo lugar. Quem avançou sobre o outro é
+// quem para; o jogador ainda empurra o mob devagar, para não ficar cercado sem
+// saída. Se já começaram sobrepostos (nascer, cair em cima, desmontar), os dois
+// se afastam aos poucos em vez de saltar.
+void World::separatePlayersFromMobs(float dt) {
+    constexpr float kAfastar = 4.0f;    // m/s para desfazer uma sobreposição antiga
+    constexpr float kEmpurrar = 0.6f;   // m/s que o mob cede ao jogador que insiste
+    for (size_t i = 0; i < entities_.size(); ++i) {
+        Entity& a = entities_[i];
+        if (a.kind != EntityKind::Player || !a.combate.vivo || a.pilotando) continue;
+        for (size_t j = 0; j < entities_.size(); ++j) {
+            Entity& b = entities_[j];
+            const float alcance = a.raio + b.raio;
+            const Vec3 d{a.pos.x - b.pos.x, 0.0f, a.pos.z - b.pos.z};
+            const float dist = lengthXZ(d);
+            if (dist >= alcance || !solidFor(a, b)) continue;
+            // Só vale na mesma altura: dá para passar por cima voando.
+            const float base = b.pos.y + b.alturaVoo;
+            if (a.pos.y >= base + b.altura || a.pos.y + a.altura <= base) continue;
+
+            // Normal do mob para o jogador. Um passo longo pode ter cruzado o
+            // centro: aí vale o lado em que o jogador estava antes.
+            const Vec3 antes{anteriores_[i].x - anteriores_[j].x, 0.0f, anteriores_[i].z - anteriores_[j].z};
+            const float distAntes = lengthXZ(antes);
+            Vec3 n = dist > 1e-4f ? d / dist : directionFromYaw(a.yaw) * -1.0f;
+            float lado = dist;  // posição do jogador ao longo de n
+            if (distAntes > 1e-4f && dot(d, antes) < 0.0f) {
+                n = antes / distAntes;
+                lado = dot(d, n);
+            }
+            const float sobra = alcance - lado;
+
+            const float avancoA = std::max(0.0f, -dot(a.pos - anteriores_[i], n));
+            const float avancoB = std::max(0.0f, dot(b.pos - anteriores_[j], n));
+            const float avanco = avancoA + avancoB;
+            const float nova = std::min(sobra, avanco);
+            const float antiga = std::min(sobra - nova, kAfastar * dt) * 0.5f;
+            const float doJogador = avanco > 0.0f ? nova * avancoA / avanco : 0.0f;
+            const float peso = std::min(1.0f, a.raio * a.raio / std::max(1e-4f, b.raio * b.raio));
+            const float cede = std::min(doJogador, kEmpurrar * peso * dt);
+            a.pos += n * (doJogador - cede + antiga);
+            b.pos += n * -(nova - doJogador + cede + antiga);
+
+            // Tira a velocidade que leva um para dentro do outro (desliza de lado).
+            const float va = a.vel.x * n.x + a.vel.z * n.z;
+            if (va < 0.0f) {
+                a.vel.x -= n.x * va;
+                a.vel.z -= n.z * va;
+                a.velocidadeAtual = lengthXZ(a.vel);
+            }
+            const float vb = b.vel.x * n.x + b.vel.z * n.z;
+            if (vb > 0.0f) {
+                b.vel.x -= n.x * vb;
+                b.vel.z -= n.z * vb;
+                b.velocidadeAtual = lengthXZ(b.vel);
+            }
+            resolveCollisions(a);  // o empurrão não atravessa parede
+            resolveCollisions(b);
+        }
+    }
 }
 
 void World::stepEntity(Entity& e, float dt) {
@@ -136,7 +225,7 @@ void World::stepEntity(Entity& e, float dt) {
 
     // Corrida gasta energia; sem energia, volta a andar.
     const bool podeCorrer = e.stats.energia > p.energiaMinimaCorrida;
-    e.correndo = e.input.correr && querMover && podeCorrer;
+    e.correndo = e.input.correr && querMover && podeCorrer && e.combate.faltaSoltar <= 0.0f;  // [#124] mirando, só anda
     if (e.correndo) {
         e.stats.energia = std::max(0.0f, e.stats.energia - p.custoEnergiaCorrida * dt);
     } else {
@@ -164,18 +253,52 @@ void World::stepEntity(Entity& e, float dt) {
     e.input.pular = false;
     e.vel.y += p.gravidade * dt;
 
+    const float yAntes = e.pos.y;
     e.pos += e.vel * dt;
+    landOnGround(e, dt, yAntes);  // antes das paredes: quem caiu em cima não é empurrado
     resolveCollisions(e);
-    landOnGround(e, dt);
+    if (querMover && !e.noChao && e.kind == EntityKind::Player) climbLedge(e, normalizeXZ(dir));
 
-    // Vira o corpo na direção do movimento (o golpe mantém a mira)
-    if (querMover && e.combate.travaGolpe <= 0.0f) {
+    // Vira o corpo na direção do movimento (o golpe e a corda puxada mantêm a mira)
+    if (querMover && e.combate.travaGolpe <= 0.0f && e.combate.faltaSoltar <= 0.0f) {
         const float alvoYaw = yawFromDirection(dir);
         const float d = angleDelta(e.yaw, alvoYaw);
         const float passo = p.velocidadeGiro * dt;
         e.yaw += std::fabs(d) <= passo ? d : (d > 0 ? passo : -passo);
     }
     e.velocidadeAtual = lengthXZ(e.vel);
+}
+
+float World::supportHeight(const Vec3& p, float raio, float pe) const {
+    constexpr float kFolga = 0.05f;
+    const float r = raio * 0.5f;  // metade do corpo precisa estar em cima
+    float h = groundHeight(p);
+    for (const AABB& c : colliders_) {
+        if (c.max.y > h && c.max.y <= pe + kFolga && circleOverBox(p, r, c)) h = c.max.y;
+    }
+    for (const Apoio& a : apoios_) {
+        if (a.topo > h && a.topo <= pe + kFolga && circleOverSupport(p, r, a)) h = a.topo;
+    }
+    return h;
+}
+
+void World::climbLedge(Entity& e, const Vec3& dir) const {
+    constexpr float kAlcance = 0.7f;  // quanto acima dos pés ainda dá para agarrar
+    constexpr float kSobra = 0.25f;   // passa um pouco do topo para avançar sobre ele
+    const Vec3 frente = e.pos + dir * 0.2f;
+    float topo = -1.0f;
+    for (const AABB& c : colliders_) {
+        if (c.max.y > e.pos.y && c.max.y <= e.pos.y + kAlcance && circleOverBox(frente, e.raio, c)) {
+            topo = std::max(topo, c.max.y);
+        }
+    }
+    for (const Apoio& a : apoios_) {
+        if (a.topo > e.pos.y && a.topo <= e.pos.y + kAlcance && circleOverSupport(frente, e.raio, a)) {
+            topo = std::max(topo, a.topo);
+        }
+    }
+    if (topo < 0.0f) return;
+    e.vel.y = std::max(e.vel.y, std::sqrt(-2.0f * physics_.gravidade * (topo - e.pos.y + kSobra)));
 }
 
 float World::groundHeight(const Vec3& p) const {
@@ -188,9 +311,9 @@ float World::groundHeight(const Vec3& p) const {
 
 // [#59] Calçadas são pisos elevados: abaixo do piso a entidade sobe o
 // meio-fio; ao sair dele, desce colada ao chão em vez de cair como num pulo.
-void World::landOnGround(Entity& e, float dt) {
+void World::landOnGround(Entity& e, float dt, float yAntes) {
     constexpr float kDegrauDescida = 0.35f;
-    const float chao = groundHeight(e.pos);
+    const float chao = supportHeight(e.pos, e.raio, yAntes);
     const bool estavaNoChao = e.noChao;
     if (e.pos.y <= chao || (estavaNoChao && e.vel.y <= 0.0f && e.pos.y - chao <= kDegrauDescida)) {
         e.pos.y = chao;
@@ -214,7 +337,7 @@ void World::stepMounted(Entity& e, const MountDef& m, float dt) {
     const bool querMover = mag > 0.05f;
     e.stats.energia = std::min(e.stats.energiaMax, e.stats.energia + p.regenEnergia * dt);
 
-    const bool noAr = m.voa && e.pos.y > groundHeight(e.pos) + m.pairar + 0.05f;
+    const bool noAr = m.voa && e.pos.y > supportHeight(e.pos, e.raio, e.pos.y) + m.pairar + 0.05f;
     e.correndo = e.input.correr && querMover;
     const float base = noAr ? m.velocidadeVoo : m.velocidade;
     const float vMax = base * (e.correndo ? m.multCorrida : 1.0f) * e.combate.multVelocidade;
@@ -234,13 +357,16 @@ void World::stepMounted(Entity& e, const MountDef& m, float dt) {
         else if (e.input.descer) vy = -m.subida;
         e.vel.y += (vy - e.vel.y) * std::min(1.0f, 6.0f * dt);
         e.input.pular = false;
+        const float yAntes = e.pos.y;
         e.pos += e.vel * dt;
         if (e.pos.y > m.altitudeMax) {
             e.pos.y = m.altitudeMax;
             e.vel.y = std::min(e.vel.y, 0.0f);
         }
-        const float pairar = groundHeight(e.pos) + m.pairar;
-        if (e.pos.y <= pairar) {
+        const float pairar = supportHeight(e.pos, e.raio, yAntes) + m.pairar;
+        // Quem galopa desce o degrau da calçada em vez de sair voando (só com marchas: o dragão não muda).
+        const bool degrau = !m.marchas.empty() && !e.montaria.voando && vy <= 0.0f && e.pos.y - pairar < 0.35f;
+        if (e.pos.y <= pairar || degrau) {
             e.pos.y = pairar;
             if (e.vel.y < 0.0f) e.vel.y = 0.0f;
         }
@@ -254,9 +380,10 @@ void World::stepMounted(Entity& e, const MountDef& m, float dt) {
         }
         e.input.pular = false;
         e.vel.y += p.gravidade * dt;
+        const float yAntes = e.pos.y;
         e.pos += e.vel * dt;
+        landOnGround(e, dt, yAntes);
         resolveCollisions(e);
-        landOnGround(e, dt);
     }
     if (m.voa) resolveCollisions(e);
 

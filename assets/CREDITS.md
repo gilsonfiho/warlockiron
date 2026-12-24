@@ -8,6 +8,7 @@ using Blender 5.3. Some characters were edited: extra weapons/shields removed, a
 | Pack | Author | Source | License | Files |
 |---|---|---|---|---|
 | KayKit City Builder Bits 1.0 | Kay Lousberg | https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0 | CC0 1.0 | models/city/prop_bench.glb, prop_trash_bag.glb, prop_dumpster.glb, prop_fire_hydrant.glb |
+| KayKit Dungeon Remastered 1.0 | Kay Lousberg | https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0 | CC0 1.0 | models/city/prop_chest.glb (baú, #126) |
 | KayKit Space Base Bits 1.0 | Kay Lousberg | https://github.com/KayKit-Game-Assets/KayKit-Space-Base-Bits-1.0 | CC0 1.0 | models/city/bld_scifi_module_a.glb, bld_scifi_structure_tall.glb, bld_scifi_cargodepot.glb, prop_scifi_containers.glb, prop_scifi_cargo_stack.glb, prop_scifi_lights.glb, prop_solar_panel.glb |
 | Universal Base Characters [Standard] | Quaternius | https://quaternius.itch.io/universal-base-characters | CC0 1.0 | models/characters/human_base_male.glb (Superhero_Male), hologram_ai_female.glb (Superhero_Female) — meshes |
 | Universal Animation Library [Standard] | Quaternius | https://quaternius.itch.io/universal-animation-library | CC0 1.0 | animations merged into human_base_male.glb and hologram_ai_female.glb |
@@ -27,7 +28,7 @@ using Blender 5.3. Some characters were edited: extra weapons/shields removed, a
 | Concrete Panels | Amal Kumar / Poly Haven | https://polyhaven.com/a/concrete_panels | CC0 1.0 | textures/concrete_panels_albedo.jpg, concrete_panels_normal.jpg |
 | Corrugated Iron 02 | Jenelle van Heerden, Sergej Majboroda / Poly Haven | https://polyhaven.com/a/corrugated_iron_02 | CC0 1.0 | textures/corrugated_iron_02_albedo.jpg, corrugated_iron_02_normal.jpg |
 | Painted Metal Shutter | Dario Barresi, Rico Cilliers, Charlotte Baglioni / Poly Haven | https://polyhaven.com/a/painted_metal_shutter | CC0 1.0 | textures/painted_metal_shutter_albedo.jpg, painted_metal_shutter_normal.jpg |
-| Rajdhani | Indian Type Foundry | https://github.com/google/fonts/tree/main/ofl/rajdhani | SIL OFL 1.1 | fonts/ui.ttf (Regular), fonts/ui_bold.ttf (Bold) (license: fonts/ofl_rajdhani.txt) |
+| Rajdhani | Indian Type Foundry | https://github.com/google/fonts/tree/main/ofl/rajdhani | SIL OFL 1.1 | fonts/ui.ttf (Medium), fonts/ui_bold.ttf (Bold) (license: fonts/ofl_rajdhani.txt) |
 | Orbitron | The Orbitron Project Authors (Matt McInerney) | https://github.com/google/fonts/tree/main/ofl/orbitron | SIL OFL 1.1 (Reserved Font Name "Orbitron") | fonts/title.ttf (license: fonts/ofl_orbitron.txt) |
 | Universal Base Characters [Standard] | Quaternius | https://quaternius.itch.io/universal-base-characters | CC0 1.0 | models/characters/elf_realistic.glb, dwarf_realistic.glb, orc_realistic.glb (Superhero_Male body, hair Long/Beard/Buzzed, recoloured, reshaped); heads + hair (Long, Beard, Buns) of mage_elf_sorceress, druid_elf, technomage, arcane_warden |
 | Modular Character Outfits - Fantasy [Standard] | Quaternius | https://quaternius.itch.io/modular-character-outfits-fantasy | CC0 1.0 | models/characters/mage_elf_sorceress.glb (Female_Ranger, no hood), druid_elf.glb (Male_Peasant), technomage.glb (Female_Peasant), arcane_warden.glb (Male_Ranger) — recoloured |
@@ -66,7 +67,7 @@ Not used on purpose: Quaternius "Characters - Fantasy Races Kit" (its Elf/Orc mo
 
 Characters (elf_realistic, dwarf_realistic, orc_realistic, mage_elf_sorceress, druid_elf, technomage, arcane_warden) are built on the Quaternius UAL skeleton; pointed ears are the base ear reshaped by tools/blender/refinar_racas.py (which also shapes jaw, nose, brow and cheekbones per race); tusks, braids, circlet, goggles, apron, bandolier, glow rings, visor and arm lines are new meshes made by script (CC0, this project). `car_sports_future` is Quaternius "Sports Car" repainted dark with emissive strips (modified).
 
-Outfits in `models/outfits/` (jaqueta_kevlar, manto_bosque, couraca_reator, sobretudo_runico, calca_tatica, botas_magneticas): Quaternius modular parts adapted by `tools/blender/criar_roupas.py`; visor_hud, capacete_neural, mascara_gas, tiara_runica, reactor chest plate and knee pads are modeled by that script (CC0, this project).
+Outfits in `models/outfits/` for humano, elfo, anao, orc and ia_holografica: jaquetas, mantos, couraças, calças and botas are Quaternius modular parts adapted by `tools/blender/criar_roupas.py`; helmets, visors, masks, tiaras, gloves, gauntlets, capes, backpack, armor plates and knee pads are modeled by that script (CC0, this project). All pieces for androide and robo are modeled by `tools/blender/criar_roupas_sinteticos.py` (CC0, this project).
 
 Weapons in `models/weapons/` (espada_neon, espada_sucata, katana_mono, sabre_runico, lamina_eclipse, faca_plasma, martelo_runico, machado_ferrugem, pistola_neon, arco_optico) are modeled by script in tools/blender/criar_armas.py (CC0, this project).
 

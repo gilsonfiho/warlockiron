@@ -46,7 +46,7 @@ Dano final = dano da arma x (1 + (força - 5) x `bonus_forca`) x multiplicador d
 
 Criaturas e máquinas do mundo aberto (`src/backend/mob`, sem raylib), sempre hostis ao jogador de qualquer raça. Usam a mesma IA dos NPCs hostis: patrulham ou vagam, percebem o jogador, perseguem, atacam e voltam.
 
-- `assets/data/mobs.json`: `mobs` (nome, descrição, `tipo` `criatura_magica`/`drone`/`robo`/`mutante`, distrito, nível, raça base, modelo e animações opcionais, escala, tinta, vida, dano, arma, comportamento, `percepcao`, `agressivo`, `xp` e tabela de `drops`), `areas` (distrito, mobs sorteados por peso, `max` ao mesmo tempo e `respawn` em segundos) e `regras` (quanto cada nível soma em vida e dano, tempo que o corpo fica no chão e distância mínima do jogador e do ponto de partida para nascer).
+- `assets/data/mobs.json`: `mobs` (nome, descrição, `tipo` `criatura_magica`/`drone`/`robo`/`mutante`, distrito, nível, raça base, modelo e animações opcionais, escala, `raio` de colisão em metros (opcional, padrão: o da raça vezes a escala; use em quadrúpedes e máquinas mais largas que uma pessoa), tinta, vida, dano, arma, comportamento, `percepcao`, `agressivo`, `xp` e tabela de `drops`), `areas` (distrito, mobs sorteados por peso, `max` ao mesmo tempo e `respawn` em segundos) e `regras` (quanto cada nível soma em vida e dano, tempo que o corpo fica no chão e distância mínima do jogador e do ponto de partida para nascer).
 - `assets/data/eventos.json` (#47): eventos de fenda. `regras` (espera da primeira fenda, `intervalo_min`/`intervalo_max` entre sorteios, `chance`, `duracao`, `raio_onda`, distância ao jogador, `max_simultaneas` e `preferencia_instavel`), `textos` (aviso, painel e origens) e `fendas` (mundo onde abre, `origem`, `cor`, `peso`, `onda` com `mob`/`min`/`max`, `guardiao` com `mob` e `chance`, e `recompensa` com `xp` e `drops`). Cada mob de `mobs.json` leva `origem` (`arcano`, `tecnologico` ou `hibrido`). Depuração: `WARLOCK_DEBUG_FENDA=<id|1>` abre uma fenda e leva o jogador perto do portal (`WARLOCK_DEBUG_FENDA_DIST`, `WARLOCK_DEBUG_FENDA_LADO`).
 - `assets/data/drops.json`: tabelas de saque com ids de `itens.json`; cada item rola a própria chance e uma quantidade entre `min` e `max`.
 
@@ -150,6 +150,7 @@ Um arquivo por NPC ou por tema. O arquivo pode ter um diálogo só (como abaixo)
 | `raca_jogador_nao` | `{"raca_jogador_nao": "elfo"}` | a raça do jogador não está na lista |
 | `faccao_jogador` | `{"faccao_jogador": "cla_forja"}` | a facção do jogador está na lista |
 | `atitude` | `{"atitude": "hostil"}` | atitude da facção do NPC para a do jogador (`hostil`, `neutro`, `amigavel`) |
+| `atitude_faccao` | `{"atitude_faccao": {"faccao": "circulo_elfico", "atitude": "hostil"}}` | atitude de outra facção para a do jogador |
 | `flag` | `{"flag": "ajudou_brokk"}` | a flag foi definida |
 | `sem_flag` | `{"sem_flag": "ajudou_brokk"}` | a flag não foi definida |
 
@@ -159,9 +160,26 @@ Um arquivo por NPC ou por tema. O arquivo pode ter um diálogo só (como abaixo)
 | `definir_flag` | `{"definir_flag": "ajudou_brokk"}` | define a flag |
 | `remover_flag` | `{"remover_flag": "ajudou_brokk"}` | remove a flag |
 
+## Criação e desmonte de itens (#125)
+
+`assets/data/receitas.json` é lido depois de todos os arquivos de itens:
+
+- `receitas`: `id`, `entrada` (lista de `item` e `qtd`, gasta), `saida` (`item` e `qtd`; equipamento sai um por vez) e, opcionais, `nivel` (mínimo do personagem) e `nome`. A ordem é a da tela. Equipamento na entrada é uma melhoria: a peça é gasta, a menos que seja favorita.
+- `desmontar`: o que uma peça rende, por mundo (`nenhum`, `vertice`, `eldoria`, `hibrido`) e raridade.
+
+Os testes exigem que todo material entre em alguma receita, que a saída valha no máximo três vezes os ingredientes e que desmontar renda menos do que criar. Material novo precisa de receita.
+
+Para prints: `WARLOCK_DEBUG_SCREEN=inventario`, `WARLOCK_DEBUG_ITENS=id:qtd,...`, `WARLOCK_DEBUG_INVENTARIO=7[,busca]` (7 é a aba Receitas) e `WARLOCK_DEBUG_INV_SEL=<n>` (espaço da mochila ou número da receita).
+
+## Baú e loja (#126)
+
+`assets/data/loja.json`: `vendedor` (NPC de `npcs.json`), `margem` (preço de compra = `valor` x margem; abaixo de 1.5, comprar ingredientes e criar passa a dar lucro), `capacidade_bau` e `estoque` (ids de itens). A venda paga `valor` x `fracao_venda` (`itens.json`). Qualquer diálogo abre a loja com a ação `definir_flag: abrir_loja`. O NPC com `"perto_de": "ponto_de_partida"` nasce ao lado do baú. O baú vai no save em `extra["bau"]`. Prints: `WARLOCK_DEBUG_SCREEN=bau` ou `loja`.
+
 ## Roupas, conjuntos e tinturas (#96)
 
 - `assets/data/roupas.json`: itens extras no formato de `itens.json`. `modelo` aponta a pasta de `models/outfits` usada pela peça (variante de cor de um modelo existente) e `tinta_base` [r,g,b] refaz a textura na cor pedida (faixas neon não mudam). Consumíveis com `efeito: {"tinta": [r,g,b]}` pintam todas as peças vestidas e `{"limpar_tinta": true}` remove a tinta.
 - `assets/data/conjuntos.json`: `conjuntos` (id, nome, estilo, raça, lore, `pecas` e `bonus` por degrau de peças vestidas, acumulados) e `vestes_npc` (conjuntos que NPCs de corpo-base vestem por raça e mundo; em `npcs.json`, `"roupa"` escolhe um conjunto ou `"nenhuma"`).
-- Raridade: épico brilha e lendário pulsa no corpo. Depuração: `WARLOCK_DEBUG_ROUPAS=<conjunto>` veste as peças e `WARLOCK_DEBUG_TINTA=<item de tintura>` pinta.
-- Os modelos de `models/outfits` vêm de `tools/blender/criar_roupas.py` (comando no cabeçalho do script; precisa das peças CC0 "Modular Character Outfits - Fantasy" do Quaternius). Androide e robô ainda usam a casca genérica.
+- Raridade: épico brilha e lendário pulsa no corpo. Depuração: `WARLOCK_DEBUG_ROUPAS=<conjunto>` veste as peças e `WARLOCK_DEBUG_TINTA=<item de tintura>` pinta. `WARLOCK_DEBUG_VITRINE=<conjunto ou item,item...>` com `WARLOCK_DEBUG_VITRINE_ARQ=<arquivo.png>` grava uma folha com as 7 raças vestidas (frente, lado e costas, paradas e correndo).
+- Slots de corpo: `cabeca`, `torso`, `pernas`, `maos` (luvas), `pes` (botas) e `costas` (capa ou mochila). Toda peça precisa de `models/outfits/<pasta>/<raça>.glb` para cada raça que pode vesti-la; o teste em `tests/test_roupas.cpp` falha se faltar algum.
+- Saves antigos: a bota que ocupava `pernas` passa para `pes` (com a tinta) e `roupa_save_antigo`, em `itens.json`, diz com o que completar as peças que não existiam.
+- Os modelos de `models/outfits` são gerados por `tools/blender/criar_roupas.py` (humano, elfo, anão, orc e IA holográfica) e `criar_roupas_sinteticos.py` (androide e robô). Peças-fonte e comandos em [ASSETS.md](ASSETS.md#roupas-96).

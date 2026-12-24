@@ -1,7 +1,334 @@
 {
   "id": "mira_santos",
   "inicio": "abertura",
+  "entradas": [
+    { "no": "mundo_livre", "condicoes": [{ "flag": "passagem_decidida" }] },
+    { "no": "depois_do_fim", "condicoes": [{ "flag": "chamado_calado" }] },
+    { "no": "porta_entrega", "condicoes": [{ "missao_pronta": "a_porta_debaixo" }] },
+    { "no": "porta_inicio", "condicoes": [{ "missao_ativa": "a_porta_debaixo" }] },
+    { "no": "abrir_conselho", "condicoes": [{ "missao_disponivel": "ordem_de_abertura" }] },
+    { "no": "abrir_circulo", "condicoes": [{ "missao_disponivel": "raiz_que_desce" }] },
+    { "no": "lembrete_conselho", "condicoes": [{ "missao_ativa": "ordem_de_abertura" }] },
+    { "no": "lembrete_circulo", "condicoes": [{ "missao_ativa": "raiz_que_desce" }] },
+    { "no": "poco_entrega", "condicoes": [{ "missao_pronta": "sob_o_centro_neon" }] },
+    { "no": "poco_lembrete", "condicoes": [{ "missao_ativa": "sob_o_centro_neon" }] },
+    { "no": "poco_pedido", "condicoes": [{ "missao_disponivel": "sob_o_centro_neon" }] },
+    { "no": "descida", "condicoes": [{ "missao_disponivel": "a_ultima_noite" }] },
+    { "no": "descida", "condicoes": [{ "missao_ativa": "a_ultima_noite" }] },
+    { "no": "chegou", "condicoes": [{ "missao_pronta": "ninguem_viu_nada" }] },
+    { "no": "drones_entrega", "condicoes": [{ "missao_pronta": "o_que_os_drones_vigiam" }] },
+    { "no": "metades_entrega", "condicoes": [{ "missao_pronta": "as_duas_metades" }] },
+    { "no": "drones_pedido", "condicoes": [{ "missao_disponivel": "o_que_os_drones_vigiam" }] },
+    { "no": "drones_lembrete", "condicoes": [{ "missao_ativa": "o_que_os_drones_vigiam" }] },
+    { "no": "reator_pedido", "condicoes": [{ "missao_disponivel": "turno_do_reator" }] },
+    { "no": "reator_lembrete", "condicoes": [{ "missao_ativa": "turno_do_reator" }] },
+    { "no": "intercede", "condicoes": [{ "flag": "salvo_conduto" }, { "atitude_faccao": { "faccao": "conselho_neon", "atitude": "hostil" } }, { "sem_flag": ["verdade_ouvida", "lado_circulo"] }] },
+    { "no": "portas_inicio", "condicoes": [{ "missao_ativa": "duas_portas" }, { "sem_flag": "salvo_conduto" }] },
+    { "no": "portas_entrega", "condicoes": [{ "missao_pronta": "duas_portas" }] },
+    { "no": "portas_lembrete", "condicoes": [{ "missao_ativa": "duas_portas" }] },
+    { "no": "noite_entrega_conselho", "condicoes": [{ "missao_pronta": "a_mesma_noite" }, { "flag": "lado_conselho" }] },
+    { "no": "noite_entrega_circulo", "condicoes": [{ "missao_pronta": "a_mesma_noite" }] },
+    { "no": "noite_pedido", "condicoes": [{ "missao_disponivel": "a_mesma_noite" }] },
+    { "no": "noite_lembrete", "condicoes": [{ "missao_ativa": "a_mesma_noite" }] },
+    { "no": "lado_lembrete_conselho", "condicoes": [{ "flag": "lado_conselho" }, { "sem_flag": "verdade_ouvida" }] },
+    { "no": "lado_lembrete_circulo", "condicoes": [{ "flag": "lado_circulo" }, { "sem_flag": "verdade_ouvida" }] }
+  ],
   "nos": {
+    "porta_inicio": {
+      "texto": "Achei as plantas do subsolo do Centro. Tem um andar a mais, e o carimbo está raspado. Hilda lê planta raspada como eu leio mentira. Leve para ela.",
+      "opcoes": [
+        { "texto": "Levo agora.", "proximo": "fim" },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
+      ]
+    },
+    "porta_entrega": {
+      "texto": "Um poço, lacrado por dentro. Fica a três quadras do meu escritório, e eu passei anos pisando em cima. Quem consegue abrir depende de quem você escolheu: Brandt tem o lacre, Lethariel tem a raiz.",
+      "opcoes": [
+        { "texto": "Vou falar com Brandt.", "proximo": "fim", "acoes": [{ "concluir_missao": "a_porta_debaixo" }, { "iniciar_missao": "ordem_de_abertura" }], "condicoes": [{ "flag": "lado_conselho" }] },
+        { "texto": "Vou falar com Lethariel.", "proximo": "fim", "acoes": [{ "concluir_missao": "a_porta_debaixo" }, { "iniciar_missao": "raiz_que_desce" }], "condicoes": [{ "flag": "lado_circulo" }] }
+      ]
+    },
+    "abrir_conselho": {
+      "texto": "O lacre do poço é do Conselho. Brandt é o seu homem.",
+      "opcoes": [
+        { "texto": "Vou até ele.", "proximo": "fim", "acoes": [{ "iniciar_missao": "ordem_de_abertura" }] },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
+      ]
+    },
+    "abrir_circulo": {
+      "texto": "Aquela tampa não sai na força. Lethariel é a sua pessoa.",
+      "opcoes": [
+        { "texto": "Vou até lá.", "proximo": "fim", "acoes": [{ "iniciar_missao": "raiz_que_desce" }] },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
+      ]
+    },
+    "lembrete_conselho": {
+      "texto": "Brandt primeiro, poço depois. E se tiver androide sentado na tampa, não peça licença.",
+      "opcoes": [
+        { "texto": "Pode deixar.", "proximo": "fim" },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
+      ]
+    },
+    "lembrete_circulo": {
+      "texto": "Lethariel primeiro, poço depois. Espectro gosta de buraco, limpe o caminho.",
+      "opcoes": [
+        { "texto": "Pode deixar.", "proximo": "fim" },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
+      ]
+    },
+    "poco_pedido": {
+      "texto": "Está aberto. Vá até a borda e olhe. Eu seguro a corda, figurativamente.",
+      "opcoes": [
+        { "texto": "Vou olhar.", "proximo": "fim", "acoes": [{ "iniciar_missao": "sob_o_centro_neon" }] },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
+      ]
+    },
+    "poco_lembrete": {
+      "texto": "O poço é o círculo que brilha aqui no Centro. Se parecer que ele respira, é porque respira.",
+      "opcoes": [
+        { "texto": "Estou indo.", "proximo": "fim" },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
+      ]
+    },
+    "poco_entrega": {
+      "texto": "Números que chegaram antes de quem devia ter calculado. Então tem alguém do outro lado da linha, {jogador}. A câmara fica lá no fundo, e o elevador só faz uma viagem: a volta só religa quando aquilo parar. Se quiser salvar o jogo, é agora.",
+      "opcoes": [
+        { "texto": "Vamos descer agora.", "proximo": "descida_vai", "acoes": [{ "concluir_missao": "sob_o_centro_neon" }, { "iniciar_missao": "a_ultima_noite" }, { "definir_flag": "descer_agora" }] },
+        { "texto": "Quero salvar o jogo antes.", "proximo": "fim", "acoes": [{ "concluir_missao": "sob_o_centro_neon" }, { "definir_flag": "salvar_agora" }] },
+        { "texto": "Preciso me preparar.", "proximo": "fim", "acoes": [{ "concluir_missao": "sob_o_centro_neon" }] }
+      ]
+    },
+    "descida": {
+      "texto": "Ponto sem volta: depois que o elevador descer, você só sobe quando aquilo lá embaixo parar. Leve cura, confira o equipamento e, se quiser, salve o jogo antes (Esc > Salvar jogo, ou peça aqui).",
+      "opcoes": [
+        { "texto": "Vamos descer agora.", "proximo": "descida_vai", "acoes": [{ "iniciar_missao": "a_ultima_noite" }, { "definir_flag": "descer_agora" }] },
+        { "texto": "Quero salvar o jogo antes.", "proximo": "fim", "acoes": [{ "definir_flag": "salvar_agora" }] },
+        { "texto": "Ainda não.", "proximo": "fim" },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
+      ]
+    },
+    "descida_vai": {
+      "texto": "Vai. E volta, que eu ainda não paguei você.",
+      "opcoes": [
+        { "texto": "Volto.", "proximo": "fim" }
+      ]
+    },
+    "depois_do_fim": {
+      "texto": "Sessenta e três segundos de silêncio, depois mais sessenta e três. Ele se calou. Mas você viu: a passagem continua lá, e os dragões continuam segurando. O Conselho e o Círculo querem decidir por nós. Eu prefiro quem desceu lá: fechar, manter ou abrir?",
+      "opcoes": [
+        { "texto": "Fechar a passagem.", "proximo": "confirma_fechar" },
+        { "texto": "Manter como está, sob vigia.", "proximo": "confirma_manter" },
+        { "texto": "Abrir do jeito certo.", "proximo": "confirma_abrir" },
+        { "texto": "Ainda não sei.", "proximo": "fim" },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
+      ]
+    },
+    "confirma_fechar": {
+      "texto": "Fechar é lacrar o poço, soltar os dragões e nunca saber o que tinha do outro lado. Não tem volta. É isso?",
+      "opcoes": [
+        { "texto": "É isso.", "proximo": "decidido", "acoes": [{ "definir_flag": "passagem_decidida" }, { "definir_flag": "decisao_fechar" }] },
+        { "texto": "Deixa eu pensar mais.", "proximo": "depois_do_fim" }
+      ]
+    },
+    "confirma_manter": {
+      "texto": "Manter é deixar tudo como está e montar guarda, sem data para acabar. Depois de dito, está dito. É isso?",
+      "opcoes": [
+        { "texto": "É isso.", "proximo": "decidido", "acoes": [{ "definir_flag": "passagem_decidida" }, { "definir_flag": "decisao_manter" }] },
+        { "texto": "Deixa eu pensar mais.", "proximo": "depois_do_fim" }
+      ]
+    },
+    "confirma_abrir": {
+      "texto": "Abrir só dá certo se o lado que você escolheu confiar em você por inteiro e segurar a outra ponta. Se ainda deve trabalho a eles, resolva antes. Não tem volta. É isso?",
+      "opcoes": [
+        { "texto": "É isso.", "proximo": "decidido", "acoes": [{ "definir_flag": "passagem_decidida" }, { "definir_flag": "decisao_abrir" }] },
+        { "texto": "Deixa eu pensar mais.", "proximo": "depois_do_fim" }
+      ]
+    },
+    "decidido": {
+      "texto": "Então está decidido. Vai, que eu aviso os dois lados. Desta vez eles que engulam.",
+      "opcoes": [
+        { "texto": "Vamos.", "proximo": "fim" }
+      ]
+    },
+    "mundo_livre": {
+      "texto": "A passagem teve a sua resposta, {jogador}. A cidade continua cheia de queixas, e agora tem gente que ouve. Apareça quando quiser.",
+      "opcoes": [
+        { "texto": "Até mais, Mira.", "proximo": "fim" },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
+      ]
+    },
+    "intercede": {
+      "texto": "O Conselho riscou o seu nome de novo? Você tem talento. Liguei para o único guarda que ainda me atende e pedi outra chance. Não gaste esta.",
+      "acoes": [{ "ajustar_relacao": { "faccao": "conselho_neon", "valor": 20 } }],
+      "opcoes": [
+        { "texto": "Obrigado, Mira.", "proximo": "fim" },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
+      ]
+    },
+    "portas_inicio": {
+      "texto": "Duas portas, {jogador}, e as duas abriram uma fresta. Do lado do Conselho, Otávio Brandt, arquivista-chefe, cansado de guardar segredo. Do lado do Círculo, Lethariel, com licença para falar dos anais. Consegui um salvo-conduto para você entrar nos dois lugares sem levar tiro nem flecha.",
+      "acoes": [{ "definir_flag": "salvo_conduto" }, { "ajustar_relacao": { "faccao": "conselho_neon", "valor": 20 } }],
+      "opcoes": [
+        { "texto": "Por que eles falariam comigo?", "proximo": "portas_porque" },
+        { "texto": "Vou ouvir os dois.", "proximo": "fim" }
+      ]
+    },
+    "portas_porque": {
+      "texto": "Porque cada um acha que vai convencer você. Ouça tudo e não prometa nada. Brandt fica aqui no Centro. Lethariel, você sabe onde. Depois volte, e aí a gente conversa sobre o preço.",
+      "opcoes": [
+        { "texto": "Que preço?", "proximo": "portas_preco" },
+        { "texto": "Já volto.", "proximo": "fim" }
+      ]
+    },
+    "portas_preco": {
+      "texto": "Ninguém abre um arquivo para quem também conversa com o vizinho. Uma hora vão pedir que você escolha.",
+      "opcoes": [
+        { "texto": "Que peçam.", "proximo": "fim" }
+      ]
+    },
+    "portas_lembrete": {
+      "texto": "Otávio Brandt, aqui no Centro Neon. Lethariel, no Bosque Sintético. Ouça os dois antes de me dizer quem tem razão.",
+      "opcoes": [
+        { "texto": "Estou indo.", "proximo": "fim" },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
+      ]
+    },
+    "portas_entrega": {
+      "texto": "Então é isso. Os dois querem ajuda, e nenhum aceita dividir você. Dá para ir até o fundo de um dos arquivos, não dos dois. Quem você escolher abre a porta, e o outro fecha a dele. Pense bem, {jogador}: isso não tem volta.",
+      "opcoes": [
+        { "texto": "Fico com o Conselho Neon e o arquivo do Limiar.", "proximo": "escolha_conselho" },
+        { "texto": "Fico com o Círculo Élfico e os anais do Rito.", "proximo": "escolha_circulo" },
+        { "texto": "Ainda não sei.", "proximo": "fim" },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
+      ]
+    },
+    "escolha_conselho": {
+      "texto": "O Conselho. Portas de aço, café ruim e o Perímetro Zero, onde nem eu entrei. O Círculo vai saber antes de você chegar à esquina, e a Clareira Velada nunca vai se abrir para você. Certeza?",
+      "opcoes": [
+        { "texto": "Certeza. Estou com o Conselho.", "acoes": [{ "concluir_missao": "duas_portas" }, { "definir_flag": "lado_conselho" }, { "ajustar_relacao": { "faccao": "conselho_neon", "valor": 10 } }, { "ajustar_relacao": { "faccao": "circulo_elfico", "valor": -10 } }, { "iniciar_missao": "ordem_de_servico" }], "proximo": "escolha_feita" },
+        { "texto": "Espere. Deixe eu pensar de novo.", "proximo": "portas_entrega" }
+      ]
+    },
+    "escolha_circulo": {
+      "texto": "O Círculo. Raízes, silêncio e a Clareira Velada, onde ninguém da cidade pisou. O Conselho vai saber antes de você chegar à esquina, e o Perímetro Zero nunca vai se abrir para você. Certeza?",
+      "opcoes": [
+        { "texto": "Certeza. Estou com o Círculo.", "acoes": [{ "concluir_missao": "duas_portas" }, { "definir_flag": "lado_circulo" }, { "ajustar_relacao": { "faccao": "circulo_elfico", "valor": 10 } }, { "ajustar_relacao": { "faccao": "conselho_neon", "valor": -10 } }, { "iniciar_missao": "paginas_no_osso" }], "proximo": "escolha_feita" },
+        { "texto": "Espere. Deixe eu pensar de novo.", "proximo": "portas_entrega" }
+      ]
+    },
+    "escolha_feita": {
+      "texto": "Feito. Não vou dizer que você escolheu certo, porque eu não sei. Vá até o fundo, traga o que achar, e eu cuido da outra metade como puder.",
+      "opcoes": [
+        { "texto": "Combinado.", "proximo": "fim" }
+      ]
+    },
+    "lado_lembrete_conselho": {
+      "texto": "Como vai a vida de crachá? Otávio Brandt está esperando você. Quando ele abrir a última gaveta, quero saber o que tem dentro.",
+      "opcoes": [
+        { "texto": "Você vai saber.", "proximo": "fim" },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
+      ]
+    },
+    "lado_lembrete_circulo": {
+      "texto": "Você já cheira a folha molhada. Lethariel está esperando você. Quando as raízes contarem tudo, quero ouvir também.",
+      "opcoes": [
+        { "texto": "Você vai ouvir.", "proximo": "fim" },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
+      ]
+    },
+    "noite_pedido": {
+      "texto": "Você foi até o fundo de um dos lados e voltou com cara de quem achou o vizinho lá dentro. Antes de me contar, confira. Pergunte a Vesper se a resposta mudou e peça a Hilda para pôr os números no mapa.",
+      "opcoes": [
+        { "texto": "Vou falar com os dois.", "acoes": [{ "iniciar_missao": "a_mesma_noite" }], "proximo": "fim" },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
+      ]
+    },
+    "noite_lembrete": {
+      "texto": "Vesper no Bosque, Hilda na Zona Industrial. Quero ter certeza antes de dizer isso em voz alta.",
+      "opcoes": [
+        { "texto": "Já volto.", "proximo": "fim" },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
+      ]
+    },
+    "noite_entrega_conselho": {
+      "texto": "Um registro do Limiar com sete círculos desenhados na margem. Consegui a outra metade por fora: na última página dos anais existe um símbolo que não é élfico, e é o selo do seu cartão. Cada lado tinha a marca do outro guardada em casa. E os dois calaram por quarenta e dois anos.",
+      "opcoes": [
+        { "texto": "Hilda achou o lugar. Fica embaixo de nós.", "acoes": [{ "concluir_missao": "a_mesma_noite" }], "proximo": "noite_fecho" }
+      ]
+    },
+    "noite_entrega_circulo": {
+      "texto": "A última página dos anais, com o selo do Limiar no meio da escrita élfica. Consegui a outra metade por fora: no registro do desligamento, alguém desenhou sete círculos na margem. Cada lado tinha a marca do outro guardada em casa. E os dois calaram por quarenta e dois anos.",
+      "opcoes": [
+        { "texto": "Hilda achou o lugar. Fica embaixo de nós.", "acoes": [{ "concluir_missao": "a_mesma_noite" }], "proximo": "noite_fecho" }
+      ]
+    },
+    "noite_fecho": {
+      "texto": "Embaixo do Centro Neon. Moro em cima disso a vida inteira. Não sei quem começou, {jogador}, e desconfio que nenhum dos dois saiba. Mas agora a pergunta tem endereço.",
+      "opcoes": [
+        { "texto": "Então vamos descer.", "proximo": "fim" },
+        { "texto": "Quem você acha que mentiu?", "proximo": "noite_mentiu" }
+      ]
+    },
+    "noite_mentiu": {
+      "texto": "Ninguém mentiu. É isso que me assusta. Os dois contaram a verdade até a parte em que ficaram com medo.",
+      "opcoes": [
+        { "texto": "Então falta a parte do medo.", "proximo": "fim" }
+      ]
+    },
+    "chegou": {
+      "texto": "Você recebeu a mensagem. Não faça essa cara, mandei trinta iguais, para gente que sentiu os portais e abriu a boca. Vinte e nove não vieram. Prefiro não pensar no motivo.",
+      "opcoes": [
+        { "texto": "Por que os portais voltaram a pulsar?", "acoes": [{ "concluir_missao": "ninguem_viu_nada" }], "proximo": "drones_pedido" },
+        { "texto": "O que você quer de mim?", "acoes": [{ "concluir_missao": "ninguem_viu_nada" }], "proximo": "drones_pedido" }
+      ]
+    },
+    "drones_pedido": {
+      "texto": "O Conselho diz que é enfeite, mas encheu de Drones Vigia as ruas dos portais. Ninguém vigia enfeite. Derrube dois, chegue perto de um portal aqui do Centro e me conte o que sentiu. Eu não consigo: eles já conhecem o meu rosto.",
+      "opcoes": [
+        { "texto": "Dois drones e um portal. Feito.", "acoes": [{ "iniciar_missao": "o_que_os_drones_vigiam" }], "proximo": "fim" },
+        { "texto": "Preciso me preparar antes.", "proximo": "fim" },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
+      ]
+    },
+    "drones_lembrete": {
+      "texto": "Dois Drones Vigia no chão, depois um portal do Centro. Chegue perto e preste atenção no ritmo.",
+      "opcoes": [
+        { "texto": "Já volto.", "proximo": "fim" },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
+      ]
+    },
+    "drones_entrega": {
+      "texto": "Sessenta e três segundos. Você também contou, então. É o mesmo número que uma engenheira da Zona Industrial me passou: a cada pulso, o Reator 7 perde força. Sempre por sessenta e três segundos.",
+      "opcoes": [
+        { "texto": "Portal e reator no mesmo ritmo?", "acoes": [{ "concluir_missao": "o_que_os_drones_vigiam" }], "proximo": "reator_pedido" }
+      ]
+    },
+    "reator_pedido": {
+      "texto": "Hilda Pedravolt. Anã, prancheta na mão, nunca pulou uma ronda nem mentiu num relatório. Vá até a Zona Industrial, a oeste, e veja o que ela tem. Diga que fui eu que mandei. Ela vai reclamar, mas vai falar.",
+      "opcoes": [
+        { "texto": "Vou até ela.", "acoes": [{ "iniciar_missao": "turno_do_reator" }], "proximo": "fim" },
+        { "texto": "Ainda não.", "proximo": "fim" },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
+      ]
+    },
+    "reator_lembrete": {
+      "texto": "Hilda Pedravolt, Reator 7, Zona Industrial. Não tropece nos cabos dela.",
+      "opcoes": [
+        { "texto": "Estou indo.", "proximo": "fim" },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
+      ]
+    },
+    "metades_entrega": {
+      "texto": "Um cartão do Projeto Limiar e a canção do Rito das Sete Luas, na mesma batida. O Conselho jura que desligou o projeto uma semana antes daquela noite. Os elfos juram que o Rito só abria um caminho. Cada um culpa o outro, e os dois escondem papel.",
+      "opcoes": [
+        { "texto": "E quem está dizendo a verdade?", "acoes": [{ "concluir_missao": "as_duas_metades" }], "proximo": "metades_fecho" },
+        { "texto": "Então vamos ouvir os dois.", "acoes": [{ "concluir_missao": "as_duas_metades" }], "proximo": "metades_fecho" }
+      ]
+    },
+    "metades_fecho": {
+      "texto": "Se eu soubesse, não morava na chuva. Fique com isto: uma lasca de cristal que deixaram na minha porta, embrulhada em folha. Ela pulsa junto. A parte fácil acabou, {jogador}. Daqui em diante, quem ouvir um lado vai ser visto pelo outro.",
+      "opcoes": [{ "texto": "Que vejam.", "proximo": "fim" }]
+    },
     "abertura": {
       "texto": "Chuva ácida, néon piscando e um estranho me encarando. Ou você é cliente, ou é problema. Qual dos dois?",
       "opcoes": [

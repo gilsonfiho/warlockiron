@@ -1,5 +1,5 @@
 {
-  "_comentario": "Portais como mecânica (#46). Os portais em si (posição, anel) vêm da camada arcana (arcano.json no Nexo, portal_ancora em eldoria.json); aqui ficam o estado de cada um, a descoberta, o custo da viagem rápida e os textos. Id de portal = 'mundo:indice' (ordem em que o arcano gera). 'estados': estavel serve de origem e destino da viagem rápida; instavel treme, tinge de 'cor', só atravessa para o mundo ligado e gasta 'custo_travessia_instavel' de energia; selado não atravessa. 'pulso' (0 a 1) é o tremor do brilho. 'mundos': 'estaveis_minimos' = os primeiros N portais são sempre estáveis; os demais sorteiam, pelo seed, 'chance_instavel' e 'chance_selado'; 'fixos' (indice -> estado) e 'nomes' (indice -> nome) sobrepõem o sorteio. Custos em energia: custo_base + custo_por_metro * distância no mesmo mundo, ou custo_base + custo_entre_mundos entre mundos, até custo_maximo. Descoberta: chegar a 'raio_descoberta' m do portal ou atravessá-lo. 'sons' usa ids de audio.json > efeitos.",
+  "_comentario": "Portais como mecânica (#46). Os portais em si (posição, anel) vêm da camada arcana (arcano.json no Nexo, portal_ancora em eldoria.json); aqui ficam o estado de cada um, a descoberta, o custo da viagem rápida e os textos. Id de portal = 'mundo:indice' (ordem em que o arcano gera). 'estados': estavel serve de origem e destino da viagem rápida; instavel treme, tinge de 'cor', só atravessa para o mundo ligado e gasta 'custo_travessia_instavel' de energia; selado não atravessa. 'pulso' (0 a 1) é o tremor do brilho; os estáveis também pulsam de leve desde o ano 42 (lore.json, #86). 'mundos': 'estaveis_minimos' = os primeiros N portais são sempre estáveis; os demais sorteiam, pelo seed, 'chance_instavel' e 'chance_selado'; 'fixos' (indice -> estado) e 'nomes' (indice -> nome) sobrepõem o sorteio. Custos em energia: custo_base + custo_por_metro * distância no mesmo mundo, ou custo_base + custo_entre_mundos entre mundos, até custo_maximo. Descoberta: chegar a 'raio_descoberta' m do portal ou atravessá-lo. 'sons' usa ids de audio.json > efeitos.",
   "regras": {
     "raio_descoberta": 14.0,
     "raio_som": 14.0,
@@ -10,7 +10,7 @@
     "custo_travessia_instavel": 10.0
   },
   "estados": {
-    "estavel": { "rotulo": "Estável", "cor": "", "pulso": 0.0, "teleporte": true, "atravessa": true },
+    "estavel": { "rotulo": "Estável", "cor": "", "pulso": 0.18, "teleporte": true, "atravessa": true },
     "instavel": { "rotulo": "Instável", "cor": "#ff4d6d", "pulso": 0.6, "teleporte": false, "atravessa": true },
     "selado": { "rotulo": "Selado", "cor": "#4a5170", "pulso": 0.0, "teleporte": false, "atravessa": false }
   },

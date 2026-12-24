@@ -1,0 +1,159 @@
+{
+  "_comentario": "Ato II da campanha (#87). duas_portas e a_mesma_noite são comuns; entre elas, a escolha feita com Mira abre um de dois ramos: Conselho Neon (flag lado_conselho: ordem_de_servico, registro_que_falta, silencio_de_servico) ou Círculo Élfico (flag lado_circulo: paginas_no_osso, o_que_as_raizes_viram, sementes_no_concreto). Os dois terminam na flag verdade_ouvida. selos_vencidos e vigilia_dos_brotos são secundárias de um lado só, abertas pela reputação. Formato em docs/missoes.md.",
+  "missoes": [
+    {
+      "id": "duas_portas",
+      "titulo": "Duas Portas",
+      "distrito": "centro_neon",
+      "tipo": "principal",
+      "descricao": "O Conselho Neon e o Círculo Élfico aceitaram falar, cada um sobre a culpa do outro. Ouça os dois antes de voltar a Mira: ela avisa que só dá para ir até o fundo com um deles.",
+      "entrega": "mira_santos",
+      "requisitos": { "flag": "ato_2" },
+      "objetivos": [
+        { "tipo": "falar", "alvo": "mira_santos", "descricao": "Volte a Mira Santos. As duas portas abriram uma fresta." },
+        { "tipo": "falar", "alvo": "otavio_brandt", "descricao": "Ouça Otávio Brandt, arquivista do Conselho, no Centro Neon." },
+        { "tipo": "falar", "alvo": "lethariel", "descricao": "Ouça Lethariel, do Círculo Élfico, no Bosque Sintético." }
+      ],
+      "recompensa": { "xp": 400, "itens": [{ "item": "nanomedkit", "quantidade": 2 }] },
+      "texto_conclusao": "Você escolheu em quem acreditar primeiro. A outra porta se fechou sem fazer barulho."
+    },
+    {
+      "id": "ordem_de_servico",
+      "titulo": "Ordem de Serviço",
+      "distrito": "zona_industrial",
+      "tipo": "principal",
+      "descricao": "O arquivo do Projeto Limiar fica atrás da barreira do Perímetro Zero, no Centro Neon. A última chave de serviço se perdeu num duto da Zona Industrial, e três equipes juraram que não havia nada para buscar.",
+      "entrega": "otavio_brandt",
+      "requisitos": { "flag": "lado_conselho", "missao_concluida": "duas_portas" },
+      "objetivos": [
+        { "tipo": "falar", "alvo": "otavio_brandt", "descricao": "Apresente-se a Otávio Brandt no Centro Neon." },
+        { "tipo": "matar", "alvo": "mutante_ferrugem", "quantidade": 2, "descricao": "Limpe o duto da Zona Industrial: derrote 2 Mutantes da Ferrugem." },
+        { "tipo": "falar", "alvo": "orin_vigia_arcano", "descricao": "Peça a Orin Vigia-Arcano, no Centro Neon, que valide a chave." }
+      ],
+      "recompensa": { "xp": 550, "itens": [{ "item": "nanomedkit", "quantidade": 2 }, { "item": "celula_energia", "quantidade": 2 }], "relacoes": [{ "faccao": "conselho_neon", "valor": 5 }], "flags": ["passe_perimetro"] },
+      "texto_conclusao": "A barreira do Perímetro Zero reconhece você. Orin pediu que não demorasse lá dentro."
+    },
+    {
+      "id": "registro_que_falta",
+      "titulo": "O Registro que Falta",
+      "distrito": "centro_neon",
+      "tipo": "principal",
+      "descricao": "A ordem de desligamento do Limiar todo mundo já viu. O que ninguém mostra é o que os medidores marcaram depois. O registro está no terminal do Perímetro Zero.",
+      "entrega": "otavio_brandt",
+      "requisitos": { "missao_concluida": "ordem_de_servico" },
+      "objetivos": [
+        { "tipo": "chegar", "alvo": "perimetro_zero", "descricao": "Entre no Perímetro Zero, no Centro Neon, e chegue ao terminal.", "cena": { "rotulo": "PERÍMETRO ZERO", "titulo": "O Medidor", "texto": "O terminal reconhece o cartão. Projeto Limiar: desligado sete dias antes da Noite dos Portais. Logo abaixo, a coluna que ninguém riscou: sete dias de máquina fria, sete dias de ponteiro subindo. Na margem, sete círculos à mão." } }
+      ],
+      "recompensa": { "xp": 450, "itens": [{ "item": "registro_do_desligamento", "quantidade": 1 }], "relacoes": [{ "faccao": "conselho_neon", "valor": 5 }] },
+      "texto_conclusao": "A máquina estava desligada, e mesmo assim o ponteiro subia. O Conselho contou a verdade e escondeu a metade."
+    },
+    {
+      "id": "silencio_de_servico",
+      "titulo": "Silêncio de Serviço",
+      "distrito": "bosque_sintetico",
+      "tipo": "principal",
+      "descricao": "O Conselho quer calar o pulso com um abafador instalado num portal do Bosque Sintético. Se funcionar, a culpa é dos elfos. Brandt não parece torcer para que funcione.",
+      "entrega": "otavio_brandt",
+      "requisitos": { "missao_concluida": "registro_que_falta" },
+      "objetivos": [
+        { "tipo": "portal", "alvo": "bosque_sintetico", "raio": 8, "descricao": "Instale o abafador num portal do Bosque Sintético.", "cena": { "rotulo": "PORTAL DO BOSQUE SINTÉTICO", "titulo": "O Abafador", "texto": "O aparelho encaixa na base do anel. O pulso engasga e some, e o Bosque inteiro fica mudo. Você conta. Aos sessenta e três segundos ele volta, mais forte, e os vagalumes acordam com raiva." } },
+        { "tipo": "matar", "alvo": "vagalume_runico", "quantidade": 2, "descricao": "Contenha 2 Vagalumes Rúnicos que o silêncio enfureceu." }
+      ],
+      "recompensa": { "xp": 600, "itens": [{ "item": "kit_reparo", "quantidade": 2 }], "relacoes": [{ "faccao": "conselho_neon", "valor": 10 }, { "faccao": "circulo_elfico", "valor": -5 }], "flags": ["abafador_no_bosque", "verdade_ouvida"] },
+      "texto_conclusao": "O pulso não vem do Bosque. O Conselho arquivou o fracasso como sucesso."
+    },
+    {
+      "id": "paginas_no_osso",
+      "titulo": "A Última Página",
+      "distrito": "ruinas_elficas",
+      "tipo": "principal",
+      "descricao": "A última página dos anais do Rito não foi escrita por nenhum escriba do Círculo. Ilvaren a guarda nas Ruínas de Ael'Thirien, em Eldoria, e só a mostra com a autorização que Lethariel acaba de dar.",
+      "entrega": "ilvaren_tinta_de_lua",
+      "requisitos": { "flag": "lado_circulo", "missao_concluida": "duas_portas" },
+      "objetivos": [
+        { "tipo": "falar", "alvo": "lethariel", "descricao": "Procure Lethariel no Bosque Sintético." },
+        { "tipo": "chegar", "alvo": "ruinas_elficas", "descricao": "Atravesse um portal e vá às Ruínas de Ael'Thirien, em Eldoria." },
+        { "tipo": "falar", "alvo": "ilvaren_tinta_de_lua", "descricao": "Diga a Ilvaren Tinta-de-Lua que o Círculo autoriza." },
+        { "tipo": "matar", "alvo": "esqueleto_runico", "quantidade": 2, "descricao": "Afaste 2 Esqueletos Rúnicos da torre do cofre." }
+      ],
+      "recompensa": { "xp": 550, "itens": [{ "item": "copia_da_ultima_pagina", "quantidade": 1 }, { "item": "elixir_arcano", "quantidade": 2 }], "relacoes": [{ "faccao": "circulo_elfico", "valor": 5 }] },
+      "texto_conclusao": "No meio da escrita élfica, o selo do Projeto Limiar. Ilvaren pediu uma lanterna a mais."
+    },
+    {
+      "id": "o_que_as_raizes_viram",
+      "titulo": "O Que as Raízes Viram",
+      "distrito": "bosque_sintetico",
+      "tipo": "principal",
+      "descricao": "A Clareira Velada só se abre para quem o Círculo chama. A raiz mais funda do Bosque estava lá na Noite dos Portais, e raiz não esquece.",
+      "entrega": "lethariel",
+      "requisitos": { "missao_concluida": "paginas_no_osso" },
+      "objetivos": [
+        { "tipo": "falar", "alvo": "lethariel", "descricao": "Leve a cópia da página a Lethariel." },
+        { "tipo": "chegar", "alvo": "clareira_velada", "descricao": "Entre na Clareira Velada, no Bosque Sintético, e escute a raiz.", "cena": { "rotulo": "CLAREIRA VELADA", "titulo": "A Raiz Mais Funda", "texto": "Sete vozes cantam dentro da madeira, longe, há quarenta e dois anos. Você conta as batidas por baixo delas: sessenta e três segundos. Volta ao começo e conta de novo. O chão já batia antes da primeira nota." } }
+      ],
+      "recompensa": { "xp": 450, "relacoes": [{ "faccao": "circulo_elfico", "valor": 5 }], "itens": [{ "item": "elixir_arcano", "quantidade": 1 }] },
+      "texto_conclusao": "Os sete cantaram por cima de algo que já vinha. O Círculo contou a verdade e escondeu a metade."
+    },
+    {
+      "id": "sementes_no_concreto",
+      "titulo": "Sementes no Concreto",
+      "distrito": "centro_neon",
+      "tipo": "principal",
+      "descricao": "O Conselho não deixa raiz nenhuma chegar perto dos portais do Centro. Lethariel quer ouvir o que há embaixo deles, e para isso precisa de menos drones no ar e de uma semente no chão.",
+      "entrega": "lethariel",
+      "requisitos": { "missao_concluida": "o_que_as_raizes_viram" },
+      "objetivos": [
+        { "tipo": "matar", "alvo": "drone_vigia", "quantidade": 3, "descricao": "Derrube 3 Drones Vigia no Centro Neon." },
+        { "tipo": "portal", "alvo": "centro_neon", "raio": 8, "descricao": "Plante a semente ao pé de um portal do Centro Neon.", "cena": { "rotulo": "PORTAL DO CENTRO NEON", "titulo": "A Semente", "texto": "A casca racha o concreto e a raiz se enrola no anel. Por um instante o Centro inteiro cheira a floresta, e alguém na calçada levanta os olhos. Aos sessenta e três segundos, a raiz inteira se vira. Para baixo." } }
+      ],
+      "recompensa": { "xp": 600, "itens": [{ "item": "elixir_arcano", "quantidade": 2 }], "relacoes": [{ "faccao": "circulo_elfico", "valor": 10 }, { "faccao": "conselho_neon", "valor": -5 }], "flags": ["semente_no_centro", "verdade_ouvida"] },
+      "texto_conclusao": "Todas as raízes apontam para o mesmo lugar, sob a cidade. O Conselho chamou de sabotagem, e não estava errado."
+    },
+    {
+      "id": "a_mesma_noite",
+      "titulo": "A Mesma Noite",
+      "distrito": "centro_neon",
+      "tipo": "principal",
+      "descricao": "O lado que você escolheu contou a verdade e escondeu a metade, com a marca do outro lado no meio. Antes de levar isso a Mira, confira com quem não tem lado: Vesper, que escuta os dois, e Hilda, que só acredita em número.",
+      "entrega": "mira_santos",
+      "requisitos": { "flag": "verdade_ouvida" },
+      "objetivos": [
+        { "tipo": "falar", "alvo": "vesper", "descricao": "Mostre a Vesper, no Bosque Sintético, o que você encontrou." },
+        { "tipo": "falar", "alvo": "hilda_pedravolt", "descricao": "Peça a Hilda Pedravolt, na Zona Industrial, que ponha tudo no mapa." }
+      ],
+      "recompensa": { "xp": 650, "itens": [{ "item": "elixir_arcano", "quantidade": 1 }, { "item": "kit_reparo", "quantidade": 1 }], "relacoes": [{ "faccao": "cidadaos", "valor": 10 }], "flags": ["versao_completa"] },
+      "texto_conclusao": "Três medidores que nunca se falaram apontam para o mesmo ponto, sob o Centro Neon. E ele está subindo."
+    },
+    {
+      "id": "selos_vencidos",
+      "titulo": "Selos Vencidos",
+      "distrito": "zona_industrial",
+      "tipo": "secundaria",
+      "descricao": "Os Drones de Solda da Zona Industrial derreteram dois selos de Orin. Ele só pede esse tipo de ajuda a quem o Conselho confia.",
+      "entrega": "orin_vigia_arcano",
+      "requisitos": { "flag": "lado_conselho", "reputacao": [{ "faccao": "conselho_neon", "min": 40 }] },
+      "objetivos": [
+        { "tipo": "matar", "alvo": "drone_solda", "quantidade": 2, "descricao": "Derrube 2 Drones de Solda na Zona Industrial." },
+        { "tipo": "portal", "alvo": "centro_neon", "raio": 8, "descricao": "Confira o selo de um portal do Centro Neon." }
+      ],
+      "recompensa": { "itens": [{ "item": "celula_energia", "quantidade": 2 }, { "item": "nanomedkit", "quantidade": 2 }], "relacoes": [{ "faccao": "conselho_neon", "valor": 10 }] },
+      "texto_conclusao": "Orin escreveu o relatório mais curto da carreira: \"Resolvido\"."
+    },
+    {
+      "id": "vigilia_dos_brotos",
+      "titulo": "Vigília dos Brotos",
+      "distrito": "bosque_sintetico",
+      "tipo": "secundaria",
+      "descricao": "Um druida perdido na mana corrompida volta toda noite para arrancar os brotos de RX-90. Lethariel só pede isso a quem é de confiança.",
+      "entrega": "lethariel",
+      "requisitos": { "flag": "lado_circulo", "reputacao": [{ "faccao": "circulo_elfico", "min": 40 }] },
+      "objetivos": [
+        { "tipo": "matar", "alvo": "druida_corrompido", "descricao": "Dê descanso ao Druida Corrompido do Bosque Sintético." },
+        { "tipo": "matar", "alvo": "vagalume_runico", "quantidade": 2, "descricao": "Apague 2 Vagalumes Rúnicos que o seguem." }
+      ],
+      "recompensa": { "itens": [{ "item": "elixir_arcano", "quantidade": 2 }], "relacoes": [{ "faccao": "circulo_elfico", "valor": 10 }] },
+      "texto_conclusao": "Há uma folha nova com o nome de Aerin, e um broto chamado Paciência.",
+      "ordem": "livre"
+    }
+  ]
+}

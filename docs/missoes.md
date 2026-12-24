@@ -13,7 +13,8 @@ Missões ficam em `assets/data/missoes/*.json`, um arquivo com uma missão ou co
   "descricao": "Texto do diário.",
   "ordem": "sequencial",
   "entrega": "brokk_martelo",
-  "requisitos": { "nivel_min": 2, "flag": "x", "sem_flag": "y", "missao_concluida": "outra" },
+  "requisitos": { "nivel_min": 2, "flag": "x", "sem_flag": "y", "missao_concluida": "outra",
+                  "reputacao": [{ "faccao": "conselho_neon", "min": 40 }] },
   "ao_iniciar": ["flag_a"],
   "falha_se_flag": ["flag_b"],
   "ao_falhar": ["flag_c"],
@@ -41,13 +42,17 @@ Missões ficam em `assets/data/missoes/*.json`, um arquivo com uma missão ou co
 | `matar` | `alvo` (mob), `quantidade` | o jogador derrota o mob |
 | `coletar` | `alvo` (item), `quantidade` | a mochila tem os itens (não consome) |
 | `entregar` | `alvo` (item), `quantidade`, `npc` | o jogador conversa com o NPC tendo os itens (consome) |
-| `chegar` | `alvo` (distrito) ou `posicao: [x, z]` e `raio` | o jogador entra no distrito ou na área |
+| `chegar` | `alvo` (distrito ou área de `areas.json`) ou `posicao: [x, z]` e `raio` | o jogador entra no distrito ou na área |
+| `abrir` | `alvo` (`inventario`, `glossario` ou `diario`) | o jogador abre a tela |
+| `portal` | `alvo` (distrito, opcional) e `raio` (padrão 8) | o jogador chega perto de um portal, do distrito indicado ou de qualquer um |
 
-Todo objetivo tem `descricao` (texto do diário) e aceita `"opcional": true` (não bloqueia a conclusão).
+Todo objetivo tem `descricao` (texto do diário) e aceita `"opcional": true` (não bloqueia a conclusão). Com `"cena": { "rotulo", "titulo", "texto" }`, concluir o objetivo mostra uma faixa narrativa na tela.
+
+O objetivo atual da missão acompanhada aparece no minimapa como um losango dourado, preso à borda quando está longe.
 
 ## Diálogos
 
-Condições (nas entradas e nas opções): `missao_disponivel`, `missao_ativa`, `missao_pronta`, `missao_concluida`, `missao_falha`. Ações: `iniciar_missao`, `concluir_missao`, `falhar_missao`. Um padrão que funciona: uma entrada `{ "no": "entrega", "condicoes": [{ "missao_pronta": "id" }] }` para a entrega, e opções `missao_disponivel` / `missao_ativa` no nó de abertura para a oferta e o lembrete. Veja `assets/data/dialogos/kael_voss.json`.
+Condições (nas entradas e nas opções): `missao_disponivel`, `missao_ativa`, `missao_pronta`, `missao_concluida`, `missao_falha` e `reputacao` (`{ "faccao", "min", "max" }`, ver [campanha.md](campanha.md)). Ações: `iniciar_missao`, `concluir_missao`, `falhar_missao`. Um padrão que funciona: uma entrada `{ "no": "entrega", "condicoes": [{ "missao_pronta": "id" }] }` para a entrega, e opções `missao_disponivel` / `missao_ativa` no nó de abertura para a oferta e o lembrete. Veja `assets/data/dialogos/kael_voss.json`.
 
 ## Save
 

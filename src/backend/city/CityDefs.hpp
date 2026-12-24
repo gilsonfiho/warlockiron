@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <map>
 #include <string>
@@ -33,8 +34,12 @@ struct ModelDef {
     bool temCaixaColisao = false;
     Vec3 colisaoMin;          // caixa de colisão própria (unidades do arquivo)
     Vec3 colisaoMax;
+    // [#128] Telhado medido na malha (tools/modelos/medir_telhados.py): caixas
+    // {x0, z0, x1, z1, topo} em unidades do arquivo. Vazio = usa a caixa inteira.
+    std::vector<std::array<float, 5>> telhado;
     float frenteYaw = 0.0f;   // radianos: gira o modelo para a fachada olhar para +Z
     std::vector<Vec3> luzes;  // pontos de luz (unidades do arquivo)
+    std::vector<int> vidro;   // [motorista] malhas do .glb que são vidro (translúcidas com gente dentro)
 
     Vec3 tamanho(float escalaExtra = 1.0f) const { return (max - min) * (escala * escalaExtra); }
 };

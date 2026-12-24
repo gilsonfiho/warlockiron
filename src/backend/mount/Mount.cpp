@@ -59,6 +59,19 @@ bool MountDatabase::loadFromJson(const Json& root, std::string* err) {
                 m.anim.voar = a.value("voar", "");
                 m.anim.voarRapido = a.value("voar_rapido", "");
             }
+            m.ossoCorpo = j.value("osso_corpo", "");
+            for (const Json& gj : j.value("marchas", Json::array())) {
+                MountGait g;
+                g.clipe = gj.at("clipe").get<std::string>();
+                g.natural = gj.value("natural", g.natural);
+                g.ate = gj.value("ate", g.ate);
+                g.inclinacao = gj.value("inclinacao", g.inclinacao);
+                if (g.natural <= 0.0f || (!m.marchas.empty() && g.ate <= m.marchas.back().ate)) {
+                    if (err) *err = "montarias.json: marcha inválida em " + m.id + ": " + g.clipe;
+                    return false;
+                }
+                m.marchas.push_back(std::move(g));
+            }
             if (j.contains("tinta")) m.tinta = rgb(j["tinta"], m.tinta);
             if (j.contains("brilho")) m.brilho = rgb(j["brilho"], m.brilho);
             for (const Json& pj : j.value("pecas", Json::array())) {
@@ -108,6 +121,21 @@ std::vector<const MountDef*> MountDatabase::unlocked(int nivel, const std::strin
     return v;
 }
 
+int chooseGait(const MountDef& m, float velocidade, int atual) {
+    constexpr float kFolga = 0.08f;
+    const int n = static_cast<int>(m.marchas.size());
+    for (int i = 0; i < n; ++i) {
+        float limite = m.marchas[static_cast<size_t>(i)].ate;
+        if (atual >= 0) limite *= i < atual ? 1.0f - kFolga : 1.0f + kFolga;
+        if (velocidade <= limite || i == n - 1) return i;
+    }
+    return -1;
+}
+
+float gaitRate(const MountGait& g, float velocidade) {
+    return std::clamp(velocidade / g.natural, 0.55f, 1.6f);
+}
+
 MountResult mountUp(World& world, Entity& e, const MountDef& m) {
     (void)world;
     if (!e.combate.vivo) return MountResult::Morto;
@@ -125,7 +153,7 @@ MountResult mountUp(World& world, Entity& e, const MountDef& m) {
 
 MountResult dismount(World& world, Entity& e, bool forcar) {
     if (e.montaria.id.empty()) return MountResult::NaoMontado;
-    if (!forcar && e.pos.y - world.groundHeight(e.pos) > 0.6f) return MountResult::NoAr;  // pouse antes
+    if (!forcar && e.pos.y - world.supportHeight(e.pos, e.raio, e.pos.y) > 0.6f) return MountResult::NoAr;  // pouse antes
     e.montaria.id.clear();
     e.montaria.voando = false;
     e.raio = e.montaria.raioAPe;

@@ -7,9 +7,23 @@
     { "no": "sintetico", "condicoes": [{ "raca_jogador": ["androide", "robo", "ia_holografica"] }] }
   ],
   "nos": {
+    "cracha": {
+      "texto": "Crachá! Que maravilha. Que nenhum de nós dois mencione isso na frente do meu estoque. Colega.",
+      "opcoes": [
+        { "texto": "Vou fingir que não vi nada.", "proximo": "fim" }
+      ]
+    },
+    "sem_cracha": {
+      "texto": "Com o Círculo, você? O Conselho mandou um memorando de quatro páginas sobre não falar com você. Li a primeira. Crédito não tem facção, querido.",
+      "opcoes": [
+        { "texto": "É bom saber.", "proximo": "fim" }
+      ]
+    },
     "abertura": {
       "texto": "Bem-vindo à Voss Implantes, onde o futuro cabe no seu bolso. E na sua coluna, se tiver espaço. O que vai ser hoje?",
       "opcoes": [
+        { "texto": "Algum problema em me atender?", "condicoes": [{ "flag": "lado_circulo" }], "proximo": "sem_cracha" },
+        { "texto": "Agora eu trabalho com o Conselho.", "condicoes": [{ "flag": "lado_conselho" }], "proximo": "cracha" },
         { "texto": "Esses implantes são seguros?", "proximo": "seguranca" },
         { "texto": "Ouvi dizer que você compra peças sem perguntar a origem.", "proximo": "origem" },
         { "texto": "Você parece precisar de ajuda com alguma coisa.", "condicoes": [{ "missao_disponivel": "circuitos_sem_origem" }], "proximo": "circuitos_pedido" },

@@ -16,6 +16,22 @@ namespace warlock {
 class CityLayout;
 class World;
 
+// [pilotar] Lugar do piloto num veículo em que ele fica à vista ("piloto" em
+// veiculos.json). Pontos em metros a partir do centro do veículo no chão:
+// x para o lado (positivo = esquerda; mãos e pés abrem a partir do x do assento,
+// espelhados), y para cima, z para a frente.
+struct VehicleSeat {
+    bool visivel = false;    // false = ninguém é desenhado (veículo fechado)
+    Vec3 assento;            // superfície do banco
+    Vec3 mao;                // manopla do guidão ou mão no volante
+    Vec3 pe;                 // pedaleira
+    float tronco = 0.0f;     // rad que o tronco inclina para a frente
+    float teto = 0.0f;       // [motorista] altura do topo da cabeça num carro fechado (0 = usa assento.y)
+    float volante = 0.0f;    // [motorista] raio do volante (0 = guidão de moto); mao.x/y/z dá o centro e as mãos
+    bool aroNoModelo = false; // o .glb já traz o volante (van), não desenhar outro
+    std::vector<std::string> racas;  // raças sorteadas para os pilotos do tráfego
+};
+
 // [veiculos] Tipos de veículo do tráfego ambiente (assets/data/veiculos.json, issue #16).
 struct VehicleType {
     std::string id;
@@ -29,6 +45,11 @@ struct VehicleType {
     bool rastro = false;     // faixa de luz atrás
     std::string som;
     RideParams conducao;     // [pilotar] como responde quando o jogador dirige
+    VehicleSeat piloto;      // [pilotar] onde o piloto aparece sentado
+
+    bool carro() const { return piloto.volante > 0.0f; }
+    // [motorista] Carro (tem volante) só é dirigido por humanoide; raça sintética só leva o resto.
+    bool aceitaPiloto(bool sintetico) const { return !sintetico || !carro(); }
 };
 
 struct TrafficDistrict {
@@ -83,6 +104,7 @@ struct Vehicle {
     float vel = 0.0f;
     float meiaLargura = 1.0f;
     float meioComprimento = 2.3f;
+    float altura = 1.4f;   // [#128] topo da lataria, onde se sobe
     bool freando = false;  // luz de freio
     VehicleControl controle = VehicleControl::Ia;  // [pilotar]
     // Trajeto: nó de destino (i, j), direção (0 +X, 1 +Z, 2 -X, 3 -Z)
@@ -110,6 +132,10 @@ public:
     std::vector<Vehicle>& vehicles() { return veiculos_; }
     const TrafficDefs* defs() const { return defs_; }
     const VehicleType& type(const Vehicle& v) const { return defs_->tipos()[static_cast<size_t>(v.tipo)]; }
+
+    // [pilotar] Raça do piloto que guia o veículo pela IA (sempre a mesma para o
+    // mesmo veículo). Vazio: estacionado, com o jogador ou de tipo sem piloto à vista.
+    const std::string& pilotRace(const Vehicle& v) const;
 
     // [pilotar] Veículo pelo id, o mais perto de p (até alcance da lataria) e o
     // controle do jogador: assumir, guiar um passo e largar (fica estacionado).

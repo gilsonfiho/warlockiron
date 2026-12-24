@@ -1,0 +1,44 @@
+{
+  "_comentario": "Áreas restritas (#87). Um círculo de 'raio' metros dentro de um quarteirão do 'distrito', num lugar sorteado pela semente da cidade, longe de portais e NPCs. 'aparece': flags que fazem a área existir. 'acesso': flag que abre a barreira; sem ela, o jogador é barrado e lê 'negado'. Quem tem acesso recupera vida e energia lá dentro. Missões usam o id no objetivo 'chegar'.",
+  "areas": [
+    {
+      "id": "perimetro_zero",
+      "nome": "Perímetro Zero",
+      "mundo": "nexo",
+      "distrito": "centro_neon",
+      "raio": 6,
+      "cor": [70, 200, 255],
+      "aparece": ["ato_2"],
+      "acesso": "passe_perimetro",
+      "negado": "Acesso restrito ao Conselho Neon",
+      "vida_por_segundo": 3,
+      "energia_por_segundo": 5
+    },
+    {
+      "id": "clareira_velada",
+      "nome": "Clareira Velada",
+      "mundo": "nexo",
+      "distrito": "bosque_sintetico",
+      "raio": 6,
+      "cor": [150, 255, 170],
+      "aparece": ["ato_2"],
+      "acesso": "passe_clareira",
+      "negado": "As raízes só abrem para quem o Círculo chama",
+      "vida_por_segundo": 3,
+      "energia_por_segundo": 5
+    },
+    {
+      "id": "poco_do_limiar",
+      "nome": "Poço do Limiar",
+      "mundo": "nexo",
+      "distrito": "centro_neon",
+      "raio": 5,
+      "cor": [200, 90, 255],
+      "aparece": ["ato_3"],
+      "acesso": "entrada_aberta",
+      "negado": "A tampa não cede. Falta abrir de um lado que você conhece",
+      "vida_por_segundo": 3,
+      "energia_por_segundo": 5
+    }
+  ]
+}

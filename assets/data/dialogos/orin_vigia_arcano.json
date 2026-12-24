@@ -1,8 +1,63 @@
 {
   "id": "orin_vigia_arcano",
   "inicio": "abertura",
-  "entradas": [{ "no": "hostil", "condicoes": [{ "atitude": "hostil" }] }],
+  "entradas": [
+    { "no": "hostil", "condicoes": [{ "atitude": "hostil" }] },
+    { "no": "carimbo", "condicoes": [{ "missao_ativa": "ordem_de_servico" }, { "missao_pronta": "ordem_de_servico" }, { "sem_flag": "orin_carimbo" }] },
+    { "no": "selos_entrega", "condicoes": [{ "missao_pronta": "selos_vencidos" }] },
+    { "no": "lado_circulo", "condicoes": [{ "flag": "lado_circulo" }] },
+    { "no": "aliado", "condicoes": [{ "flag": "lado_conselho" }] }
+  ],
   "nos": {
+    "carimbo": {
+      "texto": "Chave de serviço do Perímetro Zero. Pensei que fosse lenda de guarda velho. Brandt pediu o carimbo? Então está carimbada. Um aviso de colega: naquele círculo os selos não vibram. Eles prendem a respiração.",
+      "acoes": [{ "definir_flag": "orin_carimbo" }],
+      "opcoes": [
+        { "texto": "Você já entrou lá?", "proximo": "carimbo_dentro" },
+        { "texto": "Obrigado, Orin.", "proximo": "fim" }
+      ]
+    },
+    "carimbo_dentro": {
+      "texto": "Uma vez. Saí, olhei o relógio e ele estava sessenta e três segundos atrasado. Nunca acertei. Leve a chave a Brandt.",
+      "opcoes": [
+        { "texto": "Vou levar.", "proximo": "fim" }
+      ]
+    },
+    "aliado": {
+      "texto": "Colega de crachá, quem diria. Pode passar, {jogador}. O seu nome está na lista certa.",
+      "opcoes": [
+        { "texto": "Precisa de ajuda na ronda?", "condicoes": [{ "missao_disponivel": "selos_vencidos" }], "proximo": "selos_pedido" },
+        { "texto": "Sobre os selos...", "condicoes": [{ "missao_ativa": "selos_vencidos" }], "proximo": "selos_lembrete" },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" },
+        { "texto": "Boa ronda.", "proximo": "fim" }
+      ]
+    },
+    "selos_pedido": {
+      "texto": "Preciso, e só peço a quem o Conselho confia. Os Drones de Solda da Zona Industrial derreteram dois selos meus. Derrube dois deles e confira o selo de um portal aqui do Centro. Se eu largar o posto, desconto no salário.",
+      "opcoes": [
+        { "texto": "Deixe comigo.", "acoes": [{ "iniciar_missao": "selos_vencidos" }], "proximo": "fim" },
+        { "texto": "Hoje não.", "proximo": "fim" }
+      ]
+    },
+    "selos_lembrete": {
+      "texto": "Dois Drones de Solda na Zona Industrial, depois um portal do Centro Neon. O selo é o que brilha menos.",
+      "opcoes": [
+        { "texto": "Certo.", "proximo": "fim" }
+      ]
+    },
+    "selos_entrega": {
+      "texto": "Selos no lugar, relatório curto. O melhor tipo de relatório. O Conselho não agradece, então agradeço eu.",
+      "opcoes": [
+        { "texto": "Boa ronda, Orin.", "acoes": [{ "concluir_missao": "selos_vencidos" }], "proximo": "fim" }
+      ]
+    },
+    "lado_circulo": {
+      "texto": "Seu nome mudou de lista. Não me peça para passar, {jogador}. Eu cumpro ordem, e a ordem do Perímetro Zero é você do lado de fora.",
+      "opcoes": [
+        { "texto": "Sem ressentimento, Orin.", "proximo": "fim" },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
+      ]
+    },
     "abertura": {
       "texto": "Selos de proteção nos andares altos, runas nos elevadores. Alguém precisa conferir tudo isso toda noite, {jogador}. Esse alguém sou eu.",
       "opcoes": [

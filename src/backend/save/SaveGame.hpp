@@ -23,7 +23,9 @@ class FactionSystem;
 // proximidade ou travessia) e vale para a viagem rápida; o estado de cada
 // portal é refeito do seed (portais.json), não vai no save. Saves v4 abrem:
 // só os portais já atravessados contam como descobertos.
-constexpr int kSaveVersao = 5;
+// 6 = [campanha] extra["campanha"] (ato atual, atos concluídos e finais vistos; as
+// flags de história seguem em extra["flags"]). Saves v5 e anteriores abrem no Ato I.
+constexpr int kSaveVersao = 6;
 
 struct SaveData {
     int versao = kSaveVersao;

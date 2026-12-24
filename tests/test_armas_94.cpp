@@ -328,6 +328,74 @@ TEST_CASE("[#94] modelos .glb das armas: arquivo glTF válido, escala e punho co
     }
 }
 
+namespace {
+std::set<std::string> clipesDoGlb(const std::string& rel) {
+    std::set<std::string> nomes;
+    std::ifstream f(std::filesystem::u8path(std::string(WARLOCK_TEST_ASSETS) + "/" + rel), std::ios::binary);
+    char cab[20] = {};
+    f.read(cab, 20);
+    uint32_t len = 0;
+    std::memcpy(&len, cab + 12, 4);
+    std::string js(len, '\0');
+    f.read(js.data(), len);
+    Json j = Json::parse(js, nullptr, false);
+    if (j.is_discarded() || !j.contains("animations")) return nomes;
+    for (const Json& a : j["animations"]) nomes.insert(a.value("name", std::string()));
+    return nomes;
+}
+}  // namespace
+
+TEST_CASE("[#94] animações de golpe: pelo menos 5 clipes distintos, um por tipo de arma, todos tocáveis em cada raça") {
+    const char* racas[] = {"models/characters/human_base_male.glb", "models/characters/elf_realistic.glb",
+                           "models/characters/dwarf_realistic.glb", "models/characters/orc_realistic.glb"};
+    std::ifstream in(std::string(WARLOCK_TEST_ASSETS) + "/data/animacoes.json");
+    REQUIRE(in.good());
+    Json receitas = Json::parse(in, nullptr, false);
+    REQUIRE(!receitas.is_discarded());
+    std::set<std::string> derivados;
+    for (const Json& c : receitas["clipes"]) {
+        const std::string id = c.value("id", std::string());
+        CHECK_MESSAGE(!id.empty(), "receita sem id");
+        CHECK_MESSAGE(derivados.insert(id).second, "receita repetida: " << id);
+        REQUIRE_MESSAGE(!c["trechos"].empty(), id);
+        for (const char* raca : racas) {
+            const auto base = clipesDoGlb(raca);
+            CHECK_MESSAGE(!base.count(id), id << " já existe em " << raca);
+            for (const Json& t : c["trechos"]) {
+                CHECK_MESSAGE(base.count(t.value("clip", std::string())), id << ": clipe base " << t.value("clip", std::string()) << " falta em " << raca);
+                CHECK_MESSAGE(t.value("duracao", 0.0f) > 0.05f, id);
+            }
+        }
+    }
+    // toda arma usa um clipe que existe nas quatro raças (do esqueleto ou derivado)
+    std::map<std::string, std::set<std::string>> porCategoria;
+    std::set<std::string> usados;
+    for (const ItemDef* d : armasEquipaveis()) {
+        const std::string golpe = d->visual.golpe;
+        // [#124] a besta divide a categoria com o arco, mas atira como arma de cano
+        const bool besta = d->categoria == "arco" && d->visual.arco.empty();
+        porCategoria[besta ? "besta" : d->categoria].insert(golpe);
+        usados.insert(golpe);
+        for (const char* raca : racas) {
+            CHECK_MESSAGE((derivados.count(golpe) || clipesDoGlb(raca).count(golpe)), d->id << ": clipe " << golpe << " falta em " << raca);
+        }
+    }
+    // cada tipo de arma tem o seu golpe, e dois tipos diferentes nunca dividem o mesmo clipe
+    std::map<std::string, std::string> dono;
+    for (const auto& [cat, clipes] : porCategoria) {
+        CHECK_MESSAGE(clipes.size() == 1, "categoria " << cat << " com mais de um clipe de golpe");
+        for (const std::string& c : clipes) {
+            CHECK_MESSAGE(!dono.count(c), "clipe " << c << " dividido por " << dono[c] << " e " << cat);
+            dono[c] = cat;
+        }
+    }
+    CHECK(usados.size() >= 8);
+    int proprios = 0;
+    for (const std::string& u : usados) proprios += derivados.count(u) ? 1 : 0;
+    CHECK(proprios >= 5);
+    CHECK_FALSE(porCategoria["lanca"].count("Sword_Attack") > 0);  // a lança não corta com o clipe da espada
+}
+
 TEST_CASE("[#94] nenhuma arma fica inalcançável: toda arma cai de algum saque ou vem no kit inicial") {
     std::set<std::string> alcancaveis;
     for (const DropTable& t : dados().drops.all()) {

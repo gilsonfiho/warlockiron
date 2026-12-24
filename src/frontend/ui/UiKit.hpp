@@ -20,7 +20,7 @@ constexpr Color Fundo{5, 6, 16, 255};
 constexpr Color Painel{9, 11, 26, 255};
 constexpr Color Texto{226, 236, 255, 255};
 constexpr Color TextoFraco{138, 152, 190, 255};
-constexpr Color Desabilitado{82, 88, 116, 255};
+constexpr Color Desabilitado{112, 120, 154, 255};
 constexpr Color Vida{255, 50, 98, 255};
 constexpr Color Energia{0, 214, 255, 255};
 constexpr Color Erro{255, 90, 90, 255};

@@ -3,11 +3,185 @@
   "inicio": "abertura",
   "entradas": [
     { "no": "hostil", "condicoes": [{ "atitude": "hostil" }] },
+    { "no": "descer_entrega", "condicoes": [{ "missao_pronta": "raiz_que_desce" }] },
+    { "no": "descer_pedido", "condicoes": [{ "missao_ativa": "raiz_que_desce" }] },
     { "no": "luz_entrega", "condicoes": [{ "missao_pronta": "luz_sem_voz" }] },
+    { "no": "recado", "condicoes": [{ "missao_disponivel": "luz_sem_voz" }] },
+    { "no": "metades_pedido", "condicoes": [{ "missao_disponivel": "as_duas_metades" }] },
+    { "no": "paginas_pedido", "condicoes": [{ "missao_ativa": "paginas_no_osso" }, { "sem_flag": "lethariel_licenca" }] },
+    { "no": "paginas_lembrete", "condicoes": [{ "missao_ativa": "paginas_no_osso" }] },
+    { "no": "raizes_entrega", "condicoes": [{ "missao_pronta": "o_que_as_raizes_viram" }] },
+    { "no": "sementes_entrega", "condicoes": [{ "missao_pronta": "sementes_no_concreto" }] },
+    { "no": "raizes_pedido", "condicoes": [{ "missao_ativa": "o_que_as_raizes_viram" }, { "sem_flag": "passe_clareira" }] },
+    { "no": "raizes_lembrete", "condicoes": [{ "missao_ativa": "o_que_as_raizes_viram" }] },
+    { "no": "sementes_pedido", "condicoes": [{ "missao_disponivel": "sementes_no_concreto" }] },
+    { "no": "sementes_lembrete", "condicoes": [{ "missao_ativa": "sementes_no_concreto" }] },
+    { "no": "vigilia_entrega", "condicoes": [{ "missao_pronta": "vigilia_dos_brotos" }] },
+    { "no": "versao_do_circulo", "condicoes": [{ "missao_ativa": "duas_portas" }, { "sem_flag": "ouviu_circulo" }] },
+    { "no": "lado_conselho", "condicoes": [{ "flag": "lado_conselho" }] },
+    { "no": "aliado", "condicoes": [{ "flag": "lado_circulo" }] },
     { "no": "irmao", "condicoes": [{ "raca_jogador": "elfo" }] },
     { "no": "anao", "condicoes": [{ "raca_jogador": "anao" }] }
   ],
   "nos": {
+    "descer_pedido": {
+      "texto": "Há ecos sentados sobre a tampa, gente que a voz quase levou. Dissipe-os e a raiz faz o resto.",
+      "opcoes": [
+        { "texto": "Vou limpar o caminho.", "proximo": "fim" }
+      ]
+    },
+    "descer_entrega": {
+      "texto": "A tampa está aberta e a raiz desceu até onde pôde. Os nossos cantaram para uma voz que fingia ser caminho. Desta vez, se a raiz tocar você lá embaixo, não é a voz. Sou eu.",
+      "opcoes": [
+        { "texto": "Eu vou saber.", "proximo": "fim", "acoes": [{ "concluir_missao": "raiz_que_desce" }, { "iniciar_missao": "sob_o_centro_neon" }] }
+      ]
+    },
+    "versao_do_circulo": {
+      "texto": "A detetive pediu a nossa versão, e o Círculo votou a noite toda para eu poder dá-la. Sete arquimagos cantaram para abrir um caminho. Fugíamos de algo. O caminho se abriu, sim, mas para baixo de uma cidade de aço que ninguém tinha chamado.",
+      "acoes": [{ "definir_flag": "ouviu_circulo" }],
+      "opcoes": [
+        { "texto": "Fugiam de quê?", "proximo": "versao_fuga" },
+        { "texto": "O Conselho diz que o Limiar já estava desligado.", "proximo": "versao_limiar" }
+      ]
+    },
+    "versao_fuga": {
+      "texto": "Essa palavra foi raspada dos anais. Eu não digo que não sabemos. Digo que alguém decidiu que não devíamos saber, e esse alguém escrevia em élfico.",
+      "opcoes": [
+        { "texto": "Então o Círculo também esconde.", "proximo": "versao_convite" }
+      ]
+    },
+    "versao_limiar": {
+      "texto": "E você já viu uma fornalha esfriar no instante em que a apagam? Eles furaram o mundo do outro lado da parede em que nós cantávamos. Depois disseram que a parede era nossa.",
+      "opcoes": [
+        { "texto": "Vocês têm prova disso?", "proximo": "versao_convite" }
+      ]
+    },
+    "versao_convite": {
+      "texto": "Há uma última página, e há uma clareira que só se abre para quem o Círculo chama. Caminhe conosco e você verá as duas. Mas as raízes não confiam em quem também serve ao Conselho.",
+      "opcoes": [
+        { "texto": "Vou pensar e falo com Mira.", "proximo": "fim" }
+      ]
+    },
+    "lado_conselho": {
+      "texto": "As raízes me contaram antes de você chegar. Você escolheu o arquivo. Não vou expulsar ninguém, mas a Clareira Velada continua fechada, e eu continuo calada.",
+      "opcoes": [
+        { "texto": "O Conselho também procura a verdade.", "proximo": "lado_conselho_2" },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" },
+        { "texto": "Entendo.", "proximo": "fim" }
+      ]
+    },
+    "lado_conselho_2": {
+      "texto": "Procura, sim. Para guardar numa gaveta mais funda. Se encontrar algo que não caiba na gaveta, {jogador}, o Bosque ainda sabe escutar.",
+      "opcoes": [
+        { "texto": "Vou me lembrar disso.", "proximo": "fim" }
+      ]
+    },
+    "paginas_pedido": {
+      "texto": "Você escolheu ouvir as raízes. Então ouça a pior parte primeiro: a última página dos anais não foi escrita por nenhum escriba nosso. Ilvaren a guarda nas Ruínas de Ael'Thirien, em Eldoria. Diga a ele que o Círculo autoriza. Qualquer portal estável leva você até lá.",
+      "acoes": [{ "definir_flag": "lethariel_licenca" }],
+      "opcoes": [
+        { "texto": "Vou atravessar.", "proximo": "fim" },
+        { "texto": "Por que esconder isso até de vocês mesmos?", "proximo": "paginas_porque" }
+      ]
+    },
+    "paginas_porque": {
+      "texto": "Porque é mais fácil culpar uma máquina do que perguntar quem segurava a pena.",
+      "opcoes": [
+        { "texto": "Vou falar com Ilvaren.", "proximo": "fim" }
+      ]
+    },
+    "paginas_lembrete": {
+      "texto": "Ilvaren Tinta-de-Lua, nas Ruínas de Ael'Thirien, do outro lado dos portais. Diga que o Círculo autoriza.",
+      "opcoes": [
+        { "texto": "Estou a caminho.", "proximo": "fim" },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
+      ]
+    },
+    "raizes_pedido": {
+      "texto": "Ilvaren deixou você copiar a página? Mostre... Esse símbolo. É o selo do seu cartão, no meio da nossa escrita. Preciso saber o que as raízes viram naquela noite. A Clareira Velada vai se abrir para você. Vá ao centro dela e não fale. Só escute.",
+      "acoes": [{ "definir_flag": "passe_clareira" }],
+      "opcoes": [
+        { "texto": "Vou escutar.", "proximo": "fim" }
+      ]
+    },
+    "raizes_lembrete": {
+      "texto": "A Clareira Velada é o círculo de luz verde, aqui no Bosque. Vá até o centro e deixe a raiz falar primeiro.",
+      "opcoes": [
+        { "texto": "Certo.", "proximo": "fim" }
+      ]
+    },
+    "raizes_entrega": {
+      "texto": "O chão já batia antes da primeira nota? Então os nossos sete não começaram aquilo. Cantaram por cima de algo que já vinha. Minha mestra morreu acreditando que a culpa era dela, {jogador}.",
+      "opcoes": [
+        { "texto": "Sinto muito, Lethariel.", "acoes": [{ "concluir_missao": "o_que_as_raizes_viram" }], "proximo": "sementes_pedido" },
+        { "texto": "Então de quem é?", "acoes": [{ "concluir_missao": "o_que_as_raizes_viram" }], "proximo": "sementes_pedido" }
+      ]
+    },
+    "sementes_pedido": {
+      "texto": "O Conselho vigia os portais do Centro e não deixa raiz nenhuma chegar perto. Quero ouvir o que há embaixo deles. Derrube três Drones Vigia e plante esta semente ao pé de um portal do Centro Neon. O Conselho vai chamar isso de sabotagem, e vai ter razão.",
+      "opcoes": [
+        { "texto": "Eu planto a semente.", "acoes": [{ "iniciar_missao": "sementes_no_concreto" }], "proximo": "fim" },
+        { "texto": "Ainda não.", "proximo": "fim" }
+      ]
+    },
+    "sementes_lembrete": {
+      "texto": "Três drones no chão, depois a semente ao pé de um portal do Centro Neon. Veja para onde a raiz aponta.",
+      "opcoes": [
+        { "texto": "Já volto.", "proximo": "fim" },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
+      ]
+    },
+    "sementes_entrega": {
+      "texto": "Para baixo. Todas as raízes do Bosque, e agora essa, apontam para o mesmo lugar, sob a cidade. Não é daqui que vem o pulso. Nunca foi. Leve a cópia da página à detetive. O Círculo passou quarenta e dois anos com vergonha da pergunta errada.",
+      "opcoes": [
+        { "texto": "O que eu digo a ela?", "acoes": [{ "concluir_missao": "sementes_no_concreto" }, { "iniciar_missao": "a_mesma_noite" }], "proximo": "sementes_fecho" }
+      ]
+    },
+    "sementes_fecho": {
+      "texto": "Que o Círculo falou a verdade e mesmo assim escondeu a metade. Antes, mostre o símbolo a Vesper, que escuta os dois lados, e peça a Hilda Pedravolt que siga a direção da raiz no mapa.",
+      "opcoes": [
+        { "texto": "Obrigado, Lethariel.", "proximo": "fim" }
+      ]
+    },
+    "aliado": {
+      "texto": "As raízes reconhecem o seu passo, {jogador}. A Clareira Velada está aberta, se quiser descansar onde a cidade não alcança.",
+      "opcoes": [
+        { "texto": "O Bosque precisa de alguma coisa?", "condicoes": [{ "missao_disponivel": "vigilia_dos_brotos" }], "proximo": "vigilia_pedido" },
+        { "texto": "Sobre os brotos...", "condicoes": [{ "missao_ativa": "vigilia_dos_brotos" }], "proximo": "vigilia_lembrete" },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" },
+        { "texto": "Até logo.", "proximo": "fim" }
+      ]
+    },
+    "vigilia_pedido": {
+      "texto": "Isto eu só peço a quem é de confiança. Um druida nosso se perdeu na mana corrompida e volta toda noite para arrancar os brotos do RX-90. Dê descanso a ele, e apague os vagalumes que o seguem.",
+      "opcoes": [
+        { "texto": "Eu cuido dos brotos.", "acoes": [{ "iniciar_missao": "vigilia_dos_brotos" }], "proximo": "fim" },
+        { "texto": "Não consigo agora.", "proximo": "fim" }
+      ]
+    },
+    "vigilia_lembrete": {
+      "texto": "Um Druida Corrompido e dois vagalumes, aqui no Bosque. Seja rápido com ele. Foi meu amigo.",
+      "opcoes": [
+        { "texto": "Vou ser.", "proximo": "fim" }
+      ]
+    },
+    "vigilia_entrega": {
+      "texto": "Ele se chamava Aerin. Agora há uma folha com o nome dele. RX-90 já batizou o broto novo: Paciência.",
+      "opcoes": [
+        { "texto": "É um bom nome.", "acoes": [{ "concluir_missao": "vigilia_dos_brotos" }], "proximo": "fim" }
+      ]
+    },
+    "recado": {
+      "texto": "RX-90 quase nunca manda recado por alguém. Disse que você pisa leve. Então pare um instante e sinta o chão, {jogador}. As raízes batem. Ninguém aqui as ensinou a bater.",
+      "opcoes": [
+        { "texto": "Como posso ajudar o Bosque?", "proximo": "luz_pedido" },
+        { "texto": "O Reator 7 bate no mesmo ritmo.", "proximo": "mesmo_ritmo" }
+      ]
+    },
+    "mesmo_ritmo": {
+      "texto": "Um reator de anão e uma raiz de Eldoria no mesmo compasso. Quando eu era menina, diriam que isso é impossível. Hoje só me parece um mau sinal.",
+      "opcoes": [{ "texto": "Como posso ajudar?", "proximo": "luz_pedido" }]
+    },
     "abertura": {
       "texto": "As árvores daqui são feitas de fibra óptica e memória. Cada folha guarda um nome. O que você procura no Bosque, {jogador}?",
       "opcoes": [
@@ -57,7 +231,22 @@
     "luz_entrega": {
       "texto": "Os cristais estão quentes... as raízes estão cantando. Silêncio, por favor. Ah. O que as corrompe vem de bem fundo, mais fundo que o Bosque, mais fundo que a cidade. Obrigada, {jogador}. O Círculo vai se lembrar.",
       "opcoes": [
-        { "texto": "Quando precisar, é só chamar.", "acoes": [{ "concluir_missao": "luz_sem_voz" }], "proximo": "fim" }
+        { "texto": "O que elas estão cantando?", "acoes": [{ "concluir_missao": "luz_sem_voz" }], "proximo": "metades_pedido" }
+      ]
+    },
+    "metades_pedido": {
+      "texto": "A canção do Rito das Sete Luas. Os anais dizem que foi cantada uma única vez, há quarenta e dois anos, e ninguém mais devia conhecer a melodia. Mostre esse cartão. Limiar... São duas metades de uma coisa só, e eu só sei ler a minha. Pergunte a Vesper, que escuta os dois lados. Depois leve tudo a um portal do Bosque e ouça.",
+      "opcoes": [
+        { "texto": "Vou procurar Vesper.", "acoes": [{ "iniciar_missao": "as_duas_metades" }], "proximo": "fim" },
+        { "texto": "O que era o Rito?", "proximo": "rito" },
+        { "texto": "Ainda não.", "proximo": "fim" }
+      ]
+    },
+    "rito": {
+      "texto": "Um caminho para longe de uma ameaça que os anais nunca nomeiam. Faltam oito páginas no sétimo livro, partidas naquela mesma noite. Eu era criança. Lembro que o ar parou, como se o mundo tomasse fôlego. As raízes estão fazendo isso de novo.",
+      "opcoes": [
+        { "texto": "Vou procurar Vesper.", "acoes": [{ "iniciar_missao": "as_duas_metades" }], "proximo": "fim" },
+        { "texto": "Preciso pensar.", "proximo": "fim" }
       ]
     },
     "hostil": {

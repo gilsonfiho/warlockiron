@@ -138,6 +138,16 @@ bool CombatDefs::loadFromJson(const Json& root, std::string* err) {
                     w.efeitos.push_back(std::move(we));
                 }
             }
+            if (j.contains("projetil")) {  // [#124]
+                const Json& p = j["projetil"];
+                w.projetil.tipo = p.value("tipo", std::string("flecha"));
+                w.projetil.velocidade = p.value("velocidade", 0.0f);
+                w.projetil.preparo = p.value("preparo", 0.0f);
+                if (w.projetil.velocidade <= 0.0f || w.projetil.preparo < 0.0f) {
+                    if (err) *err = "combate.json: arma '" + w.id + "' com projétil inválido";
+                    return false;
+                }
+            }
             if (w.dano < 0.0f || w.alcance <= 0.0f || w.recarga < 0.0f) {
                 if (err) *err = "combate.json: arma '" + w.id + "' com dano, alcance ou recarga inválidos";
                 return false;

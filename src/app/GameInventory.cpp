@@ -23,6 +23,7 @@ EquipContext Game::equipContext() const {
 
 void Game::newInventory(const std::string& raca) {
     // [#94] WARLOCK_DEBUG_ARMA: mochila maior e sem limite de peso, para caber todas as armas nos prints
+    negociando_ = false;
     inventario_ = std::getenv("WARLOCK_DEBUG_ARMA") ? Inventory(&data_.itens, 42, 999.0f) : Inventory(&data_.itens);
     inventario_.giveStarterKit(raca);
     // Começa vestindo o que o kit trouxe.
@@ -126,6 +127,7 @@ void Game::openInventory() {
         glossarioAberto_ = false;  // [glossario]
         syncGlossaryInventory();
         inventarioUi_.enter();
+        missoes_.onOpen("inventario");  // [missoes]
         sons_.confirm();
     }
 }
@@ -138,12 +140,17 @@ fe::ui::InventoryScreen::Context Game::inventoryContext() const {
     c.quem = equipContext();
     c.habilidades = &data_.habilidades;
     c.icons = &itemIcons_;
+    c.previa = &previaPersonagem_;  // [roupas]
     if (const Entity* p = world_.player()) c.nomeJogador = p->nome;
     return c;
 }
 
 void Game::updateInventory(float dt) {
     using Tipo = fe::ui::InventoryScreen::Action::Tipo;
+    if (negociando_) {  // [comercio]
+        updateTrade(dt);
+        return;
+    }
     if (glossarioAberto_) {  // [glossario]
         using TipoG = fe::ui::GlossaryScreen::Action::Tipo;
         const auto g = glossarioUi_.update(dt, {&glossario_, &data_}, &sons_);
@@ -158,7 +165,9 @@ void Game::updateInventory(float dt) {
         }
         return;
     }
-    const auto acao = inventarioUi_.update(dt, inventoryContext(), &sons_);
+    fe::ui::InventoryScreen::Context ctxInv = inventoryContext();
+    ctxInv.personagens = &characters_;  // [roupas] a prévia 3D é desenhada no update
+    const auto acao = inventarioUi_.update(dt, ctxInv, &sons_);
     auto nome = [&](const std::string& id) {
         const ItemDef* d = data_.itens.find(id);
         return d ? d->nome : id;
@@ -173,6 +182,7 @@ void Game::updateInventory(float dt) {
     case Tipo::Glossario:  // [glossario]
         glossarioAberto_ = true;
         glossarioUi_.enter();
+        missoes_.onOpen("glossario");  // [missoes]
         sons_.confirm();
         break;
     case Tipo::Equipar: {
@@ -265,9 +275,14 @@ void Game::updateInventory(float dt) {
     case Tipo::Criar: {
         const ItemRecipe* r = data_.itens.findRecipe(acao.id);
         if (!r) break;
-        const CraftResult res = inventario_.craft(*r);
+        const int nivel = equipContext().nivel;
+        const int pedidas = acao.qtd > 0 ? acao.qtd : inventario_.craftableTimes(*r);
+        CraftResult res = inventario_.craft(*r, nivel);  // a primeira diz por que não deu
         const bool ok = res == CraftResult::Ok;
-        inventarioUi_.notify(ok ? nome(r->saida.id) + " criado" : describe(res), ok);
+        int feitas = ok ? 1 : 0;
+        while (feitas > 0 && feitas < pedidas && inventario_.craft(*r, nivel) == CraftResult::Ok) ++feitas;
+        const int total = feitas * r->saida.qtd;
+        inventarioUi_.notify(ok ? "Criado: " + (total > 1 ? std::to_string(total) + "x " : std::string()) + nome(r->saida.id) : describe(res), ok);
         if (ok) {
             glossario_.discoverItem(r->saida.id);  // [glossario]
             audio_.play("saque");
@@ -277,7 +292,63 @@ void Game::updateInventory(float dt) {
         }
         break;
     }
+    case Tipo::Desmontar: {  // [criacao]
+        const std::string id = inventario_.slot(acao.espaco).id;
+        const CraftResult res = inventario_.salvage(acao.espaco);
+        const bool ok = res == CraftResult::Ok;
+        inventarioUi_.notify(ok ? nome(id) + " desmontado" : describe(res), ok);
+        if (ok) {
+            syncGlossaryInventory();  // materiais novos entram no glossário
+            audio_.play("saque");
+        } else {
+            sons_.back();
+        }
+        break;
     }
+    }
+}
+
+// [roupas] Folha de conferência das roupas: WARLOCK_DEBUG_VITRINE=<conjunto>[,<item>...] grava em
+// WARLOCK_DEBUG_VITRINE_ARQ (padrão vitrine.png) uma linha por raça, de frente, lado e costas, parada e correndo.
+// Cada raça veste o que pode; a lista aceita conjuntos e itens soltos.
+void Game::debugWardrobe() {
+    const char* pedido = std::getenv("WARLOCK_DEBUG_VITRINE");
+    if (!pedido) return;
+    std::vector<std::string> itens;
+    const std::string lista = std::string(pedido) + ",";
+    for (size_t ini = 0, fim; (fim = lista.find(',', ini)) != std::string::npos; ini = fim + 1) {
+        const std::string id = lista.substr(ini, fim - ini);
+        if (const ItemSetDef* cj = data_.itens.findSet(id)) itens.insert(itens.end(), cj->pecas.begin(), cj->pecas.end());
+        else if (!id.empty()) itens.push_back(id);
+    }
+    constexpr int kL = 300, kA = 400, kColunas = 6;
+    const auto& racas = data_.racas.all();
+    Image folha = GenImageColor(kL * kColunas, kA * static_cast<int>(racas.size()), Color{26, 30, 48, 255});
+    fe::ui::CharacterPreview foto;
+    for (size_t l = 0; l < racas.size(); ++l) {
+        const RaceDef& r = racas[l];
+        const EquipContext quem{r.id, Attributes{20, 20, 20, 20, 20, 20}, 99};
+        Outfit o;
+        for (const std::string& id : itens) {
+            const ItemDef* d = data_.itens.find(id);
+            WornPiece* w = d ? outfitPiece(o, d->slot) : nullptr;
+            if (w && checkRequirements(*d, quem) == EquipResult::Ok) *w = wornPieceFor(*d);
+        }
+        for (int c = 0; c < kColunas; ++c) {
+            const float yaw = 0.35f + static_cast<float>(c % 3) * PI * 0.5f;
+            foto.render(characters_, r.id, r.corpo.altura, o, yaw, c < 3 ? 0.4f : 0.15f + 0.17f * static_cast<float>(c), kL * 2, kA * 2, c >= 3);
+            if (!foto.texture()) continue;
+            Image img = LoadImageFromTexture(*foto.texture());
+            ImageFlipVertical(&img);
+            ImageResize(&img, kL, kA);
+            ImageDraw(&folha, img, Rectangle{0, 0, static_cast<float>(kL), static_cast<float>(kA)},
+                      Rectangle{static_cast<float>(c * kL), static_cast<float>(static_cast<int>(l) * kA), static_cast<float>(kL), static_cast<float>(kA)}, WHITE);
+            UnloadImage(img);
+        }
+    }
+    const char* arq = std::getenv("WARLOCK_DEBUG_VITRINE_ARQ");
+    ExportImage(folha, arq ? arq : "vitrine.png");
+    UnloadImage(folha);
 }
 
 // [glossario] -----------------------------------------------------------------
@@ -416,7 +487,7 @@ void Game::drawGroundLoot() {
         const bool alvo = g.id == alvoChao_;
         // Arma: o próprio modelo deitado; o resto: cristal de dados na cor do item.
         if (!d->visual.modelo.empty()) {
-            characters_.drawProp(d->visual.modelo, Vector3{c.x, c.y + flutua, c.z}, giro);
+            characters_.drawProp(d->visual.modelo, Vector3{c.x, c.y + flutua, c.z}, giro, d->visual.arco, Color{d->cor[0], d->cor[1], d->cor[2], 255});
         } else {
             const Vector3 meio{c.x, c.y + flutua, c.z};
             const float r = 0.13f;
@@ -447,8 +518,8 @@ void Game::drawGroundLoot() {
         if (d->raridade == Rarity::Lendario) {
             DrawCylinderEx(Vector3{c.x, c.y + 0.02f, c.z}, Vector3{c.x, c.y + fb.coluna * 2.2f, c.z}, 0.03f, 0.0f, 6, Fade(WHITE, 0.30f * forca));
         }
-        rlEnableDepthMask();
         EndBlendMode();
+        rlEnableDepthMask();
     }
 }
 

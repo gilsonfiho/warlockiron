@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
 
 project(WarlockIron
-    VERSION 0.2.3
+    VERSION 0.2.4
     DESCRIPTION "RPG cyberpunk multi raças"
     LANGUAGES C CXX)
 
@@ -110,7 +110,7 @@ else()
     install(TARGETS warlockiron RUNTIME DESTINATION . COMPONENT jogo)
     install(DIRECTORY assets DESTINATION . COMPONENT jogo)
 endif()
-install(FILES README.md DESTINATION . COMPONENT jogo)
+install(FILES README.md LICENSE THIRD_PARTY_LICENSES.md DESTINATION . COMPONENT jogo)
 set(CPACK_GENERATOR ZIP)
 set(CPACK_PACKAGE_NAME "WarlockIron")
 set(CPACK_PACKAGE_VERSION ${PROJECT_VERSION})

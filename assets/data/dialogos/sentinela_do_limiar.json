@@ -1,0 +1,139 @@
+{
+  "id": "sentinela_do_limiar",
+  "inicio": "revelacao",
+  "entradas": [
+    {
+      "no": "de_novo",
+      "condicoes": [
+        {
+          "flag": "revelacao_ouvida"
+        }
+      ]
+    }
+  ],
+  "nos": {
+    "revelacao": {
+      "texto": "Você desceu. Eu estava de plantão quando desligaram a máquina, há quarenta e dois anos e sete dias. Fiquei aqui porque alguém precisava ver os ponteiros. Quem está falando agora não sou só eu. Alguém maior me empresta o fôlego.",
+      "opcoes": [
+        {
+          "texto": "Quem causou a Convergência: o Limiar ou o Rito?",
+          "proximo": "nenhum"
+        },
+        {
+          "texto": "De quem é o fôlego?",
+          "proximo": "folego"
+        }
+      ]
+    },
+    "folego": {
+      "texto": "Conte os segundos. Sessenta e três. É o tempo que um dragão grande leva para respirar uma vez, quando está segurando alguma coisa pesada.",
+      "opcoes": [
+        {
+          "texto": "Segurando o quê?",
+          "proximo": "nenhum"
+        }
+      ]
+    },
+    "nenhum": {
+      "texto": "Nenhum dos dois começou. Antes deles havia um terceiro, no vão entre os mundos, e ele tinha fome. Sozinho não atravessa: precisa de duas portas, no mesmo lugar, na mesma noite. Então chamou.",
+      "opcoes": [
+        {
+          "texto": "Como ele chamou?",
+          "proximo": "chamado"
+        }
+      ]
+    },
+    "chamado": {
+      "texto": "Aos engenheiros de Vértice mandou números, e eles acharam que era uma descoberta. Aos arquimagos de Eldoria mandou uma ameaça e uma profecia, e eles acharam que era uma saída. O Rito fugia da mesma voz que o ensinou.",
+      "opcoes": [
+        {
+          "texto": "E o desligamento?",
+          "proximo": "desligar"
+        },
+        {
+          "texto": "E os dragões?",
+          "proximo": "dragoes"
+        }
+      ]
+    },
+    "desligar": {
+      "texto": "Desligamos a nossa metade tarde demais: o outro lado já cantava. Uma porta segurou a outra. É por isso que ninguém mentiu para você. Cada um viu a porta do vizinho aberta e não olhou para a própria.",
+      "opcoes": [
+        {
+          "texto": "E os dragões?",
+          "proximo": "dragoes"
+        }
+      ]
+    },
+    "dragoes": {
+      "texto": "Entenderam antes de todos e entraram no vão. Estão atravessados na passagem até hoje, e o Chamador não passa. Mas estão cansados. Quando um fraqueja, os portais pulsam, e ele grita por outra porta. Por isso tudo voltou agora.",
+      "opcoes": [
+        {
+          "texto": "Então precisa acabar aqui.",
+          "proximo": "preparo"
+        },
+        {
+          "texto": "O que acontece se ele passar?",
+          "proximo": "fome"
+        }
+      ]
+    },
+    "fome": {
+      "texto": "O que já aconteceu com seis luas.",
+      "opcoes": [
+        {
+          "texto": "Então precisa acabar aqui.",
+          "proximo": "preparo"
+        }
+      ]
+    },
+    "preparo": {
+      "texto": "Ele sabe que você ouviu, e está vindo tomar corpo. Os dragões seguram a passagem. O que sobrar dele deste lado é com você.",
+      "opcoes": [
+        {
+          "texto": "Estou pronto. Deixe que venha.",
+          "proximo": "fim",
+          "acoes": [
+            {
+              "definir_flag": "revelacao_ouvida"
+            },
+            {
+              "definir_flag": "despertar_chamador"
+            }
+          ]
+        },
+        {
+          "texto": "Só um momento.",
+          "proximo": "fim",
+          "acoes": [
+            {
+              "definir_flag": "revelacao_ouvida"
+            }
+          ]
+        }
+      ]
+    },
+    "de_novo": {
+      "texto": "Você já sabe o que ele é. Quando quiser, eu abro o caminho para ele tomar corpo.",
+      "opcoes": [
+        {
+          "texto": "Estou pronto. Deixe que venha.",
+          "proximo": "fim",
+          "acoes": [
+            {
+              "definir_flag": "despertar_chamador"
+            }
+          ]
+        },
+        {
+          "texto": "Conte tudo outra vez.",
+          "proximo": "revelacao"
+        },
+        {
+          "texto": "Só um momento.",
+          "proximo": "fim"
+        }
+      ]
+    }
+  }
+}

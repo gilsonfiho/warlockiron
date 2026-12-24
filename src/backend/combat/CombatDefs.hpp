@@ -53,6 +53,15 @@ struct RarityBand {
     int nivelMax = 99;  // requisito de nível máximo
 };
 
+// [#124] Projétil que a arma dispara (bloco "projetil"): o golpe prepara (puxa a corda), solta e o
+// dano só chega com o projétil. Sem o bloco, o disparo acerta na hora.
+struct ProjectileDef {
+    std::string tipo;         // visual: flecha | virote
+    float velocidade = 0.0f;  // m/s; 0 = a arma não dispara projétil
+    float preparo = 0.0f;     // s do clique até soltar (golpes lentos demoram na mesma proporção da recarga)
+    bool ativo() const { return velocidade > 0.0f; }
+};
+
 // Arma ou golpe corpo a corpo (assets/data/combate.json, lista "armas").
 struct WeaponDef {
     std::string id;
@@ -67,6 +76,7 @@ struct WeaponDef {
     float impulso = 0.0f;         // [#82] m/s de avanço ao golpear sem golpe especial (investida de mob)
     std::string estilo;           // [armas] id em "estilos" (golpes da arma); vazio = punhos
     std::vector<WeaponEffect> efeitos;  // [#94] efeitos da arma (dados, não código)
+    ProjectileDef projetil;             // [#124] arco e besta
 };
 
 // [golpes] Entrada do jogador: clique esquerdo (leve) ou direito (forte).

@@ -363,8 +363,9 @@ TEST_CASE("missoes: dados do jogo são consistentes") {
             CHECK_FALSE(o.descricao.empty());
             if (o.tipo == ObjectiveType::Falar) CHECK(npcs.find(o.alvo) != nullptr);
             if (o.tipo == ObjectiveType::Entregar) CHECK(npcs.find(o.npc) != nullptr);
-            if (o.tipo == ObjectiveType::Chegar && !o.alvo.empty()) {
-                CHECK((d.cidade.findDistrict(o.alvo) != nullptr || d.eldoria.cidade.findDistrict(o.alvo) != nullptr));
+            if ((o.tipo == ObjectiveType::Chegar || o.tipo == ObjectiveType::Portal) && !o.alvo.empty()) {
+                CHECK((d.cidade.findDistrict(o.alvo) != nullptr || d.eldoria.cidade.findDistrict(o.alvo) != nullptr ||
+                       d.areas.find(o.alvo) != nullptr));  // [areas]
             }
         }
         for (const auto& c : q.requisitos.concluidas) CHECK(d.missoes.find(c) != nullptr);
@@ -393,6 +394,7 @@ TEST_CASE("missoes: dados do jogo são consistentes") {
             }
         }
     }
+    for (const ActDef& a : d.campanha.all()) oferecidas.insert(a.missaoInicial);  // começa sozinha com o ato
     for (const auto& q : d.missoes.all()) CHECK(oferecidas.count(q.id) == 1);
 }
 
@@ -408,11 +410,15 @@ TEST_CASE("missoes: as missões de exemplo são jogáveis do início ao fim") {
         env.nivel = [] { return 20; };
         env.contarItem = [&](const std::string& id) { return mochila[id]; };
         env.removerItem = [&](const std::string& id, int n) { mochila[id] -= n; return n; };
+        env.portalPerto = [](const std::string&, float) { return true; };
+        env.reputacao = [](const std::string&) { return 100; };
         log.bind(&d.missoes);
         log.setEnv(env);
-        for (const auto& c : q.requisitos.concluidas) {
-            (void)c;  // as missões de exemplo não têm pré-requisitos
-        }
+        // Pré-requisitos já cumpridos, como num save.
+        Json antes = {{"estados", Json::object()}};
+        for (const auto& c : q.requisitos.concluidas) antes["estados"][c] = {{"status", "concluida"}};
+        log.fromJson(antes);
+        flags.insert(q.requisitos.flags.begin(), q.requisitos.flags.end());
         REQUIRE(log.start(q.id));
         for (size_t guarda = 0; guarda < 100 && log.active(q.id) && !log.ready(q.id); ++guarda) {
             for (int i : log.currentObjectives(q.id)) {
@@ -423,6 +429,8 @@ TEST_CASE("missoes: as missões de exemplo são jogáveis do início ao fim") {
                 case ObjectiveType::Matar: for (int k = 0; k < o.quantidade; ++k) log.onKill(o.alvo); break;
                 case ObjectiveType::Coletar: mochila[o.alvo] += o.quantidade; log.refresh("", 0, 0); break;
                 case ObjectiveType::Chegar: log.refresh(o.alvo, o.x, o.z); break;
+                case ObjectiveType::Abrir: log.onOpen(o.alvo); break;
+                case ObjectiveType::Portal: log.refresh("", 0, 0); break;
                 }
             }
         }
@@ -432,4 +440,41 @@ TEST_CASE("missoes: as missões de exemplo são jogáveis do início ao fim") {
         }
         CHECK(log.completed(q.id));
     }
+}
+
+TEST_CASE("missoes: objetivos de abrir tela e de portal, com cena") {
+    QuestDatabase db;
+    std::vector<std::string> erros;
+    REQUIRE(db.loadFromJson(Json::parse(R"({"id": "t", "titulo": "T", "objetivos": [
+        { "tipo": "abrir", "alvo": "inventario", "descricao": "i" },
+        { "tipo": "abrir", "alvo": "glossario", "descricao": "g" },
+        { "tipo": "portal", "alvo": "centro", "raio": 5, "descricao": "p",
+          "cena": { "rotulo": "R", "titulo": "Pulso", "texto": "x" } }]})"), &erros));
+    std::string perto;
+    QuestEnv env;
+    env.portalPerto = [&](const std::string& distrito, float raio) {
+        CHECK(raio == doctest::Approx(5.0f));
+        return distrito == perto;
+    };
+    QuestLog log;
+    log.bind(&db);
+    log.setEnv(env);
+    log.onOpen("inventario");  // missão parada: nada acontece
+    REQUIRE(log.start("t"));
+    log.onOpen("glossario");  // fora da ordem não conta
+    CHECK(log.currentObjectives("t") == std::vector<int>{0});
+    log.onOpen("inventario");
+    log.onOpen("glossario");
+    CHECK(log.currentObjectives("t") == std::vector<int>{2});
+    perto = "bosque";
+    log.refresh("centro", 0, 0);  // no distrito, mas longe do portal certo
+    CHECK(log.active("t"));
+    perto = "centro";
+    log.refresh("centro", 0, 0);
+    CHECK(log.completed("t"));
+    CHECK(db.find("t")->objetivos[2].cena.titulo == "Pulso");
+    CHECK(db.find("t")->objetivos[0].cena.empty());
+
+    CHECK_FALSE(db.loadFromJson(Json::parse(R"({"id": "r", "titulo": "R",
+        "objetivos": [{ "tipo": "abrir", "alvo": "geladeira", "descricao": "x" }]})"), &erros));
 }

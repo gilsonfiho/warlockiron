@@ -11,6 +11,39 @@
       ]
     },
     {
+      "no": "ultima_entrega",
+      "condicoes": [
+        {
+          "missao_pronta": "paginas_no_osso"
+        }
+      ]
+    },
+    {
+      "no": "ultima_pedido",
+      "condicoes": [
+        {
+          "missao_ativa": "paginas_no_osso"
+        },
+        {
+          "flag": "lethariel_licenca"
+        },
+        {
+          "sem_flag": "ilvaren_licenca"
+        }
+      ]
+    },
+    {
+      "no": "ultima_lembrete",
+      "condicoes": [
+        {
+          "missao_ativa": "paginas_no_osso"
+        },
+        {
+          "flag": "ilvaren_licenca"
+        }
+      ]
+    },
+    {
       "no": "entrega",
       "condicoes": [
         {
@@ -319,6 +352,72 @@
       "opcoes": [
         {
           "texto": "Já estou de saída.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "ultima_pedido": {
+      "texto": "O Círculo autoriza? Lethariel disse isso com todas as letras? Esperei quarenta e dois anos por essa frase e agora preferia não ter ouvido. A última página fica no cofre da torre, e os guardiões de osso não reconhecem autorização. Afaste dois deles e eu abro.",
+      "acoes": [
+        {
+          "definir_flag": "ilvaren_licenca"
+        }
+      ],
+      "opcoes": [
+        {
+          "texto": "Dois guardiões. Prepare a página.",
+          "proximo": "fim"
+        },
+        {
+          "texto": "O que há de tão ruim nela?",
+          "proximo": "ultima_ruim"
+        }
+      ]
+    },
+    "ultima_ruim": {
+      "texto": "Uma letra que não conheço, terminando a frase de um amigo meu.",
+      "opcoes": [
+        {
+          "texto": "Vou abrir caminho.",
+          "proximo": "fim"
+        }
+      ]
+    },
+    "ultima_lembrete": {
+      "texto": "Dois Esqueletos Rúnicos rondam a torre do cofre. Eles não têm culpa de nada, mas estão no caminho.",
+      "opcoes": [
+        {
+          "texto": "Já volto.",
+          "proximo": "fim"
+        },
+        {
+          "texto": "Quero falar de outra coisa.",
+          "proximo": "abertura"
+        }
+      ]
+    },
+    "ultima_entrega": {
+      "texto": "Aqui está. Leia comigo: \"Cantamos, e o caminho respondeu antes de\"... e para. Depois, esta mão desconhecida e este símbolo. Você tem um cartão com o mesmo desenho? Guarde isso. Não, me mostre. Pelas luas. É o mesmo.",
+      "opcoes": [
+        {
+          "texto": "É o selo do Projeto Limiar.",
+          "acoes": [
+            {
+              "concluir_missao": "paginas_no_osso"
+            },
+            {
+              "iniciar_missao": "o_que_as_raizes_viram"
+            }
+          ],
+          "proximo": "ultima_fecho"
+        }
+      ]
+    },
+    "ultima_fecho": {
+      "texto": "Então alguém aqui conhecia a máquina de lá antes de haver um \"lá\". Fiz uma cópia. Leve a Lethariel e diga que não durmo mais sem lanterna.",
+      "opcoes": [
+        {
+          "texto": "Eu levo.",
           "proximo": "fim"
         }
       ]

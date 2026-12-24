@@ -44,6 +44,7 @@ struct MobDef {
     RaceAnimNames anim;      // opcional: nomes das animações do modelo próprio
     bool temAnim = false;
     float escala = 1.0f;     // tamanho em relação à raça base
+    float raio = 0.0f;       // [#127] m de colisão; 0 = da raça x escala (quadrúpedes são mais compridos)
     bool temTinta = false;
     std::array<uint8_t, 3> tinta{255, 255, 255};
 
@@ -67,6 +68,7 @@ struct MobDef {
     // Recompensa
     int xp = 10;             // XP com o jogador no mesmo nível (progressao.json ajusta pela diferença)
     std::string drops;       // id da tabela em drops.json
+    bool implacavel = false;  // [chefe] nunca desiste da briga nem se cura voltando
     bool chefe = false;      // [#95] chefe: tabela exclusiva (chefe: true em drops.json) e conjunto temático garantido
 
     // [fauna] Animal do mundo (fauna.json): a IA é do FaunaSystem, não dos NPCs hostis.

@@ -444,7 +444,7 @@ void Game::drawPortalMenu() const {
         Color cor = it.ativo ? Color{235, 235, 255, 255} : Color{140, 140, 165, 255};
         ui::text(fonts_.texto, (sel ? "> " : "  ") + it.rotulo, Vector2{r.x + 28.0f * s, y}, 24.0f * s, cor);
         if (!it.detalhe.empty()) {
-            const float tw = MeasureTextEx(fonts_.texto, it.detalhe.c_str(), 22.0f * s, 0.0f).x;
+            const float tw = ui::measure(fonts_.texto, it.detalhe, 22.0f * s).x;
             ui::text(fonts_.texto, it.detalhe, Vector2{r.x + w - 28.0f * s - tw, y + 2.0f * s}, 22.0f * s,
                      it.ativo ? Color{255, 210, 122, 255} : Color{255, 120, 140, 255});
         }

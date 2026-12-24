@@ -66,14 +66,14 @@
       "id": "grevas_aurora",
       "nome": "Grevas da Aurora",
       "tipo": "armadura",
-      "slot": "pernas",
+      "slot": "pes",
       "raridade": "raro",
       "descricao": "Grevas de aço dourado que ainda lembram as marchas pelas estradas de Eldoria.",
-      "peso": 1.8,
+      "peso": 1.4,
       "valor": 520,
       "bonus": {
-        "defesa": 5,
-        "vida": 12
+        "defesa": 3,
+        "vida": 6
       },
       "cor": [
         215,
@@ -158,14 +158,14 @@
       "id": "botas_fibra",
       "nome": "Botas de Fibra Viva",
       "tipo": "armadura",
-      "slot": "pernas",
+      "slot": "pes",
       "raridade": "raro",
       "descricao": "Solas que pisam sem fazer barulho, nas cidades de vidro e nas florestas.",
-      "peso": 1.8,
+      "peso": 1.4,
       "valor": 520,
       "bonus": {
-        "defesa": 3,
-        "velocidade": 0.07
+        "defesa": 1,
+        "velocidade": 0.05
       },
       "cor": [
         100,
@@ -249,14 +249,14 @@
       "id": "grevas_forja",
       "nome": "Grevas da Forja",
       "tipo": "armadura",
-      "slot": "pernas",
+      "slot": "pes",
       "raridade": "raro",
       "descricao": "Placas pesadas de reator, quentes ao toque depois de um dia de trabalho.",
-      "peso": 1.8,
+      "peso": 1.4,
       "valor": 520,
       "bonus": {
-        "defesa": 6,
-        "vida": 14,
+        "defesa": 3,
+        "vida": 7,
         "velocidade": -0.02
       },
       "cor": [
@@ -311,14 +311,14 @@
       "id": "grevas_pedra",
       "nome": "Grevas de Pedra-Viva",
       "tipo": "armadura",
-      "slot": "pernas",
+      "slot": "pes",
       "raridade": "epico",
       "descricao": "Grevas que se firmam no chão como raízes de pedra.",
-      "peso": 1.8,
+      "peso": 1.4,
       "valor": 1100,
       "bonus": {
-        "defesa": 8,
-        "vida": 22
+        "defesa": 4,
+        "vida": 11
       },
       "cor": [
         160,
@@ -590,17 +590,17 @@
     },
     {
       "id": "placa_nucleo_pernas",
-      "nome": "Placas de Núcleo Rúnico",
+      "nome": "Botas de Núcleo Rúnico",
       "tipo": "armadura",
-      "slot": "pernas",
+      "slot": "pes",
       "raridade": "raro",
-      "descricao": "Junções das pernas reforçadas com arcos rúnicos que amortecem o impacto.",
-      "peso": 1.8,
+      "descricao": "Botas com arcos rúnicos nas junções, que amortecem o impacto e devolvem energia ao núcleo.",
+      "peso": 1.4,
       "valor": 520,
       "bonus": {
-        "defesa": 4,
-        "energia": 12,
-        "velocidade": 0.04
+        "defesa": 2,
+        "energia": 6,
+        "velocidade": 0.03
       },
       "cor": [
         80,
@@ -683,15 +683,15 @@
       "id": "botas_convergencia",
       "nome": "Botas da Convergência",
       "tipo": "armadura",
-      "slot": "pernas",
+      "slot": "pes",
       "raridade": "lendario",
       "descricao": "Cada passo deixa uma pegada de luz dourada, metade circuito, metade runa.",
-      "peso": 1.8,
+      "peso": 1.4,
       "valor": 2800,
       "bonus": {
-        "defesa": 8,
-        "vida": 25,
-        "velocidade": 0.1
+        "defesa": 4,
+        "vida": 12,
+        "velocidade": 0.08
       },
       "cor": [
         255,
@@ -841,6 +841,543 @@
         210,
         220
       ]
+    },
+    {
+      "id": "calca_aurora",
+      "nome": "Calça da Aurora",
+      "tipo": "armadura",
+      "slot": "pernas",
+      "raridade": "epico",
+      "descricao": "Placas douradas sobre malha fina. Quem as veste marcha sem fazer barulho, mesmo em formação.",
+      "peso": 1.8,
+      "valor": 1100,
+      "bonus": {
+        "defesa": 4,
+        "vida": 8
+      },
+      "cor": [
+        220,
+        186,
+        105
+      ],
+      "modelo": "calca_blindada",
+      "tinta_base": [
+        220,
+        186,
+        105
+      ],
+      "requisitos": {
+        "racas": [
+          "humano"
+        ]
+      }
+    },
+    {
+      "id": "calca_fibra",
+      "nome": "Calça de Fibra Viva",
+      "tipo": "armadura",
+      "slot": "pernas",
+      "raridade": "raro",
+      "descricao": "Malha de fibras que aperta o músculo na hora do salto e solta na queda.",
+      "peso": 1.8,
+      "valor": 520,
+      "bonus": {
+        "defesa": 3,
+        "velocidade": 0.02
+      },
+      "cor": [
+        105,
+        225,
+        145
+      ],
+      "modelo": "calca_tatica",
+      "tinta_base": [
+        105,
+        225,
+        145
+      ],
+      "requisitos": {
+        "racas": [
+          "elfo"
+        ]
+      }
+    },
+    {
+      "id": "calca_forja",
+      "nome": "Coxotes da Forja",
+      "tipo": "armadura",
+      "slot": "pernas",
+      "raridade": "raro",
+      "descricao": "Placas de coxa com dissipadores. O Clã da Forja jura que esquentam a cerveja.",
+      "peso": 1.8,
+      "valor": 520,
+      "bonus": {
+        "defesa": 4,
+        "vida": 8
+      },
+      "cor": [
+        220,
+        165,
+        75
+      ],
+      "modelo": "calca_blindada",
+      "tinta_base": [
+        220,
+        165,
+        75
+      ],
+      "requisitos": {
+        "racas": [
+          "anao"
+        ]
+      }
+    },
+    {
+      "id": "calca_pedra",
+      "nome": "Coxotes de Pedra-Viva",
+      "tipo": "armadura",
+      "slot": "pernas",
+      "raridade": "epico",
+      "descricao": "Lascas da montanha amarradas em couro. Ficam mais leves quando o dono está em casa.",
+      "peso": 1.8,
+      "valor": 1100,
+      "bonus": {
+        "defesa": 5,
+        "vida": 12
+      },
+      "cor": [
+        155,
+        150,
+        148
+      ],
+      "modelo": "calca_blindada",
+      "tinta_base": [
+        155,
+        150,
+        148
+      ],
+      "requisitos": {
+        "racas": [
+          "anao"
+        ]
+      }
+    },
+    {
+      "id": "quadril_nucleo",
+      "nome": "Cinta de Núcleo Rúnico",
+      "tipo": "armadura",
+      "slot": "pernas",
+      "raridade": "raro",
+      "descricao": "Blindagem de quadril e coxas por onde passam os cabos de mana do núcleo.",
+      "peso": 1.8,
+      "valor": 520,
+      "bonus": {
+        "defesa": 3,
+        "energia": 8
+      },
+      "cor": [
+        80,
+        205,
+        250
+      ],
+      "modelo": "calca_blindada",
+      "tinta_base": [
+        80,
+        205,
+        250
+      ],
+      "requisitos": {
+        "racas": [
+          "androide",
+          "robo",
+          "ia_holografica"
+        ]
+      }
+    },
+    {
+      "id": "calca_convergencia",
+      "nome": "Calça da Convergência",
+      "tipo": "armadura",
+      "slot": "pernas",
+      "raridade": "lendario",
+      "descricao": "Metade aço do Vértice, metade seda de Eldoria. A costura entre as duas não existe.",
+      "peso": 1.8,
+      "valor": 2800,
+      "bonus": {
+        "defesa": 6,
+        "vida": 15,
+        "velocidade": 0.02
+      },
+      "cor": [
+        255,
+        208,
+        100
+      ],
+      "modelo": "calca_blindada",
+      "tinta_base": [
+        255,
+        208,
+        100
+      ],
+      "requisitos": {
+        "nivel": 8
+      }
+    },
+    {
+      "id": "botas_raizes",
+      "nome": "Botas de Raízes",
+      "tipo": "armadura",
+      "slot": "pes",
+      "raridade": "raro",
+      "descricao": "Raízes finas que se fecham sozinhas em volta do pé e guardam o calor da mata.",
+      "peso": 1.4,
+      "valor": 520,
+      "bonus": {
+        "defesa": 2,
+        "velocidade": 0.03
+      },
+      "cor": [
+        100,
+        150,
+        85
+      ],
+      "modelo": "coturno_rua",
+      "tinta_base": [
+        100,
+        150,
+        85
+      ],
+      "requisitos": {
+        "racas": [
+          "elfo"
+        ]
+      }
+    },
+    {
+      "id": "botas_sucata",
+      "nome": "Botas de Sucata",
+      "tipo": "armadura",
+      "slot": "pes",
+      "raridade": "incomum",
+      "descricao": "Biqueira de para-choque e sola de pneu. Pesam, mas ninguém pisa de volta.",
+      "peso": 1.4,
+      "valor": 250,
+      "bonus": {
+        "defesa": 2,
+        "vida": 6
+      },
+      "cor": [
+        160,
+        96,
+        58
+      ],
+      "modelo": "coturno_rua",
+      "tinta_base": [
+        160,
+        96,
+        58
+      ],
+      "requisitos": {
+        "racas": [
+          "orc"
+        ]
+      }
+    },
+    {
+      "id": "botas_totem",
+      "nome": "Botas do Totem",
+      "tipo": "armadura",
+      "slot": "pes",
+      "raridade": "raro",
+      "descricao": "Couro cru costurado com tendão. Cada passo soa como um tambor distante.",
+      "peso": 1.4,
+      "valor": 520,
+      "bonus": {
+        "defesa": 2,
+        "vida": 8
+      },
+      "cor": [
+        150,
+        58,
+        48
+      ],
+      "modelo": "coturno_rua",
+      "tinta_base": [
+        150,
+        58,
+        48
+      ],
+      "requisitos": {
+        "racas": [
+          "orc"
+        ]
+      }
+    },
+    {
+      "id": "pes_titanio",
+      "nome": "Sapatas de Titânio",
+      "tipo": "armadura",
+      "slot": "pes",
+      "raridade": "raro",
+      "descricao": "Base magnética de titânio para membros sintéticos. Gruda em qualquer casco de nave.",
+      "peso": 1.4,
+      "valor": 520,
+      "bonus": {
+        "defesa": 3,
+        "vida": 6
+      },
+      "cor": [
+        178,
+        196,
+        224
+      ],
+      "modelo": "botas_magneticas",
+      "tinta_base": [
+        178,
+        196,
+        224
+      ],
+      "requisitos": {
+        "racas": [
+          "androide",
+          "robo"
+        ]
+      }
+    },
+    {
+      "id": "luvas_taticas",
+      "nome": "Luvas Táticas",
+      "tipo": "armadura",
+      "slot": "maos",
+      "raridade": "comum",
+      "descricao": "Palma emborrachada e uma pequena tela no pulso que mostra a hora dos dois mundos.",
+      "peso": 0.6,
+      "valor": 90,
+      "bonus": {
+        "defesa": 1,
+        "dano": 1
+      },
+      "cor": [
+        96,
+        104,
+        124
+      ]
+    },
+    {
+      "id": "manoplas_titanio",
+      "nome": "Manoplas de Titânio",
+      "tipo": "armadura",
+      "slot": "maos",
+      "raridade": "raro",
+      "descricao": "Braçadeiras de titânio com célula de energia embutida. Aparam golpes e devolvem o choque.",
+      "peso": 0.6,
+      "valor": 520,
+      "bonus": {
+        "defesa": 3,
+        "dano": 2
+      },
+      "cor": [
+        165,
+        180,
+        205
+      ],
+      "modelo": "manoplas",
+      "tinta_base": [
+        165,
+        180,
+        205
+      ]
+    },
+    {
+      "id": "manoplas_runicas",
+      "nome": "Manoplas Rúnicas",
+      "tipo": "armadura",
+      "slot": "maos",
+      "raridade": "epico",
+      "descricao": "As runas acendem quando os dedos se fecham. Ninguém sabe quem as escreveu.",
+      "peso": 0.6,
+      "valor": 1100,
+      "bonus": {
+        "defesa": 3,
+        "energia": 15,
+        "dano": 3
+      },
+      "cor": [
+        150,
+        95,
+        235
+      ],
+      "modelo": "manoplas",
+      "tinta_base": [
+        150,
+        95,
+        235
+      ]
+    },
+    {
+      "id": "manoplas_convergencia",
+      "nome": "Manoplas da Convergência",
+      "tipo": "armadura",
+      "slot": "maos",
+      "raridade": "lendario",
+      "descricao": "Uma mão veio do Vértice, a outra de Eldoria. Só funcionam juntas.",
+      "peso": 0.6,
+      "valor": 2800,
+      "bonus": {
+        "defesa": 5,
+        "energia": 18,
+        "dano": 4
+      },
+      "cor": [
+        255,
+        205,
+        95
+      ],
+      "modelo": "manoplas",
+      "tinta_base": [
+        255,
+        205,
+        95
+      ],
+      "requisitos": {
+        "nivel": 8
+      }
+    },
+    {
+      "id": "mochila_tatica",
+      "nome": "Mochila Tática",
+      "tipo": "armadura",
+      "slot": "costas",
+      "raridade": "incomum",
+      "descricao": "Lona resistente, colchonete enrolado e duas células de reserva. A casa de quem vive entre portais.",
+      "peso": 1.0,
+      "valor": 250,
+      "bonus": {
+        "defesa": 1,
+        "vida": 8
+      },
+      "cor": [
+        110,
+        120,
+        104
+      ]
+    },
+    {
+      "id": "capa_vigia",
+      "nome": "Capa do Vigia",
+      "tipo": "armadura",
+      "slot": "costas",
+      "raridade": "raro",
+      "descricao": "Os vigias dos portais bordam na barra o nome de cada travessia que guardaram.",
+      "peso": 1.0,
+      "valor": 520,
+      "bonus": {
+        "defesa": 2,
+        "vida": 10
+      },
+      "cor": [
+        170,
+        60,
+        85
+      ]
+    },
+    {
+      "id": "capa_lunar",
+      "nome": "Capa das Sete Luas",
+      "tipo": "armadura",
+      "slot": "costas",
+      "raridade": "epico",
+      "descricao": "Tecida à noite, uma volta de fio para cada lua de Eldoria. Pesa menos que a sombra dela.",
+      "peso": 1.0,
+      "valor": 1100,
+      "bonus": {
+        "defesa": 2,
+        "energia": 18,
+        "velocidade": 0.03
+      },
+      "cor": [
+        130,
+        150,
+        225
+      ],
+      "modelo": "capa_vigia",
+      "tinta_base": [
+        130,
+        150,
+        225
+      ]
+    },
+    {
+      "id": "capa_convergencia",
+      "nome": "Capa da Convergência",
+      "tipo": "armadura",
+      "slot": "costas",
+      "raridade": "lendario",
+      "descricao": "De um lado se vê o céu de Eldoria, do outro as luzes do Nexo. Depende de quem olha.",
+      "peso": 1.0,
+      "valor": 2800,
+      "bonus": {
+        "defesa": 4,
+        "energia": 20,
+        "vida": 20
+      },
+      "cor": [
+        250,
+        195,
+        85
+      ],
+      "modelo": "capa_vigia",
+      "tinta_base": [
+        250,
+        195,
+        85
+      ],
+      "requisitos": {
+        "nivel": 8
+      }
     }
-  ]
+  ],
+  "mundos": {
+    "elmo_aurora": "eldoria",
+    "sobretudo_aurora": "eldoria",
+    "grevas_aurora": "eldoria",
+    "calca_aurora": "eldoria",
+    "visor_folha": "vertice",
+    "jaqueta_fibra": "vertice",
+    "botas_fibra": "vertice",
+    "calca_fibra": "vertice",
+    "calca_raizes": "eldoria",
+    "botas_raizes": "eldoria",
+    "elmo_reator": "vertice",
+    "grevas_forja": "vertice",
+    "calca_forja": "vertice",
+    "couraca_pedra": "eldoria",
+    "grevas_pedra": "eldoria",
+    "calca_pedra": "eldoria",
+    "colete_sucata": "vertice",
+    "calca_sucata": "vertice",
+    "botas_sucata": "vertice",
+    "mascara_presas": "eldoria",
+    "manto_totem": "eldoria",
+    "calca_totem": "eldoria",
+    "botas_totem": "eldoria",
+    "cranio_titanio": "vertice",
+    "pes_titanio": "vertice",
+    "diadema_nucleo": "eldoria",
+    "placa_nucleo": "eldoria",
+    "placa_nucleo_pernas": "eldoria",
+    "quadril_nucleo": "eldoria",
+    "coroa_convergencia": "hibrido",
+    "manto_convergencia": "hibrido",
+    "botas_convergencia": "hibrido",
+    "calca_convergencia": "hibrido",
+    "manoplas_convergencia": "hibrido",
+    "capa_convergencia": "hibrido",
+    "luvas_taticas": "vertice",
+    "manoplas_titanio": "vertice",
+    "manoplas_runicas": "eldoria",
+    "mochila_tatica": "vertice",
+    "capa_vigia": "hibrido",
+    "capa_lunar": "eldoria"
+  }
 }

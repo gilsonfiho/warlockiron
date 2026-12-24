@@ -80,7 +80,7 @@ void Game::initInterface() {
         flow_.handle(FlowEvent::NovoJogo);
         enterCreation();
     } else if (debugScreen_ == "jogo" || debugScreen_ == "pausa" || debugScreen_ == "inventario" ||
-               debugScreen_ == "glossario" || debugScreen_ == "diario") {
+               debugScreen_ == "glossario" || debugScreen_ == "diario" || debugScreen_ == "bau" || debugScreen_ == "loja") {
         startNewGame(kNomePadrao, debugRace_.empty() ? "humano" : debugRace_);
     } else if (debugScreen_ == "continuar") {  // abre o save existente (testa o Continuar)
         continueGame();
@@ -139,7 +139,9 @@ std::string Game::saveSummary(bool* existe) const {
 void Game::enterMainMenu() {
     bool existe = false;
     const std::string info = saveSummary(&existe);
-    mainMenu_.enter(existe, info);
+    std::set<std::string> vistos;  // [finais]
+    if (const auto s = existe ? readSave(savePath_) : std::nullopt) vistos = endingsInSave(s->extra);
+    mainMenu_.enter(existe, info, endingList(vistos), data_.finais.texts());
     camera_.setCursorLocked(false);
 }
 
@@ -168,10 +170,19 @@ void Game::startNewGame(const std::string& nome, const std::string& raca) {
     spawnPlayer(nome, raca, spawn, yaw);
     glossario_.clear();  // [glossario] antes do kit: os itens iniciais já entram
     newInventory(raca);  // [inventario]
+    resetChest(Json());  // [comercio]
     ultimaRaca_ = raca;
     flags_.clear();
     hud_.reset();
     resetMissoes(Json());  // [missoes]
+    reputacao_.reset(world_.player()->faccaoId);  // [reputacao]
+    // [finais] o jogo novo não apaga os finais já vistos no save anterior
+    Json campanhaNova;
+    if (const auto s = saveExists(savePath_) ? readSave(savePath_) : std::nullopt) {
+        const std::set<std::string> vistos = endingsInSave(s->extra);
+        if (!vistos.empty()) campanhaNova = Json{{"finais", std::vector<std::string>(vistos.begin(), vistos.end())}};
+    }
+    resetCampanha(campanhaNova);  // [campanha]
     resetProgressao({});  // [progressao]
     dropPity_.clear();  // [#95]
     distritoAtual_.clear();
@@ -215,6 +226,7 @@ bool Game::continueGame() {
         restoreProgress(*p, s->progresso, &data_);  // [progressao]
         glossario_.fromJson(s->extra.value("glossario", Json::object()));  // [glossario]
         dropPity_.fromJson(s->extra.value("drops", Json::object()));  // [#95] save antigo: começa em zero
+        resetChest(s->extra.value("bau", Json()));  // [comercio] save antigo: baú vazio
         loadInventory(s->inventario);  // [inventario] antes da vida: o equipamento muda a vida máxima
         if (s->vida > 0.0f) p->stats.vida = std::min(s->vida, p->stats.vidaMax);
         p->stats.energia = std::min(s->energia, p->stats.energiaMax);
@@ -226,6 +238,10 @@ bool Game::continueGame() {
         }
     }
     resetMissoes(s->extra.value("missoes", Json()));  // [missoes] saves antigos abrem sem missões
+    if (const Entity* p = world_.player()) {  // [reputacao] save antigo: refeita pelas missões concluídas
+        reputacao_.fromJson(s->extra.value("reputacao", Json()), p->faccaoId, data_.missoes, missoes_);
+    }
+    resetCampanha(s->extra.value("campanha", Json()));  // [campanha] saves antigos abrem no Ato I
     ultimaRaca_ = s->racaId;
     hud_.reset();
     resetProgressao(s->descobertas);  // [progressao]
@@ -239,11 +255,15 @@ bool Game::saveGame(std::string* mensagem) {
     SaveData s = captureSave(world_, &data_.faccoes);
     updateDistrict();
     s.distritoAtual = distritoAtual_;
+    if (arena_) s.posicao = voltaPos_;  // [chefe] o save nunca fica dentro da câmara
     s.seedMundo = city_.seed;  // [eldoria] a semente é sempre a da cidade; o mundo vai em extra["mundos"]
     s.extra["mundos"] = realm_.toJson();
     s.extra["flags"] = Json(std::vector<std::string>(flags_.begin(), flags_.end()));
     s.extra["missoes"] = missoes_.toJson();  // [missoes]
+    s.extra["campanha"] = campanha_.toJson();  // [campanha]
+    s.extra["reputacao"] = reputacao_.toJson();  // [reputacao]
     s.inventario = inventario_.toJson();  // [inventario]
+    s.extra["bau"] = bau_.toJson();  // [comercio]
     s.extra["glossario"] = glossario_.toJson();  // [glossario]
     s.extra["fendas"] = Json{{"fechadas", rift_.fechadas()}};  // [fendas]
     s.extra["drops"] = dropPity_.toJson();  // [#95] pity: abates sem raro
@@ -259,6 +279,7 @@ void Game::returnToMainMenu() {
     resetDriving();  // [pilotar] (antes do autosave: o jogador desce do veículo)
     if (world_.player()) {
         saveGame(nullptr);  // autosave ao sair para o menu
+        leaveArena();       // [chefe] o menu mostra a mesma cidade: tira chefe e Sentinela
         characters_.forget(world_.playerId());
         world_.remove(world_.playerId());
     }
@@ -309,6 +330,7 @@ void Game::handleEscape() {
         }
         glossarioAberto_ = false;
         diarioAberto_ = false;  // [missoes]
+        negociando_ = false;    // [comercio]
         flow_.handle(FlowEvent::Voltar);
         sons_.back();
         break;
@@ -399,10 +421,19 @@ void Game::updateInterface(float dt) {
         break;
     }
     case Screen::Jogo:
+        if (prologo_.active()) {  // [campanha] nada anda até o prólogo acabar
+            updatePrologue(dt);
+            break;
+        }
+        if (epilogo_.active()) {  // [finais]
+            updateEpilogue(dt);
+            break;
+        }
         updateDistrict();
         hud_.update(dt, hudInfo());
         updateProgressao(dt);  // [progressao]
         updateMissoes(dt);  // [missoes]
+        updateCampanha(dt);  // [campanha]
         if (IsKeyPressed(KEY_J) && !conversa_.active() && !inspecting_ && !ficha_.isOpen()) openDiario();  // [missoes]
         if (IsKeyPressed(KEY_I) && !conversa_.active() && !inspecting_ && !ficha_.isOpen()) openInventory();  // [inventario]
         break;
@@ -451,9 +482,18 @@ void Game::updateInterface(float dt) {
             const std::string spec = v;
             const size_t vg = spec.find(',');
             inventarioUi_.setTab(std::atoi(spec.substr(0, vg).c_str()));
-            if (vg != std::string::npos) inventarioUi_.query().busca = spec.substr(vg + 1);
+            if (vg != std::string::npos) inventarioUi_.setSearch(spec.substr(vg + 1));
         }
         openInventory();
+    }
+    // [comercio] WARLOCK_DEBUG_SCREEN=bau|loja abre a tela com itens de amostra (prints).
+    if (!debugScreenDone_ && (debugScreen_ == "bau" || debugScreen_ == "loja") && elapsed_ > debugShotTime_ * 0.4f &&
+        flow_.current() == Screen::Jogo) {
+        debugScreenDone_ = true;
+        for (const char* id : {"sucata_cromo", "fio_cobre", "nanomedkit", "lamina_eclipse", "visor_hud"}) inventario_.add(id, 3);
+        for (const char* id : {"cristal_arcano", "circuito_queimado", "sabre_runico", "celula_energia"}) bau_.add(id, 4);
+        inventario_.earn(900);
+        openTrade(debugScreen_ == "loja" ? ui::TradeScreen::Modo::Loja : ui::TradeScreen::Modo::Bau);
     }
     // [glossario] WARLOCK_DEBUG_SCREEN=glossario abre o glossário; WARLOCK_DEBUG_GLOSSARIO=id,id
     // marca mobs/itens como descobertos antes (para prints).
@@ -481,6 +521,8 @@ void Game::updateInterface(float dt) {
         flow_.current() == Screen::Jogo) {
         debugScreenDone_ = true;
         openDiario();
+        // [reputacao] WARLOCK_DEBUG_DIARIO=2 abre na aba da reputação (0 = em andamento, 1 = histórico)
+        if (const char* aba = std::getenv("WARLOCK_DEBUG_DIARIO")) diario_.selectTab(std::atoi(aba));
     }
     // Depuração: WARLOCK_DEBUG_SCREEN=pausa abre a pausa depois de um tempo.
     if (!debugScreenDone_ && debugScreen_ == "pausa" && elapsed_ > debugShotTime_ * 0.6f &&
@@ -507,7 +549,7 @@ void Game::updateMenuCamera(float dt) {
 
 void Game::updateDistrict() {
     const Entity* p = world_.player();
-    if (!p) return;
+    if (!p || arena_) return;  // [chefe] a câmara não é distrito (nem rende XP de descoberta)
     if (const District* d = layout().districtAt(p->pos)) distritoAtual_ = d->id;
 }
 
@@ -574,7 +616,9 @@ ui::Hud::Info Game::hudInfo() const {
     in.vidaMax = p->stats.vidaMax;
     in.energia = p->stats.energia;
     in.energiaMax = p->stats.energiaMax;
-    if (const District* d = layout().districtAt(p->pos)) {
+    if (arena_) {  // [chefe]
+        in.distritoNome = arena_->titulo;
+    } else if (const District* d = layout().districtAt(p->pos)) {
         in.distritoId = d->id;
         in.distritoNome = d->nome;
         in.corDistrito = districtColor(*d);
@@ -591,7 +635,9 @@ ui::Hud::Info Game::hudInfo() const {
         }
     } else if (alvoVeiculo_ != 0 && alvoChao_ == 0 && alvoInteracao_ == kInvalidEntity) {
         if (const Vehicle* v = traffic_.find(alvoVeiculo_)) {
-            in.prompt = "Dirigir " + traffic_.type(*v).nome;
+            const VehicleType& t = traffic_.type(*v);
+            const RaceDef* r = data_.racas.find(p->racaId);
+            in.prompt = r && !t.aceitaPiloto(r->sintetico) ? r->nome + " não dirige carros" : "Dirigir " + t.nome;
             in.teclaPrompt = "F";
         }
     } else if (const GroundItem* g = alvoChao_ ? chao_.find(alvoChao_) : nullptr) {  // [chao]
@@ -608,6 +654,8 @@ ui::Hud::Info Game::hudInfo() const {
         const int pct = static_cast<int>(std::lround(fauna_.tame().progresso * 100.0f));
         in.prompt = std::string(fauna_.tame().calmo ? "Domando " : "Fique calmo: ") + (n ? n->nome : std::string()) + " " +
                     std::to_string(pct) + "%";
+    } else if (bauAoAlcance_) {  // [comercio]
+        in.prompt = "Abrir baú";
     } else if (alvoDoma_ != kInvalidEntity) {
         if (const Entity* n = world_.get(alvoDoma_)) in.prompt = "Domar " + n->nome;
     }
@@ -634,7 +682,7 @@ ui::Hud::Info Game::hudInfo() const {
         in.habilidades.push_back(std::move(h));
     }
     in.mostrarFps = settings_.mostrarFps;
-    in.minimapa = !hud_.minimap().empty();
+    in.minimapa = !arena_ && !hud_.minimap().empty();  // [chefe] sem mapa lá embaixo
     in.px = p->pos.x;
     in.pz = p->pos.z;
     in.playerYaw = p->yaw;
@@ -644,6 +692,9 @@ ui::Hud::Info Game::hudInfo() const {
         if (!e) continue;
         const bool alvo = s.entity == alvoInteracao_;
         in.pontos.push_back({e->pos.x, e->pos.z, alvo ? Color{255, 255, 255, 255} : ui::cor::Magenta, alvo ? 1.6f : 1.0f});
+    }
+    if (temComercio_) {  // [comercio] baú no minimapa (o vendedor já aparece como NPC)
+        in.pontos.push_back({comercio_.bau.x, comercio_.bau.z, ui::cor::Ambar, 1.3f});
     }
     for (const ActiveRift& r : rift_.ativas()) {  // [fendas] ícone pulsante do portal instável no minimapa
         in.pontos.push_back({r.site.pos.x, r.site.pos.z, Color{r.def->cor[0], r.def->cor[1], r.def->cor[2], 255},
@@ -657,6 +708,11 @@ ui::Hud::Info Game::hudInfo() const {
         else if (po.estado == PortalState::Selado) c = Color{120, 128, 160, 255};
         ui::Minimap::Dot d{po.pos.x, po.pos.z, c, 1.0f};
         d.portal = true;
+        in.pontos.push_back(d);
+    }
+    if (Vec3 alvo; objectivePoint(alvo)) {  // [missoes] objetivo atual, preso à borda quando está longe
+        ui::Minimap::Dot d{alvo.x, alvo.z, ui::cor::Ambar, 1.5f};
+        d.objetivo = true;
         in.pontos.push_back(d);
     }
     return in;
@@ -688,20 +744,25 @@ void Game::drawInterface() {
         pause_.draw(fonts_, blur_, atual == Screen::Pausa);
     } else {
         drawCityScene();
-        if (!conversa_.active() && !ficha_.isOpen() && atual != Screen::Inventario) hud_.draw(fonts_, hudInfo());  // [progressao] ficha esconde o HUD
-        if (!conversa_.active() && !ficha_.isOpen() && atual != Screen::Inventario) riftHud_.draw(fonts_, riftHudInfo(), static_cast<float>(elapsed_));  // [fendas]
-        if (!conversa_.active() && !ficha_.isOpen() && atual != Screen::Inventario) xpHud_.draw(fonts_, xpHudInfo());  // [progressao]
-        if (!conversa_.active() && !ficha_.isOpen() && atual != Screen::Inventario) missoesHud_.draw(fonts_, missoesHudInfo());  // [missoes]
+        const bool hudVisivel = !conversa_.active() && !ficha_.isOpen() && atual != Screen::Inventario && !historiaNaTela();
+        if (hudVisivel) hud_.draw(fonts_, hudInfo());  // [progressao] ficha esconde o HUD
+        if (hudVisivel) riftHud_.draw(fonts_, riftHudInfo(), static_cast<float>(elapsed_));  // [fendas]
+        if (hudVisivel) xpHud_.draw(fonts_, xpHudInfo());  // [progressao]
+        if (hudVisivel) missoesHud_.draw(fonts_, missoesHudInfo());  // [missoes]
+        if (hudVisivel) drawBossHud();  // [chefe]
+        if (campaignBannerVisible()) atoBanner_.draw(fonts_);  // [campanha]
         drawNpcUi();
         drawPortalMenu();  // [portais]
         ficha_.draw(fonts_, fichaInfo());  // [progressao]
         if (atual == Screen::Inventario) {  // [inventario]
             if (diarioAberto_) diario_.draw(fonts_, diarioContext());  // [missoes]
             else if (glossarioAberto_) glossarioUi_.draw(fonts_, {&glossario_, &data_});  // [glossario]
+            else if (negociando_) tradeUi_.draw(fonts_, tradeContext());  // [comercio]
             else inventarioUi_.draw(fonts_, inventoryContext());
         }
         combatFx_.draw(uiFont_, camera_.camera(), world_, npcs_, data_.combate.regras);  // [combate]
     }
+    if (atual == Screen::Jogo) { prologo_.draw(fonts_); epilogo_.draw(fonts_); }  // [campanha] [finais]
     if (atual == Screen::Opcoes) options_.draw(fonts_);
     if (flow_.inGame()) drawTravelOverlay();  // [eldoria] vórtice e tela de carregamento
     if (fade_ > 0.005f) {

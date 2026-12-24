@@ -56,6 +56,13 @@ void popUtf8(std::string& s) {
     s.erase(i);
 }
 
+// Corta com reticências o texto que não cabe em `largura`.
+std::string fitText(const Font& f, std::string t, float tam, float largura) {
+    if (measure(f, t, tam).x <= largura) return t;
+    while (!t.empty() && measure(f, t + "...", tam).x > largura) popUtf8(t);
+    return t + "...";
+}
+
 struct Linha {
     const Font* f;
     std::string t;
@@ -201,7 +208,7 @@ void drawItemIcon(const ItemDef& d, Rectangle r, float alpha) {
             DrawRectangleRec(Rectangle{cx - 0.66f * m, cy + 0.12f * m, 1.32f * m, 0.3f * m}, base);
             DrawRectangleRounded(Rectangle{cx - 0.56f * m, cy - 0.08f * m, 1.12f * m, 0.22f * m}, 0.6f, 6, claro);
             DrawRectangleRec(Rectangle{cx - 0.5f * m, cy - 0.02f * m, 1.0f * m, 0.06f * m}, withAlpha(WHITE, alpha));
-        } else if (d.slot == EquipSlot::Pernas) {
+        } else if (d.slot == EquipSlot::Pernas || d.slot == EquipSlot::Pes) {
             for (float lado : {-1.0f, 1.0f}) {
                 const float x = cx + lado * 0.3f * m;
                 DrawRectangleRec(Rectangle{x - 0.18f * m, cy - 0.65f * m, 0.36f * m, 0.95f * m}, base);
@@ -288,6 +295,7 @@ void InventoryScreen::enter() {
         sel_ = std::max(0, std::atoi(sel));
         focoEquip_ = false;
         mostrarTooltip_ = true;
+        selReceita_ = sel_;  // na aba Receitas o número é o da receita
     }
     modal_ = Modal::Nenhum;
     buscando_ = false;
@@ -304,8 +312,14 @@ void InventoryScreen::notify(const std::string& msg, bool ok) {
 void InventoryScreen::setTab(int aba) {
     aba_ = std::clamp(aba, 0, kAbas - 1);
     if (aba_ < kCategorias) query_.categoria = static_cast<Categoria>(aba_);
-    else query_.categoria = Categoria::Tudo;
+    else {
+        query_.categoria = Categoria::Tudo;
+        focoEquip_ = false;
+        mostrarTooltip_ = true;  // a prévia veste o item da receita escolhida
+    }
 }
+
+void InventoryScreen::setSearch(const std::string& t) { busca() = t; }
 
 bool InventoryScreen::escape() {
     if (modal_ != Modal::Nenhum) {
@@ -344,7 +358,7 @@ InventoryScreen::Layout InventoryScreen::layout(int nCelulas, int nReceitas) con
     Layout l;
     const float s = uiScale();
     l.s = s;
-    const float W = 1180.0f * s;
+    const float W = 1400.0f * s;
     const float H = 760.0f * s;
     l.painel = Rectangle{(screenW() - W) * 0.5f, (screenH() - H) * 0.5f, W, H};
     const float px = l.painel.x;
@@ -352,15 +366,16 @@ InventoryScreen::Layout InventoryScreen::layout(int nCelulas, int nReceitas) con
     l.abaGlossario = Rectangle{px + W - 440.0f * s, py + 26.0f * s, 190.0f * s, 38.0f * s};  // [glossario]
 
     // Equipamento (esquerda).
-    const float topo = py + 100.0f * s;
+    const float topo = py + 106.0f * s;
     const float xEq = px + 30.0f * s;
     for (int i = 0; i < kEquipSlots; ++i) {
-        l.equip[i] = Rectangle{xEq, topo + static_cast<float>(i) * 66.0f * s, 320.0f * s, 58.0f * s};
+        l.equip[i] = Rectangle{xEq, topo + static_cast<float>(i) * 56.0f * s, 252.0f * s, 50.0f * s};
     }
+    l.previa = Rectangle{xEq + 264.0f * s, topo, 290.0f * s, 498.0f * s};  // [roupas]
 
     // Área da direita: abas, controles e grade.
-    const float x0 = px + 390.0f * s;
-    const float largura = W - 390.0f * s - 30.0f * s;
+    const float x0 = px + 610.0f * s;
+    const float largura = W - 610.0f * s - 30.0f * s;
     // Abas com largura proporcional ao texto (estimativa: 8,2 px por letra a 15 px).
     static const char* nomes[kAbas] = {"Tudo", "Armas", "Armaduras", "Implantes", "Consumíveis", "Materiais", "Missão", "Receitas"};
     float soma = 0.0f;
@@ -391,12 +406,15 @@ InventoryScreen::Layout InventoryScreen::layout(int nCelulas, int nReceitas) con
         const float lin = static_cast<float>(i / kColunas);
         l.celulas.push_back(Rectangle{x0 + col * (cel + esp), yG + lin * (cel + esp), cel, cel});
     }
-    // Receitas: duas colunas de cartões.
-    const float cw = (largura - esp) * 0.5f;
-    const float ch = 70.0f * s;
-    for (int i = 0; i < nReceitas; ++i) {
-        l.receitas.push_back(Rectangle{x0 + static_cast<float>(i % 2) * (cw + esp), yG + static_cast<float>(i / 2) * (ch + esp), cw, ch});
+    // [criacao] Receitas: lista rolável à esquerda, detalhe e botão à direita.
+    const float cw = 372.0f * s;
+    const float er = 5.0f * s;
+    const float ch = (livre - er * static_cast<float>(kLinhasReceita - 1)) / static_cast<float>(kLinhasReceita);
+    for (int i = 0; i < std::min(nReceitas, kLinhasReceita); ++i) {
+        l.receitas.push_back(Rectangle{x0, yG + static_cast<float>(i) * (ch + er), cw, ch});
     }
+    l.detalhe = Rectangle{x0 + cw + 18.0f * s, yG, largura - cw - 18.0f * s, livre};
+    l.criar = Rectangle{l.detalhe.x + 16.0f * s, l.detalhe.y + livre - 56.0f * s, l.detalhe.width - 32.0f * s, 42.0f * s};
     // Barras de peso e de espaços.
     const float yB = py + 652.0f * s;
     const float bw = (largura - 20.0f * s) * 0.5f;
@@ -457,12 +475,12 @@ InventoryScreen::Action InventoryScreen::tentaDescartar(const Context& c, int es
 
 void InventoryScreen::typeSearch() {
     for (int ch = GetCharPressed(); ch > 0; ch = GetCharPressed()) {
-        if (ch < 32 || ch == 127 || query_.busca.size() > 40) continue;
+        if (ch < 32 || ch == 127 || busca().size() > 40) continue;
         int n = 0;
         const char* u = CodepointToUTF8(ch, &n);
-        query_.busca.append(u, static_cast<size_t>(n));
+        busca().append(u, static_cast<size_t>(n));
     }
-    if (IsKeyPressed(KEY_BACKSPACE) || IsKeyPressedRepeat(KEY_BACKSPACE)) popUtf8(query_.busca);
+    if (IsKeyPressed(KEY_BACKSPACE) || IsKeyPressedRepeat(KEY_BACKSPACE)) popUtf8(busca());
 }
 
 InventoryScreen::Action InventoryScreen::update(float dt, const Context& c, const UiSounds* sons) {
@@ -473,20 +491,31 @@ InventoryScreen::Action InventoryScreen::update(float dt, const Context& c, cons
     const ItemRegistry* reg = inv.registry();
     const bool receitas = aba_ == kCategorias;
     const std::vector<int> cels = celulas(inv);
-    const int nReceitas = reg ? static_cast<int>(reg->receitas().size()) : 0;
-    const Layout l = layout(static_cast<int>(cels.size()), receitas ? nReceitas : 0);
+    const std::vector<int> lista = receitas ? filterRecipes(inv, qReceita_, c.quem.nivel) : std::vector<int>{};
+    topoReceita_ = std::clamp(topoReceita_, 0, std::max(0, static_cast<int>(lista.size()) - kLinhasReceita));
+    const Layout l = layout(static_cast<int>(cels.size()), static_cast<int>(lista.size()));
     const Vector2 mouse = GetMousePosition();
 
     // Miniaturas 3D: prepara (com orçamento por quadro) o que está à vista.
     if (c.icons && reg) {
         c.icons->beginFrame(2);
         for (int i = 0; i < kEquipSlots; ++i) {
-            const ItemStack& e = inv.equipped(static_cast<EquipSlot>(i));
-            if (const ItemDef* d = e.empty() ? nullptr : reg->find(e.id)) c.icons->prepare(*d, c.quem.racaId);
+            const EquipSlot es = static_cast<EquipSlot>(i);
+            const ItemStack& e = inv.equipped(es);
+            const std::array<uint8_t, 3> tintura = inv.dyeColor(es);
+            if (const ItemDef* d = e.empty() ? nullptr : reg->find(e.id)) c.icons->prepare(*d, c.quem.racaId, inv.dyed(es) ? &tintura : nullptr);
         }
         if (receitas) {
-            for (const ItemRecipe& r : reg->receitas()) {
+            for (size_t i = 0; i < l.receitas.size(); ++i) {
+                const ItemRecipe& r = reg->receitas()[static_cast<size_t>(lista[static_cast<size_t>(topoReceita_) + i])];
                 if (const ItemDef* d = reg->find(r.saida.id)) c.icons->prepare(*d, c.quem.racaId);
+            }
+            if (selReceita_ >= 0 && selReceita_ < static_cast<int>(reg->receitas().size())) {
+                const ItemRecipe& r = reg->receitas()[static_cast<size_t>(selReceita_)];
+                if (const ItemDef* d = reg->find(r.saida.id)) c.icons->prepare(*d, c.quem.racaId);
+                for (const ItemQuantity& q : r.entradas) {
+                    if (const ItemDef* d = reg->find(q.id)) c.icons->prepare(*d, c.quem.racaId);
+                }
             }
         } else {
             for (int sl : cels) {
@@ -494,6 +523,19 @@ InventoryScreen::Action InventoryScreen::update(float dt, const Context& c, cons
                 if (const ItemDef* d = st.empty() ? nullptr : reg->find(st.id)) c.icons->prepare(*d, c.quem.racaId);
             }
         }
+    }
+
+    // [roupas] Prévia: arrastar sobre ela gira o personagem; vírgula e ponto giram pelo teclado.
+    if (modal_ == Modal::Nenhum && c.previa && c.personagens) {
+        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && CheckCollisionPointRec(mouse, l.previa)) girando_ = true;
+        if (!IsMouseButtonDown(MOUSE_BUTTON_LEFT)) girando_ = false;
+        if (girando_) previaYaw_ += GetMouseDelta().x * 0.011f / std::max(0.45f, l.s);
+        if (!buscando_ && IsKeyDown(KEY_COMMA)) previaYaw_ -= dt * 2.4f;
+        if (!buscando_ && IsKeyDown(KEY_PERIOD)) previaYaw_ += dt * 2.4f;
+        const RaceDef* raca = c.racas ? c.racas->find(c.quem.racaId) : nullptr;
+        c.previa->render(*c.personagens, c.quem.racaId, raca ? raca->corpo.altura : 1.8f, previewOutfit(c, nullptr), previaYaw_, tempo_,
+                         static_cast<int>(l.previa.width) * 2, static_cast<int>(l.previa.height) * 2);  // dobro: suaviza as bordas
+        if (girando_) return {};
     }
 
     // --- Janelas (confirmar descarte, dividir pilha): ficam com todo o teclado e o mouse.
@@ -524,7 +566,7 @@ InventoryScreen::Action InventoryScreen::update(float dt, const Context& c, cons
             Action a;
             a.espaco = modalEspaco_;
             a.qtd = modalQtd_;
-            a.tipo = modal_ == Modal::Descartar ? Action::Tipo::Descartar : Action::Tipo::Dividir;
+            a.tipo = modal_ == Modal::Descartar ? Action::Tipo::Descartar : modal_ == Modal::Desmontar ? Action::Tipo::Desmontar : Action::Tipo::Dividir;
             modal_ = Modal::Nenhum;
             return a;
         }
@@ -565,6 +607,22 @@ InventoryScreen::Action InventoryScreen::update(float dt, const Context& c, cons
         return {};
     }
     // Ordenação: clique troca o critério; botão direito inverte.
+    if (receitas) {  // [criacao] os mesmos botões: categoria do item criado e "só as possíveis"
+        const bool dir = IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) && CheckCollisionPointRec(mouse, l.ordem);
+        const bool esq = IsKeyPressed(KEY_T) || (clicou && CheckCollisionPointRec(mouse, l.ordem));
+        if (esq || dir) {  // Missão fica de fora: item-chave não se cria
+            constexpr int n = kCategorias - 1;
+            qReceita_.categoria = static_cast<Categoria>((static_cast<int>(qReceita_.categoria) + (dir ? n - 1 : 1)) % n);
+            if (sons) sons->hover();
+            return {};
+        }
+        if (IsKeyPressed(KEY_R) || (clicou && CheckCollisionPointRec(mouse, l.organizar))) {
+            qReceita_.soPossiveis = !qReceita_.soPossiveis;
+            if (sons) sons->hover();
+            return {};
+        }
+        return updateReceitas(c, l, lista, clicou, sons);
+    }
     if (CheckCollisionPointRec(mouse, l.ordem)) {
         if (clicou) {
             query_.ordem = static_cast<Ordem>((static_cast<int>(query_.ordem) + 1) % kOrdens);
@@ -575,37 +633,6 @@ InventoryScreen::Action InventoryScreen::update(float dt, const Context& c, cons
     if (IsKeyPressed(KEY_T)) query_.ordem = static_cast<Ordem>((static_cast<int>(query_.ordem) + 1) % kOrdens);
     if (IsKeyPressed(KEY_R)) query_.decrescente = !query_.decrescente;
     if (IsKeyPressed(KEY_O) || (clicou && CheckCollisionPointRec(mouse, l.organizar))) return Action{Action::Tipo::Organizar};
-
-    // --- Aba de receitas: cartões navegáveis; Enter/clique cria.
-    if (receitas && reg) {
-        if (nReceitas == 0) return {};
-        const int antes = selReceita_;
-        if (keyPressedAny({KEY_UP, KEY_W})) selReceita_ -= 2;
-        if (keyPressedAny({KEY_DOWN, KEY_S})) selReceita_ += 2;
-        if (keyPressedAny({KEY_LEFT, KEY_A})) selReceita_ -= 1;
-        if (keyPressedAny({KEY_RIGHT, KEY_D})) selReceita_ += 1;
-        selReceita_ = std::clamp(selReceita_, 0, nReceitas - 1);
-        bool agir = keyPressedAny({KEY_ENTER, KEY_KP_ENTER, KEY_E, KEY_SPACE});
-        const bool moveu = std::fabs(mouse.x - ultimoMouse_.x) + std::fabs(mouse.y - ultimoMouse_.y) > 0.5f;
-        ultimoMouse_ = mouse;
-        for (int i = 0; i < nReceitas; ++i) {
-            if (CheckCollisionPointRec(mouse, l.receitas[static_cast<size_t>(i)])) {
-                if (moveu) selReceita_ = i;
-                if (clicou) {
-                    selReceita_ = i;
-                    agir = true;
-                }
-            }
-        }
-        if (sons && selReceita_ != antes) sons->hover();
-        if (agir) {
-            Action a;
-            a.tipo = Action::Tipo::Criar;
-            a.id = reg->receitas()[static_cast<size_t>(selReceita_)].id;
-            return a;
-        }
-        return {};
-    }
 
     // --- Mochila e equipamento.
     const int antesSel = sel_;
@@ -759,6 +786,34 @@ InventoryScreen::Action InventoryScreen::update(float dt, const Context& c, cons
     if ((IsKeyPressed(KEY_X) || IsKeyPressed(KEY_DELETE)) && !focoEquip_ && !inv.slot(sel_).empty()) {
         return tentaDescartar(c, sel_, shift ? inv.slot(sel_).qtd : 1);
     }
+    // [criacao] C: receitas em que o item entra ou que o fazem; Z: desmontar (sempre confirma).
+    if (IsKeyPressed(KEY_C) && reg) {
+        const std::string id = focoEquip_ ? inv.equipped(static_cast<EquipSlot>(selEquip_)).id : inv.slot(sel_).id;
+        const ItemDef* d = id.empty() ? nullptr : reg->find(id);
+        if (d && reg->recipesUsing(id).empty() && reg->recipesMaking(id).empty()) {
+            notify("Nenhuma receita usa " + d->nome, false);
+            if (sons) sons->back();
+        } else if (d) {
+            qReceita_ = RecipeQuery{};
+            qReceita_.busca = d->nome;
+            topoReceita_ = 0;
+            setTab(kCategorias);
+            if (sons) sons->confirm();
+        }
+        return {};
+    }
+    if (IsKeyPressed(KEY_Z)) {
+        const CraftResult r = focoEquip_ ? CraftResult::NaoDesmonta : inv.canSalvage(sel_);
+        if (r == CraftResult::Ok) {
+            modal_ = Modal::Desmontar;
+            modalEspaco_ = sel_;
+            modalQtd_ = 1;
+        } else if (focoEquip_ || !inv.slot(sel_).empty()) {
+            notify(focoEquip_ ? "Guarde a peça na mochila antes de desmontar" : describe(r), false);
+            if (sons) sons->back();
+        }
+        return {};
+    }
     if (IsKeyPressed(KEY_F)) {  // favoritar: trava descarte e venda
         std::string id;
         if (focoEquip_) id = inv.equipped(static_cast<EquipSlot>(selEquip_)).id;
@@ -774,8 +829,70 @@ InventoryScreen::Action InventoryScreen::update(float dt, const Context& c, cons
 }
 
 // --- Desenho -----------------------------------------------------------------------
-void InventoryScreen::drawIcone(const Context& c, const ItemDef& d, Rectangle r, float a) const {
-    const Texture2D* tex = c.icons ? c.icons->get(d, c.quem.racaId) : nullptr;
+Outfit InventoryScreen::previewOutfit(const Context& c, const ItemDef** provando) const {
+    if (provando) *provando = nullptr;
+    if (!c.inv) return {};
+    Outfit o = c.inv->outfit();
+    const ItemRegistry* reg = c.inv->registry();
+    if (!reg || focoEquip_ || !mostrarTooltip_) return o;
+    std::string id;
+    if (aba_ == kCategorias) {
+        const auto& rs = reg->receitas();
+        if (selReceita_ >= 0 && selReceita_ < static_cast<int>(rs.size())) id = rs[static_cast<size_t>(selReceita_)].saida.id;
+    } else {
+        id = c.inv->slot(resolveSelection(celulas(*c.inv), sel_)).id;
+    }
+    const ItemDef* d = id.empty() ? nullptr : reg->find(id);
+    if (!d) return o;
+    if (d->tipo == ItemType::Armadura) {
+        WornPiece* w = outfitPiece(o, d->slot);
+        // Falta de nível ou atributo não impede de provar; outra raça, sim (a peça não tem molde para o corpo).
+        if (!w || checkRequirements(*d, c.quem) == EquipResult::RacaIncompativel) return o;
+        *w = wornPieceFor(*d);
+        if (provando) *provando = d;
+    } else if (d->consumivel() && d->efeito.tinge && !o.empty()) {
+        for (EquipSlot es : kBodySlots) {
+            WornPiece* w = outfitPiece(o, es);
+            if (w->empty()) continue;
+            w->tingida = true;
+            w->tinta = d->efeito.tinta;
+        }
+        if (provando) *provando = d;
+    }
+    return o;
+}
+
+void InventoryScreen::drawPrevia(const Fonts& fonts, const Context& c, Rectangle r, float a) const {
+    const float s = uiScale();
+    const ItemDef* provando = nullptr;
+    previewOutfit(c, &provando);
+    const bool sobre = girando_ || CheckCollisionPointRec(GetMousePosition(), r);
+    const Color borda = provando ? rarityColor(provando->raridade) : cor::Violeta;
+    fillChamfer(r, 12 * s, withAlpha(Color{9, 11, 26, 255}, 0.92f * a));
+    DrawCircleGradient(static_cast<int>(r.x + r.width * 0.5f), static_cast<int>(r.y + r.height * 0.52f), r.width * 0.49f,
+                       withAlpha(borda, 0.20f * a), withAlpha(borda, 0.0f));
+    // Pedestal: elipses no chão.
+    const int cx = static_cast<int>(r.x + r.width * 0.5f);
+    const int cy = static_cast<int>(r.y + r.height * (0.5f + 0.5f * kChaoPrevia));
+    DrawEllipse(cx, cy, r.width * 0.34f, 17 * s, withAlpha(Color{16, 34, 54, 255}, 0.9f * a));
+    DrawEllipseLines(cx, cy, r.width * 0.34f, 17 * s, withAlpha(cor::Ciano, 0.8f * a));
+    DrawEllipseLines(cx, cy, r.width * 0.40f, 21 * s, withAlpha(cor::Magenta, (0.35f + 0.2f * std::sin(tempo_ * 2.5f)) * a));
+    if (const Texture2D* tex = c.previa ? c.previa->texture() : nullptr) {
+        const Rectangle src{0, 0, static_cast<float>(tex->width), -static_cast<float>(tex->height)};
+        DrawTexturePro(*tex, src, r, Vector2{0, 0}, 0.0f, withAlpha(WHITE, a));
+    }
+    strokeChamfer(r, 12 * s, (sobre ? 2.0f : 1.2f) * s, withAlpha(borda, (sobre || provando ? 0.9f : 0.5f) * a));
+    if (provando) {
+        text(fonts.negrito, "PROVANDO", Vector2{r.x + 14 * s, r.y + 10 * s}, 12 * s, withAlpha(cor::TextoFraco, a));
+        text(fonts.negrito, provando->nome, Vector2{r.x + 14 * s, r.y + 25 * s}, 16 * s, withAlpha(borda, a));
+    }
+    const std::string dica = "Arraste para girar";
+    const Vector2 m = measure(fonts.texto, dica, 13 * s);
+    text(fonts.texto, dica, Vector2{r.x + (r.width - m.x) * 0.5f, r.y + r.height - 20 * s}, 13 * s, withAlpha(cor::TextoFraco, (sobre ? 1.0f : 0.6f) * a));
+}
+
+void InventoryScreen::drawIcone(const Context& c, const ItemDef& d, Rectangle r, float a, const std::array<uint8_t, 3>* tintura) const {
+    const Texture2D* tex = c.icons ? c.icons->get(d, c.quem.racaId, tintura) : nullptr;
     if (!tex) {
         drawItemIcon(d, r, a);
         return;
@@ -850,8 +967,8 @@ void InventoryScreen::draw(const Fonts& fonts, const Context& c) const {
     const ItemRegistry* reg = inv.registry();
     const bool receitas = aba_ == kCategorias;
     const std::vector<int> cels = celulas(inv);
-    const int nReceitas = reg ? static_cast<int>(reg->receitas().size()) : 0;
-    const Layout l = layout(static_cast<int>(cels.size()), receitas ? nReceitas : 0);
+    const std::vector<int> lista = receitas ? filterRecipes(inv, qReceita_, c.quem.nivel) : std::vector<int>{};
+    const Layout l = layout(static_cast<int>(cels.size()), static_cast<int>(lista.size()));
     const float s = l.s;
     const float a = easeOutCubic(clamp01(tempo_ / 0.25f));
     const Vector2 mouse = GetMousePosition();
@@ -911,9 +1028,11 @@ void InventoryScreen::draw(const Fonts& fonts, const Context& c) const {
         const Rectangle icone{r.x + 5 * s, r.y + 5 * s, r.height - 10 * s, r.height - 10 * s};
         DrawRectangleRec(icone, withAlpha(Color{0, 0, 0, 255}, 0.35f * a));
         const bool arrastado = arrastando_ && arrastaEquip_ == i;
-        if (d) drawIcone(c, *d, icone, a * (arrastado ? 0.35f : 1.0f));
-        text(fonts.texto, equipSlotName(es), Vector2{icone.x + icone.width + 12 * s, r.y + 7 * s}, 14 * s, withAlpha(cor::TextoFraco, a));
-        text(d ? fonts.negrito : fonts.texto, d ? d->nome : "vazio", Vector2{icone.x + icone.width + 12 * s, r.y + 27 * s}, 17 * s,
+        const std::array<uint8_t, 3> tintura = inv.dyeColor(es);
+        if (d) drawIcone(c, *d, icone, a * (arrastado ? 0.35f : 1.0f), inv.dyed(es) ? &tintura : nullptr);
+        text(fonts.texto, equipSlotName(es), Vector2{icone.x + icone.width + 12 * s, r.y + 6 * s}, 13 * s, withAlpha(cor::TextoFraco, a));
+        text(d ? fonts.negrito : fonts.texto, d ? fitText(fonts.negrito, d->nome, 15 * s, r.x + r.width - 8 * s - (icone.x + icone.width + 12 * s)) : "vazio",
+             Vector2{icone.x + icone.width + 12 * s, r.y + 25 * s}, 15 * s,
              withAlpha(d ? cor::Texto : cor::Desabilitado, a));
         if (d) drawRaritySymbol(d->raridade, Vector2{r.x + r.width - 16 * s, r.y + 16 * s}, 5.2f * s, withAlpha(destaque, a));
         if (d && inv.isFavorite(d->id)) drawRaritySymbol(Rarity::Lendario, Vector2{r.x + r.width - 16 * s, r.y + r.height - 15 * s}, 5.5f * s, withAlpha(cor::Ambar, a));
@@ -922,21 +1041,22 @@ void InventoryScreen::draw(const Fonts& fonts, const Context& c) const {
     // Resumo dos bônus do equipamento: só o que não é zero, em duas colunas.
     {
         const ItemBonus b = inv.bonus();
+        drawPrevia(fonts, c, desloca(l.previa), a);  // [roupas]
         const Rectangle ult = desloca(l.equip[kEquipSlots - 1]);
-        float y = ult.y + ult.height + 14 * s;
+        float y = ult.y + ult.height + 10 * s;
         text(fonts.negrito, "BÔNUS DO EQUIPAMENTO", Vector2{ult.x, y}, 15 * s, withAlpha(cor::Violeta, a));
-        y += 26 * s;
+        y += 22 * s;
         int k = 0;
         for (int i = 0; i < kStats; ++i) {
             const Stat st = static_cast<Stat>(i);
             const float v = b.get(st);
             if (v == 0.0f) continue;
-            const float cx = ult.x + static_cast<float>(k % 2) * 165 * s;
-            const float cy = y + static_cast<float>(k / 2) * 21 * s;
+            const float cx = ult.x + static_cast<float>(k % 3) * 190 * s;
+            const float cy = y + static_cast<float>(k / 3) * 19 * s;
             text(fonts.texto, statName(st), Vector2{cx, cy}, 14 * s, withAlpha(cor::TextoFraco, a));
             const std::string val = formatStat(st, v, true);
             const Vector2 mv = measure(fonts.negrito, val, 14 * s);
-            text(fonts.negrito, val, Vector2{cx + 152 * s - mv.x, cy}, 14 * s, withAlpha(deltaColor(v), a));
+            text(fonts.negrito, val, Vector2{cx + 172 * s - mv.x, cy}, 14 * s, withAlpha(deltaColor(v), a));
             ++k;
         }
         if (k == 0) text(fonts.texto, "Nenhum bônus equipado", Vector2{ult.x, y}, 15 * s, withAlpha(cor::Desabilitado, a));
@@ -952,7 +1072,7 @@ void InventoryScreen::draw(const Fonts& fonts, const Context& c) const {
             int cont = 0;
             if (i < kCategorias) cont = categoryCount(inv, static_cast<Categoria>(i), query_.busca);
             else if (reg) {
-                for (const ItemRecipe& rc : reg->receitas()) cont += inv.canCraft(rc) ? 1 : 0;
+                for (const ItemRecipe& rc : reg->receitas()) cont += inv.canCraft(rc, c.quem.nivel) ? 1 : 0;
             }
             const Color cc = i == kCategorias ? cor::Ambar : cor::Ciano;
             fillChamfer(r, 7 * s, withAlpha(ativa ? Color{22, 34, 62, 255} : cor::Painel, 0.92f * a));
@@ -975,28 +1095,29 @@ void InventoryScreen::draw(const Fonts& fonts, const Context& c) const {
         // lupa
         DrawRing(Vector2{b.x + 18 * s, b.y + 16 * s}, 5.0f * s, 7.0f * s, 0.0f, 360.0f, 20, withAlpha(cor::TextoFraco, a));
         DrawLineEx(Vector2{b.x + 22 * s, b.y + 20 * s}, Vector2{b.x + 28 * s, b.y + 26 * s}, 2.0f * s, withAlpha(cor::TextoFraco, a));
-        std::string t = query_.busca;
+        std::string t = busca();
         if (buscando_ && std::fmod(tempo_, 1.0f) < 0.5f) t += "|";
-        if (t.empty()) text(fonts.texto, "Buscar por nome  [ / ]", Vector2{b.x + 38 * s, b.y + 8 * s}, 16 * s, withAlpha(cor::Desabilitado, a));
+        if (t.empty()) text(fonts.texto, receitas ? "Item ou ingrediente  [ / ]" : "Buscar por nome  [ / ]", Vector2{b.x + 38 * s, b.y + 8 * s}, 16 * s, withAlpha(cor::Desabilitado, a));
         else text(fonts.texto, t, Vector2{b.x + 38 * s, b.y + 8 * s}, 16 * s, withAlpha(cor::Texto, a));
         const Rectangle o = desloca(l.ordem);
         const bool sobreO = CheckCollisionPointRec(mouse, o);
         fillChamfer(o, 7 * s, withAlpha(sobreO ? Color{22, 26, 52, 255} : cor::Painel, 0.92f * a));
         strokeChamfer(o, 7 * s, 1.0f * s, withAlpha(cor::Violeta, (sobreO ? 1.0f : 0.55f) * a));
-        const std::string ot = std::string("Ordem: ") + ordemNome(query_.ordem);
+        const std::string ot = receitas ? std::string("Mostrar: ") + categoriaNome(qReceita_.categoria) : std::string("Ordem: ") + ordemNome(query_.ordem);
         text(fonts.negrito, ot, Vector2{o.x + 12 * s, o.y + 8 * s}, 15 * s, withAlpha(cor::Texto, a));
         // seta de sentido: para baixo = maior primeiro (padrão); invertida = para cima.
         const float ax = o.x + o.width - 20 * s;
         const float ay = o.y + o.height * 0.5f;
-        const float up = query_.decrescente ? -1.0f : 1.0f;
+        const float up = query_.decrescente && !receitas ? -1.0f : 1.0f;
         drawTri({ax - 6 * s, ay - 4 * s * up}, {ax + 6 * s, ay - 4 * s * up}, {ax, ay + 5 * s * up}, withAlpha(cor::Violeta, a));
         const Rectangle g = desloca(l.organizar);
         const bool sobreG = CheckCollisionPointRec(mouse, g);
-        fillChamfer(g, 7 * s, withAlpha(sobreG ? Color{22, 26, 52, 255} : cor::Painel, 0.92f * a));
-        strokeChamfer(g, 7 * s, 1.0f * s, withAlpha(cor::Ciano, (sobreG ? 1.0f : 0.55f) * a));
-        const std::string gt = "Organizar [O]";
+        const bool ligado = receitas && qReceita_.soPossiveis;
+        fillChamfer(g, 7 * s, withAlpha(sobreG || ligado ? Color{22, 26, 52, 255} : cor::Painel, 0.92f * a));
+        strokeChamfer(g, 7 * s, (ligado ? 2.0f : 1.0f) * s, withAlpha(ligado ? cor::Ok : cor::Ciano, (sobreG || ligado ? 1.0f : 0.55f) * a));
+        const std::string gt = receitas ? "Só possíveis [R]" : "Organizar [O]";
         const Vector2 mg = measure(fonts.negrito, gt, 15 * s);
-        text(fonts.negrito, gt, Vector2{g.x + (g.width - mg.x) * 0.5f, g.y + 8 * s}, 15 * s, withAlpha(cor::Ciano, a));
+        text(fonts.negrito, gt, Vector2{g.x + (g.width - mg.x) * 0.5f, g.y + 8 * s}, 15 * s, withAlpha(ligado ? cor::Ok : cor::Ciano, a));
     }
 
     // Mochila (ou receitas).
@@ -1018,7 +1139,7 @@ void InventoryScreen::draw(const Fonts& fonts, const Context& c) const {
         }
         if (cels.empty()) {
             const std::string vazio = query_.busca.empty() ? "Nada nesta categoria." : "Nenhum item com \"" + query_.busca + "\".";
-            const Rectangle r0 = desloca(Rectangle{l.celulas.empty() ? l.painel.x + 390 * s : l.celulas[0].x, l.painel.y + 200 * s, 600 * s, 30 * s});
+            const Rectangle r0 = desloca(Rectangle{l.celulas.empty() ? l.painel.x + 610 * s : l.celulas[0].x, l.painel.y + 200 * s, 600 * s, 30 * s});
             text(fonts.texto, vazio, Vector2{r0.x, r0.y}, 18 * s, withAlpha(cor::TextoFraco, a));
         }
     }
@@ -1051,9 +1172,11 @@ void InventoryScreen::draw(const Fonts& fonts, const Context& c) const {
     {
         float x = p.x + 30 * s;
         const float y = p.y + p.height - 40 * s;
-        const char* pares[][2] = {{"Clique", "equipar/usar"}, {"Arrastar", "mover"}, {"Shift+clique", "dividir"}, {"F", "favoritar"},
-                                  {"X", "descartar"}, {"Tab", "equipamento"}, {"I", "fechar"}};
-        for (const auto& par : pares) x += keyHint(fonts.texto, par[0], par[1], Vector2{x, y}, 14 * s, a) + 14 * s;
+        using Pares = std::vector<std::pair<const char*, const char*>>;
+        const Pares pares = receitas ? Pares{{"Setas", "escolher"}, {"Enter", "criar"}, {"Shift+Enter", "criar todas"}, {"T", "categoria"}, {"R", "só possíveis"}, {"I", "fechar"}}
+                                     : Pares{{"Clique", "equipar/usar"}, {"Arrastar", "mover"}, {"Shift+clique", "dividir"}, {"F", "favoritar"}, {"C", "receitas"},
+                                             {"Z", "desmontar"}, {"X", "descartar"}, {"Tab", "equipamento"}, {"I", "fechar"}};
+        for (const auto& par : pares) x += keyHint(fonts.texto, par.first, par.second, Vector2{x, y}, 14 * s, a) + 14 * s;
         if (aviso_ > 0.0f && !avisoTexto_.empty()) {
             const float aa = a * clamp01(aviso_ / 0.4f);
             const Vector2 m = measure(fonts.negrito, avisoTexto_, 18 * s);
@@ -1067,7 +1190,9 @@ void InventoryScreen::draw(const Fonts& fonts, const Context& c) const {
         if (focoEquip_) {
             const ItemStack& st = inv.equipped(static_cast<EquipSlot>(selEquip_));
             if (const ItemDef* d = st.empty() ? nullptr : reg->find(st.id)) {
-                drawTooltip(fonts, c, *d, 1, desloca(l.equip[selEquip_]), true);
+                Rectangle ancora = desloca(l.equip[selEquip_]);  // a dica abre depois da prévia, sem cobrir o personagem
+                ancora.width = l.previa.x + l.previa.width - ancora.x;
+                drawTooltip(fonts, c, *d, 1, ancora, true);
             }
         } else {
             const int pos = posicaoDe(cels, resolveSelection(cels, sel_));
@@ -1094,49 +1219,192 @@ void InventoryScreen::draw(const Fonts& fonts, const Context& c) const {
     if (modal_ != Modal::Nenhum) drawModal(fonts, c, l, a);
 }
 
+// [criacao] Lista de receitas: setas/roda/clique escolhem; Enter ou o botão criam.
+InventoryScreen::Action InventoryScreen::updateReceitas(const Context& c, const Layout& l, const std::vector<int>& lista, bool clicou,
+                                                        const UiSounds* sons) {
+    const int n = static_cast<int>(lista.size());
+    if (n == 0) return {};
+    const int antes = selReceita_;
+    const auto it = std::find(lista.begin(), lista.end(), selReceita_);
+    int pos = static_cast<int>(it - lista.begin());
+    if (it == lista.end()) {  // o filtro escondeu a escolhida: vai para a primeira que dá para criar, ou a primeira
+        const auto& rs = c.inv->registry()->receitas();
+        const auto pode = std::find_if(lista.begin(), lista.end(), [&](int i) { return c.inv->canCraft(rs[static_cast<size_t>(i)], c.quem.nivel); });
+        pos = pode == lista.end() ? 0 : static_cast<int>(pode - lista.begin());
+    }
+    const int posAntes = pos;
+    if (keyPressedAny({KEY_UP, KEY_W})) --pos;
+    if (keyPressedAny({KEY_DOWN, KEY_S})) ++pos;
+    if (keyPressedAny({KEY_LEFT, KEY_A})) pos -= kLinhasReceita;
+    if (keyPressedAny({KEY_RIGHT, KEY_D})) pos += kLinhasReceita;
+    pos = std::clamp(pos, 0, n - 1);
+    const Vector2 mouse = GetMousePosition();
+    bool agir = keyPressedAny({KEY_ENTER, KEY_KP_ENTER, KEY_E, KEY_SPACE});
+    if (clicou) {
+        for (size_t i = 0; i < l.receitas.size(); ++i) {
+            if (CheckCollisionPointRec(mouse, l.receitas[i])) pos = topoReceita_ + static_cast<int>(i);
+        }
+        if (CheckCollisionPointRec(mouse, l.criar)) agir = true;
+    }
+    selReceita_ = lista[static_cast<size_t>(pos)];
+    if (pos != posAntes || selReceita_ != antes) {  // mantém a escolhida à vista
+        topoReceita_ = std::clamp(topoReceita_, std::max(0, pos - kLinhasReceita + 1), pos);
+        if (sons && selReceita_ != antes) sons->hover();
+    }
+    if (const float roda = GetMouseWheelMove(); roda != 0.0f) {
+        topoReceita_ = std::clamp(topoReceita_ - static_cast<int>(roda > 0.0f ? std::ceil(roda) : std::floor(roda)), 0, std::max(0, n - kLinhasReceita));
+    }
+    if (!agir) return {};
+    Action a;
+    a.tipo = Action::Tipo::Criar;
+    a.id = c.inv->registry()->receitas()[static_cast<size_t>(selReceita_)].id;
+    a.qtd = IsKeyDown(KEY_LEFT_SHIFT) || IsKeyDown(KEY_RIGHT_SHIFT) ? 0 : 1;  // Shift: todas as que os materiais derem
+    return a;
+}
+
 void InventoryScreen::drawReceitas(const Fonts& fonts, const Context& c, const Layout& l, float dy, float a) const {
     const float s = l.s;
     const Inventory& inv = *c.inv;
     const ItemRegistry* reg = inv.registry();
     if (!reg) return;
+    const std::vector<int> lista = filterRecipes(inv, qReceita_, c.quem.nivel);
+    if (lista.empty()) {
+        const char* vazio = qReceita_.soPossiveis ? "Nada para criar com o que você tem agora." : "Nenhuma receita encontrada.";
+        text(fonts.texto, vazio, Vector2{l.detalhe.x - 390 * s, l.detalhe.y + 16 * s + dy}, 18 * s, withAlpha(cor::TextoFraco, a));
+        return;
+    }
+    const Vector2 mouse = GetMousePosition();
+    // Criar gasta materiais depois do update: a lista de "só possíveis" pode ter encolhido neste quadro.
+    const int topo = std::clamp(topoReceita_, 0, std::max(0, static_cast<int>(lista.size()) - kLinhasReceita));
     for (size_t i = 0; i < l.receitas.size(); ++i) {
-        const ItemRecipe& rc = reg->receitas()[i];
+        const int idx = lista[static_cast<size_t>(topo) + i];
+        const ItemRecipe& rc = reg->receitas()[static_cast<size_t>(idx)];
+        const ItemDef* saida = reg->find(rc.saida.id);
+        if (!saida) continue;
         Rectangle r = l.receitas[i];
         r.y += dy;
-        const ItemDef* saida = reg->find(rc.saida.id);
-        const bool foco = static_cast<int>(i) == selReceita_;
-        const bool pode = inv.canCraft(rc);
-        const Color cc = pode ? cor::Ok : cor::Desabilitado;
-        fillChamfer(r, 8 * s, withAlpha(foco ? Color{24, 30, 60, 255} : Color{12, 14, 32, 255}, 0.92f * a));
-        strokeChamfer(r, 8 * s, foco ? 2.5f * s : 1.2f * s, withAlpha(foco ? cor::Ciano : cc, (foco || pode ? 1.0f : 0.5f) * a));
-        const Rectangle ic{r.x + 6 * s, r.y + 6 * s, r.height - 12 * s, r.height - 12 * s};
-        if (saida) {
-            drawIcone(c, *saida, ic, a);
-            drawRaritySymbol(saida->raridade, Vector2{ic.x + 8 * s, ic.y + 8 * s}, 4.2f * s, withAlpha(rarityColor(saida->raridade), a));
-        }
-        const std::string nome = (saida ? saida->nome : rc.saida.id) + (rc.saida.qtd > 1 ? "  x" + std::to_string(rc.saida.qtd) : "");
-        text(fonts.negrito, nome, Vector2{ic.x + ic.width + 10 * s, r.y + 8 * s}, 16 * s, withAlpha(pode ? cor::Texto : cor::TextoFraco, a));
-        float x = ic.x + ic.width + 10 * s;
-        const float y = r.y + 36 * s;
-        for (const ItemQuantity& q : rc.entradas) {
-            const ItemDef* e = reg->find(q.id);
-            const int tem = inv.count(q.id);
-            const std::string t = (e ? e->nome : q.id) + " " + std::to_string(tem) + "/" + std::to_string(q.qtd);
-            const float w = measure(fonts.texto, t, 13 * s).x;
-            if (x + w > r.x + r.width - 8 * s) break;
-            text(fonts.texto, t, Vector2{x, y}, 13 * s, withAlpha(tem >= q.qtd ? cor::Ok : cor::Erro, a));
-            x += w + 12 * s;
-        }
-        if (foco) {
-            const std::string dica = pode ? "Enter: criar" : "Faltam materiais";
-            const Vector2 md = measure(fonts.negrito, dica, 12 * s);
-            text(fonts.negrito, dica, Vector2{r.x + r.width - md.x - 10 * s, r.y + 9 * s}, 12 * s, withAlpha(pode ? cor::Ciano : cor::Erro, a));
+        const bool foco = idx == selReceita_;
+        const bool sobre = CheckCollisionPointRec(mouse, r);
+        const bool pode = inv.canCraft(rc, c.quem.nivel);
+        fillChamfer(r, 7 * s, withAlpha(foco ? Color{24, 30, 60, 255} : sobre ? Color{18, 22, 46, 255} : Color{12, 14, 32, 255}, 0.92f * a));
+        strokeChamfer(r, 7 * s, (foco ? 2.2f : 1.1f) * s, withAlpha(foco ? cor::Ciano : pode ? cor::Ok : cor::Desabilitado, (foco || pode ? 1.0f : 0.45f) * a));
+        const Rectangle ic{r.x + 5 * s, r.y + 3 * s, r.height - 6 * s, r.height - 6 * s};
+        drawIcone(c, *saida, ic, a * (pode || foco ? 1.0f : 0.6f));
+        const float xt = ic.x + ic.width + 10 * s;
+        const std::string estado = pode ? "x" + std::to_string(inv.craftableTimes(rc)) : c.quem.nivel < rc.nivel ? "nível " + std::to_string(rc.nivel) : "";
+        const float we = estado.empty() ? 0.0f : measure(fonts.negrito, estado, 15 * s).x + 10 * s;
+        const std::string nome = saida->nome + (rc.saida.qtd > 1 ? "  (" + std::to_string(rc.saida.qtd) + ")" : "");
+        text(fonts.negrito, fitText(fonts.negrito, nome, 16 * s, r.x + r.width - 14 * s - we - xt), Vector2{xt, r.y + (r.height - 18 * s) * 0.5f}, 16 * s,
+             withAlpha(pode ? cor::Texto : cor::TextoFraco, a));
+        if (we > 0.0f) {
+            text(fonts.negrito, estado, Vector2{r.x + r.width - we, r.y + (r.height - 17 * s) * 0.5f}, 15 * s, withAlpha(pode ? cor::Ok : cor::Erro, a));
         }
     }
-    if (l.receitas.empty()) {
-        text(fonts.texto, "Nenhuma receita conhecida.", Vector2{l.celulas.empty() ? l.painel.x + 390 * s : l.celulas[0].x, l.painel.y + 200 * s + dy}, 18 * s,
-             withAlpha(cor::TextoFraco, a));
+    const int n = static_cast<int>(lista.size());
+    if (n > kLinhasReceita) {  // rolagem
+        const Rectangle p = l.receitas.front();
+        const float hTotal = l.detalhe.height;
+        const float h = hTotal * static_cast<float>(kLinhasReceita) / static_cast<float>(n);
+        const float y = p.y + dy + (hTotal - h) * static_cast<float>(topo) / static_cast<float>(n - kLinhasReceita);
+        DrawRectangleRec(Rectangle{p.x + p.width + 6 * s, p.y + dy, 4 * s, hTotal}, withAlpha(cor::Painel, 0.9f * a));
+        DrawRectangleRec(Rectangle{p.x + p.width + 6 * s, y, 4 * s, h}, withAlpha(cor::Ambar, 0.8f * a));
     }
+    const int idx = std::find(lista.begin(), lista.end(), selReceita_) == lista.end() ? lista.front() : selReceita_;
+    Rectangle d = l.detalhe;
+    Rectangle b = l.criar;
+    d.y += dy;
+    b.y += dy;
+    drawDetalheReceita(fonts, c, reg->receitas()[static_cast<size_t>(idx)], d, b, a);
+}
+
+// O item que sai (o que faz e para que serve), os ingredientes (tem/precisa) e o botão.
+void InventoryScreen::drawDetalheReceita(const Fonts& fonts, const Context& c, const ItemRecipe& r, Rectangle d, Rectangle botao, float a) const {
+    const float s = uiScale();
+    const Inventory& inv = *c.inv;
+    const ItemRegistry& reg = *inv.registry();
+    const ItemDef* saida = reg.find(r.saida.id);
+    if (!saida) return;
+    const Color rc = rarityColor(saida->raridade);
+    fillChamfer(d, 10 * s, withAlpha(Color{8, 10, 24, 255}, 0.92f * a));
+    strokeChamfer(d, 10 * s, 1.4f * s, withAlpha(rc, 0.7f * a));
+    const float x = d.x + 16 * s;
+    const float larg = d.width - 32 * s;
+    const Rectangle ic{x, d.y + 14 * s, 74 * s, 74 * s};
+    DrawRectangleRec(ic, withAlpha(BLACK, 0.35f * a));
+    drawIcone(c, *saida, ic, a);
+    const float xt = ic.x + ic.width + 12 * s;
+    float y = ic.y;
+    const std::string nome = saida->nome + (r.saida.qtd > 1 ? "  x" + std::to_string(r.saida.qtd) : "");
+    for (const std::string& t : wrap(fonts.negrito, nome, 19 * s, d.x + d.width - 14 * s - xt)) {
+        text(fonts.negrito, t, Vector2{xt, y}, 19 * s, withAlpha(rc, a));
+        y += 22 * s;
+    }
+    text(fonts.texto, std::string(rarityName(saida->raridade)) + "  ·  " + itemTypeName(saida->tipo), Vector2{xt, y + 2 * s}, 15 * s, withAlpha(cor::TextoFraco, a));
+    y += 21 * s;
+    text(fonts.texto, "Você tem " + std::to_string(inv.count(saida->id)), Vector2{xt, y + 2 * s}, 15 * s, withAlpha(cor::TextoFraco, a));
+    y = std::max(y + 20 * s, ic.y + ic.height) + 8 * s;
+
+    // De baixo para cima: botão, avisos e ingredientes têm lugar fixo; a função do item usa o que sobra.
+    const float hIng = 34 * s;
+    std::vector<std::pair<std::string, Color>> avisos;
+    if (r.nivel > 1) avisos.push_back({"Exige nível " + std::to_string(r.nivel), c.quem.nivel >= r.nivel ? cor::TextoFraco : cor::Erro});
+    const auto& racas = saida->requisitos.racas;
+    if (!racas.empty() && std::find(racas.begin(), racas.end(), c.quem.racaId) == racas.end()) avisos.push_back({"Sua raça não pode usar este item", cor::Ambar});
+    if (inv.checkCraft(r, c.quem.nivel) == CraftResult::Favorito) avisos.push_back({"Usa um item favorito: tire a marca antes", cor::Erro});
+    const float yAvisos = botao.y - 8 * s - 19 * s * static_cast<float>(avisos.size());
+    const float yIng = yAvisos - 4 * s - hIng * static_cast<float>(r.entradas.size());
+
+    std::vector<std::pair<std::string, Color>> faz;
+    auto junta = [&](const std::string& t, Color cc) {
+        for (const std::string& ln : wrap(fonts.texto, t, 15 * s, larg)) faz.push_back({ln, cc});
+    };
+    if (saida->tipo == ItemType::Arma && c.combate) {
+        if (const WeaponDef* w = c.combate->find(saida->armaCombate)) {
+            junta("Dano " + num(w->dano + saida->bonus.dano) + " (" + w->tipo + ")  ·  DPS " + num(std::round(weaponDps(*c.combate, *saida) * 10.0f) / 10.0f), cor::Ok);
+        }
+    }
+    std::string bonus;
+    for (const std::string& t : functionLines(*saida, c.habilidades)) bonus += (bonus.empty() ? "" : "  ·  ") + t;
+    if (!bonus.empty()) junta(bonus, cor::Ok);
+    const std::string uso = usedInText(reg, *saida, 3);
+    if (!uso.empty()) junta("Ajuda a criar: " + uso, cor::Ambar);
+    if (!faz.empty()) faz.push_back({"", cor::TextoFraco});
+    junta(saida->descricao, cor::TextoFraco);  // por último: é a primeira a ficar de fora se faltar espaço
+    const float yRotulo = yIng - 22 * s;
+    for (const auto& [t, cc] : faz) {
+        if (y + 18 * s > yRotulo) break;
+        text(fonts.texto, t, Vector2{x, y}, 15 * s, withAlpha(cc, a));
+        y += 19 * s;
+    }
+
+    text(fonts.negrito, "INGREDIENTES", Vector2{x, yRotulo}, 15 * s, withAlpha(cor::Violeta, a));
+    for (size_t i = 0; i < r.entradas.size(); ++i) {
+        const ItemQuantity& q = r.entradas[i];
+        const ItemDef* e = reg.find(q.id);
+        if (!e) continue;
+        const float yi = yIng + hIng * static_cast<float>(i);
+        const int tem = inv.count(q.id);
+        const Color cc = tem >= q.qtd ? cor::Ok : cor::Erro;
+        drawIcone(c, *e, Rectangle{x, yi + 1 * s, hIng - 4 * s, hIng - 4 * s}, a);
+        const std::string t = std::to_string(tem) + " / " + std::to_string(q.qtd);
+        const float wt = measure(fonts.negrito, t, 16 * s).x;
+        text(fonts.negrito, t, Vector2{x + larg - wt, yi + 7 * s}, 16 * s, withAlpha(cc, a));
+        text(fonts.texto, fitText(fonts.texto, e->nome, 16 * s, larg - wt - hIng - 16 * s), Vector2{x + hIng + 6 * s, yi + 7 * s}, 16 * s,
+             withAlpha(tem >= q.qtd ? cor::Texto : cor::TextoFraco, a));
+    }
+    for (size_t i = 0; i < avisos.size(); ++i) {
+        text(fonts.texto, avisos[i].first, Vector2{x, yAvisos + 19 * s * static_cast<float>(i)}, 15 * s, withAlpha(avisos[i].second, a));
+    }
+
+    const CraftResult res = inv.checkCraft(r, c.quem.nivel);
+    const bool pode = res == CraftResult::Ok;
+    const bool sobre = pode && CheckCollisionPointRec(GetMousePosition(), botao);
+    const Color cb = pode ? cor::Ok : cor::Desabilitado;
+    fillChamfer(botao, 9 * s, withAlpha(sobre ? Color{20, 60, 50, 255} : pode ? Color{12, 36, 34, 255} : cor::Painel, 0.95f * a));
+    strokeChamfer(botao, 9 * s, (pode ? 2.0f : 1.2f) * s, withAlpha(cb, a));
+    const std::string tb = pode ? "CRIAR [Enter]" : res == CraftResult::NivelInsuficiente ? "Nível insuficiente" : res == CraftResult::Favorito ? "Item favorito" : "Faltam materiais";
+    const Vector2 mb = measure(fonts.negrito, tb, 18 * s);
+    text(fonts.negrito, tb, Vector2{botao.x + (botao.width - mb.x) * 0.5f, botao.y + (botao.height - mb.y) * 0.5f}, 18 * s, withAlpha(cb, a));
 }
 
 void InventoryScreen::drawModal(const Fonts& fonts, const Context& c, const Layout& l, float a) const {
@@ -1149,11 +1417,18 @@ void InventoryScreen::drawModal(const Fonts& fonts, const Context& c, const Layo
     const bool descartar = modal_ == Modal::Descartar;
     const Color destaque = descartar ? cor::Erro : cor::Ciano;
     drawPanel(l.modal, destaque, a, 14.0f * s);
-    const std::string titulo = descartar ? "DESCARTAR ITEM?" : "DIVIDIR PILHA";
+    const bool desmontar = modal_ == Modal::Desmontar;
+    const std::string titulo = descartar ? "DESCARTAR ITEM?" : desmontar ? "DESMONTAR ITEM?" : "DIVIDIR PILHA";
     text(fonts.negrito, titulo, Vector2{l.modal.x + 24 * s, l.modal.y + 18 * s}, 20 * s, withAlpha(destaque, a));
     text(fonts.negrito, d->nome, Vector2{l.modal.x + 24 * s, l.modal.y + 50 * s}, 18 * s, withAlpha(rarityColor(d->raridade), a));
-    const std::string sub = descartar ? std::string(rarityName(d->raridade)) + ": o item some do jogo." : "Quanto vai para um espaço novo?";
-    text(fonts.texto, sub, Vector2{l.modal.x + 24 * s, l.modal.y + 72 * s}, 15 * s, withAlpha(cor::TextoFraco, a));
+    const std::string sub = descartar ? std::string(rarityName(d->raridade)) + ": o item some do jogo."
+                            : desmontar ? "Você recebe: " + quantitiesText(*inv.registry(), inv.registry()->salvage(*d))
+                                        : "Quanto vai para um espaço novo?";
+    float ySub = l.modal.y + 72 * s;
+    for (const std::string& t : wrap(fonts.texto, sub, 15 * s, l.modal.width - 48 * s)) {
+        text(fonts.texto, t, Vector2{l.modal.x + 24 * s, ySub}, 15 * s, withAlpha(cor::TextoFraco, a));
+        ySub += 19 * s;
+    }
     if (st.qtd > 1) {
         for (const Rectangle& b : {l.modalMenos, l.modalMais}) {
             fillChamfer(b, 6 * s, withAlpha(cor::Painel, a));
@@ -1171,7 +1446,7 @@ void InventoryScreen::drawModal(const Fonts& fonts, const Context& c, const Layo
         const Color cb = k == 0 ? cor::TextoFraco : destaque;
         fillChamfer(b, 8 * s, withAlpha(sobre ? Color{30, 34, 64, 255} : cor::Painel, a));
         strokeChamfer(b, 8 * s, 1.4f * s, withAlpha(cb, (sobre ? 1.0f : 0.7f) * a));
-        const std::string t = k == 0 ? "Cancelar [Esc]" : (descartar ? "Descartar [Enter]" : "Dividir [Enter]");
+        const std::string t = k == 0 ? "Cancelar [Esc]" : (descartar ? "Descartar [Enter]" : desmontar ? "Desmontar [Enter]" : "Dividir [Enter]");
         const Vector2 m = measure(fonts.negrito, t, 16 * s);
         text(fonts.negrito, t, Vector2{b.x + (b.width - m.x) * 0.5f, b.y + (b.height - m.y) * 0.5f}, 16 * s, withAlpha(cb, a));
     }
@@ -1253,16 +1528,18 @@ void InventoryScreen::drawTooltip(const Fonts& fonts, const Context& c, const It
         }
         if (linhas.size() > antes) linhas.back().depois = 10 * s;
     }
-    // Material: onde é usado.
-    if (d.tipo == ItemType::Material && reg) {
-        const std::string uso = usedInText(*reg, d);
+    // [criacao] Para que serve (qualquer item que entre em receita) e o que rende desmontado.
+    if (reg) {
+        const size_t antes = linhas.size();
+        const std::string uso = usedInText(*reg, d, 4);
+        const std::string rende = quantitiesText(*reg, reg->salvage(d));
         if (!uso.empty()) {
-            const auto ls = wrap(fonts.texto, "Usado em: " + uso, 15 * s, texto);
-            for (const std::string& t : ls) linhas.push_back({&fonts.texto, t, 15 * s, cor::Ambar, 1 * s});
-        } else {
-            linhas.push_back({&fonts.texto, "Ainda sem receita: vale " + std::to_string(d.valor) + " créditos a um mercador.", 15 * s, cor::TextoFraco, 1 * s});
+            for (const std::string& t : wrap(fonts.texto, "Ajuda a criar: " + uso, 15 * s, texto)) linhas.push_back({&fonts.texto, t, 15 * s, cor::Ambar, 1 * s});
         }
-        linhas.back().depois = 10 * s;
+        if (!rende.empty()) {
+            for (const std::string& t : wrap(fonts.texto, "Desmontado rende: " + rende, 15 * s, texto)) linhas.push_back({&fonts.texto, t, 15 * s, cor::TextoFraco, 1 * s});
+        }
+        if (linhas.size() > antes) linhas.back().depois = 10 * s;
     }
     if (d.chave()) {
         linhas.push_back({&fonts.negrito, "Item de missão: não se descarta, não se vende, não pesa.", 14 * s, cor::Ambar, 8 * s});
@@ -1282,7 +1559,9 @@ void InventoryScreen::drawTooltip(const Fonts& fonts, const Context& c, const It
                     const float v = g.bonus.get(st);
                     if (v != 0.0f) t += std::string("  ") + formatStat(st, v, true) + " " + statName(st);
                 }
-                linhas.push_back({&fonts.texto, t, 15 * s, tem >= g.pecas ? cor::Ok : cor::TextoFraco, 1 * s});
+                for (const std::string& parte : wrap(fonts.texto, t, 15 * s, texto)) {
+                    linhas.push_back({&fonts.texto, parte, 15 * s, tem >= g.pecas ? cor::Ok : cor::TextoFraco, 1 * s});
+                }
             }
             for (const std::string& t : wrap(fonts.texto, cj->lore, 14 * s, texto)) {
                 linhas.push_back({&fonts.texto, t, 14 * s, cor::TextoFraco, 1 * s});
@@ -1320,9 +1599,9 @@ void InventoryScreen::drawTooltip(const Fonts& fonts, const Context& c, const It
                       cor::TextoFraco, 8 * s});
     std::string dica;
     if (equipado) dica = "Clique ou Enter: desequipar  ·  F: favoritar";
-    else if (d.equipavel()) dica = "Clique ou Enter: equipar  ·  F: favoritar";
-    else if (d.consumivel()) dica = "Clique ou Enter: usar  ·  F: favoritar";
-    else if (!d.chave()) dica = "F: favoritar  ·  X: descartar";
+    else if (d.equipavel()) dica = "Clique ou Enter: equipar  ·  Z: desmontar  ·  C: receitas  ·  F: favoritar";
+    else if (d.consumivel()) dica = "Clique ou Enter: usar  ·  C: receitas  ·  F: favoritar";
+    else if (!d.chave()) dica = "C: ver receitas  ·  F: favoritar  ·  X: descartar";
     if (!dica.empty()) {
         for (const std::string& t : wrap(fonts.negrito, dica, 13 * s, texto)) linhas.push_back({&fonts.negrito, t, 13 * s, cor::Ciano, 0});
     }

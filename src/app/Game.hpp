@@ -45,6 +45,7 @@
 // [progressao] fim
 // [combate]
 #include "combat/CombatOverlay.hpp"
+#include "combat/ProjectileFx.hpp"
 #include "ability/AbilityFx.hpp"
 #include "traffic/Traffic.hpp"
 #include "traffic/TrafficRenderer.hpp"
@@ -62,10 +63,17 @@
 // [inventario]
 #include "item/GroundLoot.hpp"
 #include "item/Inventory.hpp"
+#include "render/ChestRenderer.hpp"
+#include "ui/TradeScreen.hpp"
 #include "ui/InventoryScreen.hpp"
 #include "glossary/Glossary.hpp"  // [glossario]
 #include "ui/GlossaryScreen.hpp"
+#include "boss/Boss.hpp"  // [chefe]
+#include "campaign/Campaign.hpp"  // [campanha]
 #include "quest/Quest.hpp"  // [missoes]
+#include "ui/AtoBanner.hpp"  // [campanha]
+#include "ui/Epilogo.hpp"  // [finais]
+#include "ui/Prologo.hpp"
 #include "ui/Missoes.hpp"
 // [inventario] fim
 // [audio]
@@ -169,8 +177,9 @@ private:
     void enterVehicle(uint32_t id);
     void exitVehicle();
     void resetDriving();
+    void drawRiders();                            // [pilotar] jogador e pilotos do tráfego à vista
     void updateDrivingAudio();
-    void debugDriving();  // WARLOCK_DEBUG_DIRIGIR: entra no veículo mais perto e acelera (prints)
+    void debugDriving();  // WARLOCK_DEBUG_DIRIGIR: entra no veículo mais perto e acelera; com um id de tipo, escolhe por ele (prints)
     void initMobs();
     void updateMobs(float dt);
     // [fauna] animais místicos de Eldoria: IA, ciclo lunar e doma (GameFauna.cpp)
@@ -214,6 +223,7 @@ private:
     void loadInventory(const Json& salvo);         // nulo (save v1) = kit inicial
     void openInventory();
     void updateInventory(float dt);
+    void debugWardrobe();  // [roupas] WARLOCK_DEBUG_VITRINE
     void applyEquipment(bool encher = false);      // bônus do equipamento na ficha (encher = vida/energia cheias)
     EquipContext equipContext() const;
     fe::ui::InventoryScreen::Context inventoryContext() const;
@@ -222,6 +232,13 @@ private:
     void discoverMob(const std::string& id, const Vec3& pos);
     void updateGlossaryDiscovery(float dt);
     // [inventario] fim
+    // [comercio] baú e vendedor (GameComercio.cpp)
+    void placeChest();                  // collider e posição do mundo atual
+    void updateComercio();              // alvo do baú, E e pedido vindo do diálogo
+    void openTrade(fe::ui::TradeScreen::Modo modo);
+    void updateTrade(float dt);
+    fe::ui::TradeScreen::Context tradeContext() const;
+    void resetChest(const Json& salvo);  // novo jogo (nulo) ou save carregado
     // [missoes] diário, marcador e gatilhos (GameMissoes.cpp)
     void initMissoes();                    // liga o QuestLog ao inventário, às flags e ao nível
     void resetMissoes(const Json& salvo);  // novo jogo (nulo) ou save carregado
@@ -232,7 +249,39 @@ private:
     fe::ui::QuestScreen::Context diarioContext() const;
     std::string nomeNpc(const std::string& id) const;
     std::string nomeDistrito(const std::string& id) const;
+    bool portalPerto(const std::string& distrito, float raio) const;
+    bool objectivePoint(Vec3& out) const;  // onde fica o objetivo da missão acompanhada (minimapa)
     // [missoes] fim
+    // [campanha] atos da história (GameCampanha.cpp)
+    void initCampanha(std::vector<std::string>& erros);  // liga às missões e flags; confere as flags de avanço
+    void resetCampanha(const Json& salvo);  // novo jogo (nulo) ou save carregado
+    void updateCampanha(float dt);          // avanço de ato e faixa
+    void updatePrologue(float dt);          // páginas antes do Ato I
+    bool campaignBannerVisible() const;
+    // [finais] epílogo, créditos e tela final (GameFinais.cpp, #89)
+    void startEndingIfDecided();
+    void updateEpilogue(float dt);
+    // Prólogo ou epílogo na tela: o mundo fica parado e o jogador não controla nada.
+    bool historiaNaTela() const { return prologo_.active() || epilogo_.active(); }
+    std::vector<std::pair<std::string, bool>> endingList(const std::set<std::string>& vistos) const;
+    // [areas] áreas restritas e reputação (GameAreas.cpp)
+    void placeAreas();
+    void updateAreas(float dt);
+    void drawAreas() const;
+    const AreaSite* areaSite(const std::string& id) const;
+    bool insideArea(const std::string& id) const;
+    void notifyReputation();
+    // [campanha] fim
+    // [chefe] câmara fechada e chefe em fases (GameChefe.cpp, #88)
+    void updateChefe(float dt);              // passo fixo, depois da física
+    void enterArena(const BossDef& def);     // autosave e descida
+    void leaveArena();                       // devolve o jogador à cidade
+    void forgetArena();                      // o mundo foi refeito: só zera o estado
+    void resetFight(float espera);           // morte: chefe volta inteiro depois de `espera`
+    void removeBossEntity(EntityId id);
+    void drawArena() const;
+    void drawBossHud() const;
+    // [chefe] fim
     // [progressao] nível e XP (GameProgressao.cpp)
 public:
     // Soma XP ao jogador (abate, missão, descoberta...) e avisa na tela.
@@ -315,6 +364,7 @@ private:
     // [combate]
     CombatSystem combat_;
     fe::CombatOverlay combatFx_;
+    fe::ProjectileFx projeteisFx_;  // [#124]
     AbilitySystem habilidades_;   // [habilidades] habilidades de raça (teclas 1 a 4)
     fe::AbilityFx habilidadeFx_;  // [habilidades] efeitos visuais
     int habilidadePedida_ = -1;   // tecla lida no frame, aplicada no passo fixo
@@ -380,8 +430,17 @@ private:
     // [inventario]
     Inventory inventario_;
     fe::ui::InventoryScreen inventarioUi_;
+    mutable fe::ui::CharacterPreview previaPersonagem_;  // [roupas] personagem vestido no inventário
     mutable fe::ui::ItemIcons itemIcons_;  // [inventario] miniaturas 3D (cache na GPU)
     // [inventario] fim
+    // [comercio]
+    Inventory bau_;
+    ShopSpots comercio_{};
+    bool temComercio_ = false;   // o mundo atual tem baú e vendedor
+    bool bauAoAlcance_ = false;
+    bool negociando_ = false;    // tela do baú ou da loja aberta
+    fe::ui::TradeScreen tradeUi_;
+    fe::ChestRenderer bauFx_;
     // [missoes]
     QuestLog missoes_;
     fe::ui::QuestHud missoesHud_;
@@ -389,6 +448,29 @@ private:
     bool diarioAberto_ = false;
     float missoesVarredura_ = 0.0f;
     // [missoes] fim
+    // [campanha]
+    Campaign campanha_;
+    Reputation reputacao_;               // do jogador com cada facção
+    std::vector<AreaSite> areaSites_;    // áreas do mundo atual
+    bool areasProntas_ = false;
+    float areaEsbarrao_ = 0.0f;          // s até poder avisar de novo que a barreira está fechada
+    fe::ui::AtoBanner atoBanner_;
+    fe::ui::Prologo prologo_;
+    fe::ui::Epilogo epilogo_;  // [finais]
+    // [campanha] fim
+    // [chefe]
+    const BossDef* arena_ = nullptr;     // nullptr = fora da câmara
+    BossFight luta_;
+    EntityId chefeId_ = kInvalidEntity;
+    EntityId sentinelaId_ = kInvalidEntity;
+    std::vector<EntityId> reforcos_;
+    Vec3 voltaPos_;                      // onde o jogador estava antes de descer (e o que o save grava)
+    bool despertado_ = false;
+    float chefeEspera_ = 0.0f;           // s até o chefe (re)aparecer
+    float saidaEm_ = 0.0f;               // s até subir, depois da vitória
+    float impactoT_ = 0.0f;              // clarão do último golpe
+    BossStrike impacto_;
+    // [chefe] fim
     // [glossario]
     Glossary glossario_;
     fe::ui::GlossaryScreen glossarioUi_;

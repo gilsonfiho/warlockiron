@@ -28,9 +28,7 @@ EntityId NpcSystem::spawn(World& world, const NpcDef& def, const Vec3& origem) {
                     for (const std::string& pid : cj->pecas) {
                         const ItemDef* d = itens.find(pid);
                         if (!d) continue;
-                        if (d->slot == EquipSlot::Cabeca) e->vestes.cabeca = wornPieceFor(*d);
-                        else if (d->slot == EquipSlot::Torso) e->vestes.torso = wornPieceFor(*d);
-                        else if (d->slot == EquipSlot::Pernas) e->vestes.pernas = wornPieceFor(*d);
+                        if (WornPiece* w = outfitPiece(e->vestes, d->slot)) *w = wornPieceFor(*d);
                     }
                 }
             } else {
@@ -204,7 +202,7 @@ bool NpcSystem::thinkCombat(World& world, NpcState& s, Entity& e, const Entity* 
     const float distCasa = distanceXZ(e.pos, s.origem);
 
     if (s.emCombate) {
-        if (!podeLutar || distCasa > ia.raioDesistir || distJogador > ia.raioPerder) {
+        if (!podeLutar || (!s.def.implacavel && (distCasa > ia.raioDesistir || distJogador > ia.raioPerder))) {
             s.emCombate = false;
             s.voltando = true;
             s.temAlvo = false;
