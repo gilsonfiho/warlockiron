@@ -45,3 +45,20 @@ Carros (`models/vehicles`): car_sedan, car_compact, car_suv, car_police, car_tax
 - Efeitos, estilos de golpe e faixas de raridade: `combate.json` (`efeitos`, `estilos`, `raridades`), documentados na nota do arquivo. Os testes de `tests/test_armas_94.cpp` conferem o equilíbrio por raridade, um teste por efeito, o tamanho dos `.glb` e o acesso a cada arma por saque ou kit.
 - Animações de golpe: o esqueleto UAL só traz quatro (`Sword_Attack`, `Pistol_Shoot`, `Spell_Simple_Shoot`, `Punch_Cross`/`Jab`), então `assets/data/animacoes.json` descreve clipes derivados (`Spear_Thrust`, `Heavy_Slam`, `Dagger_Flurry`, `Rifle_Burst`, `Shotgun_Blast`, `Staff_Cast`, `Bow_Release`). Cada receita emenda trechos dos clipes do esqueleto (com curva de tempo) e soma giros em ossos; `frontend/character/DerivedClips` monta os clipes ao carregar cada personagem, sem arquivo novo e sem material de terceiros. A arma escolhe o clipe pelo campo `visual.golpe`; cada tipo de arma tem o seu. `WARLOCK_DEBUG_FASE=0..1` congela o jogador na pose do golpe (prints).
 - Depuração para prints: `WARLOCK_DEBUG_ARMA=<id,id|todas>` põe as armas na mochila (sem limite de peso) e equipa a primeira, ignorando requisitos; `WARLOCK_DEBUG_INV_SEL=<espaço>` abre o inventário com o tooltip desse espaço.
+
+## Roupas (#96)
+
+`assets/models/outfits/<peça>/<raça>.glb` sai inteiro de dois scripts; não edite os `.glb` à mão. Para refazer:
+
+1. `pip install bpy` (ou use o Blender 4.x/5.x com `blender -b --python <script> -- ...`).
+2. Baixe o pacote CC0 [Modular Character Outfits - Fantasy](https://quaternius.itch.io/modular-character-outfits-fantasy), do Quaternius. A pasta usada é `Exports/glTF (Godot-Unreal)/Modular Parts`.
+3. Rode, da raiz do projeto (sem nomes de peça, gera todas):
+
+```sh
+python3 -I tools/blender/criar_roupas.py -- "<Modular Parts>" assets/models/characters assets/models/outfits [peça ...]
+python3 -I tools/blender/criar_roupas_sinteticos.py -- assets/models/characters assets/models/outfits [peça ...]
+```
+
+`RACAS=humano,anao` limita as raças. O primeiro script adapta as peças do Quaternius ao corpo de cada raça e modela luvas, manoplas, capas e mochila; o segundo modela tudo a partir da lataria do androide e do robô e não precisa do pacote.
+
+No jogo, a pele coberta por uma peça é recolhida para dentro (`CharacterRenderer::measureCoverage`), medida pela distância até o tecido. Folha de conferência por raça: `WARLOCK_DEBUG_VITRINE`, em [MODDING.md](MODDING.md#roupas-conjuntos-e-tinturas-96).

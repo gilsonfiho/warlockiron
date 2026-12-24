@@ -3,14 +3,16 @@
 #include <algorithm>
 #include <cmath>
 
+#include "character/OutfitTint.hpp"
 #include "raymath.h"
 
 namespace warlock::fe::ui {
 
 namespace {
 constexpr int kTam = 192;
+} // namespace
 
-const char* kVs = R"(#version 330
+const char* const kStudioVertexShader = R"(#version 330
 in vec3 vertexPosition;
 in vec2 vertexTexCoord;
 in vec3 vertexNormal;
@@ -29,6 +31,7 @@ void main() {
 }
 )";
 
+namespace {
 // Luz de preenchimento + luz principal + contorno frio, para a peça "descolar" do fundo do slot.
 const char* kFs = R"(#version 330
 in vec2 fragTexCoord;
@@ -52,11 +55,37 @@ void main() {
 )";
 
 std::string join(const std::string& a, const std::string& b) { return a + "/" + b; }
+
+// Cor da peça na miniatura: a tintura aplicada vence a tinta de fábrica da variante.
+const std::array<uint8_t, 3>* tintaDe(const ItemDef& d, const std::array<uint8_t, 3>* tintura) {
+    if (d.tipo != ItemType::Armadura) return nullptr;
+    return tintura ? tintura : d.temTintaBase ? &d.tintaBase : nullptr;
+}
+
+// Caixa só dos vértices de um lado do corpo (x > 0) e, com `frente`, também da metade da frente (z > 0).
+BoundingBox sideBox(const Model& m, bool frente) {
+    BoundingBox b{{1e9f, 1e9f, 1e9f}, {-1e9f, -1e9f, -1e9f}};
+    for (int i = 0; i < m.meshCount; ++i) {
+        const Mesh& mesh = m.meshes[i];
+        for (int v = 0; mesh.vertices && v < mesh.vertexCount; ++v) {
+            const Vector3 p{mesh.vertices[v * 3], mesh.vertices[v * 3 + 1], mesh.vertices[v * 3 + 2]};
+            if (p.x <= 0.0f || (frente && p.z <= 0.0f)) continue;
+            b.min = Vector3Min(b.min, p);
+            b.max = Vector3Max(b.max, p);
+        }
+    }
+    return b.max.x > b.min.x ? b : GetModelBoundingBox(m);
+}
+
+std::string chave(const std::string& path, const std::array<uint8_t, 3>* tinta) {
+    if (!tinta) return path;
+    return path + "|" + std::to_string((*tinta)[0]) + "," + std::to_string((*tinta)[1]) + "," + std::to_string((*tinta)[2]);
+}
 } // namespace
 
 void ItemIcons::ensureShader() {
     if (shaderOk_) return;
-    shader_ = LoadShaderFromMemory(kVs, kFs);
+    shader_ = LoadShaderFromMemory(kStudioVertexShader, kFs);
     shaderOk_ = shader_.id > 0;
     if (shaderOk_) emissiveLoc_ = GetShaderLocation(shader_, "emissive");
 }
@@ -72,9 +101,8 @@ void ItemIcons::unload() {
 
 std::string ItemIcons::modelPath(const ItemDef& d, const std::string& racaId) const {
     if (!d.visual.modelo.empty()) return join(assets_, d.visual.modelo);
-    const bool veste = d.tipo == ItemType::Armadura &&
-                       (d.slot == EquipSlot::Cabeca || d.slot == EquipSlot::Torso || d.slot == EquipSlot::Pernas);
-    if (!veste) return {};
+    const bool noCorpo = std::find(kBodySlots.begin(), kBodySlots.end(), d.slot) != kBodySlots.end();
+    if (d.tipo != ItemType::Armadura || !noCorpo) return {};
     for (const std::string& raca : {racaId, std::string("humano")}) {
         const std::string p = join(assets_, "models/outfits/" + (d.modelo.empty() ? d.id : d.modelo) + "/" + raca + ".glb");
         if (FileExists(p.c_str())) return p;
@@ -82,28 +110,34 @@ std::string ItemIcons::modelPath(const ItemDef& d, const std::string& racaId) co
     return {};
 }
 
-const Texture2D* ItemIcons::get(const ItemDef& d, const std::string& racaId) const {
+const Texture2D* ItemIcons::get(const ItemDef& d, const std::string& racaId, const std::array<uint8_t, 3>* tintura) const {
     const std::string path = modelPath(d, racaId);
     if (path.empty()) return nullptr;
-    auto it = cache_.find(path);
+    auto it = cache_.find(chave(path, tintaDe(d, tintura)));
     return it != cache_.end() && it->second.ok ? &it->second.rt.texture : nullptr;
 }
 
-bool ItemIcons::prepare(const ItemDef& d, const std::string& racaId) {
+bool ItemIcons::prepare(const ItemDef& d, const std::string& racaId, const std::array<uint8_t, 3>* tintura) {
     const std::string path = modelPath(d, racaId);
     if (path.empty()) return false;
-    auto it = cache_.find(path);
+    const std::array<uint8_t, 3>* tinta = tintaDe(d, tintura);
+    const std::string id = chave(path, tinta);
+    auto it = cache_.find(id);
     if (it != cache_.end()) return it->second.ok;
     if (orcamento_ <= 0) return false;
     --orcamento_;
+    // Luvas ficam longe uma da outra (braços abertos) e as patas do robô nos quatro cantos: mostra uma só, de perto.
+    const Recorte recorte = d.slot == EquipSlot::Maos                      ? Recorte::Lado
+                            : d.slot == EquipSlot::Pes && racaId == "robo" ? Recorte::Canto
+                                                                           : Recorte::Inteiro;
     Entry e;
-    render(path, !d.visual.modelo.empty(), e);
+    render(path, !d.visual.modelo.empty(), tinta, recorte, e);
     const bool ok = e.ok;
-    cache_[path] = e;  // guarda também a falha: não tenta de novo a cada quadro
+    cache_[id] = e;  // guarda também a falha: não tenta de novo a cada quadro
     return ok;
 }
 
-bool ItemIcons::render(const std::string& path, bool arma, Entry& out) {
+bool ItemIcons::render(const std::string& path, bool arma, const std::array<uint8_t, 3>* tinta, Recorte recorte, Entry& out) {
     if (!FileExists(path.c_str())) return false;
     ensureShader();
     Model model = LoadModel(path.c_str());
@@ -111,7 +145,8 @@ bool ItemIcons::render(const std::string& path, bool arma, Entry& out) {
         UnloadModel(model);
         return false;
     }
-    const BoundingBox caixa = GetModelBoundingBox(model);
+    if (tinta) tintOutfit(model, *tinta);  // [roupas] a mesma cor que a peça tem no corpo
+    const BoundingBox caixa = recorte == Recorte::Inteiro ? GetModelBoundingBox(model) : sideBox(model, recorte == Recorte::Canto);
     const Vector3 c = Vector3Scale(Vector3Add(caixa.min, caixa.max), 0.5f);
     const Vector3 tam = Vector3Subtract(caixa.max, caixa.min);
 

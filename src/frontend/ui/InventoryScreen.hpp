@@ -9,13 +9,15 @@
 #include "item/ItemView.hpp"
 #include "race/Race.hpp"
 #include "raylib.h"
+#include "ui/CharacterPreview.hpp"
 #include "ui/ItemIcons.hpp"
 #include "ui/UiKit.hpp"
 #include "ui/Widgets.hpp"
 
 namespace warlock::fe::ui {
 
-// Tela de inventário (tecla I): equipamento à esquerda; à direita, abas de categoria (1-7) e de receitas (8),
+// Tela de inventário (tecla I): equipamento e o personagem vestido em 3D à esquerda (arrastar gira; o item sob o
+// cursor aparece no corpo antes de equipar); à direita, abas de categoria (1-7) e de receitas (8),
 // busca, ordenação e a mochila em grade com miniaturas 3D; barras de peso e de espaços; tooltip que compara
 // com o equipado. A tela só pede ações; quem altera o inventário é o Game.
 // Mouse: passar por cima seleciona, clique equipa/usa/desequipa, arrastar move/equipa, Shift+clique divide a
@@ -31,6 +33,8 @@ public:
         const CombatDefs* combate = nullptr;  // [#94] números da arma no tooltip e comparação com a equipada
         const AbilityDatabase* habilidades = nullptr;  // descreve buffs e granadas dos consumíveis
         ItemIcons* icons = nullptr;                    // miniaturas 3D (opcional)
+        CharacterRenderer* personagens = nullptr;      // [roupas] corpo da prévia (opcional)
+        CharacterPreview* previa = nullptr;            // [roupas] textura da prévia (opcional)
     };
 
     struct Action {
@@ -69,6 +73,7 @@ private:
         Rectangle ordem{};
         Rectangle organizar{};
         Rectangle equip[kEquipSlots]{};
+        Rectangle previa{};  // [roupas]
         Rectangle peso{};
         Rectangle espacos{};
         Rectangle abaGlossario{};  // [glossario]
@@ -89,7 +94,10 @@ private:
     void drawTooltip(const Fonts& fonts, const Context& c, const ItemDef& d, int qtd, Rectangle ancora,
                      bool equipado) const;
     void drawCelula(const Fonts& fonts, const Context& c, Rectangle r, int espaco, bool foco, bool alvoDrop, float a) const;
-    void drawIcone(const Context& c, const ItemDef& d, Rectangle r, float a) const;
+    void drawIcone(const Context& c, const ItemDef& d, Rectangle r, float a, const std::array<uint8_t, 3>* tintura = nullptr) const;
+    // [roupas] O que a prévia veste: o equipado, mais a peça (ou a tintura) em foco. `provando` = item em prova.
+    Outfit previewOutfit(const Context& c, const ItemDef** provando) const;
+    void drawPrevia(const Fonts& fonts, const Context& c, Rectangle r, float a) const;
     void drawReceitas(const Fonts& fonts, const Context& c, const Layout& l, float dy, float a) const;
     void drawModal(const Fonts& fonts, const Context& c, const Layout& l, float a) const;
     void typeSearch();
@@ -116,6 +124,8 @@ private:
     Vector2 arrastaDe_{};
     bool arrastando_ = false;
     bool desceuNaCelula_ = false;
+    float previaYaw_ = 0.35f;  // [roupas] giro do personagem (rad)
+    bool girando_ = false;
 };
 
 // Ícone vetorial do item (arma, armadura, consumível...) dentro de `r`. Reserva dos itens sem modelo 3D.
