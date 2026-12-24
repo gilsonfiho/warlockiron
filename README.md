@@ -126,6 +126,10 @@ Cada raça libera quatro habilidades conforme sobe de nível, nas teclas 1 a 4: 
 
 Cada classe tem mais quatro, como a Chama Rúnica do mago, o Sifão de Dados do hacker e o Canhão de Plasma do artilheiro. Na tela de habilidades (tecla K) você escolhe quais ficam nas teclas.
 
+A cada nível você ganha um ponto para a árvore de habilidades, na mesma tela: cada classe tem dois ramos de passivas, como a Fúria e o Baluarte do guerreiro, e os pontos não bastam para completar os dois. Dá para devolver tudo e escolher de novo quando quiser.
+
+![Árvore de habilidades do mago, com os ramos Destruição e Fonte](docs/images/arvore_habilidades.jpg)
+
 ![IA holográfica em combate contra um drone vigia, com a barra de habilidades no HUD](docs/images/habilidades.jpg)
 
 ### XP, níveis e ficha
@@ -197,7 +201,7 @@ NPCs com rotinas (parados, vagando ou patrulhando), diálogos ramificados com es
 | Murro / chute | botão esquerdo / botão direito | X / Y |
 | Voadora | pular + botão direito | |
 | Habilidades | 1, 2, 3, 4 | |
-| Tela de habilidades (equipar nas teclas) | K | |
+| Árvore de habilidades (equipar e evoluir) | K | |
 | Girar a câmera / zoom | mouse / roda do mouse | analógico direito |
 | Soltar o cursor | segurar Alt | |
 | Falar com NPC / atravessar portal / abrir o baú | E | |

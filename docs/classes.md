@@ -136,24 +136,46 @@ Se um id não serve mais (a classe mudou, a habilidade saiu do jogo), a tecla re
 
 **Código.** `AbilityDatabase::forClass`, `forRace` e `loadout`; `AbilitySystem::loadout`, `equip` e `unequip`; `abilityLines` e `abilityIcon` (`AbilityView.hpp`) dão o texto e o símbolo para qualquer tela. A tela é `src/frontend/ui/AbilityScreen.*`. Testes em `tests/test_habilidades_classe.cpp`.
 
-**Para a árvore (#149).** Uma passiva com `classe` já carrega, mas não liga sozinha pelo nível nem aparece na tela: quem a aplica é a árvore. O nível que libera uma ativa hoje é o `nivel` dela; quando a árvore passar a liberar, a trava fica em `AbilitySystem::use` e `equip`.
+## Árvore de habilidades (#149)
 
-## Próximas etapas (formato combinado, ainda não lido pelo jogo)
+A tela da tecla K é a árvore da classe: no meio, as quatro ativas; de cada lado, um ramo com quatro passivas, nos níveis 1, 4, 8 e 12; embaixo, as habilidades da raça.
 
-**Árvore e passivas (#149).** Arquivo próprio, `assets/data/arvores.json`, com uma árvore por classe:
+- **Ativas** liberam só pelo nível, como antes, e são equipadas nas teclas. Não custam pontos.
+- **Passivas** evoluem com pontos: 1 por nível a partir do 2, 29 no nível 30. Cada árvore tem 36 graus, então não dá para completar tudo. As dos níveis 1, 4 e 8 têm 5 graus; a do nível 12 tem 3, mais fortes. Cada uma pede 2 graus na anterior do ramo.
+- **Devolver pontos** (R duas vezes) é livre e sem custo.
+
+`assets/data/arvores.json`:
 
 ```json
 {
-  "regras": { "pontos_por_nivel": 1 },
+  "regras": { "pontos_por_nivel": 1, "graus_para_avancar": 2 },
   "arvores": [
-    { "classe": "mago", "nos": [
-      { "id": "mago_foco", "tipo": "passiva", "habilidade": "foco_arcano", "nivel": 2, "graus": 5, "requer": [] },
-      { "id": "mago_raio", "tipo": "ativa", "habilidade": "raio_arcano", "nivel": 4, "graus": 1, "requer": ["mago_foco"] }
+    { "classe": "mago", "ramos": ["Destruição", "Fonte"], "nos": [
+      { "habilidade": "foco_arcano", "ramo": 0, "graus": 5, "requer": [] },
+      { "habilidade": "chama_runica" },
+      { "habilidade": "verbo_curto", "ramo": 0, "graus": 5, "requer": ["foco_arcano"] }
     ] }
   ]
 }
 ```
 
-Cada nó aponta para um id de `habilidades.json`, e o efeito da passiva é aplicado uma vez por grau. No save vai só o grau de cada nó, em `progressao.habilidades.graus`. Os pontos livres são calculados (os ganhos até o nível atual menos os gastos nos nós), então personagens antigos recebem todos os pontos dos níveis que já têm.
+O nó é identificado pelo id da habilidade em `habilidades.json`, que dá nome, nível em que libera e efeito (o de **um** grau). `ramo` é o índice em `ramos`; `requer` cita passivas escritas antes na mesma árvore. Ao carregar, o jogo recusa classe sem árvore, habilidade de classe fora da árvore, requisito fora de ordem e ativa com graus.
+
+Campos de `efeito` que só valem em passivas:
+
+| Campo | Efeito por grau |
+|-------|-----------------|
+| `vida_max`, `energia_max` | Somados à ficha. |
+| `critico` | Chance somada à do equipamento, nos golpes. |
+| `mult_habilidade` | Multiplica o dano das habilidades. |
+| `mult_custo`, `mult_recarga` | Multiplicam a energia gasta e a recarga das habilidades. |
+
+Os outros (`mult_dano`, `reducao_dano`, `mult_velocidade`, `mult_xp`, `regen_vida`, `regen_energia`) são os mesmos das passivas de raça. Multiplicadores se acumulam grau a grau; o resto soma. Habilidades de item não mudam com a árvore.
+
+**Save.** Só os graus, em `progressao.habilidades.graus` (`{ "foco_arcano": 3 }`). Os pontos livres são calculados do nível, então personagens antigos recebem os pontos dos níveis que já têm, sem migração. Grau que não vale mais (classe trocada, passiva removida, limite menor) é ignorado e o ponto volta.
+
+**Código.** `src/backend/ability/SkillTree.*`: `SkillTreeDatabase` (`GameData::arvores`) e `SkillTree` (`grades`, `freePoints`, `check`, `upgrade`, `reset`, `mods`). A vida e a energia entram na ficha por `classTraits(GameData, Entity)`; o resto, por `AbilitySystem::mods`, `cost` e `recharge`. Testes em `tests/test_arvore_habilidades.cpp`. Depuração: `WARLOCK_DEBUG_ARVORE=<id>,<id>` gasta um ponto em cada passiva, na ordem.
+
+## Próximas etapas
 
 **Balanceamento (#150).** `tests/test_balanceamento.cpp` já monta a ficha com a classe; falta repetir as lutas para cada raça e classe.

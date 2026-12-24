@@ -43,6 +43,7 @@ Todo conteúdo fica em `assets/data/*.json` e é carregado pelo backend. Modelos
 | `data/` | leitura e escrita de JSON (UTF-8, escrita atômica) |
 | `race/` | `RaceDef` (atributos, proporções do corpo, `RaceVisual` com modelo, tinta e nomes de animação), `RaceRegistry`, `computeStats` |
 | `charclass/` | `ClassDef` e `ClassRegistry` (lê e valida `classes.json`: classes de cada raça e classe padrão); ver [classes.md](classes.md) |
+| `ability/` | `AbilityDatabase` (`habilidades.json`), `AbilitySystem` (uso, teclas e bônus) e `SkillTree` (`arvores.json`: passivas da classe evoluídas com pontos); ver [classes.md](classes.md) |
 | `faction/` | `FactionSystem`: relações simétricas -100..100 e atitude (hostil, neutro, amigável); `Reputation`: reputação do jogador com cada facção, em faixas (`reputacao.json`) |
 | `entity/` | `Entity` e `MoveInput` (o mesmo comando serve para jogador e NPC) |
 | `world/` | `World` (entidades, física, colisão círculo x caixa, raycast), `GameData` |
