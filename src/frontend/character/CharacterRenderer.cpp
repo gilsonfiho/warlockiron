@@ -1089,8 +1089,8 @@ void CharacterRenderer::drawModel(const RaceVisualState& r, const PoseRequest& p
     }
     if (vestes && !vestes->empty()) drawOutfit(r, a, *vestes, transform);  // [roupas] sobre o corpo já deformado
     if (r.holografico && holoShader_.id > 0) {
-        rlEnableDepthMask();
         EndBlendMode();
+        rlEnableDepthMask();
     }
 }
 
@@ -1473,26 +1473,24 @@ void CharacterRenderer::drawWeapon(const Entity& e, const RaceVisualState& r, co
         return Vector3Add(centro, Vector3Add(Vector3Scale(X, x * k), Vector3Add(Vector3Scale(Y, y * k), Vector3Scale(Z, z * k))));
     };
 
-    // [#94] Brilho da raridade: esferas aditivas ao longo da maior dimensão da arma (comum não brilha).
+    // [#94] Brilho da raridade: a própria arma desenhada de novo em modo aditivo, para o brilho
+    // seguir a silhueta (comum não brilha). Não grava profundidade.
     const int rar = e.empunhada.raridade;
     if (rar >= 1 && e.combate.vivo) {
-        const Vector3 ext = Vector3Subtract(w.caixa.max, w.caixa.min);
-        const Vector3 c0 = Vector3Scale(Vector3Add(w.caixa.min, w.caixa.max), 0.5f);
-        const int eixo = ext.y >= ext.z && ext.y >= ext.x ? 1 : ext.z >= ext.x ? 2 : 0;
-        const float comp = eixo == 1 ? ext.y : eixo == 2 ? ext.z : ext.x;
-        const float pulso = rar >= 4 ? 0.7f + 0.3f * std::sin(static_cast<float>(GetTime()) * 3.0f) : 1.0f;
-        const int n = 4;
+        const float pulso = rar >= 4 ? 0.7f + 0.3f * std::sin(agora * 3.0f) : 1.0f;
+        const Color brilho = withAlphaF(cor, (0.08f + 0.07f * static_cast<float>(rar)) * pulso);
         BeginBlendMode(BLEND_ADDITIVE);
         rlDisableDepthMask();
-        for (int i = 0; i < n; ++i) {
-            const float f = (static_cast<float>(i) + 0.5f) / static_cast<float>(n) - 0.5f;
-            const Vector3 q = local(c0.x + (eixo == 0 ? f * comp : 0.0f), c0.y + (eixo == 1 ? f * comp : 0.0f),
-                                    c0.z + (eixo == 2 ? f * comp : 0.0f));
-            const float raio = std::max(0.05f, comp / static_cast<float>(n) * 0.55f) * k;
-            DrawSphere(q, raio, withAlphaF(cor, (0.035f + 0.03f * static_cast<float>(rar)) * pulso));
+        for (int i = 0; i < w.model.meshCount; ++i) {
+            const int matIdx = w.model.meshMaterial ? w.model.meshMaterial[i] : 0;
+            const Material& mat = w.model.materials[matIdx];
+            const Color original = mat.maps[MATERIAL_MAP_DIFFUSE].color;
+            mat.maps[MATERIAL_MAP_DIFFUSE].color = brilho;
+            DrawMesh(w.model.meshes[i], mat, transform);
+            mat.maps[MATERIAL_MAP_DIFFUSE].color = original;
         }
-        rlEnableDepthMask();
         EndBlendMode();
+        rlEnableDepthMask();
     }
 
     // Disparo: clarão na boca do cano e um traço reto para a frente. [#94] Rajada: quatro
@@ -1516,8 +1514,8 @@ void CharacterRenderer::drawWeapon(const Entity& e, const RaceVisualState& r, co
                     DrawSphere(q, (0.11f - 0.016f * static_cast<float>(i)) * (0.6f + 0.4f * vida), withAlphaF(cor, (0.8f - 0.14f * static_cast<float>(i)) * vida));
                 }
                 DrawSphere(boca, 0.14f * vida + 0.03f, withAlphaF(cor, 0.5f * vida));
-                rlEnableDepthMask();
                 EndBlendMode();
+                rlEnableDepthMask();
             }
             return;
         }
@@ -1533,8 +1531,8 @@ void CharacterRenderer::drawWeapon(const Entity& e, const RaceVisualState& r, co
             rlDisableDepthMask();
             DrawSphere(b2, 0.06f * vida + 0.02f, withAlphaF(cor, vida));
             DrawCylinderEx(b2, Vector3Add(b2, Vector3Scale(frente, 9.0f)), 0.012f * vida, 0.004f, 6, withAlphaF(cor, 0.8f * vida));
-            rlEnableDepthMask();
             EndBlendMode();
+            rlEnableDepthMask();
         }
         return;
     }
@@ -1559,8 +1557,8 @@ void CharacterRenderer::drawWeapon(const Entity& e, const RaceVisualState& r, co
                 const float rr = 0.3f + u * 1.2f;
                 DrawSphere(Vector3{c0.x + std::cos(a) * rr, c0.y + std::sin(u * 3.14f) * 0.35f, c0.z + std::sin(a) * rr}, 0.04f, withAlphaF(cor, 1.0f - u));
             }
-            rlEnableDepthMask();
             EndBlendMode();
+            rlEnableDepthMask();
         }
     }
 
@@ -1591,9 +1589,9 @@ void CharacterRenderer::drawWeapon(const Entity& e, const RaceVisualState& r, co
         v(p0.base, 0); v(p1.ponta, c1); v(p1.base, 0);
     }
     rlEnd();
+    EndBlendMode();
     rlEnableBackfaceCulling();
     rlEnableDepthMask();
-    EndBlendMode();
 }
 
 void CharacterRenderer::drawProcedural(const RaceVisualState& r, Vector3 pos, float yaw,

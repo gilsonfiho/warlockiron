@@ -449,8 +449,8 @@ void Game::drawGroundLoot() {
         if (d->raridade == Rarity::Lendario) {
             DrawCylinderEx(Vector3{c.x, c.y + 0.02f, c.z}, Vector3{c.x, c.y + fb.coluna * 2.2f, c.z}, 0.03f, 0.0f, 6, Fade(WHITE, 0.30f * forca));
         }
-        rlEnableDepthMask();
         EndBlendMode();
+        rlEnableDepthMask();
     }
 }
 

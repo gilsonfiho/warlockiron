@@ -15,6 +15,9 @@
 - Luz sem Voz virou missão principal do Ato I e só aparece depois de Raízes no Mesmo Ritmo; quem já a concluiu não precisa repetir.
 - Portais estáveis pulsam de leve.
 
+### Corrigido
+- O brilho de raridade da arma na mão não recorta mais o cenário em círculos: o brilho agora segue o formato da arma, e os efeitos de disparo, feitiço, impacto, rastro da lâmina, itens no chão e portais não gravam mais profundidade.
+
 ## [0.2.3] - 2026-12-23
 
 Eldoria, o mundo arcano, ganha vida: portais, fendas, missões, mobs, NPCs, fauna, itens, armas, drops e roupas.
