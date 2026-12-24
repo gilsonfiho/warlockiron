@@ -345,6 +345,16 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
         ok = false;
         if (errors) errors->push_back(err);
     }
+    // [classes] itens do kit de cada classe (#147); no fim, com armas e itens extras já carregados
+    for (const ClassDef& c : classes.all()) {
+        for (const auto& [chave, kit] : c.kit) {
+            for (const ItemQuantity& k : kit) {
+                if (itens.find(k.id)) continue;
+                ok = false;
+                if (errors) errors->push_back("classes.json: kit de '" + c.id + "' com item inexistente: " + k.id);
+            }
+        }
+    }
     return ok;
 }
 

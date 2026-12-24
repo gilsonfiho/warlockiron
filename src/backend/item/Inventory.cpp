@@ -494,10 +494,12 @@ bool Inventory::spend(int creditos) {
     return true;
 }
 
-void Inventory::giveStarterKit(const std::string& racaId) {
+void Inventory::giveStarterKit(const std::string& racaId, const ClassDef* classe) {
     if (!itens_) return;
     const InventoryConfig& cfg = itens_->config();
-    for (const ItemQuantity& k : cfg.kitInicial(racaId)) add(k.id, k.qtd);
+    std::vector<ItemQuantity> kit = classe ? classe->kitInicial(racaId) : std::vector<ItemQuantity>{};
+    if (kit.empty()) kit = cfg.kitInicial(racaId);
+    for (const ItemQuantity& k : kit) add(k.id, k.qtd);
     earn(cfg.moedaInicial);
 }
 

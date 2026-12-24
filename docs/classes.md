@@ -23,7 +23,7 @@ A classe ainda não aparece na interface (#146).
 | Arqueiro | agilidade +2, vigor +1 | | dano +10% | | agilidade, força, agilidade |
 | Hacker | tecnologia +3, intelecto +2 | energia +15 | | energia 15% | tecnologia, intelecto |
 
-Os efeitos dos atributos (vida, energia, velocidade, dano por força) somam com os da tabela. O dano da classe vale para golpes e tiros; o que Mago e Hacker fazem de próprio vem com os itens (#147) e as habilidades (#148).
+Os efeitos dos atributos (vida, energia, velocidade, dano por força) somam com os da tabela. O dano da classe vale para golpes e tiros; o que Mago e Hacker fazem de próprio vem com os itens iniciais e as habilidades (#148).
 
 ## Números das máquinas (#145)
 
@@ -37,6 +37,25 @@ Os efeitos dos atributos (vida, energia, velocidade, dano por força) somam com 
 | Especialista | intelecto +3, magia +2 | vida -5, energia +25 | dano +5% | arcano 10% | intelecto, magia, intelecto |
 
 Os ajustes são pequenos porque o robô já entra na luta final com muita folga: Blindado troca dano por aguentar mais, e Artilheiro paga o dano em vida, para o Chamador continuar cobrando curas. Como nos humanoides, nenhuma classe tira atributos, para não travar equipamento de save antigo.
+
+## Itens iniciais (#147)
+
+O personagem novo começa com o kit da classe, já vestido. Todas levam 3 nanomedkits, 2 células de energia, calça tática e coturno.
+
+| Classe | Arma na mão | Além do básico |
+|--------|-------------|----------------|
+| Guerreiro | Espada Neon (humano, elfo), Martelo Rúnico (anão), Machado da Horda (orc) | peitoral da raça, 3 bandagens |
+| Mago | Cajado das Sete Luas | manto, 2 elixires arcanos |
+| Arqueiro | Arco de Fibra Óptica (elfo), Besta de Cabos e Cristal (demais) | peitoral da raça, 2 estimulantes |
+| Hacker | Pistola Neon (anão: Lâmina de Plasma) | visor HUD, 2 granadas EMP, peitoral da raça |
+| Soldado | Pistola Neon (Lâmina de Plasma na mochila) | chassi, 1 granada EMP |
+| Infiltrador | Adagas Cinéticas | chassi, 2 estimulantes |
+| Blindado | Lâmina de Plasma | chassi, 2 kits de reparo |
+| Artilheiro | Escopeta Demolidora | chassi, 1 kit de reparo |
+| Generalista | Pistola Neon | firewall holográfico, 2 bandagens |
+| Especialista | Cajado das Sete Luas | firewall holográfico, 2 elixires arcanos |
+
+Em `classes.json`, `kit_inicial` tem a lista `padrao` e uma por raça, com os mesmos pares `item` e `qtd` de `itens.json`; a primeira arma da lista é a que começa equipada. O kit é `padrao` mais o da raça e substitui o kit inteiro de `itens.json`, que só vale para classe sem `kit_inicial`. Saves que já têm inventário não mudam.
 
 ## Formato (`assets/data/classes.json`)
 
@@ -67,6 +86,7 @@ Os números acima são só exemplo.
 | `vida`, `energia` | Somados ao máximo da ficha. |
 | `velocidade`, `dano` | Multiplicadores (1.0 não muda nada). `dano` vale para golpes e tiros, não para habilidades. |
 | `resistencias` | Fração por tipo (`fisico`, `energia`, `arcano`) somada à da raça e do equipamento, com o mesmo teto. |
+| `kit_inicial` | Itens do personagem novo (ver acima). |
 | `crescimento` | Ciclo de atributos: +1 no próximo da lista a cada `regras.crescimento_a_cada_niveis` níveis (3, 6, 9...). |
 | `padrao` | Classe de quem ainda não escolheu. Toda raça precisa de uma. |
 
@@ -94,17 +114,6 @@ Saves da versão 6 e anteriores abrem com a classe padrão da raça e `classe_es
 ## Próximas etapas (formato combinado, ainda não lido pelo jogo)
 
 **Tela de criação (#146).** Listar `classes.forRace(raca)` com nome e descrição e chamar `startNewGame(nome, raca, classe)`. Num save com `classe_escolhida: false`, oferecer a escolha e gravar `classeId` e `classeEscolhida`; depois, refazer a ficha com `applyProgressionStats` e `applyEquipment`.
-
-**Itens iniciais (#147).** Bloco `kit_inicial` em cada classe, com os mesmos pares `item` e `qtd` do `kit_inicial` de `itens.json`:
-
-```json
-"kit_inicial": {
-  "padrao": [ { "item": "nanomedkit", "qtd": 3 } ],
-  "elfo": [ { "item": "id_do_cajado", "qtd": 1 } ]
-}
-```
-
-O kit é `padrao` mais o da raça e substitui o kit por raça de `itens.json`, que continua valendo para a classe sem `kit_inicial`. Só entra em personagem novo: um save migrado já tem inventário.
 
 **Habilidades (#148).** Em `habilidades.json`, o campo `classe` ao lado de `raca`. Com `classe`, a habilidade é da classe; se também tiver `raca`, só daquela raça com aquela classe. Sem `classe`, continua sendo da raça, como hoje. As equipadas são uma lista de ids na ordem das teclas, em `progressao.habilidades.equipadas` no save. Save sem a lista usa a ordem atual das teclas.
 
