@@ -42,6 +42,8 @@ Campos `misterio` do `lore.json` são notas para quem escreve a campanha e nunca
 
 Valores exatos em `assets/data/racas.json`.
 
+Cada raça tem também a sua lista de classes, em `assets/data/classes.json`: ver [classes.md](classes.md).
+
 ## Distritos (MVP)
 
 A cidade é gerada por seed (`assets/data/mundo.json`): uma grade de 7x7 quarteirões de 48 m separados por ruas de asfalto de 12 m (pista central, faixa de estacionamento e calçada de 4 m). Os distritos ocupam faixas de oeste para leste com bordas irregulares; nos quarteirões da divisa a calçada mistura os props do vizinho (árvores do bosque invadem o centro, por exemplo). Além dos limites, um anel de arranha-céus forma o horizonte que some na neblina. Noite eterna, chuva constante, asfalto molhado refletindo o neon.

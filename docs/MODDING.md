@@ -6,13 +6,13 @@ Tudo o que é ajustável no WarlockIron fica em JSON dentro de `assets/data`. Es
 
 - Save: `%APPDATA%\WarlockIron\save.json` no Windows (`$XDG_DATA_HOME/warlockiron` ou `~/.local/share/warlockiron` no Linux, `~/Library/Application Support/WarlockIron` no macOS). Se a pasta não puder ser criada, usa `saves/` ao lado do executável.
 - Configurações (volume, sensibilidade do mouse, tela cheia, mostrar FPS): `config.json` na mesma pasta, gravado ao sair das Opções.
-- O save guarda seed da cidade, posição, raça, nome, vida, energia, distrito e flags de diálogo. O jogo salva ao escolher "Salvar jogo", ao voltar ao menu e ao fechar.
+- O save guarda seed da cidade, posição, raça, classe, nome, vida, energia, distrito e flags de diálogo. O jogo salva ao escolher "Salvar jogo", ao voltar ao menu e ao fechar.
 
 As teclas ficam centralizadas em `KeyBindings` (`src/frontend/input/PlayerInput.hpp`).
 
 ## Variáveis de depuração
 
-Úteis para gerar prints sem interação: `WARLOCK_DEBUG_SHOT=arquivo.png` salva um print e fecha (`WARLOCK_DEBUG_SHOT_TIME` em segundos, padrão 4), `WARLOCK_DEBUG_RACE=<id>` escolhe a raça inicial, `WARLOCK_DEBUG_WALK=1` anda e corre sozinho (`2` também pula), `WARLOCK_DEBUG_YAW` e `WARLOCK_DEBUG_DIST` posicionam a câmera, `WARLOCK_DEBUG_NPC=<id>` põe o jogador diante de um NPC e `WARLOCK_DEBUG_DIALOGO=1` já abre a conversa com ele, `WARLOCK_DEBUG_COMBATE=1` leva o jogador ao NPC hostil mais próximo e golpeia sozinho, `WARLOCK_DEBUG_MOB=<id>` faz o mesmo com um mob (`1` = qualquer mob) e `WARLOCK_DEBUG_HABILIDADE=N` usa a habilidade da tecla N a cada 2 s. `WARLOCK_CAM=px,py,pz,tx,ty,tz` fixa uma câmera de inspeção (posição e alvo) para prints da cidade. `WARLOCK_DEBUG_SCREEN=menu|criacao|jogo|pausa|opcoes` abre direto numa tela (o padrão é o menu; as variáveis de jogador acima levam ao jogo) e `WARLOCK_SAVE_DIR=<pasta>` troca a pasta de save e configurações.
+Úteis para gerar prints sem interação: `WARLOCK_DEBUG_SHOT=arquivo.png` salva um print e fecha (`WARLOCK_DEBUG_SHOT_TIME` em segundos, padrão 4), `WARLOCK_DEBUG_RACE=<id>` escolhe a raça inicial e `WARLOCK_DEBUG_CLASSE=<id>` a classe, `WARLOCK_DEBUG_WALK=1` anda e corre sozinho (`2` também pula), `WARLOCK_DEBUG_YAW` e `WARLOCK_DEBUG_DIST` posicionam a câmera, `WARLOCK_DEBUG_NPC=<id>` põe o jogador diante de um NPC e `WARLOCK_DEBUG_DIALOGO=1` já abre a conversa com ele, `WARLOCK_DEBUG_COMBATE=1` leva o jogador ao NPC hostil mais próximo e golpeia sozinho, `WARLOCK_DEBUG_MOB=<id>` faz o mesmo com um mob (`1` = qualquer mob) e `WARLOCK_DEBUG_HABILIDADE=N` usa a habilidade da tecla N a cada 2 s. `WARLOCK_CAM=px,py,pz,tx,ty,tz` fixa uma câmera de inspeção (posição e alvo) para prints da cidade. `WARLOCK_DEBUG_SCREEN=menu|criacao|jogo|pausa|opcoes` abre direto numa tela (o padrão é o menu; as variáveis de jogador acima levam ao jogo) e `WARLOCK_SAVE_DIR=<pasta>` troca a pasta de save e configurações.
 
 ## Editar a cidade
 
