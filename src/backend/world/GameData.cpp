@@ -163,6 +163,18 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
     std::vector<std::string> idsRacas;
     for (const RaceDef& r : racas.all()) idsRacas.push_back(r.id);
     if (!campanha.validatePrologue(idsRacas, errors)) ok = false;
+    // [finais] finais, epílogo e créditos (#89)
+    if (!finais.loadFromFile(dataPath("finais.json"), errors)) ok = false;
+    if (!finais.loadAssetCredits(assetsDir, errors)) ok = false;
+    for (const EndingDef& e : finais.all()) {
+        for (const EndingCondition& c : e.condicoes) {
+            for (const DialogueCondition& r : c.reputacao) {
+                if (faccoes.find(r.faccao)) continue;
+                ok = false;
+                if (errors) errors->push_back("finais.json: '" + e.id + "' com facção inexistente: " + r.faccao);
+            }
+        }
+    }
     // [lore] cânone: ids citados precisam existir nos outros arquivos
     err.clear();
     if (!lore.loadFromFile(dataPath("lore.json"), &err)) {

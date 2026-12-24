@@ -1,0 +1,86 @@
+{
+  "_comentario": "Finais, epílogo e créditos (#89). A decisão é tomada com Mira Santos depois do chefe: 'flag_decisao' abre o epílogo e 'flag_visto' marca que ele já passou. O jogo usa o PRIMEIRO final da lista cujas condições valem, então todo caminho precisa terminar num final sem reputação exigida. 'condicoes' é uma lista de alternativas (basta uma); dentro de cada uma, todas as flags e reputações são exigidas. 'variantes' acrescentam páginas conforme uma flag. 'imagem' é opcional (caminho dentro de assets). {jogador} vira o nome.",
+  "flag_decisao": "passagem_decidida",
+  "flag_visto": "epilogo_visto",
+  "textos": {
+    "rotulo": "EPÍLOGO",
+    "continuar": "continuar",
+    "creditos": "créditos",
+    "pular": "pular",
+    "acelerar": "acelerar",
+    "fim": "FIM",
+    "vistos": "Finais vistos",
+    "nao_visto": "???",
+    "explorar": "Continuar explorando",
+    "explorar_dica": "A campanha fica concluída; o Nexo e Eldoria seguem abertos",
+    "menu": "Menu principal",
+    "menu_dica": "O jogo é salvo antes de sair",
+    "diario": "Campanha concluída. A passagem teve a sua resposta, e o Nexo e Eldoria seguem abertos para explorar."
+  },
+  "finais": [
+    {
+      "id": "porta_fechada",
+      "titulo": "A Porta Fechada",
+      "condicoes": [{ "flags": ["decisao_fechar"] }],
+      "paginas": [
+        "Foram sessenta e três noites de trabalho. Os anões lacraram o poço, Hilda gravou a última runa e, quando a passagem se fechou, todos os portais do Nexo bateram uma vez, juntos, e ficaram quietos.",
+        "Lá no fundo, os grandes dragões soltaram o que seguravam desde a Convergência. Uma semana depois, alguém na estepe de Eldoria jurou ter visto asas. Ninguém ali precisou perguntar de quem.",
+        "Os dois mundos continuam costurados um no outro. Só não há mais nada no meio chamando. {jogador} dormiu uma noite inteira, a primeira em muito tempo."
+      ],
+      "variantes": [
+        { "flag": "lado_conselho", "paginas": ["O Conselho arquivou o Projeto Limiar com uma linha nova no fim: encerrado. Brandt fez questão de datar à mão."] },
+        { "flag": "lado_circulo", "paginas": ["O Círculo plantou uma árvore em cima da câmara lacrada. Lethariel diz que as raízes agora descem sem medo do que vão encontrar."] }
+      ]
+    },
+    {
+      "id": "vigilia",
+      "titulo": "A Vigília",
+      "condicoes": [{ "flags": ["decisao_manter"] }],
+      "paginas": [
+        "Nada foi fechado e nada foi aberto. A câmara ganhou luz, um elevador que funciona e um turno de guarda que não acaba: enquanto os dragões seguram a passagem, alguém segura os dragões na memória.",
+        "De tempos em tempos os portais batem. A cidade já não finge que não ouve: ela conta até sessenta e três e espera o silêncio.",
+        "{jogador} ficou com o primeiro turno. Mira levou café ruim e não cobrou por ele, o que no Nexo vale mais que medalha."
+      ],
+      "variantes": [
+        { "flag": "lado_conselho", "paginas": ["O Conselho paga a guarda e publica o relatório todo mês. É a primeira vez em quarenta e dois anos que o público lê alguma coisa sobre aquela noite."] },
+        { "flag": "lado_circulo", "paginas": ["O Círculo ensina a vigília aos brotos como quem ensina uma canção: cada um aprende um verso, para que nenhum precise carregar tudo sozinho."] }
+      ]
+    },
+    {
+      "id": "duas_margens",
+      "titulo": "As Duas Margens",
+      "condicoes": [
+        { "flags": ["decisao_abrir", "lado_conselho"], "reputacao": [{ "faccao": "conselho_neon", "min": 65 }] },
+        { "flags": ["decisao_abrir", "lado_circulo"], "reputacao": [{ "faccao": "circulo_elfico", "min": 75 }] }
+      ],
+      "paginas": [
+        "A passagem foi aberta do jeito certo: máquinas medindo de um lado, runas firmando do outro, e gente dos dois mundos disposta a ficar na porta. Quem confiava em você segurou a ponta até o fim.",
+        "Os dragões olharam, esperaram e, um a um, saíram do caminho. Do outro lado não havia fome. Havia o resto: o que os dois mundos tinham deixado cair na noite em que se encontraram.",
+        "Na terceira noite a chuva parou por uma hora. {jogador} olhou para cima, com o Nexo inteiro, e viu uma segunda lua."
+      ],
+      "variantes": [
+        { "flag": "lado_conselho", "paginas": ["Brandt abriu os arquivos para os elfos sem ninguém pedir duas vezes. Disse que porta com um lado só é parede."] },
+        { "flag": "lado_circulo", "paginas": ["Lethariel convidou os engenheiros do Conselho para dentro do bosque. Ninguém levou flecha, o que já entrou para os anais."] }
+      ]
+    },
+    {
+      "id": "porta_arrombada",
+      "titulo": "A Porta Arrombada",
+      "condicoes": [{ "flags": ["decisao_abrir"] }],
+      "paginas": [
+        "Você mandou abrir. Só que ninguém confiava o bastante para segurar a outra ponta, e a passagem abriu de um jeito torto, como porta arrombada.",
+        "Os dragões continuaram no lugar, agora sozinhos com um vão duas vezes maior. Os portais do Nexo batem fora de ritmo, e tem noite em que um deles devolve coisas que não deviam estar em mundo nenhum.",
+        "A cidade aguenta, por enquanto. {jogador} sabe quanto vale esse por enquanto, e não guarda a arma longe da cama."
+      ],
+      "variantes": [
+        { "flag": "lado_conselho", "paginas": ["O Conselho chama o resultado de incidente controlado. Brandt parou de repetir a expressão na segunda noite."] },
+        { "flag": "lado_circulo", "paginas": ["O Círculo não diz que avisou. Passa as noites replantando raízes onde a pedra rachou."] }
+      ]
+    }
+  ],
+  "creditos": [
+    { "titulo": "WarlockIron", "linhas": ["Criado por Gilson Filho", "Código sob licença MIT"] },
+    { "titulo": "Bibliotecas", "linhas": ["raylib, de Ramon Santamaria e colaboradores (zlib/libpng)", "JSON for Modern C++, de Niels Lohmann (MIT)"] }
+  ],
+  "creditos_assets": { "arquivo": "CREDITS.md", "titulo": "Modelos, texturas, fontes e áudio" }
+}

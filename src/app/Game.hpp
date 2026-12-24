@@ -69,6 +69,7 @@
 #include "campaign/Campaign.hpp"  // [campanha]
 #include "quest/Quest.hpp"  // [missoes]
 #include "ui/AtoBanner.hpp"  // [campanha]
+#include "ui/Epilogo.hpp"  // [finais]
 #include "ui/Prologo.hpp"
 #include "ui/Missoes.hpp"
 // [inventario] fim
@@ -245,6 +246,12 @@ private:
     void updateCampanha(float dt);          // avanço de ato e faixa
     void updatePrologue(float dt);          // páginas antes do Ato I
     bool campaignBannerVisible() const;
+    // [finais] epílogo, créditos e tela final (GameFinais.cpp, #89)
+    void startEndingIfDecided();
+    void updateEpilogue(float dt);
+    // Prólogo ou epílogo na tela: o mundo fica parado e o jogador não controla nada.
+    bool historiaNaTela() const { return prologo_.active() || epilogo_.active(); }
+    std::vector<std::pair<std::string, bool>> endingList(const std::set<std::string>& vistos) const;
     // [areas] áreas restritas e reputação (GameAreas.cpp)
     void placeAreas();
     void updateAreas(float dt);
@@ -427,6 +434,7 @@ private:
     float areaEsbarrao_ = 0.0f;          // s até poder avisar de novo que a barreira está fechada
     fe::ui::AtoBanner atoBanner_;
     fe::ui::Prologo prologo_;
+    fe::ui::Epilogo epilogo_;  // [finais]
     // [campanha] fim
     // [chefe]
     const BossDef* arena_ = nullptr;     // nullptr = fora da câmara

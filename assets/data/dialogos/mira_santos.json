@@ -2,6 +2,7 @@
   "id": "mira_santos",
   "inicio": "abertura",
   "entradas": [
+    { "no": "mundo_livre", "condicoes": [{ "flag": "passagem_decidida" }] },
     { "no": "depois_do_fim", "condicoes": [{ "flag": "chamado_calado" }] },
     { "no": "porta_entrega", "condicoes": [{ "missao_pronta": "a_porta_debaixo" }] },
     { "no": "porta_inicio", "condicoes": [{ "missao_ativa": "a_porta_debaixo" }] },
@@ -113,9 +114,46 @@
       ]
     },
     "depois_do_fim": {
-      "texto": "Sessenta e três segundos de silêncio, depois mais sessenta e três. Ele se calou. Mas você viu: a passagem continua lá, e os dragões continuam segurando. Fechar, manter ou abrir do jeito certo, alguém vai ter de escolher, e tanto o Conselho quanto o Círculo já querem ser esse alguém. Descanse. Essa conversa é a próxima.",
+      "texto": "Sessenta e três segundos de silêncio, depois mais sessenta e três. Ele se calou. Mas você viu: a passagem continua lá, e os dragões continuam segurando. O Conselho e o Círculo querem decidir por nós. Eu prefiro quem desceu lá: fechar, manter ou abrir?",
       "opcoes": [
-        { "texto": "Vamos pensar com calma.", "proximo": "fim" },
+        { "texto": "Fechar a passagem.", "proximo": "confirma_fechar" },
+        { "texto": "Manter como está, sob vigia.", "proximo": "confirma_manter" },
+        { "texto": "Abrir do jeito certo.", "proximo": "confirma_abrir" },
+        { "texto": "Ainda não sei.", "proximo": "fim" },
+        { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
+      ]
+    },
+    "confirma_fechar": {
+      "texto": "Fechar é lacrar o poço, soltar os dragões e nunca saber o que tinha do outro lado. Não tem volta. É isso?",
+      "opcoes": [
+        { "texto": "É isso.", "proximo": "decidido", "acoes": [{ "definir_flag": "passagem_decidida" }, { "definir_flag": "decisao_fechar" }] },
+        { "texto": "Deixa eu pensar mais.", "proximo": "depois_do_fim" }
+      ]
+    },
+    "confirma_manter": {
+      "texto": "Manter é deixar tudo como está e montar guarda, sem data para acabar. Depois de dito, está dito. É isso?",
+      "opcoes": [
+        { "texto": "É isso.", "proximo": "decidido", "acoes": [{ "definir_flag": "passagem_decidida" }, { "definir_flag": "decisao_manter" }] },
+        { "texto": "Deixa eu pensar mais.", "proximo": "depois_do_fim" }
+      ]
+    },
+    "confirma_abrir": {
+      "texto": "Abrir só dá certo se o lado que você escolheu confiar em você por inteiro e segurar a outra ponta. Se ainda deve trabalho a eles, resolva antes. Não tem volta. É isso?",
+      "opcoes": [
+        { "texto": "É isso.", "proximo": "decidido", "acoes": [{ "definir_flag": "passagem_decidida" }, { "definir_flag": "decisao_abrir" }] },
+        { "texto": "Deixa eu pensar mais.", "proximo": "depois_do_fim" }
+      ]
+    },
+    "decidido": {
+      "texto": "Então está decidido. Vai, que eu aviso os dois lados. Desta vez eles que engulam.",
+      "opcoes": [
+        { "texto": "Vamos.", "proximo": "fim" }
+      ]
+    },
+    "mundo_livre": {
+      "texto": "A passagem teve a sua resposta, {jogador}. A cidade continua cheia de queixas, e agora tem gente que ouve. Apareça quando quiser.",
+      "opcoes": [
+        { "texto": "Até mais, Mira.", "proximo": "fim" },
         { "texto": "Quero falar de outra coisa.", "proximo": "abertura" }
       ]
     },
