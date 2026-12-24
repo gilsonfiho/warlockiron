@@ -2,6 +2,19 @@
   "// nota": "NPCs do jogo. mundo (opcional, padrão nexo): id em mundos.json; o NPC só nasce nesse mundo, num ponto do distrito dele (eldoria.json). Formato documentado no README (Como adicionar NPCs e diálogos). comportamento: parado | vagando | patrulha. Sem 'posicao', o NPC nasce num ponto livre do distrito. Pontos de patrulha são relativos ao ponto de nascimento. modelo (opcional): .glb relativo a assets/ que substitui o modelo da raça (esqueleto Quaternius UAL).",
   "npcs": [
     {
+      "id": "nadir_troca",
+      "nome": "Nadir Troca-Tudo",
+      "raca": "humano",
+      "faccao": "cidadaos",
+      "distrito": "centro_neon",
+      "perto_de": "ponto_de_partida",
+      "comportamento": "parado",
+      "descricao": "Atravessa mercadoria entre o Nexo e Eldoria e guarda o baú de quem chega.",
+      "parametros": {"distancia_olhar": 6},
+      "dialogo": "nadir_troca",
+      "falas": {"amigavel": "Ei, {jogador}! Trouxe coisa boa?", "neutro": "Compro, vendo e guardo.", "hostil": "Cliente bravo também paga."}
+    },
+    {
       "id": "kael_voss", "nome": "Kael Voss", "raca": "humano", "faccao": "conselho_neon",
       "distrito": "centro_neon", "comportamento": "parado",
       "descricao": "Vendedor de implantes de segunda mão. Sorriso de propaganda, olhos de calculadora.",

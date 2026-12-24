@@ -1,0 +1,12 @@
+{
+  "// nota": "Loja e baú (#126). vendedor: NPC de npcs.json. margem: preço de compra = valor * margem (mantenha >= 1.5 para comprar e criar não dar lucro). capacidade_bau: espaços do baú (sem limite de peso). estoque: itens à venda.",
+  "vendedor": "nadir_troca",
+  "margem": 1.5,
+  "capacidade_bau": 48,
+  "estoque": [
+    "bandagem_sintetica", "nanomedkit", "celula_energia", "estimulante_neural", "kit_reparo", "antidoto_universal", "elixir_arcano",
+    "sucata_cromo", "fio_cobre", "circuito_queimado", "tralha_goblin", "gosma_runica",
+    "lamina_plasma", "espada_neon", "soqueira_hidraulica", "visor_hud", "mascara_gas", "jaqueta_kevlar", "calca_tatica", "coturno_rua",
+    "luvas_taticas", "solvente_tinta"
+  ]
+}

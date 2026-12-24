@@ -281,6 +281,13 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
         ok = false;
         if (errors) errors->push_back(err);
     }
+    // [comercio] loja e baú: depois dos itens
+    err.clear();
+    Json lojaRoot;
+    if (!loadJsonFile(dataPath("loja.json"), lojaRoot, &err) || !loja.load(lojaRoot, itens, &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
     // [inventario] consumível aponta para uma habilidade de item (raca "item") que existe
     for (const ItemDef& d : itens.all()) {
         if (d.efeito.habilidade.empty()) continue;
