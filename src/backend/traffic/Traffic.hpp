@@ -100,6 +100,7 @@ struct Vehicle {
     float vel = 0.0f;
     float meiaLargura = 1.0f;
     float meioComprimento = 2.3f;
+    float altura = 1.4f;   // [#128] topo da lataria, onde se sobe
     bool freando = false;  // luz de freio
     VehicleControl controle = VehicleControl::Ia;  // [pilotar]
     // Trajeto: nó de destino (i, j), direção (0 +X, 1 +Z, 2 -X, 3 -Z)

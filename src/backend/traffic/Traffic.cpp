@@ -314,6 +314,7 @@ void TrafficSystem::build(const CityLayout& city, const CityDefs& cidade, const 
                 const Vec3 tam = m->tamanho();
                 v.meiaLargura = std::max(0.3f, tam.x * 0.5f);
                 v.meioComprimento = std::max(0.5f, tam.z * 0.5f);
+                v.altura = tam.y;  // [#128]
             }
             // Lugar livre num trecho do distrito (algumas tentativas).
             bool ok = false;
@@ -347,6 +348,7 @@ void TrafficSystem::build(const CityLayout& city, const CityDefs& cidade, const 
             const Vec3 tam = m->tamanho();
             v.meiaLargura = std::max(0.3f, tam.x * 0.5f);
             v.meioComprimento = std::max(0.5f, tam.z * 0.5f);
+            v.altura = tam.y;
         }
         v.p0 = v.p1 = v.p2 = v.pos;
         veiculos_.push_back(v);
@@ -423,6 +425,10 @@ void TrafficSystem::update(float dt, World* world) {
     }
     // Quem encosta num veículo é empurrado para fora da caixa dele.
     if (!world) return;
+    world->supports().clear();  // [#128] dá para subir nos carros
+    for (const Vehicle& v : veiculos_) {
+        world->supports().push_back({v.pos, v.yaw, v.meiaLargura, v.meioComprimento, v.pos.y + v.altura});
+    }
     for (Entity& e : world->entities()) {
         if (e.pilotando) continue;  // [pilotar] quem está dentro anda junto
         for (const Vehicle& v : veiculos_) {
@@ -435,6 +441,7 @@ void TrafficSystem::update(float dt, World* world) {
             const float pf = v.meioComprimento + e.raio - std::fabs(lf);
             const float pr = v.meiaLargura + e.raio - std::fabs(lr);
             if (pf <= 0.0f || pr <= 0.0f) continue;
+            if (e.pos.y + e.alturaVoo >= v.pos.y + v.altura - 0.05f) continue;  // [#128] por cima
             if (pr < pf) e.pos = e.pos + rt * (lr >= 0.0f ? pr : -pr);
             else e.pos = e.pos + f * (lf >= 0.0f ? pf : -pf);
         }
