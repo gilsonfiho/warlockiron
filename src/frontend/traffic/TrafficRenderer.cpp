@@ -111,6 +111,29 @@ void TrafficRenderer::draw(const Camera3D& cam, const TrafficSystem& traffic, Ci
     rlEnableDepthMask();
 }
 
+void TrafficRenderer::drawWheel(Vector3 pos, float yaw, const VehicleSeat& lugar) {
+    constexpr int kGomos = 20;
+    constexpr float kInclina = 25.0f * DEG2RAD;  // o topo do aro se afasta do motorista
+    const float s = std::sin(yaw), c = std::cos(yaw);
+    auto mundo = [&](float x, float y, float z) {
+        return Vector3{pos.x + x * c + z * s, pos.y + y, pos.z - x * s + z * c};
+    };
+    const float cx = lugar.assento.x, cy = lugar.mao.y, cz = lugar.mao.z, raio = lugar.volante;
+    auto aro = [&](float a) {
+        const float sobe = std::sin(a) * raio;
+        return mundo(cx + std::cos(a) * raio, cy + sobe * std::cos(kInclina), cz + sobe * std::sin(kInclina));
+    };
+    const Color borracha{150, 155, 170, 255}, metal{95, 100, 112, 255};
+    for (int k = 0; k < kGomos; ++k) {
+        const float a0 = 2.0f * PI * static_cast<float>(k) / kGomos, a1 = 2.0f * PI * static_cast<float>(k + 1) / kGomos;
+        DrawCylinderEx(aro(a0), aro(a1), 0.022f, 0.022f, 8, borracha);
+    }
+    const Vector3 cubo = mundo(cx, cy, cz);
+    for (const float a : {0.0f, PI, 1.5f * PI}) DrawCylinderEx(cubo, aro(a), 0.014f, 0.014f, 6, metal);
+    DrawSphere(cubo, 0.045f, metal);
+    DrawCylinderEx(cubo, mundo(cx, cy - 0.18f, cz + 0.28f), 0.018f, 0.022f, 8, metal);  // coluna
+}
+
 void TrafficRenderer::drawGlass(const Camera3D& cam, const TrafficSystem& traffic, CityRenderer& city,
                                 Environment& env, float tempo) const {
     if (!traffic.defs()) return;

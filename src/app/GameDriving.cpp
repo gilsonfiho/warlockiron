@@ -147,10 +147,11 @@ void Game::drawRiders() {
         piloto.pos = v.pos;
         piloto.yaw = v.yaw;
         if (!dentroDoRaio(piloto)) continue;
-        const fe::RiderSeat lugar{fe::toRl(t.piloto.assento), fe::toRl(t.piloto.mao), fe::toRl(t.piloto.pe), t.piloto.tronco, t.piloto.teto};
+        const fe::RiderSeat lugar{fe::toRl(t.piloto.assento), fe::toRl(t.piloto.mao), fe::toRl(t.piloto.pe), t.piloto.tronco, t.piloto.teto, t.piloto.volante > 0.0f};
         Vector3 pos = fe::toRl(v.pos);
         pos.y += fe::TrafficRenderer::flutua(v, t, elapsed_);
         characters_.drawRider(piloto, lugar, pos, elapsed_ + static_cast<float>(v.id));
+        if (t.piloto.volante > 0.0f && !t.piloto.aroNoModelo) fe::TrafficRenderer::drawWheel(pos, v.yaw, t.piloto);
     }
 }
 
@@ -194,8 +195,8 @@ void Game::debugDriving() {
     }
     if (melhor) enterVehicle(melhor->id);
     if (const char* cam = std::getenv("WARLOCK_DEBUG_DIRIGIR_CAM"); cam && melhor) {
-        camera_.setYawPitch(melhor->yaw + static_cast<float>(std::atof(cam)), 0.12f);
-        camera_.settings().distanciaInicial = melhor->meioComprimento > 1.5f ? 5.0f : 3.4f;
+        camera_.setYawPitch(melhor->yaw + static_cast<float>(std::atof(cam)), 0.08f);
+        camera_.settings().distanciaInicial = 3.0f;
         camera_.resetZoom();
     }
 }
