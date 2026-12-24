@@ -4,6 +4,8 @@
 #include <cmath>
 #include <cstdio>
 
+#include "ui/AbilityScreen.hpp"
+
 namespace warlock::fe::ui {
 namespace {
 constexpr float kAvisoDuracao = 3.6f;
@@ -174,7 +176,7 @@ void Hud::draw(const Fonts& fonts, const Info& in) const {
         DrawRectangleGradientH(0, static_cast<int>(y - 12 * s), static_cast<int>(W * 0.7f), static_cast<int>(44 * s),
                                withAlpha(cor::Fundo, 0.6f * ajudaA), withAlpha(cor::Fundo, 0.0f));
         const char* pares[][2] = {{"WASD", "mover"}, {"Shift", "correr"}, {"Espaço", "pular"},
-                                  {"Clique", in.golpeLeve.c_str()}, {"Direito", in.golpeForte.c_str()}, {"1-4", "habilidades"},
+                                  {"Clique", in.golpeLeve.c_str()}, {"Direito", in.golpeForte.c_str()}, {"1-4 / K", "habilidades"},
                                   {"E", "interagir"}, {"H", "montaria"}, {"I", "inventário"}, {"J", "missões"}, {"C", "personagem"}, {"Alt", "cursor"},
                                   {"Esc", "pausa"}, {"F3", "FPS"}};
         // Em janelas pequenas o texto não encolhe abaixo do mínimo legível:
@@ -218,7 +220,7 @@ void Hud::drawAbilities(const Fonts& fonts, const Info& in) const {
     }
     for (int i = 0; i < n; ++i) {
         const Rectangle r{x0 + i * (lado + gap), y, lado, lado};
-        const bool tem = i < static_cast<int>(in.habilidades.size());
+        const bool tem = i < static_cast<int>(in.habilidades.size()) && !in.habilidades[static_cast<size_t>(i)].vazia;
         fillChamfer(r, 8 * s, withAlpha(cor::Painel, tem ? 0.88f : 0.45f));
         const char tecla[2] = {static_cast<char>('1' + i), 0};
         if (!tem) {
@@ -228,11 +230,9 @@ void Hud::drawAbilities(const Fonts& fonts, const Info& in) const {
         }
         const Info::Habilidade& h = in.habilidades[static_cast<size_t>(i)];
         const Color c = h.bloqueada ? cor::TextoFraco : h.cor;
-        // Losango com a cor da habilidade no centro.
+        // Símbolo na cor da habilidade no centro.
         const Vector2 m{r.x + lado * 0.5f, r.y + lado * 0.52f};
-        const float d = lado * 0.26f;
-        const Vector2 lz[4] = {{m.x, m.y - d}, {m.x + d, m.y}, {m.x, m.y + d}, {m.x - d, m.y}};
-        fillConvex(lz, 4, withAlpha(c, h.bloqueada ? 0.25f : (h.semEnergia ? 0.45f : 0.85f)));
+        drawAbilityIcon(h.icone, m, lado * 0.27f, withAlpha(c, h.bloqueada ? 0.25f : (h.semEnergia ? 0.45f : 0.85f)));
         if (h.ativa > 0.0f) {
             const float pulso = 0.6f + 0.4f * std::sin(tempo_ * 8.0f);
             strokeChamfer(Rectangle{r.x - 3 * s, r.y - 3 * s, r.width + 6 * s, r.height + 6 * s}, 10 * s, 2.5f * s,

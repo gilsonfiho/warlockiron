@@ -434,8 +434,8 @@ void Game::updateInterface(float dt) {
         updateProgressao(dt);  // [progressao]
         updateMissoes(dt);  // [missoes]
         updateCampanha(dt);  // [campanha]
-        if (IsKeyPressed(KEY_J) && !conversa_.active() && !inspecting_ && !ficha_.isOpen()) openDiario();  // [missoes]
-        if (IsKeyPressed(KEY_I) && !conversa_.active() && !inspecting_ && !ficha_.isOpen()) openInventory();  // [inventario]
+        if (IsKeyPressed(KEY_J) && !conversa_.active() && !inspecting_ && !telaPersonagemAberta()) openDiario();  // [missoes]
+        if (IsKeyPressed(KEY_I) && !conversa_.active() && !inspecting_ && !telaPersonagemAberta()) openInventory();  // [inventario]
         break;
     case Screen::Inventario:  // [inventario]
         if (diarioAberto_) updateDiario(dt);  // [missoes]
@@ -661,24 +661,24 @@ ui::Hud::Info Game::hudInfo() const {
     }
     // [habilidades] barra (teclas 1 a 4) e passiva
     for (const AbilityDef* a : data_.habilidades.forRace(p->racaId)) {
-        const Color c{a->cor[0], a->cor[1], a->cor[2], 255};
-        if (a->tipo == AbilityKind::Passiva) {
-            if (a->nivel <= p->progresso.nivel) {
-                in.passiva += (in.passiva.empty() ? "" : ", ") + a->nome;
-                in.corPassiva = c;
-            }
-            continue;
-        }
-        if (static_cast<int>(in.habilidades.size()) >= data_.habilidades.regras().teclas) continue;
+        if (a->tipo != AbilityKind::Passiva || a->nivel > p->progresso.nivel) continue;
+        in.passiva += (in.passiva.empty() ? "" : ", ") + a->nome;
+        in.corPassiva = Color{a->cor[0], a->cor[1], a->cor[2], 255};
+    }
+    for (const AbilityDef* a : AbilitySystem::loadout(world_, *p)) {
         ui::Hud::Info::Habilidade h;
-        h.nome = a->nome;
-        h.cor = c;
-        h.nivel = a->nivel;
-        h.bloqueada = p->progresso.nivel < a->nivel;
-        h.recarga = AbilitySystem::cooldown(*p, a->id);
-        h.recargaTotal = a->recarga;
-        h.semEnergia = p->stats.energia < a->custo;
-        if (a->efeito.duracao > 0.0f) h.ativa = AbilitySystem::buffLeft(*p, a->id) / a->efeito.duracao;
+        h.vazia = a == nullptr;
+        if (a) {
+            h.nome = a->nome;
+            h.cor = Color{a->cor[0], a->cor[1], a->cor[2], 255};
+            h.icone = abilityIcon(*a);
+            h.nivel = a->nivel;
+            h.bloqueada = p->progresso.nivel < a->nivel;
+            h.recarga = AbilitySystem::cooldown(*p, a->id);
+            h.recargaTotal = a->recarga;
+            h.semEnergia = p->stats.energia < a->custo;
+            if (a->efeito.duracao > 0.0f) h.ativa = AbilitySystem::buffLeft(*p, a->id) / a->efeito.duracao;
+        }
         in.habilidades.push_back(std::move(h));
     }
     in.mostrarFps = settings_.mostrarFps;
@@ -744,7 +744,7 @@ void Game::drawInterface() {
         pause_.draw(fonts_, blur_, atual == Screen::Pausa);
     } else {
         drawCityScene();
-        const bool hudVisivel = !conversa_.active() && !ficha_.isOpen() && atual != Screen::Inventario && !historiaNaTela();
+        const bool hudVisivel = !conversa_.active() && !telaPersonagemAberta() && atual != Screen::Inventario && !historiaNaTela();
         if (hudVisivel) hud_.draw(fonts_, hudInfo());  // [progressao] ficha esconde o HUD
         if (hudVisivel) riftHud_.draw(fonts_, riftHudInfo(), static_cast<float>(elapsed_));  // [fendas]
         if (hudVisivel) xpHud_.draw(fonts_, xpHudInfo());  // [progressao]
@@ -754,6 +754,7 @@ void Game::drawInterface() {
         drawNpcUi();
         drawPortalMenu();  // [portais]
         ficha_.draw(fonts_, fichaInfo());  // [progressao]
+        if (habilidadesUi_.isOpen()) habilidadesUi_.draw(fonts_, habilidadesInfo());  // [habilidades]
         if (atual == Screen::Inventario) {  // [inventario]
             if (diarioAberto_) diario_.draw(fonts_, diarioContext());  // [missoes]
             else if (glossarioAberto_) glossarioUi_.draw(fonts_, {&glossario_, &data_});  // [glossario]

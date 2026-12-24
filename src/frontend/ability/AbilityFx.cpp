@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "ability/AbilityView.hpp"
 #include "rlgl.h"
 
 namespace warlock::fe {
@@ -41,6 +42,7 @@ void AbilityFx::update(float dt, const World& world, const AbilityDatabase& db) 
     const AbilityEffect& f = a->efeito;
     p.alcance = f.raio > 0.0f ? f.raio : (f.alcance > 0.0f ? f.alcance : 1.6f);
     p.angulo = f.raio > 0.0f || f.alcance <= 0.0f ? 360.0f : f.angulo;
+    p.feixe = abilityIcon(*a) == AbilityIcon::Tiro && f.angulo <= 30.0f;
     p.cor = rgb(a->cor, 1.0f);
     pulsos_.push_back(p);
 }
@@ -52,7 +54,17 @@ void AbilityFx::draw(const World& world, const AbilityDatabase& db, float tempo)
         const float k = p.t / kDuracaoPulso;
         const float r = p.alcance * (0.25f + 0.75f * std::sqrt(k));
         const Color c = Fade(p.cor, 1.0f - k);
-        if (p.angulo >= 359.0f) {
+        if (p.feixe) {  // tiro: um traço de luz que corre até o alcance
+            const Vector3 dir{std::sin(p.yaw), 0.0f, std::cos(p.yaw)};
+            const auto em = [&](float d) { return Vector3{p.pos.x + dir.x * d, p.pos.y + 1.1f, p.pos.z + dir.z * d}; };
+            const float cabeca = p.alcance * std::min(1.0f, k * 2.2f);
+            const float cauda = p.alcance * std::max(0.0f, k * 2.2f - 0.45f) * 0.7f;
+            if (cabeca > cauda) {
+                DrawCylinderEx(em(0.4f + cauda), em(0.4f + cabeca), 0.02f, 0.10f * (1.0f - 0.5f * k), 8, c);
+                DrawCylinderEx(em(0.4f + cauda), em(0.4f + cabeca), 0.05f, 0.24f * (1.0f - 0.5f * k), 8, Fade(c, 0.25f * (1.0f - k)));
+            }
+            DrawSphere(em(0.4f + cabeca), 0.16f * (1.0f - k), Fade(WHITE, 1.0f - k));
+        } else if (p.angulo >= 359.0f) {
             for (int i = 0; i < 3; ++i) DrawCircle3D(p.pos, r - i * 0.12f, Vector3{1, 0, 0}, 90.0f, Fade(c, 1.0f - i * 0.3f));
         } else {
             // Leque do cone: linhas do centro até o arco.

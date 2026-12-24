@@ -23,6 +23,7 @@
 // [interface]
 #include "flow/ScreenFlow.hpp"
 #include "settings/Settings.hpp"
+#include "ui/AbilityScreen.hpp"
 #include "ui/CharacterCreation.hpp"
 #include "ui/Hud.hpp"
 #include "ui/MainMenu.hpp"
@@ -293,6 +294,10 @@ private:
     void updateProgressao(float dt);
     fe::ui::XpHud::Info xpHudInfo() const;
     fe::ui::CharacterSheet::Info fichaInfo() const;
+    // [habilidades] tela de equipar (tecla K)
+    fe::ui::AbilityScreen::Info habilidadesInfo() const;
+    void updateHabilidades(float dt);
+    bool telaPersonagemAberta() const { return ficha_.isOpen() || habilidadesUi_.isOpen(); }
     // [progressao] fim
 
     std::string assetsDir_;
@@ -367,7 +372,7 @@ private:
     CombatSystem combat_;
     fe::CombatOverlay combatFx_;
     fe::ProjectileFx projeteisFx_;  // [#124]
-    AbilitySystem habilidades_;   // [habilidades] habilidades de raça (teclas 1 a 4)
+    AbilitySystem habilidades_;   // [habilidades] habilidades de raça e classe (teclas 1 a 4)
     fe::AbilityFx habilidadeFx_;  // [habilidades] efeitos visuais
     int habilidadePedida_ = -1;   // tecla lida no frame, aplicada no passo fixo
     std::vector<std::string> habilidadesItem_;  // [inventario] consumíveis usados, aplicados no passo fixo
@@ -482,6 +487,7 @@ private:
     // [progressao]
     fe::ui::XpHud xpHud_;
     fe::ui::CharacterSheet ficha_;
+    fe::ui::AbilityScreen habilidadesUi_;  // [habilidades]
     std::set<std::string> descobertas_;  // distritos que já deram XP (vão para o save)
     bool debugXpFeito_ = false;
     // [progressao] fim
