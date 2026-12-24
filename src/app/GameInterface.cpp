@@ -80,7 +80,7 @@ void Game::initInterface() {
         flow_.handle(FlowEvent::NovoJogo);
         enterCreation();
     } else if (debugScreen_ == "jogo" || debugScreen_ == "pausa" || debugScreen_ == "inventario" ||
-               debugScreen_ == "glossario" || debugScreen_ == "diario") {
+               debugScreen_ == "glossario" || debugScreen_ == "diario" || debugScreen_ == "bau" || debugScreen_ == "loja") {
         startNewGame(kNomePadrao, debugRace_.empty() ? "humano" : debugRace_);
     } else if (debugScreen_ == "continuar") {  // abre o save existente (testa o Continuar)
         continueGame();
@@ -170,6 +170,7 @@ void Game::startNewGame(const std::string& nome, const std::string& raca) {
     spawnPlayer(nome, raca, spawn, yaw);
     glossario_.clear();  // [glossario] antes do kit: os itens iniciais já entram
     newInventory(raca);  // [inventario]
+    resetChest(Json());  // [comercio]
     ultimaRaca_ = raca;
     flags_.clear();
     hud_.reset();
@@ -225,6 +226,7 @@ bool Game::continueGame() {
         restoreProgress(*p, s->progresso, &data_);  // [progressao]
         glossario_.fromJson(s->extra.value("glossario", Json::object()));  // [glossario]
         dropPity_.fromJson(s->extra.value("drops", Json::object()));  // [#95] save antigo: começa em zero
+        resetChest(s->extra.value("bau", Json()));  // [comercio] save antigo: baú vazio
         loadInventory(s->inventario);  // [inventario] antes da vida: o equipamento muda a vida máxima
         if (s->vida > 0.0f) p->stats.vida = std::min(s->vida, p->stats.vidaMax);
         p->stats.energia = std::min(s->energia, p->stats.energiaMax);
@@ -261,6 +263,7 @@ bool Game::saveGame(std::string* mensagem) {
     s.extra["campanha"] = campanha_.toJson();  // [campanha]
     s.extra["reputacao"] = reputacao_.toJson();  // [reputacao]
     s.inventario = inventario_.toJson();  // [inventario]
+    s.extra["bau"] = bau_.toJson();  // [comercio]
     s.extra["glossario"] = glossario_.toJson();  // [glossario]
     s.extra["fendas"] = Json{{"fechadas", rift_.fechadas()}};  // [fendas]
     s.extra["drops"] = dropPity_.toJson();  // [#95] pity: abates sem raro
@@ -327,6 +330,7 @@ void Game::handleEscape() {
         }
         glossarioAberto_ = false;
         diarioAberto_ = false;  // [missoes]
+        negociando_ = false;    // [comercio]
         flow_.handle(FlowEvent::Voltar);
         sons_.back();
         break;
@@ -481,6 +485,15 @@ void Game::updateInterface(float dt) {
             if (vg != std::string::npos) inventarioUi_.setSearch(spec.substr(vg + 1));
         }
         openInventory();
+    }
+    // [comercio] WARLOCK_DEBUG_SCREEN=bau|loja abre a tela com itens de amostra (prints).
+    if (!debugScreenDone_ && (debugScreen_ == "bau" || debugScreen_ == "loja") && elapsed_ > debugShotTime_ * 0.4f &&
+        flow_.current() == Screen::Jogo) {
+        debugScreenDone_ = true;
+        for (const char* id : {"sucata_cromo", "fio_cobre", "nanomedkit", "lamina_eclipse", "visor_hud"}) inventario_.add(id, 3);
+        for (const char* id : {"cristal_arcano", "circuito_queimado", "sabre_runico", "celula_energia"}) bau_.add(id, 4);
+        inventario_.earn(900);
+        openTrade(debugScreen_ == "loja" ? ui::TradeScreen::Modo::Loja : ui::TradeScreen::Modo::Bau);
     }
     // [glossario] WARLOCK_DEBUG_SCREEN=glossario abre o glossário; WARLOCK_DEBUG_GLOSSARIO=id,id
     // marca mobs/itens como descobertos antes (para prints).
@@ -639,6 +652,8 @@ ui::Hud::Info Game::hudInfo() const {
         const int pct = static_cast<int>(std::lround(fauna_.tame().progresso * 100.0f));
         in.prompt = std::string(fauna_.tame().calmo ? "Domando " : "Fique calmo: ") + (n ? n->nome : std::string()) + " " +
                     std::to_string(pct) + "%";
+    } else if (bauAoAlcance_) {  // [comercio]
+        in.prompt = "Abrir baú";
     } else if (alvoDoma_ != kInvalidEntity) {
         if (const Entity* n = world_.get(alvoDoma_)) in.prompt = "Domar " + n->nome;
     }
@@ -675,6 +690,9 @@ ui::Hud::Info Game::hudInfo() const {
         if (!e) continue;
         const bool alvo = s.entity == alvoInteracao_;
         in.pontos.push_back({e->pos.x, e->pos.z, alvo ? Color{255, 255, 255, 255} : ui::cor::Magenta, alvo ? 1.6f : 1.0f});
+    }
+    if (temComercio_) {  // [comercio] baú no minimapa (o vendedor já aparece como NPC)
+        in.pontos.push_back({comercio_.bau.x, comercio_.bau.z, ui::cor::Ambar, 1.3f});
     }
     for (const ActiveRift& r : rift_.ativas()) {  // [fendas] ícone pulsante do portal instável no minimapa
         in.pontos.push_back({r.site.pos.x, r.site.pos.z, Color{r.def->cor[0], r.def->cor[1], r.def->cor[2], 255},
@@ -737,6 +755,7 @@ void Game::drawInterface() {
         if (atual == Screen::Inventario) {  // [inventario]
             if (diarioAberto_) diario_.draw(fonts_, diarioContext());  // [missoes]
             else if (glossarioAberto_) glossarioUi_.draw(fonts_, {&glossario_, &data_});  // [glossario]
+            else if (negociando_) tradeUi_.draw(fonts_, tradeContext());  // [comercio]
             else inventarioUi_.draw(fonts_, inventoryContext());
         }
         combatFx_.draw(uiFont_, camera_.camera(), world_, npcs_, data_.combate.regras);  // [combate]

@@ -56,6 +56,7 @@ Game::~Game() {
     shutdownInterface();     // [interface]
     characters_.unload();    // [jogabilidade]
     montariasFx_.unload();   // [montarias]
+    bauFx_.unload();         // [comercio]
     arcano_.unload();        // [arcano]
     cityRenderer_.unload();  // [cidade]
     eldoriaRenderer_.unload();  // [eldoria] senão descarrega depois do CloseWindow e quebra ao sair
@@ -96,7 +97,7 @@ void Game::update(float dt) {
             dialogueUi_.reset();
         } else if (ficha_.isOpen()) {  // [progressao] Esc fecha a ficha
             ficha_.close();
-        } else if (flow_.current() == Screen::Inventario && !glossarioAberto_ && !diarioAberto_ && inventarioUi_.escape()) {
+        } else if (flow_.current() == Screen::Inventario && !glossarioAberto_ && !diarioAberto_ && !negociando_ && inventarioUi_.escape()) {
             // [inventario] Esc fechou a confirmação, o divisor de pilha ou a busca
         } else {
             handleEscape();
@@ -111,6 +112,7 @@ void Game::update(float dt) {
         debugCombat();  // [combate]
         debugLoot();    // [#95]
         updateNpcs(dt);  // diálogo e tecla E (antes do input: pode travar o jogador)
+        updateComercio();  // [comercio]
 
         // [cidade] depuração: F2 mostra colisões, F4 alterna a câmera de inspeção
         if (IsKeyPressed(KEY_F2)) showColliders_ = !showColliders_;
@@ -278,6 +280,7 @@ void Game::loadContent() {
     env_.load(data_.cidade.mundo.ambiente);
     characters_.setShader(env_.litShader());
     montariasFx_.load(assetsDir_, data_.montarias);  // [montarias]
+    bauFx_.load(assetsDir_, env_.litShader());  // [comercio]
     montariasFx_.setShader(env_.litShader());
     rlSetClipPlanes(0.1, 2000.0);
     // [npcs] banco de NPCs e diálogos
@@ -359,6 +362,7 @@ void Game::buildWorld(uint64_t seed) {
     inspectCam_.reset({c.x, 0.0f, c.z}, 95.0f);
     mobs_.setRealm(mundoId);  // [eldoria] só nascem os mobs deste mundo
     initNpcs();  // [npcs]
+    placeChest();  // [comercio]
     areaSites_.clear();  // [areas] recolocadas quando os portais do mundo estiverem prontos
     areasProntas_ = false;
     // [mobs] longe do ponto de partida, que é a área segura
@@ -397,6 +401,7 @@ void Game::drawCityScene() {
         if (e.montaria.ativa()) drawMounted(e);  // [montarias] montaria + cavaleiro na sela
         else characters_.draw(e);
     }
+    if (temComercio_) bauFx_.draw(comercio_.bau, static_cast<float>(elapsed_), bauAoAlcance_);  // [comercio]
     drawMountLineup();  // [montarias] WARLOCK_DEBUG_MONTARIAS (prints)
     trafficFx_.draw(cam, traffic_, cityRenderer_, env_, elapsed_);  // [veiculos]
     drawRiders();  // [pilotar] quem está nas motos
@@ -423,6 +428,10 @@ void Game::initNpcs() {
                          [this](const std::string& d, Random& r) { return layout().randomWalkablePoint(d, r); },
                          rng, &erros, realm_.current(),
                          [this](const NpcDef& def, Random& r, Vec3& out) {  // [eldoria] perto de uma estrutura
+                             if (def.pertoDe == "ponto_de_partida") {  // [comercio] vendedor ao lado do baú
+                                 out = placeShop(layout()).vendedor;
+                                 return true;
+                             }
                              return layout().pointNearModel(def.distrito, def.pertoDe, def.pertoIndice,
                                                             def.pertoMin, def.pertoMax, r, out);
                          });
