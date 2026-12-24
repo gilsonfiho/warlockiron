@@ -12,7 +12,7 @@ Além da raça, o jogador tem uma classe, e cada raça oferece a sua lista. Esta
 | Robô | Blindado, Artilheiro | Blindado |
 | IA holográfica | Generalista, Especialista | Generalista |
 
-As classes das máquinas ainda têm só nome, descrição e raças: os números delas entram na #145, e até lá não mudam a ficha. Na criação do personagem a classe é escolhida depois da raça (#146).
+Na criação do personagem a classe é escolhida depois da raça (#146).
 
 ## Números dos humanoides (#144)
 
@@ -24,6 +24,19 @@ As classes das máquinas ainda têm só nome, descrição e raças: os números 
 | Hacker | tecnologia +3, intelecto +2 | energia +15 | | energia 15% | tecnologia, intelecto |
 
 Os efeitos dos atributos (vida, energia, velocidade, dano por força) somam com os da tabela. O dano da classe vale para golpes e tiros; o que Mago e Hacker fazem de próprio vem com os itens (#147) e as habilidades (#148).
+
+## Números das máquinas (#145)
+
+| Classe | Atributos | Vida e energia | Golpes e movimento | Resistência | Crescimento (a cada 3 níveis) |
+|--------|-----------|----------------|--------------------|-------------|-------------------------------|
+| Soldado | força +1, tecnologia +1 | vida -5, energia -10 | dano -4% | energia 10% | tecnologia, vigor, força |
+| Infiltrador | agilidade +3, tecnologia +1 | vida -10 | velocidade +3%, dano +8% | | agilidade, tecnologia |
+| Blindado | vigor +2 | energia -10 | velocidade -5%, dano -12% | energia 15% | vigor, força, vigor |
+| Artilheiro | tecnologia +3 | vida -45, energia +10 | velocidade -6%, dano +7% | | tecnologia, força |
+| Generalista | todos os seis +1 | | | | intelecto, vigor, tecnologia, agilidade, magia, força |
+| Especialista | intelecto +3, magia +2 | vida -5, energia +25 | dano +5% | arcano 10% | intelecto, magia, intelecto |
+
+Os ajustes são pequenos porque o robô já entra na luta final com muita folga: Blindado troca dano por aguentar mais, e Artilheiro paga o dano em vida, para o Chamador continuar cobrando curas. Como nos humanoides, nenhuma classe tira atributos, para não travar equipamento de save antigo.
 
 ## Formato (`assets/data/classes.json`)
 
@@ -83,8 +96,6 @@ Saves da versão 6 e anteriores abrem com a classe padrão da raça e `classe_es
 - Testes em `tests/test_classes.cpp`. Depuração: `WARLOCK_DEBUG_CLASSE=<id>`, junto com `WARLOCK_DEBUG_RACE=<id>`.
 
 ## Próximas etapas (formato combinado, ainda não lido pelo jogo)
-
-**Números das máquinas (#145).** Só preencher os ajustes em `classes.json`; o motor já os aplica.
 
 **Itens iniciais (#147).** Bloco `kit_inicial` em cada classe, com os mesmos pares `item` e `qtd` do `kit_inicial` de `itens.json`:
 

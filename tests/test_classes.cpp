@@ -105,6 +105,43 @@ TEST_CASE("Humanoides: cada classe se diferencia na ficha, no golpe e na resist�
     }
 }
 
+TEST_CASE("Máquinas: as duas classes de cada raça se diferenciam e não tiram atributos") {
+    const GameData& d = dados();
+    CombatSystem c;
+    World w(1);
+    w.setData(&d);
+    const EntityId alvo = w.spawnCharacter("N", "humano", EntityKind::Npc, {0, 0, 1});
+    const auto joga = [&](const char* raca, const char* classe) {
+        return w.spawnCharacter("J", raca, EntityKind::Player, {}, 0.0f, "", classe);
+    };
+    const auto ficha = [&](EntityId id) { return *w.get(id); };
+    const auto bate = [&](EntityId id) { return c.computeDamage(w, *w.get(id), *w.get(alvo)); };
+
+    const EntityId sol = joga("androide", "soldado"), inf = joga("androide", "infiltrador");
+    CHECK(ficha(sol).stats.vidaMax > ficha(inf).stats.vidaMax);
+    CHECK(ficha(inf).velocidade > ficha(sol).velocidade);
+    CHECK(bate(inf) > bate(sol));
+
+    const EntityId bli = joga("robo", "blindado"), art = joga("robo", "artilheiro");
+    CHECK(ficha(bli).stats.vidaMax > ficha(art).stats.vidaMax);
+    CHECK(ficha(art).stats.energiaMax > ficha(bli).stats.energiaMax);
+    CHECK(bate(art) > bate(bli));
+
+    const EntityId ger = joga("ia_holografica", "generalista"), esp = joga("ia_holografica", "especialista");
+    CHECK(ficha(ger).stats.vidaMax > ficha(esp).stats.vidaMax);
+    CHECK(ficha(esp).stats.energiaMax > ficha(ger).stats.energiaMax);
+    CHECK(bate(esp) > bate(ger));
+
+    // Requisitos de equipamento de um save antigo continuam atendidos depois de a classe ganhar números.
+    for (const char* id : {"soldado", "infiltrador", "blindado", "artilheiro", "generalista", "especialista"}) {
+        CAPTURE(id);
+        const ClassDef* def = d.classes.find(id);
+        REQUIRE(def);
+        for (const std::string& n : attributeNames()) CHECK(attributeValue(def->atributos, n) >= 0);
+        CHECK_FALSE(def->crescimento.empty());
+    }
+}
+
 TEST_CASE("Classe inválida no JSON é recusada com o motivo") {
     CHECK(erroDe(R"({"classes":[{"id":"x","racas":["elfo"]},{"id":"x","racas":["elfo"]}]})").find("duplicada") != std::string::npos);
     CHECK(erroDe(R"({"classes":[{"id":"x","racas":["elfo"],"atributos":{"carisma":1}}]})").find("carisma") != std::string::npos);
