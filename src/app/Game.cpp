@@ -58,7 +58,7 @@ Game::~Game() {
     cityRenderer_.unload();  // [cidade]
     eldoriaRenderer_.unload();  // [eldoria] senão descarrega depois do CloseWindow e quebra ao sair
     env_.unload();           // [cidade]
-    if (ownsFont_) UnloadFont(uiFont_);
+    if (ownsFont_) fe::unloadUiFont(uiFont_);
     if (IsAudioDeviceReady()) CloseAudioDevice();
     CloseWindow();
 }

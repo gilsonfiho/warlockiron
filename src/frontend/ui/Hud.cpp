@@ -177,7 +177,13 @@ void Hud::draw(const Fonts& fonts, const Info& in) const {
                                   {"Clique", in.golpeLeve.c_str()}, {"Direito", in.golpeForte.c_str()}, {"1-4", "habilidades"},
                                   {"E", "interagir"}, {"H", "montaria"}, {"I", "inventário"}, {"J", "missões"}, {"C", "personagem"}, {"Alt", "cursor"},
                                   {"Esc", "pausa"}, {"F3", "FPS"}};
-        for (const auto& p : pares) x += keyHint(fonts.texto, p[0], p[1], Vector2{x, y}, t, ajudaA) + 20 * s;
+        // Em janelas pequenas o texto não encolhe abaixo do mínimo legível:
+        // aperta o espaço entre as dicas para a barra caber.
+        float usado = 0.0f;
+        for (const auto& p : pares) usado += measure(fonts.texto, p[0], t).x + 22 * s + measure(fonts.texto, p[1], t).x;
+        const float vaos = static_cast<float>(std::size(pares) - 1);
+        const float vao = std::clamp((W - 2 * x - usado) / vaos, 4 * s, 20 * s);
+        for (const auto& p : pares) x += keyHint(fonts.texto, p[0], p[1], Vector2{x, y}, t, ajudaA) + vao;
     }
 
     if (in.mostrarFps) {
@@ -204,7 +210,7 @@ void Hud::drawAbilities(const Fonts& fonts, const Info& in) const {
     const float gap = 12 * s;
     const float total = n * lado + (n - 1) * gap;
     const float x0 = W * 0.5f - total * 0.5f;
-    const float y = H - 180 * s;
+    const float y = H - 196 * s;
     if (!in.passiva.empty()) {
         const std::string t = "Passiva: " + in.passiva;
         const Vector2 m = measure(fonts.texto, t, 16 * s);
@@ -245,14 +251,13 @@ void Hud::drawAbilities(const Fonts& fonts, const Info& in) const {
         }
         strokeChamfer(r, 8 * s, 1.4f * s, withAlpha(c, 0.85f));
         text(fonts.negrito, tecla, Vector2{r.x + 6 * s, r.y + 3 * s}, 15 * s, cor::Texto);
-        // Nome embaixo, cortado para caber.
-        std::string nome = h.nome;
-        while (nome.size() > 4 && measure(fonts.texto, nome, 13 * s).x > lado + gap * 0.5f) {
-            size_t k = nome.size() - 1;  // apaga o último caractere UTF-8 inteiro
-            while (k > 0 && (static_cast<unsigned char>(nome[k]) & 0xC0) == 0x80) --k;
-            nome.erase(k);
+        // Nome embaixo, em até duas linhas.
+        const std::vector<std::string> linhas = wrap(fonts.texto, h.nome, 13 * s, lado + gap - 2 * s);
+        float ny = r.y + r.height + 4 * s;
+        for (size_t l = 0; l < linhas.size() && l < 2; ++l) {
+            textCentered(fonts.texto, linhas[l], m.x, ny, 13 * s, withAlpha(cor::Texto, h.bloqueada ? 0.5f : 0.9f));
+            ny += measure(fonts.texto, linhas[l], 13 * s).y;
         }
-        textCentered(fonts.texto, nome, m.x, r.y + r.height + 4 * s, 13 * s, withAlpha(cor::Texto, h.bloqueada ? 0.5f : 0.9f));
     }
 }
 

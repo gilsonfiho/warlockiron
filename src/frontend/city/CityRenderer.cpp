@@ -149,7 +149,7 @@ void CityRenderer::unload() {
     instances_.clear();
     signs_.clear();
     colliders_.clear();
-    if (ownsFont_) UnloadFont(signFont_);
+    if (ownsFont_) unloadUiFont(signFont_);
     ownsFont_ = false;
     UnloadTexture(haloTex_);
     UnloadTexture(beamTex_);
