@@ -15,7 +15,9 @@ EquipContext Game::equipContext() const {
     EquipContext ctx;
     if (const Entity* p = world_.player()) {
         ctx.racaId = p->racaId;
-        if (const RaceDef* r = data_.racas.find(p->racaId)) ctx.atributos = effectiveAttributes(*r, p->progresso);
+        if (const RaceDef* r = data_.racas.find(p->racaId)) {
+            ctx.atributos = effectiveAttributes(*r, classTraits(data_.classes, *p), p->progresso);
+        }
         ctx.nivel = p->progresso.nivel;
     }
     return ctx;
@@ -89,7 +91,7 @@ void Game::applyEquipment(bool encher) {
     Entity* p = world_.player();
     const RaceDef* r = p ? data_.racas.find(p->racaId) : nullptr;
     if (!r) return;
-    const DerivedStats base = computeStats(*r, p->progresso, data_.progressao);  // raça + nível
+    const DerivedStats base = computeStats(*r, classTraits(data_.classes, *p), p->progresso, data_.progressao);  // raça + classe + nível
     const ItemBonus b = inventario_.bonus();
     p->stats.vidaMax = std::max(1.0f, base.vidaMax + b.vida);
     p->stats.energiaMax = std::max(0.0f, base.energiaMax + b.energia);

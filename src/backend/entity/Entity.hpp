@@ -175,6 +175,8 @@ struct Entity {
     EntityKind kind = EntityKind::Npc;
     std::string nome;
     std::string racaId;
+    std::string classeId;          // [classes] id em classes.json (só o jogador; vazio = sem classe)
+    bool classeEscolhida = false;  // false = classe padrão da raça, o jogador ainda não escolheu
     std::string faccaoId;
     std::string modelo;      // opcional: .glb (relativo a assets/) que substitui o modelo da raça
 

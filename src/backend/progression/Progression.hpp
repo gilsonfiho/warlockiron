@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "charclass/CharacterClass.hpp"
 #include "data/Json.hpp"
 #include "race/Race.hpp"
 
@@ -122,20 +123,23 @@ XpGain addXp(Progress& p, int64_t quantidade, const ProgressionDef& def, const s
 // não houver ponto ou o nome for inválido.
 bool spendAttributePoint(Progress& p, const std::string& atributo);
 
-// Atributos finais: raça + ganho racial + pontos distribuídos.
-Attributes effectiveAttributes(const RaceDef& race, const Progress& p);
-// Ficha final com o nível: atributos efetivos e bônus de vida/energia por nível.
-DerivedStats computeStats(const RaceDef& race, const Progress& p, const ProgressionDef& def);
+// [classes] Classe do personagem já com o nível aplicado (ver classTraits). Vazio = sem classe.
+struct ClassTraits {
+    const ClassDef* def = nullptr;
+    Attributes atributos{0, 0, 0, 0, 0, 0};  // ajuste fixo + crescimento até o nível atual
+};
+ClassTraits classTraits(const ClassRegistry& classes, const std::string& racaId, const std::string& classeId, int nivel);
+ClassTraits classTraits(const ClassRegistry& classes, const Entity& e);
+
+// Atributos finais: raça + classe + ganho racial + pontos distribuídos (nunca abaixo de 0).
+Attributes effectiveAttributes(const RaceDef& race, const ClassTraits& classe, const Progress& p);
+// Ficha final com o nível: atributos efetivos, ajustes da classe e bônus de vida/energia por nível.
+DerivedStats computeStats(const RaceDef& race, const ClassTraits& classe, const Progress& p, const ProgressionDef& def);
 
 // Recalcula vidaMax/energiaMax (e velocidade) da entidade a partir do
 // progresso. Com `restaurar`, enche vida e energia (subida de nível);
 // senão mantém a proporção atual.
-void applyProgressionStats(Entity& e, const RaceDef& race, const ProgressionDef& def, bool restaurar);
-
-// Acesso a um atributo pelo nome ("forca", "agilidade", ...). nullptr se inválido.
-int* attributeByName(Attributes& a, const std::string& nome);
-int attributeValue(const Attributes& a, const std::string& nome);
-const std::vector<std::string>& attributeNames();
+void applyProgressionStats(Entity& e, const RaceDef& race, const ClassTraits& classe, const ProgressionDef& def, bool restaurar);
 
 Json progressToJson(const Progress& p);
 Progress progressFromJson(const Json& j);

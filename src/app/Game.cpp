@@ -254,6 +254,7 @@ void Game::readDebugEnv() {
         if (std::sscanf(res, "%dx%d", &w, &h) == 2 && w > 320 && h > 240) SetWindowSize(w, h);
     }
     if (const char* raca = std::getenv("WARLOCK_DEBUG_RACE")) debugRace_ = raca;
+    if (const char* classe = std::getenv("WARLOCK_DEBUG_CLASSE")) debugClasse_ = classe;  // [classes]
     if (const char* shot = std::getenv("WARLOCK_DEBUG_SHOT")) debugShot_ = shot;
     if (const char* t = std::getenv("WARLOCK_DEBUG_SHOT_TIME")) debugShotTime_ = static_cast<float>(std::atof(t));
     if (const char* walk = std::getenv("WARLOCK_DEBUG_WALK")) {
@@ -295,12 +296,12 @@ void Game::loadContent() {
 
 // Recebe cópias de propósito: quem chama pode passar campos do jogador antigo,
 // que deixam de existir assim que ele sai do mundo (era o bug do Continuar).
-void Game::spawnPlayer(std::string nome, std::string raca, Vec3 pos, float yaw) {
+void Game::spawnPlayer(std::string nome, std::string raca, std::string classe, Vec3 pos, float yaw) {
     if (const Entity* old = world_.player()) {
         characters_.forget(old->id);
         world_.remove(old->id);
     }
-    world_.spawnCharacter(nome, raca, EntityKind::Player, pos, yaw);
+    world_.spawnCharacter(nome, raca, EntityKind::Player, pos, yaw, "", classe);
     setupPlayerCamera();
 }
 

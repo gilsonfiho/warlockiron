@@ -22,7 +22,9 @@ void Game::grantXp(int64_t xp, const std::string& motivo) {
     const XpGain g = addXp(p->progresso, xp, data_.progressao, p->racaId);
     if (g.xpAplicado > 0) xpHud_.notifyXp(g.xpAplicado, motivo);
     if (g.niveisGanhos() <= 0) return;
-    if (const RaceDef* r = data_.racas.find(p->racaId)) applyProgressionStats(*p, *r, data_.progressao, true);
+    if (const RaceDef* r = data_.racas.find(p->racaId)) {
+        applyProgressionStats(*p, *r, classTraits(data_.classes, *p), data_.progressao, true);
+    }
     applyEquipment(true);  // [inventario] devolve os bônus do equipamento
     ui::XpHud::LevelUp l;
     l.nivel = g.nivelNovo;
@@ -93,7 +95,9 @@ void Game::updateProgressao(float dt) {
     const std::string attr = ficha_.update(dt, info, &sons_);
     if (!attr.empty()) {
         if (Entity* p = world_.player(); p && spendAttributePoint(p->progresso, attr)) {
-            if (const RaceDef* r = data_.racas.find(p->racaId)) applyProgressionStats(*p, *r, data_.progressao, false);
+            if (const RaceDef* r = data_.racas.find(p->racaId)) {
+                applyProgressionStats(*p, *r, classTraits(data_.classes, *p), data_.progressao, false);
+            }
             applyEquipment();  // [inventario]
         }
     }
@@ -135,11 +139,12 @@ ui::CharacterSheet::Info Game::fichaInfo() const {
     in.velocidade = p->velocidade;
     static const char* nomes[] = {"Força", "Agilidade", "Intelecto", "Vigor", "Tecnologia", "Magia"};
     const auto& ids = attributeNames();
+    const ClassTraits classe = classTraits(data_.classes, *p);  // [classes] entra na base
     for (size_t i = 0; i < ids.size(); ++i) {
         ui::CharacterSheet::Atributo a;
         a.id = ids[i];
         a.nome = nomes[i];
-        a.base = r ? attributeValue(r->atributos, a.id) : 0;
+        a.base = std::max(0, (r ? attributeValue(r->atributos, a.id) : 0) + attributeValue(classe.atributos, a.id));
         a.racial = attributeValue(pr.racial, a.id);
         a.gastos = attributeValue(pr.gastos, a.id);
         in.atributos.push_back(std::move(a));

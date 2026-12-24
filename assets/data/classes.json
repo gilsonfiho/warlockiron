@@ -1,0 +1,35 @@
+{
+  "// nota": "Classes por raça (issue #143). Formato completo em docs/classes.md. racas: quem pode escolher a classe. Ajustes opcionais, somados à raça: atributos, vida, energia, velocidade e dano (multiplicadores), resistencias e crescimento (ciclo de atributos: +1 a cada regras.crescimento_a_cada_niveis). padrao: classe de quem ainda não escolheu (saves antigos). Os números de cada classe entram nas issues #144 (humanoides) e #145 (máquinas); até lá elas não mudam a ficha.",
+  "regras": { "crescimento_a_cada_niveis": 3 },
+  "padrao": {
+    "humano": "guerreiro",
+    "elfo": "arqueiro",
+    "anao": "guerreiro",
+    "orc": "guerreiro",
+    "androide": "soldado",
+    "robo": "blindado",
+    "ia_holografica": "generalista"
+  },
+  "classes": [
+    { "id": "guerreiro", "nome": "Guerreiro", "racas": ["humano", "elfo", "anao", "orc"],
+      "descricao": "Vive na linha de frente: aguenta o golpe e devolve mais forte." },
+    { "id": "mago", "nome": "Mago", "racas": ["humano", "elfo", "anao", "orc"],
+      "descricao": "Canaliza a mana que vazou pelos portais e luta com feitiços a distância." },
+    { "id": "arqueiro", "nome": "Arqueiro", "racas": ["humano", "elfo", "anao", "orc"],
+      "descricao": "Escolhe o terreno, mantém distância e resolve a briga antes de ela chegar perto." },
+    { "id": "hacker", "nome": "Hacker", "racas": ["humano", "elfo", "anao", "orc"],
+      "descricao": "Transforma a rede em arma: invade máquinas, trava sistemas e abre caminho." },
+    { "id": "soldado", "nome": "Soldado", "racas": ["androide"],
+      "descricao": "Protocolos de combate de Vértice, agora a serviço da própria vontade." },
+    { "id": "infiltrador", "nome": "Infiltrador", "racas": ["androide"],
+      "descricao": "Silencioso e preciso, entra sem ser visto e sai antes do alarme." },
+    { "id": "blindado", "nome": "Blindado", "racas": ["robo"],
+      "descricao": "Um muro de aço industrial entre os aliados e o perigo." },
+    { "id": "artilheiro", "nome": "Artilheiro", "racas": ["robo"],
+      "descricao": "Plataforma de tiro ambulante: lenta para chegar, difícil de ignorar." },
+    { "id": "generalista", "nome": "Generalista", "racas": ["ia_holografica"],
+      "descricao": "Modelo amplo, treinado para tudo: adapta-se a qualquer situação." },
+    { "id": "especialista", "nome": "Especialista", "racas": ["ia_holografica"],
+      "descricao": "Modelo afinado para uma única tarefa, e muito bom nela." }
+  ]
+}

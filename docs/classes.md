@@ -1,0 +1,105 @@
+# Classes
+
+Além da raça, o jogador tem uma classe, e cada raça oferece a sua lista. Esta página descreve o que já funciona (#143) e o formato combinado para as próximas etapas da 0.2.5 (#144 a #150).
+
+## Classes de cada raça
+
+| Raças | Classes | Padrão |
+|-------|---------|--------|
+| Humano, anão, orc | Guerreiro, Mago, Arqueiro, Hacker | Guerreiro |
+| Elfo | Guerreiro, Mago, Arqueiro, Hacker | Arqueiro |
+| Androide | Soldado, Infiltrador | Soldado |
+| Robô | Blindado, Artilheiro | Blindado |
+| IA holográfica | Generalista, Especialista | Generalista |
+
+Por enquanto as classes têm só nome, descrição e raças. Os números entram nas issues #144 e #145, e até lá nenhuma classe muda a ficha. A classe também ainda não aparece na interface (#146).
+
+## Formato (`assets/data/classes.json`)
+
+```json
+{
+  "regras": { "crescimento_a_cada_niveis": 3 },
+  "padrao": { "elfo": "arqueiro" },
+  "classes": [
+    {
+      "id": "mago", "nome": "Mago", "descricao": "...",
+      "racas": ["humano", "elfo", "anao", "orc"],
+      "atributos": { "magia": 3, "vigor": -1 },
+      "vida": -10, "energia": 25,
+      "velocidade": 1.0, "dano": 0.9,
+      "resistencias": { "arcano": 0.1 },
+      "crescimento": ["magia", "intelecto"]
+    }
+  ]
+}
+```
+
+Os números acima são só exemplo.
+
+| Campo | Efeito |
+|-------|--------|
+| `id`, `racas` | Obrigatórios. A ordem no arquivo é a ordem em que a raça mostra as classes. |
+| `atributos` | Somados aos da raça; podem ser negativos, e o total nunca fica abaixo de 0. |
+| `vida`, `energia` | Somados ao máximo da ficha. |
+| `velocidade`, `dano` | Multiplicadores (1.0 não muda nada). `dano` vale para golpes e tiros, não para habilidades. |
+| `resistencias` | Fração por tipo (`fisico`, `energia`, `arcano`) somada à da raça e do equipamento, com o mesmo teto. |
+| `crescimento` | Ciclo de atributos: +1 no próximo da lista a cada `regras.crescimento_a_cada_niveis` níveis (3, 6, 9...). |
+| `padrao` | Classe de quem ainda não escolheu. Toda raça precisa de uma. |
+
+O crescimento é calculado a partir do nível e não vai no save. Por isso, mudar os números de uma classe, ou trocar a classe de um personagem, refaz a ficha inteira sem migração. A força da classe (ajuste e crescimento) aumenta o dano dos golpes, como a da raça; os pontos distribuídos pelo jogador e o ganho racial continuam sem entrar nessa conta.
+
+Ao carregar, o jogo recusa id repetido, atributo ou tipo de dano desconhecido, multiplicador que não é positivo, raça inexistente, raça sem classe e padrão que a raça não pode usar. O motivo vai para o log.
+
+## Save
+
+O save passa para a versão 7, com dois campos novos em `jogador`:
+
+- `classe`: id da classe.
+- `classe_escolhida`: `false` enquanto a classe for a padrão, sem escolha do jogador.
+
+Saves da versão 6 e anteriores abrem com a classe padrão da raça e `classe_escolhida: false`; nível, XP, atributos, inventário, missões e campanha não mudam. Classe inexistente, ou de outra raça, também volta para a padrão (`normalizeSave`). Personagens criados antes da tela de classe (#146) ficam na mesma situação, então essa tela pode oferecer a escolha uma vez a todos eles.
+
+## Código
+
+- `src/backend/charclass/CharacterClass.*`: `ClassDef` e `ClassRegistry` (`forRace`, `findFor`, `defaultFor`, `attributesAt`), em `GameData::classes`.
+- `classTraits(classes, entidade)` (`Progression.hpp`) devolve a classe com o nível aplicado. `effectiveAttributes`, `computeStats` e `applyProgressionStats` recebem esse valor.
+- `Entity::classeId` e `Entity::classeEscolhida`: só o jogador tem classe; em NPCs e mobs o id fica vazio.
+- `World::spawnCharacter(..., classeId)` e `Game::startNewGame(nome, raca, classe)` já aceitam a classe.
+- Testes em `tests/test_classes.cpp`. Depuração: `WARLOCK_DEBUG_CLASSE=<id>`, junto com `WARLOCK_DEBUG_RACE=<id>`.
+
+## Próximas etapas (formato combinado, ainda não lido pelo jogo)
+
+**Números das classes (#144 e #145).** Só preencher os ajustes em `classes.json`; o motor já os aplica.
+
+**Tela de criação (#146).** Listar `classes.forRace(raca)` com nome e descrição e chamar `startNewGame(nome, raca, classe)`. Num save com `classe_escolhida: false`, oferecer a escolha e gravar `classeId` e `classeEscolhida`; depois, refazer a ficha com `applyProgressionStats` e `applyEquipment`.
+
+**Itens iniciais (#147).** Bloco `kit_inicial` em cada classe, com os mesmos pares `item` e `qtd` do `kit_inicial` de `itens.json`:
+
+```json
+"kit_inicial": {
+  "padrao": [ { "item": "nanomedkit", "qtd": 3 } ],
+  "elfo": [ { "item": "id_do_cajado", "qtd": 1 } ]
+}
+```
+
+O kit é `padrao` mais o da raça e substitui o kit por raça de `itens.json`, que continua valendo para a classe sem `kit_inicial`. Só entra em personagem novo: um save migrado já tem inventário.
+
+**Habilidades (#148).** Em `habilidades.json`, o campo `classe` ao lado de `raca`. Com `classe`, a habilidade é da classe; se também tiver `raca`, só daquela raça com aquela classe. Sem `classe`, continua sendo da raça, como hoje. As equipadas são uma lista de ids na ordem das teclas, em `progressao.habilidades.equipadas` no save. Save sem a lista usa a ordem atual das teclas.
+
+**Árvore e passivas (#149).** Arquivo próprio, `assets/data/arvores.json`, com uma árvore por classe:
+
+```json
+{
+  "regras": { "pontos_por_nivel": 1 },
+  "arvores": [
+    { "classe": "mago", "nos": [
+      { "id": "mago_foco", "tipo": "passiva", "habilidade": "foco_arcano", "nivel": 2, "graus": 5, "requer": [] },
+      { "id": "mago_raio", "tipo": "ativa", "habilidade": "raio_arcano", "nivel": 4, "graus": 1, "requer": ["mago_foco"] }
+    ] }
+  ]
+}
+```
+
+Cada nó aponta para um id de `habilidades.json`, e o efeito da passiva é aplicado uma vez por grau. No save vai só o grau de cada nó, em `progressao.habilidades.graus`. Os pontos livres são calculados (os ganhos até o nível atual menos os gastos nos nós), então personagens antigos recebem todos os pontos dos níveis que já têm.
+
+**Balanceamento (#150).** `tests/test_balanceamento.cpp` já monta a ficha com a classe; falta repetir as lutas para cada raça e classe.

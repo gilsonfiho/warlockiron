@@ -278,7 +278,7 @@ tests/       testes do backend (doctest + CTest)
 tools/       scripts de setup e build
 ```
 
-Documentação: [GDD](docs/GDD.md), [Missões](docs/missoes.md), [Campanha](docs/campanha.md), [Arquitetura](docs/ARQUITETURA.md), [Gitflow](docs/GITFLOW.md), [Assets](docs/ASSETS.md), [Guia técnico](docs/MODDING.md) e [Changelog](CHANGELOG.md).
+Documentação: [GDD](docs/GDD.md), [Missões](docs/missoes.md), [Campanha](docs/campanha.md), [Classes](docs/classes.md), [Arquitetura](docs/ARQUITETURA.md), [Gitflow](docs/GITFLOW.md), [Assets](docs/ASSETS.md), [Guia técnico](docs/MODDING.md) e [Changelog](CHANGELOG.md).
 
 ## Roadmap
 

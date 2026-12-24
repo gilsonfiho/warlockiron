@@ -2,6 +2,9 @@
 
 ## [Não lançado]
 
+### Adicionado
+- Base de classes (#143): cada raça tem a sua lista de classes em `assets/data/classes.json`, com ajustes de atributos, vida, energia, velocidade, dano, resistências e crescimento por nível aplicados na ficha e no combate. O save (versão 7) guarda raça e classe, e saves antigos abrem com a classe padrão da raça, sem perder progresso. As classes ainda não têm números nem tela de escolha. Formato em `docs/classes.md`.
+
 ## [0.2.4] - 2026-12-24
 
 Campanha completa em três atos com finais, criação de itens, baú e vendedor, pular e pousar, tiro com arco, galope das montarias e motoristas nos veículos.

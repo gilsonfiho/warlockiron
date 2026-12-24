@@ -8,6 +8,7 @@
 #include "campaign/Area.hpp"
 #include "campaign/Campaign.hpp"
 #include "campaign/Endings.hpp"
+#include "charclass/CharacterClass.hpp"
 #include "city/CityDefs.hpp"
 #include "combat/CombatDefs.hpp"
 #include "faction/Faction.hpp"
@@ -34,6 +35,7 @@ namespace warlock {
 struct GameData {
     std::string assetsDir;
     RaceRegistry racas;
+    ClassRegistry classes;  // [classes] classes.json: classes de cada raça (#143)
     FactionSystem faccoes;
     ReputationDefs reputacao;  // [reputacao] reputacao.json: faixas e valores iniciais
     AreaDatabase areas;        // [areas] areas.json: áreas restritas da campanha

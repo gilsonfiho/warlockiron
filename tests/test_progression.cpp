@@ -117,12 +117,12 @@ TEST_CASE("Pontos de atributo e ficha com o nível") {
     CHECK(spendAttributePoint(p, "vigor"));
     CHECK(spendAttributePoint(p, "vigor"));
     CHECK_FALSE(spendAttributePoint(p, "vigor"));
-    CHECK(effectiveAttributes(*humano, p).vigor == humano->atributos.vigor + 2);
+    CHECK(effectiveAttributes(*humano, {}, p).vigor == humano->atributos.vigor + 2);
 
     const DerivedStats base = computeStats(*humano);
-    const DerivedStats nivel1 = computeStats(*humano, Progress{}, d.progressao);
+    const DerivedStats nivel1 = computeStats(*humano, {}, Progress{}, d.progressao);
     CHECK(nivel1.vidaMax == doctest::Approx(base.vidaMax));  // nível 1 = ficha da raça
-    const DerivedStats s = computeStats(*humano, p, d.progressao);
+    const DerivedStats s = computeStats(*humano, {}, p, d.progressao);
     // +2 níveis de vida, +2 vigor (6 cada) e o ganho racial do nível 2 (tecnologia).
     CHECK(s.vidaMax == doctest::Approx(base.vidaMax + 2 * d.progressao.vidaPorNivel() + 12.0f));
     CHECK(s.energiaMax > base.energiaMax);
@@ -146,7 +146,7 @@ TEST_CASE("Nível e XP persistem no save e saves antigos carregam no nível 1") 
     Entity* e = w.get(id);
     addXp(e->progresso, d.progressao.xpTotalAte(4) + 55, d.progressao, "robo");
     spendAttributePoint(e->progresso, "forca");
-    applyProgressionStats(*e, *d.racas.find("robo"), d.progressao, true);
+    applyProgressionStats(*e, *d.racas.find("robo"), classTraits(d.classes, *e), d.progressao, true);
     const float vidaMax = e->stats.vidaMax;
 
     SaveData s = captureSave(w, nullptr);
@@ -180,5 +180,6 @@ TEST_CASE("Nível e XP persistem no save e saves antigos carregam no nível 1") 
     applySave(w3, v1, nullptr);
     REQUIRE(w3.player());
     CHECK(w3.player()->progresso.nivel == 1);
-    CHECK(w3.player()->stats.vidaMax == doctest::Approx(computeStats(*d.racas.find("robo")).vidaMax));
+    CHECK(w3.player()->stats.vidaMax == doctest::Approx(
+        computeStats(*d.racas.find("robo"), classTraits(d.classes, *w3.player()), Progress{}, d.progressao).vidaMax));
 }

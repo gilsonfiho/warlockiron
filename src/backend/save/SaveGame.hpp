@@ -25,12 +25,16 @@ class FactionSystem;
 // só os portais já atravessados contam como descobertos.
 // 6 = [campanha] extra["campanha"] (ato atual, atos concluídos e finais vistos; as
 // flags de história seguem em extra["flags"]). Saves v5 e anteriores abrem no Ato I.
-constexpr int kSaveVersao = 6;
+// 7 = [classes] jogador["classe"] e jogador["classe_escolhida"] (#143). Saves v6 e anteriores
+// recebem a classe padrão da raça com classe_escolhida = false, para o jogo poder oferecer a escolha.
+constexpr int kSaveVersao = 7;
 
 struct SaveData {
     int versao = kSaveVersao;
     std::string nomeJogador;
     std::string racaId;
+    std::string classeId;
+    bool classeEscolhida = false;
     std::string faccaoId;
     uint64_t seedMundo = 0;
     Vec3 posicao;
@@ -50,8 +54,8 @@ struct SaveData {
 Json saveToJson(const SaveData& s);
 SaveData saveFromJson(const Json& j);
 
-// Migração de saves antigos: nome, raça ou seed ausentes/inválidos voltam ao padrão
-// (Viajante, humano, seed da cidade) em vez de impedir o Continuar. true se mudou algo.
+// Migração de saves antigos: nome, raça, classe ou seed ausentes/inválidos voltam ao padrão
+// (Viajante, humano, classe padrão da raça, seed da cidade) em vez de impedir o Continuar. true se mudou algo.
 struct GameData;
 bool normalizeSave(SaveData& s, const GameData& data);
 
