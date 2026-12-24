@@ -264,7 +264,7 @@ def arco():
         prev = (a, b)
     objeto('luz', faixa, luz, suave=False)
     objeto('empunhadura', cilindro(-0.06, 0.06, 0.02, 0.02, 12, cy=-0.12), couro(), bevel=0.002)
-    objeto('corda', cilindro(-0.6, 0.6, 0.0016, lados=6, cy=0.04), luz)
+    # A corda (de z = -0.6 a 0.6, em y = 0.04) é desenhada pelo jogo, que a puxa no tiro (#124).
     exportar('arco_optico')
 
 

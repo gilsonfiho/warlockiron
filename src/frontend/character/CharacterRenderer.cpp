@@ -35,7 +35,7 @@ constexpr float kGiratorioDur = 0.7f;
 constexpr float kEncaixe = 0.9f;
 constexpr float kRitmoMax = 3.0f;
 constexpr float kRastroVida = 0.16f;   // [armas] s que o rastro da lâmina dura
-constexpr float kTracoVida = 0.12f;    // [armas] s do traço do disparo
+constexpr float kTracoVida = 0.14f;    // [armas] s do traço do disparo
 
 float smooth01(float a, float b, float x) {
     const float t = clampf((x - a) / (b - a), 0.0f, 1.0f);
@@ -563,7 +563,7 @@ void CharacterRenderer::ensureWeapon(const Entity& e, const RaceVisualState& r, 
     if (a.maos[s.armaMao].ok()) s.armaModelo = loadWeapon(assetsDir_ + "/" + e.empunhada.modelo);
 }
 
-void CharacterRenderer::drawProp(const std::string& modelo, Vector3 pos, float yaw) {
+void CharacterRenderer::drawProp(const std::string& modelo, Vector3 pos, float yaw, const BowShape& arco, Color cor) {
     if (modelo.empty() || !loaded_) return;
     const int i = loadWeapon(assetsDir_ + "/" + modelo);
     if (i < 0) return;
@@ -580,6 +580,10 @@ void CharacterRenderer::drawProp(const std::string& modelo, Vector3 pos, float y
         if (hasSceneShader_) mat.shader = sceneShader_;
         DrawMesh(w.model.meshes[k], mat, m);
     }
+    if (!arco.empty()) {  // [#124]
+        DrawCylinderEx(Vector3Transform(Vector3{0, arco.pontaY, arco.pontaZ}, m),
+                       Vector3Transform(Vector3{0, -arco.pontaY, arco.pontaZ}, m), 0.004f, 0.004f, 5, cor);
+    }
 }
 
 void CharacterRenderer::update(const Entity& e, float dt) {
@@ -593,6 +597,7 @@ void CharacterRenderer::update(const Entity& e, float dt) {
     }
     ensureWeapon(e, *r, s);  // [armas]
     s.armaT += dt;
+    updateBow(e, s, dt);  // [#124]
 
     const bool temInicio = r->clips[static_cast<int>(Clip::PularInicio)] >= 0;
     Clip alvo = s.clip;
@@ -634,6 +639,9 @@ void CharacterRenderer::update(const Entity& e, float dt) {
                                                                           : s.ritmoGolpe)) ||
                         s.chute != 0;
     bool combate = true;
+    const bool comArco = r->asset >= 0 && s.armaModelo >= 0 && !e.empunhada.arco.empty() && e.combate.preparoTiro > 0.0f &&
+                         assets_[static_cast<size_t>(r->asset)].maos[0].bracoOk() &&
+                         assets_[static_cast<size_t>(r->asset)].maos[1].bracoOk();
     if (!e.combate.vivo) {
         alvo = tem(Clip::Morrer) ? Clip::Morrer : Clip::Parado;
         fade = 0.12f;
@@ -646,6 +654,10 @@ void CharacterRenderer::update(const Entity& e, float dt) {
         // Base: no ar, o pulo; no chão, a guarda do soco (quadro inicial, mãos altas).
         alvo = !e.noChao ? Clip::Pular : tem(Clip::Atacar) ? Clip::Atacar : Clip::Parado;
         fade = 0.1f;
+    } else if (novoGolpe && comArco) {
+        // [#124] arco: pernas seguem a locomoção; tronco e braços vêm de applyBow
+        s.chute = 0;
+        combate = false;
     } else if (novoGolpe && isWeaponStrike(anim) && (s.armaGolpe >= 0 || tem(Clip::Atacar))) {
         // [armas] golpe com a arma empunhada: clipe da arma, no ritmo do golpe
         s.chute = 0;
@@ -753,13 +765,15 @@ CharacterRenderer::PoseRequest CharacterRenderer::makePose(const RaceVisualState
     const bool temInicio = r.clips[static_cast<int>(Clip::PularInicio)] >= 0;
     auto loops = [&](Clip c) { return clipLoops(c) || (c == Clip::Pular && temInicio); };
     PoseRequest p;
+    p.arco = s.arco;  // [#124]
+    p.mao = s.armaMao;
     p.animA = clipIndex(r, s, s.clip);
     p.timeA = s.time;
     p.loopA = loops(s.clip);
     p.blend = s.blend;
     // [#94] WARLOCK_DEBUG_FASE=0..1: congela o jogador na pose do golpe da arma nesse ponto do clipe (prints).
     static const char* fase = std::getenv("WARLOCK_DEBUG_FASE");
-    if (fase && s.armaGolpe >= 0 && s.armaModelo >= 0) {
+    if (fase && s.armaGolpe >= 0 && s.armaModelo >= 0 && p.arco.peso <= 0.0f) {
         const ModelAnimation& g = assets_[static_cast<size_t>(r.asset)].anims[s.armaGolpe];
         p.animA = s.armaGolpe;
         p.timeA = clampf(static_cast<float>(std::atof(fase)), 0.0f, 1.0f) * static_cast<float>(g.frameCount - 1) * kFrameTime;
@@ -975,6 +989,7 @@ void CharacterRenderer::applyPose(const ModelAsset& a, const PoseRequest& p) con
     if (p.montado > 0.0f) applyStraddle(a, p.montado);  // [montarias]
     if (p.piloto) applyRider(a, *p.piloto);  // [pilotar]
     if (p.postura >= 0 && p.posturaPeso > 0.0f) applyPosture(a, p);  // [armas]
+    if (p.arco.peso > 0.0f) applyBow(a, p.arco, p.mao);  // [#124]
 
     // Mesma conta de UpdateModelAnimationBones, sobre a pose misturada.
     boneMatrices_.resize(static_cast<size_t>(m.boneCount));
@@ -1600,8 +1615,10 @@ void CharacterRenderer::drawWeapon(const Entity& e, const RaceVisualState& r, co
     const Vector3 Z = F;
     const Vector3 X = Vector3CrossProduct(Y, Z);
     // Centro do punho fechado: na altura dos nós dos dedos, para dentro da palma.
-    const Vector3 centro = Vector3Add(Vector3Add(punho, Vector3Scale(dedos, 0.8f)), Vector3Scale(palma, 0.3f * mao));
     const float k = clampf(mao / 0.095f, 0.8f, 1.3f);  // mão maior, arma um pouco maior
+    const BowShape& arco = e.empunhada.arco;           // [#124] a mão pega no meio do arco, não na origem
+    const Vector3 centro = Vector3Subtract(Vector3Add(Vector3Add(punho, Vector3Scale(dedos, 0.8f)), Vector3Scale(palma, 0.3f * mao)),
+                                           Vector3Scale(Z, arco.pega * k));
 
     Matrix base = MatrixIdentity();
     base.m0 = X.x * k;  base.m1 = X.y * k;  base.m2 = X.z * k;
@@ -1644,6 +1661,12 @@ void CharacterRenderer::drawWeapon(const Entity& e, const RaceVisualState& r, co
         rlEnableDepthMask();
     }
 
+    if (!arco.empty()) {  // [#124] corda e flecha encaixada; a flecha solta é do ProjectileFx
+        drawBowString(a, e, s, corpo, centro, X, Y, Z, k);
+        return;
+    }
+    if (golpeando && e.combate.preparoTiro > 0.0f) return;  // [#124] besta: o virote é do ProjectileFx
+
     // Disparo: clarão na boca do cano e um traço reto para a frente. [#94] Rajada: quatro
     // tiros em sequência; Feitiço: orbe que sai da ponta do cajado e voa para a frente.
     if (golpeando && (golpe == StrikeAnim::Tiro || golpe == StrikeAnim::Rajada || golpe == StrikeAnim::Feitico)) {
@@ -1681,7 +1704,10 @@ void CharacterRenderer::drawWeapon(const Entity& e, const RaceVisualState& r, co
             BeginBlendMode(BLEND_ADDITIVE);
             rlDisableDepthMask();
             DrawSphere(b2, 0.06f * vida + 0.02f, withAlphaF(cor, vida));
-            DrawCylinderEx(b2, Vector3Add(b2, Vector3Scale(frente, 9.0f)), 0.012f * vida, 0.004f, 6, withAlphaF(cor, 0.8f * vida));
+            // [#124] halo largo e núcleo claro: o traço aparece também contra o neon da cidade
+            const Vector3 ate = Vector3Add(b2, Vector3Scale(frente, 11.0f));
+            DrawCylinderEx(b2, ate, 0.045f * vida, 0.015f, 8, withAlphaF(cor, 0.35f * vida));
+            DrawCylinderEx(b2, ate, 0.016f * vida, 0.006f, 6, withAlphaF(ColorLerp(cor, WHITE, 0.5f), vida));
             EndBlendMode();
             rlEnableDepthMask();
         }

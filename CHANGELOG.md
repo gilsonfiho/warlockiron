@@ -3,6 +3,7 @@
 ## [Não lançado]
 
 ### Adicionado
+- Tiro com arco (#124): o arqueiro vira de lado, encaixa a flecha, puxa a corda até o queixo, mira e solta, parado ou andando. A flecha voa de verdade, com rastro de luz e clarão no impacto, segue o alvo, pode ser barrada por quem entra na frente ou por uma parede, e o dano chega junto com ela. A besta ganhou o movimento próprio (mira e coice) e dispara virotes, e o traço de pistola e fuzil ficou mais visível.
 - Criação de itens (#125): 93 receitas em `assets/data/receitas.json` fazem armas, armaduras, implantes, acessórios, consumíveis, tinturas e materiais. Todo material passa a servir para alguma receita, e uma peça simples pode ser melhorada em outra. Receitas de peças raras em diante exigem nível.
 - Desmontar equipamento (tecla Z no inventário, com confirmação): a peça vira materiais conforme o mundo e a raridade. Favoritos não são desmontados nem gastos em receitas.
 - Aba Receitas refeita: lista com rolagem, o que o item faz, ingredientes que faltam, busca por item ou ingrediente, filtro por categoria e só as possíveis, e criar todas de uma vez (Shift+Enter). A tecla C num item da mochila mostra as receitas dele.
