@@ -4,6 +4,7 @@
 #include <cstdio>
 
 #include "core/Utf8.hpp"
+#include "item/ItemView.hpp"
 #include "world/GameData.hpp"
 
 namespace warlock {
@@ -230,6 +231,16 @@ std::vector<GlossaryEntry> Glossary::entries(const GameData& data, GlossaryCateg
             e.descricao = it.descricao;
             e.detalhes.emplace_back("Tipo", itemTypeName(it.tipo));
             e.detalhes.emplace_back("Raridade", rarityName(it.raridade));
+            {  // [criacao] para que serve, como se faz e o que rende desmontado
+                const std::string faz = joinList(functionLines(it, &data.habilidades), "");
+                if (!faz.empty()) e.detalhes.emplace_back("O que faz", faz);
+                const std::string cria = usedInText(data.itens, it, 6);
+                if (!cria.empty()) e.detalhes.emplace_back("Ajuda a criar", cria);
+                const auto receitas = data.itens.recipesMaking(it.id);
+                if (!receitas.empty()) e.detalhes.emplace_back("Como criar", quantitiesText(data.itens, receitas.front()->entradas));
+                const std::string rende = quantitiesText(data.itens, data.itens.salvage(it));
+                if (!rende.empty()) e.detalhes.emplace_back("Desmontado rende", rende);
+            }
             std::vector<std::string> quem;
             bool algumOculto = false;
             for (const MobDef* m : todosMobs(data)) {

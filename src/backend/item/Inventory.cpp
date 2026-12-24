@@ -39,6 +39,9 @@ const char* describe(CraftResult r) {
     case CraftResult::Ok: return "Criado";
     case CraftResult::SemMateriais: return "Faltam materiais";
     case CraftResult::SemEspaco: return "Mochila cheia";
+    case CraftResult::NivelInsuficiente: return "Nível insuficiente para esta receita";
+    case CraftResult::Favorito: return "Item favorito: tire a marca antes";
+    case CraftResult::NaoDesmonta: return "Só equipamento pode ser desmontado";
     }
     return "";
 }
@@ -438,15 +441,44 @@ void Inventory::organize() {
 }
 
 // --- Criação ---------------------------------------------------------------------------
-bool Inventory::canCraft(const ItemRecipe& r) const {
+CraftResult Inventory::checkCraft(const ItemRecipe& r, int nivel) const {
+    if (nivel < r.nivel) return CraftResult::NivelInsuficiente;
+    if (craftableTimes(r) < 1) return CraftResult::SemMateriais;
     for (const ItemQuantity& q : r.entradas) {
-        if (count(q.id) < q.qtd) return false;
+        const ItemDef* d = def(q.id);
+        if (d && d->equipavel() && isFavorite(q.id)) return CraftResult::Favorito;
     }
-    return true;
+    return CraftResult::Ok;
 }
 
-CraftResult Inventory::craft(const ItemRecipe& r) {
-    if (!canCraft(r)) return CraftResult::SemMateriais;
+int Inventory::craftableTimes(const ItemRecipe& r) const {
+    int vezes = r.entradas.empty() ? 0 : count(r.entradas.front().id) / r.entradas.front().qtd;
+    for (const ItemQuantity& q : r.entradas) vezes = std::min(vezes, count(q.id) / q.qtd);
+    return vezes;
+}
+
+CraftResult Inventory::canSalvage(int slot) const {
+    const ItemStack& s = this->slot(slot);
+    const ItemDef* d = s.empty() ? nullptr : def(s.id);
+    if (!d || itens_->salvage(*d).empty()) return CraftResult::NaoDesmonta;
+    return isFavorite(d->id) ? CraftResult::Favorito : CraftResult::Ok;
+}
+
+CraftResult Inventory::salvage(int slot) {
+    const CraftResult r = canSalvage(slot);
+    if (r != CraftResult::Ok) return r;
+    Inventory teste = *this;  // ensaia: ou cabe tudo, ou nada muda
+    const std::vector<ItemQuantity>& rende = itens_->salvage(*def(this->slot(slot).id));
+    teste.removeAt(slot, 1);
+    for (const ItemQuantity& q : rende) {
+        if (teste.add(q.id, q.qtd) < q.qtd) return CraftResult::SemEspaco;
+    }
+    *this = std::move(teste);
+    return CraftResult::Ok;
+}
+
+CraftResult Inventory::craft(const ItemRecipe& r, int nivel) {
+    if (const CraftResult c = checkCraft(r, nivel); c != CraftResult::Ok) return c;
     Inventory teste = *this;  // ensaia: só vale se a saída couber depois de gastar as entradas
     for (const ItemQuantity& q : r.entradas) teste.remove(q.id, q.qtd);
     if (teste.add(r.saida.id, r.saida.qtd) < r.saida.qtd) return CraftResult::SemEspaco;

@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 
+#include "ability/Ability.hpp"
 #include "item/Inventory.hpp"
 
 namespace warlock {
@@ -58,8 +59,23 @@ const ItemDef* equippedFor(const Inventory& inv, const ItemDef& d);
 // Texto "+3" / "-2" / "+5%" / "+0.5/s".
 std::string formatStat(Stat s, float valor, bool comSinal);
 
-// Linha "usado em" de um material: receitas que o gastam.
-std::string usedInText(const ItemRegistry& reg, const ItemDef& d);
+// O que o item ajuda a criar (nomes, sem repetir). `max` > 0 corta a lista e termina em "e mais N".
+std::string usedInText(const ItemRegistry& reg, const ItemDef& d, int max = 0);
+// [criacao] "2x Fio de Cobre, 1x Circuito Queimado".
+std::string quantitiesText(const ItemRegistry& reg, const std::vector<ItemQuantity>& itens);
+// [criacao] O que o item faz, uma frase por linha: bônus de quem equipa e efeitos de quem usa. Material
+// devolve vazio (a função dele é a de usedInText); os números da arma vêm de combate.json, na tela.
+std::vector<std::string> functionLines(const ItemDef& d, const AbilityDatabase* habilidades);
+
+// [criacao] Filtro da aba Receitas. A categoria é a do item criado; a busca vale para o nome do item criado e
+// dos ingredientes, então procurar um material mostra tudo o que ele ajuda a fazer.
+struct RecipeQuery {
+    Categoria categoria = Categoria::Tudo;
+    std::string busca;
+    bool soPossiveis = false;  // só as que dá para criar agora
+};
+// Índices de ItemRegistry::receitas() que passam na consulta, na ordem dos dados.
+std::vector<int> filterRecipes(const Inventory& inv, const RecipeQuery& q, int nivel);
 
 // Estado da barra de peso ou de espaços: 0 normal, 1 aviso (> 80%), 2 crítico (> 95%).
 int loadLevel(float fracao, const InventoryConfig& cfg);
