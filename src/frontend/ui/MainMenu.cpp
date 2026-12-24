@@ -1,5 +1,6 @@
 #include "ui/MainMenu.hpp"
 
+#include <algorithm>
 #include <cmath>
 
 namespace warlock::fe::ui {
@@ -52,7 +53,11 @@ MainMenu::MainMenu() {
     });
 }
 
-void MainMenu::enter(bool temSave, const std::string& infoSave) {
+void MainMenu::enter(bool temSave, const std::string& infoSave,
+                     std::vector<std::pair<std::string, bool>> finais, const EndingTexts& textos) {
+    finais_ = std::move(finais);
+    rotuloFinais_ = textos.vistos;
+    naoVisto_ = textos.naoVisto;
     tempo_ = 0.0f;
     auto& it = lista_.items();
     it[1].enabled = temSave;
@@ -100,6 +105,23 @@ void MainMenu::draw(const Fonts& fonts, const std::string& versao) const {
          withAlpha(cor::TextoFraco, entrada));
 
     lista_.draw(fonts, layout(), cor::Ciano);
+
+    // [finais] painel com os finais já vistos (só depois do primeiro).
+    const auto vistos = std::count_if(finais_.begin(), finais_.end(), [](const auto& f) { return f.second; });
+    if (vistos > 0) {
+        const float larg = 340 * s;
+        const float alt = (64 + 32 * static_cast<float>(finais_.size())) * s;
+        const Rectangle r{W - larg - 40 * s, H - alt - 90 * s, larg, alt};
+        drawPanel(r, cor::Ambar, 0.9f * entrada, 12 * s);
+        text(fonts.negrito, rotuloFinais_ + "  " + std::to_string(vistos) + "/" + std::to_string(finais_.size()),
+             Vector2{r.x + 22 * s, r.y + 16 * s}, 20 * s, withAlpha(cor::Ambar, entrada));
+        float y = r.y + 50 * s;
+        for (const auto& [titulo, visto] : finais_) {
+            text(fonts.texto, visto ? titulo : naoVisto_, Vector2{r.x + 22 * s, y}, 21 * s,
+                 withAlpha(visto ? cor::Texto : cor::Desabilitado, entrada));
+            y += 32 * s;
+        }
+    }
 
     // Rodapé: dicas de teclas e versão.
     const float fy = H - 48.0f * s;

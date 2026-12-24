@@ -36,6 +36,7 @@ void Game::resetCampanha(const Json& salvo) {
     // Prólogo: jogo novo e saves que ainda não o viram. Nos prints automáticos só aparece com
     // WARLOCK_DEBUG_PROLOGO=<página> (0 = a primeira).
     prologo_.close();
+    epilogo_.close();  // [finais]
     const char* pagina = std::getenv("WARLOCK_DEBUG_PROLOGO");
     const Entity* p = world_.player();
     if (!p || !campanha_.prologuePending() || (!debugShot_.empty() && !pagina)) return;
@@ -62,16 +63,17 @@ void Game::updateCampanha(float dt) {
             if (a->pendente && !a->avisoPendente.empty()) atoBanner_.show(a->rotulo, a->titulo, a->avisoPendente);
             TraceLog(LOG_INFO, "campanha: entrou em %s", a->id.c_str());
         } else {
-            // Epílogo e créditos são da #89: até lá, avisa que a história continua.
+            // Falta a decisão sobre a passagem, tomada com Mira (#89).
             if (!a->avisoConclusao.empty()) atoBanner_.show(a->rotulo, a->titulo, a->avisoConclusao);
             TraceLog(LOG_INFO, "campanha: concluída em %s", a->id.c_str());
         }
     }
+    startEndingIfDecided();  // [finais]
 }
 
 bool Game::campaignBannerVisible() const {
     return flow_.current() == Screen::Jogo && !conversa_.active() && !ficha_.isOpen() && !realm_.traveling() &&
-           !prologo_.active();
+           !historiaNaTela();
 }
 
 } // namespace warlock

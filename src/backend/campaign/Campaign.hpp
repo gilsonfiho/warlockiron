@@ -82,6 +82,9 @@ struct CampaignEvent {
     std::string ato;  // ato que começou, ou o ato final que terminou
 };
 
+// Finais vistos gravados no extra de um save (o jogo novo os leva adiante).
+std::set<std::string> endingsInSave(const Json& extra);
+
 // Máquina de estados: ato atual -> (condição cumprida) -> ato seguinte -> ... -> concluída.
 class Campaign {
 public:

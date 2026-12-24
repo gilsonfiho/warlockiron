@@ -1,6 +1,12 @@
 #pragma once
 
 #include <string>
+#include <utility>
+#include <vector>
+
+#include "campaign/Endings.hpp"
+
+#include <string>
 
 #include "ui/UiKit.hpp"
 #include "ui/Widgets.hpp"
@@ -16,13 +22,16 @@ public:
 
     MainMenu();
     // infoSave: resumo do save ("Nome · Raça · data"), vazio se não houver.
-    void enter(bool temSave, const std::string& infoSave);
+    void enter(bool temSave, const std::string& infoSave,
+               std::vector<std::pair<std::string, bool>> finais, const EndingTexts& textos);
     Action update(float dt, const UiSounds* sons);
     void draw(const Fonts& fonts, const std::string& versao) const;
 
 private:
     std::vector<Rectangle> layout() const;
 
+    std::vector<std::pair<std::string, bool>> finais_;  // [finais] título e se já foi visto
+    std::string rotuloFinais_, naoVisto_;
     MenuList lista_;
     float tempo_ = 0.0f;
 };

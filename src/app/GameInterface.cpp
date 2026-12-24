@@ -139,7 +139,9 @@ std::string Game::saveSummary(bool* existe) const {
 void Game::enterMainMenu() {
     bool existe = false;
     const std::string info = saveSummary(&existe);
-    mainMenu_.enter(existe, info);
+    std::set<std::string> vistos;  // [finais]
+    if (const auto s = existe ? readSave(savePath_) : std::nullopt) vistos = endingsInSave(s->extra);
+    mainMenu_.enter(existe, info, endingList(vistos), data_.finais.texts());
     camera_.setCursorLocked(false);
 }
 
@@ -173,7 +175,13 @@ void Game::startNewGame(const std::string& nome, const std::string& raca) {
     hud_.reset();
     resetMissoes(Json());  // [missoes]
     reputacao_.reset(world_.player()->faccaoId);  // [reputacao]
-    resetCampanha(Json());  // [campanha]
+    // [finais] o jogo novo não apaga os finais já vistos no save anterior
+    Json campanhaNova;
+    if (const auto s = saveExists(savePath_) ? readSave(savePath_) : std::nullopt) {
+        const std::set<std::string> vistos = endingsInSave(s->extra);
+        if (!vistos.empty()) campanhaNova = Json{{"finais", std::vector<std::string>(vistos.begin(), vistos.end())}};
+    }
+    resetCampanha(campanhaNova);  // [campanha]
     resetProgressao({});  // [progressao]
     dropPity_.clear();  // [#95]
     distritoAtual_.clear();
@@ -411,6 +419,10 @@ void Game::updateInterface(float dt) {
     case Screen::Jogo:
         if (prologo_.active()) {  // [campanha] nada anda até o prólogo acabar
             updatePrologue(dt);
+            break;
+        }
+        if (epilogo_.active()) {  // [finais]
+            updateEpilogue(dt);
             break;
         }
         updateDistrict();
@@ -712,7 +724,7 @@ void Game::drawInterface() {
         pause_.draw(fonts_, blur_, atual == Screen::Pausa);
     } else {
         drawCityScene();
-        const bool hudVisivel = !conversa_.active() && !ficha_.isOpen() && atual != Screen::Inventario && !prologo_.active();
+        const bool hudVisivel = !conversa_.active() && !ficha_.isOpen() && atual != Screen::Inventario && !historiaNaTela();
         if (hudVisivel) hud_.draw(fonts_, hudInfo());  // [progressao] ficha esconde o HUD
         if (hudVisivel) riftHud_.draw(fonts_, riftHudInfo(), static_cast<float>(elapsed_));  // [fendas]
         if (hudVisivel) xpHud_.draw(fonts_, xpHudInfo());  // [progressao]
@@ -729,7 +741,7 @@ void Game::drawInterface() {
         }
         combatFx_.draw(uiFont_, camera_.camera(), world_, npcs_, data_.combate.regras);  // [combate]
     }
-    if (atual == Screen::Jogo) prologo_.draw(fonts_);  // [campanha]
+    if (atual == Screen::Jogo) { prologo_.draw(fonts_); epilogo_.draw(fonts_); }  // [campanha] [finais]
     if (atual == Screen::Opcoes) options_.draw(fonts_);
     if (flow_.inGame()) drawTravelOverlay();  // [eldoria] vórtice e tela de carregamento
     if (fade_ > 0.005f) {

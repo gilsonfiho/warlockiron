@@ -210,7 +210,7 @@ ui::QuestScreen::Context Game::diarioContext() const {
         c.semMissoes = a->pendente && !a->avisoPendente.empty() ? a->avisoPendente : a->resumo;
     } else if (const ActDef* f = data_.campanha.finalAct(); f && campanha_.finished()) {
         c.ato = f->rotulo + "  ·  " + f->titulo;
-        c.semMissoes = f->avisoConclusao;
+        c.semMissoes = flags_.count(data_.finais.flagDecisao()) ? data_.finais.texts().diario : f->avisoConclusao;
     }
     if (const Entity* p = world_.player()) c.nivelJogador = p->progresso.nivel;
     c.nomeNpc = [this](const std::string& id) { return nomeNpc(id); };

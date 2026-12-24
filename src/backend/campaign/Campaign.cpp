@@ -249,6 +249,12 @@ bool Campaign::actCompleted(const std::string& id) const {
     return std::find(concluidos_.begin(), concluidos_.end(), id) != concluidos_.end();
 }
 
+std::set<std::string> endingsInSave(const Json& extra) {
+    if (!extra.is_object() || !extra.contains("campanha") || !extra["campanha"].is_object()) return {};
+    const auto v = savedStrings(extra["campanha"], "finais");
+    return {v.begin(), v.end()};
+}
+
 bool Campaign::prologuePending() const {
     return db_ && !db_->prologo().empty() && current() && ato_ == db_->inicial() && flags_ &&
            !flags_->count(db_->prologo().flag);

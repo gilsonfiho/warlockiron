@@ -92,7 +92,22 @@ Mira tem um salvo-conduto (`salvo_conduto`) que melhora a relação com o Consel
 | 3 | Sob o Centro Neon | o Poço do Limiar (área `poco_do_limiar`) e a primeira parte da revelação |
 | 4 | A Última Noite | ponto sem volta com Mira, a Sentinela do Limiar e o chefe (`noite_encerrada`) |
 
-A resposta ao mistério do cânone só aparece aqui: nem o Limiar nem o Rito começaram. Algo no vão entre os mundos chamou os dois, e os grandes dragões seguram a passagem desde então. A passagem continua aberta depois do chefe: o que fazer com ela fica para os finais (#89).
+A resposta ao mistério do cânone só aparece aqui: nem o Limiar nem o Rito começaram. Algo no vão entre os mundos chamou os dois, e os grandes dragões seguram a passagem desde então. A passagem continua aberta depois do chefe: o que fazer com ela é a decisão dos finais.
+
+## Finais
+
+Depois do chefe, Mira Santos oferece fechar, manter ou abrir a passagem (com confirmação). A conversa define `passagem_decidida` e `decisao_fechar` / `decisao_manter` / `decisao_abrir`; ao fechar o diálogo vêm o epílogo, os créditos e a tela final, com continuar explorando ou voltar ao menu. A flag `epilogo_visto` marca o fim: fechar o jogo antes dela faz o epílogo abrir de novo.
+
+`assets/data/finais.json` traz textos, condições, variantes por lado, imagem opcional e créditos. Vale o primeiro final cujas condições batem:
+
+| Final | Condição |
+|-------|----------|
+| A Porta Fechada | fechar |
+| A Vigília | manter |
+| As Duas Margens | abrir, com reputação 65 no Conselho (lado do Conselho) ou 75 no Círculo (lado do Círculo), o que na prática pede a missão secundária do lado |
+| A Porta Arrombada | abrir sem essa confiança |
+
+Os créditos de modelos, texturas, fontes e áudio saem das tabelas de `assets/CREDITS.md`, junto com os parágrafos de atribuição CC-BY. O menu principal lista os finais já vistos. Código em `src/backend/campaign/Endings.*`, `src/app/GameFinais.cpp` e `src/frontend/ui/Epilogo.*`. Depuração: `WARLOCK_DEBUG_EPILOGO=<página|creditos|fim>` com `WARLOCK_DEBUG_FLAGS=prologo_visto,passagem_decidida,decisao_fechar`.
 
 ## Chefes
 
@@ -116,7 +131,7 @@ Ao carregar, o jogo confere ids únicos, ato inicial e seguinte existentes, atos
 
 ## Save
 
-Desde a versão 6 o save tem `extra["campanha"]`: `{"ato", "concluidos", "concluida", "finais"}`. As flags seguem em `extra["flags"]`. Saves antigos abrem no Ato I e mostram a faixa. `Campaign::unlockEnding` grava os finais vistos (o catálogo de finais é da #89).
+Desde a versão 6 o save tem `extra["campanha"]`: `{"ato", "concluidos", "concluida", "finais"}`. As flags seguem em `extra["flags"]`. Saves antigos abrem no Ato I e mostram a faixa. `Campaign::unlockEnding` grava os finais vistos, e um jogo novo os leva adiante (`endingsInSave`).
 
 ## Código
 

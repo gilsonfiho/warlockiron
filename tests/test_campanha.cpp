@@ -605,3 +605,93 @@ TEST_CASE("Campanha: os Atos I e II não entregam o mistério do cânone") {
         CHECK(texto.find(termo) == std::string::npos);
     }
 }
+
+TEST_CASE("Finais: a decisão, o lado e a reputação escolhem o final") {
+    GameData data;
+    std::vector<std::string> erros;
+    const bool ok = data.loadAll(WARLOCK_TEST_ASSETS, &erros);
+    CAPTURE(erros);
+    REQUIRE(ok);
+    DialogueRegistry dialogos;
+    REQUIRE(dialogos.loadDirectory(data.dataPath("dialogos")));
+    CHECK(dialogos.definedFlags().count(data.finais.flagDecisao()) == 1);
+
+    Reputation rep;
+    rep.bind(&data.reputacao);
+    rep.reset("cidadaos");
+    auto escolhe = [&](std::set<std::string> f) {
+        const EndingDef* e = data.finais.choose(f, rep);
+        return e ? e->id : std::string();
+    };
+    CHECK(escolhe({"lado_conselho"}).empty());
+    CHECK(escolhe({"decisao_fechar"}) == "porta_fechada");
+    CHECK(escolhe({"decisao_manter"}) == "vigilia");
+    CHECK(escolhe({"decisao_abrir", "lado_conselho"}) == "porta_arrombada");
+    rep.adjust("conselho_neon", 65);
+    CHECK(escolhe({"decisao_abrir", "lado_conselho"}) == "duas_margens");
+    CHECK(escolhe({"decisao_abrir", "lado_circulo"}) == "porta_arrombada");
+    rep.adjust("circulo_elfico", 75);
+    CHECK(escolhe({"decisao_abrir", "lado_circulo"}) == "duas_margens");
+
+    const EndingDef* e = data.finais.find("porta_fechada");
+    REQUIRE(e);
+    const auto base = e->pages({}, "Zé");
+    const auto comLado = e->pages({"lado_circulo"}, "Zé");
+    CHECK(comLado.size() == base.size() + 1);
+    CHECK(base.back().find("Zé") != std::string::npos);
+}
+
+TEST_CASE("Finais: os finais vistos passam para o jogo novo") {
+    Jogo j;
+    j.campanha.begin();
+    j.campanha.unlockEnding("vigilia");
+    const Json extra{{"campanha", j.campanha.toJson()}};
+    CHECK(endingsInSave(extra) == std::set<std::string>{"vigilia"});
+    CHECK(endingsInSave(Json::object()).empty());
+
+    Jogo novo;
+    novo.campanha.fromJson(Json{{"finais", {"vigilia"}}});
+    CHECK(novo.ato() == "a");
+    CHECK_FALSE(novo.campanha.finished());
+    CHECK(novo.campanha.endings() == std::set<std::string>{"vigilia"});
+}
+
+TEST_CASE("Finais: créditos saem das tabelas e das atribuições do CREDITS.md") {
+    const auto c = assetCredits(
+        "| Pack | Author | Source | License | Files |\n|---|---|---|---|---|\n"
+        "| Van | jeremy | https://x.y/z | CC-BY 3.0 (https://c.c/by) | a.glb |\n"
+        "| Van | jeremy | https://x.y/z | CC-BY 3.0 (https://c.c/by) | b.glb |\n"
+        "| Sons | — | — | CC0 1.0 | c.ogg |\n\ntexto solto\n"
+        "Attribution (CC-BY 3.0): \"Van\" (https://x.y/z) by jeremy.\n");
+    CHECK(c == std::vector<std::string>{"Van, de jeremy (CC-BY 3.0)", "Sons (CC0 1.0)",
+                                        "Attribution (CC-BY 3.0): \"Van\" by jeremy."});
+}
+
+TEST_CASE("Finais: a conversa com Mira decide o destino da passagem") {
+    for (const auto& [opcao, id] : {std::pair<size_t, const char*>{0, "porta_fechada"}, {1, "vigilia"}, {2, "porta_arrombada"}}) {
+        CAPTURE(id);
+        Historia h("humano");
+        h.flags = {"chamado_calado", "noite_encerrada", "lado_conselho", "verdade_ouvida"};
+        DialogueContext ctx;
+        ctx.faccoes = &h.data.faccoes;
+        ctx.flags = &h.flags;
+        ctx.missoes = &h.log;
+        ctx.reputacao = &h.reputacao;
+        ctx.racaJogador = h.raca;
+        ctx.faccaoJogador = h.faccao;
+        ctx.faccaoNpc = "conselho_neon";
+        DialogueSession s;
+        REQUIRE(s.start(*h.dialogos.find("mira_santos"), ctx));
+        CHECK(s.node()->id == "depois_do_fim");
+        s.escolher(opcao);
+        CHECK(h.flags.count("passagem_decidida") == 0);  // ainda falta confirmar
+        s.escolher(0);
+        CHECK(h.flags.count("passagem_decidida") == 1);
+        const EndingDef* e = h.data.finais.choose(h.flags, h.reputacao);
+        REQUIRE(e);
+        CHECK(e->id == id);
+        DialogueSession depois;
+        REQUIRE(depois.start(*h.dialogos.find("mira_santos"), ctx));
+        CHECK(depois.node()->id == "mundo_livre");
+    }
+}

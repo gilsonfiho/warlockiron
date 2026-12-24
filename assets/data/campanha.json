@@ -1,5 +1,5 @@
 {
-  "_comentario": "Campanha principal (#12), lida pelo motor da #85. Formato em docs/campanha.md. Os três atos estão completos; os finais (#89) partem de aviso_conclusao e das flags. Os atos I e II não podem revelar os campos 'misterio' de lore.json.",
+  "_comentario": "Campanha principal (#12), lida pelo motor da #85. Formato em docs/campanha.md. Os três atos estão completos; a decisão final e o epílogo estão em finais.json. Os atos I e II não podem revelar os campos 'misterio' de lore.json.",
   "inicial": "ato_1",
   "prologo": {
     "flag": "prologo_visto",
@@ -70,7 +70,7 @@
       "avanco": { "flag": "noite_encerrada" },
       "ao_entrar": ["ato_3"],
       "proximo": "",
-      "aviso_conclusao": "O Chamador caiu, mas a passagem continua aberta e alguém precisa decidir o que fazer com ela. Os finais chegam numa próxima atualização. Até lá, o Nexo e Eldoria seguem abertos para explorar."
+      "aviso_conclusao": "O Chamador caiu, mas a passagem continua aberta. Fale com Mira Santos no Centro Neon para decidir o que fazer com ela."
     }
   ]
 }

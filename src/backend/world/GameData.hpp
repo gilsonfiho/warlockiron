@@ -7,6 +7,7 @@
 #include "ability/Ability.hpp"
 #include "campaign/Area.hpp"
 #include "campaign/Campaign.hpp"
+#include "campaign/Endings.hpp"
 #include "city/CityDefs.hpp"
 #include "combat/CombatDefs.hpp"
 #include "faction/Faction.hpp"
@@ -48,6 +49,7 @@ struct GameData {
     QuestDatabase missoes;  // [missoes] missoes/*.json: diário e campanha
     BossDatabase chefes;  // [chefe] chefes.json: chefes em fases (#88)
     CampaignDatabase campanha;  // [campanha] campanha.json: atos da história (#85)
+    EndingDatabase finais;      // [finais] finais.json: epílogo e créditos (#89)
     LoreDatabase lore;  // [lore] lore.json: cânone dos dois mundos
     PortalDefs portais;        // [portais] portais.json: estados, custo e textos (#46)
     RealmDatabase mundos;      // [eldoria] mundos.json: Nexo e Eldoria
