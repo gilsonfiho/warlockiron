@@ -35,7 +35,11 @@ public:
     // Chamar no passo fixo, antes de CombatSystem::update.
     void update(World& world, float dt);
 
-    // Soma das passivas e dos bônus ativos do personagem agora.
+    // Custo e recarga para este personagem, com as passivas da árvore.
+    static float cost(const World& world, const Entity& e, const AbilityDef& a);
+    static float recharge(const World& world, const Entity& e, const AbilityDef& a);
+
+    // Soma das passivas (raça e árvore) e dos bônus ativos do personagem agora.
     static AbilityMods mods(const World& world, const Entity& e);
     static float cooldown(const Entity& e, const std::string& habilidade);
     static float buffLeft(const Entity& e, const std::string& habilidade);

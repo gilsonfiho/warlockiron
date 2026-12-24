@@ -147,12 +147,16 @@ void XpHud::draw(const Fonts& fonts, const Info& in) const {
     }
 
     // Pontos de atributo para distribuir.
+    float xPontos = r.x + r.width + 18 * s;
     if (in.pontosLivres > 0) {
         std::snprintf(buf, sizeof(buf), "+%d %s", in.pontosLivres, in.pontosLivres == 1 ? "ponto" : "pontos");
         const float a = 0.65f + 0.35f * std::sin(tempo_ * 4.0f);
-        const float x = r.x + r.width + 18 * s;
-        const float w = keyHint(fonts.texto, "C", buf, Vector2{x, r.y - 5 * s}, 16 * s, a);
-        (void)w;
+        xPontos += keyHint(fonts.texto, "C", buf, Vector2{xPontos, r.y - 5 * s}, 16 * s, a) + 16 * s;
+    }
+    if (in.pontosHabilidade > 0) {  // [arvore]
+        const float a = 0.65f + 0.35f * std::sin(tempo_ * 4.0f);
+        std::snprintf(buf, sizeof(buf), "+%d de habilidade", in.pontosHabilidade);
+        keyHint(fonts.texto, "K", buf, Vector2{xPontos, r.y - 5 * s}, 16 * s, a);
     }
 
     // Avisos de XP subindo acima da barra.
@@ -213,6 +217,10 @@ void XpHud::draw(const Fonts& fonts, const Info& in) const {
         }
         if (ultimo_.pontos > 0) {
             std::snprintf(b, sizeof(b), "+%d %s de atributo [C]", ultimo_.pontos, ultimo_.pontos == 1 ? "ponto" : "pontos");
+            linha += b;
+        }
+        if (ultimo_.pontosHabilidade > 0) {  // [arvore]
+            std::snprintf(b, sizeof(b), "%s+%d de habilidade [K]", ultimo_.pontos > 0 ? "   " : "", ultimo_.pontosHabilidade);
             linha += b;
         }
         textCentered(fonts.texto, linha, cx, cy + 72 * s, 20 * s, withAlpha(cor::Texto, a));

@@ -12,6 +12,7 @@
 namespace warlock {
 
 struct Entity;
+struct GameData;
 
 // Nível e XP de um personagem (issue #18). Lógica pura, sem raylib.
 // xp é o acumulado dentro do nível atual (zera a cada subida).
@@ -23,6 +24,8 @@ struct Progress {
     Attributes racial{0, 0, 0, 0, 0, 0};   // ganho automático da raça
     // [habilidades] id em cada tecla (#148). Vazia = teclas padrão; "" = tecla esvaziada pelo jogador.
     std::vector<std::string> habilidadesEquipadas;
+    // [arvore] graus das passivas da classe (#149). Ler por SkillTree::grades, que ignora o que não vale mais.
+    std::map<std::string, int> grausHabilidades;
 };
 
 // Algo que um nível libera (habilidade, título...). As habilidades em si
@@ -129,9 +132,13 @@ bool spendAttributePoint(Progress& p, const std::string& atributo);
 struct ClassTraits {
     const ClassDef* def = nullptr;
     Attributes atributos{0, 0, 0, 0, 0, 0};  // ajuste fixo + crescimento até o nível atual
+    float vida = 0.0f;     // [arvore] passivas evoluídas (#149)
+    float energia = 0.0f;
 };
 ClassTraits classTraits(const ClassRegistry& classes, const std::string& racaId, const std::string& classeId, int nivel);
 ClassTraits classTraits(const ClassRegistry& classes, const Entity& e);
+// Com a vida e a energia da árvore de habilidades: a que vale para a ficha do jogador.
+ClassTraits classTraits(const GameData& data, const Entity& e);
 
 // Atributos finais: raça + classe + ganho racial + pontos distribuídos (nunca abaixo de 0).
 Attributes effectiveAttributes(const RaceDef& race, const ClassTraits& classe, const Progress& p);

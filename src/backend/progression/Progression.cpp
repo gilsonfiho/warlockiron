@@ -3,7 +3,9 @@
 #include <algorithm>
 #include <cmath>
 
+#include "ability/SkillTree.hpp"
 #include "entity/Entity.hpp"
+#include "world/GameData.hpp"
 
 namespace warlock {
 
@@ -228,6 +230,14 @@ ClassTraits classTraits(const ClassRegistry& classes, const Entity& e) {
     return classTraits(classes, e.racaId, e.classeId, e.progresso.nivel);
 }
 
+ClassTraits classTraits(const GameData& data, const Entity& e) {
+    ClassTraits t = classTraits(data.classes, e);
+    const AbilityMods m = SkillTree::mods(data, e);
+    t.vida = m.vidaMax;
+    t.energia = m.energiaMax;
+    return t;
+}
+
 Attributes effectiveAttributes(const RaceDef& race, const ClassTraits& classe, const Progress& p) {
     Attributes a = race.atributos;
     for (const std::string& n : attributeNames()) {
@@ -244,6 +254,8 @@ DerivedStats computeStats(const RaceDef& race, const ClassTraits& classe, const 
     const float niveis = static_cast<float>(std::max(0, p.nivel - 1));
     s.vidaMax += def.vidaPorNivel() * niveis;
     s.energiaMax += def.energiaPorNivel() * niveis;
+    s.vidaMax += classe.vida;
+    s.energiaMax += classe.energia;
     if (classe.def) {
         s.vidaMax = std::max(1.0f, s.vidaMax + classe.def->vida);
         s.energiaMax = std::max(0.0f, s.energiaMax + classe.def->energia);
@@ -270,7 +282,8 @@ Json progressToJson(const Progress& p) {
            {"pontos_livres", p.pontosLivres},
            {"gastos", attributesToJson(p.gastos)},
            {"racial", attributesToJson(p.racial)}};
-    if (!p.habilidadesEquipadas.empty()) j["habilidades"] = Json{{"equipadas", p.habilidadesEquipadas}};
+    if (!p.habilidadesEquipadas.empty()) j["habilidades"]["equipadas"] = p.habilidadesEquipadas;
+    if (!p.grausHabilidades.empty()) j["habilidades"]["graus"] = p.grausHabilidades;
     return j;
 }
 
@@ -286,6 +299,11 @@ Progress progressFromJson(const Json& j) {
     const Json h = j.value("habilidades", Json::object());
     if (h.is_object() && h.contains("equipadas") && h["equipadas"].is_array()) {
         for (const Json& id : h["equipadas"]) p.habilidadesEquipadas.push_back(id.is_string() ? id.get<std::string>() : std::string());
+    }
+    if (h.is_object() && h.contains("graus") && h["graus"].is_object()) {  // [arvore]
+        for (auto it = h["graus"].begin(); it != h["graus"].end(); ++it) {
+            if (it->is_number_integer() && it->get<int>() > 0) p.grausHabilidades[it.key()] = it->get<int>();
+        }
     }
     return p;
 }

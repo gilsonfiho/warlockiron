@@ -73,7 +73,7 @@ Nomes, descrições, cores, modelos, densidades, alturas e os textos dos letreir
 | Soltar o cursor | Alt (segurar) | |
 | Interagir | E | |
 | Habilidades equipadas | 1 a 4 | |
-| Tela de habilidades | K | |
+| Árvore de habilidades | K | |
 | Pausa | Esc | |
 | Mostrar FPS | F3 | |
 
@@ -177,6 +177,8 @@ Multiplicador do abate pela diferença (mob − jogador): +10% por nível acima 
 Cada raça joga diferente: uma passiva sempre ligada e três ativas nas teclas 1 a 4, liberadas nos níveis 1, 3 e 6. Custo de energia, recarga, dano (que cresce 5% por nível), atordoamento, impulso, cura, bônus temporários (dano, redução de dano, velocidade, invulnerabilidade) e marca no alvo ficam em `assets/data/habilidades.json`. Destaques: elfo com Rajada Rúnica, anão com Armadura Reforçada, orc com Investida, androide com Análise de Alvo (alvo leva +30%), robô com Blindagem, IA holográfica com Fase de Luz (invulnerável por 2 s) e humano com Adaptação (+15% de XP).
 
 Cada classe soma quatro ativas próprias, liberadas nos níveis 1, 4, 8 e 12. Na tela de habilidades (tecla **K**) o jogador escolhe quais quatro, entre as da raça e as da classe, ficam nas teclas. Trocar é livre e não zera a recarga.
+
+A mesma tela é a árvore de habilidades: cada nível dá 1 ponto para evoluir as passivas da classe, em dois ramos de quatro (dano, crítico, vida, energia, defesa, custo, recarga...). No nível 30 são 29 pontos para 36 graus, então cada personagem escolhe onde se especializar; os pontos podem ser devolvidos a qualquer momento. Detalhes em [classes.md](classes.md).
 
 | Classe | Nível 1 | Nível 4 | Nível 8 | Nível 12 |
 |--------|---------|---------|---------|----------|
