@@ -2,9 +2,6 @@
 
 ## [Não lançado]
 
-### Corrigido
-- Carros sem motorista (#129): todo veículo do tráfego e o carro que o jogador dirige mostram quem está ao volante, e o vidro fica translúcido quando há alguém dentro. Carros estacionados continuam vazios, com vidro escuro. O Táxi Autônomo passa a ser guiado por um androide.
-
 ### Adicionado
 - Criação de itens (#125): 93 receitas em `assets/data/receitas.json` fazem armas, armaduras, implantes, acessórios, consumíveis, tinturas e materiais. Todo material passa a servir para alguma receita, e uma peça simples pode ser melhorada em outra. Receitas de peças raras em diante exigem nível.
 - Desmontar equipamento (tecla Z no inventário, com confirmação): a peça vira materiais conforme o mundo e a raridade. Favoritos não são desmontados nem gastos em receitas.
@@ -33,6 +30,7 @@
 
 ### Corrigido
 - O jogador não atravessa mais os mobs nem fica preso dentro deles na luta (#127): mobs e NPCs hostis vivos têm corpo, a pé ou montado. Quem começa sobreposto é afastado aos poucos, e quem fica cercado consegue abrir caminho. Quadrúpedes, drones e robôs ganharam um corpo do tamanho do modelo (campo `raio`).
+- Carros sem motorista (#129): todo veículo do tráfego e o carro que o jogador dirige mostram quem está ao volante, e o vidro fica translúcido quando há alguém dentro. Carros estacionados continuam vazios, com vidro escuro. O Táxi Autônomo passa a ser guiado por um androide.
 - As motos do trânsito não andam mais sozinhas e o personagem não some ao subir numa (#130): quem pilota aparece sentado, com as mãos no guidão e os pés nas pedaleiras, nas sete raças. O lugar do piloto é definido no bloco `piloto` de `veiculos.json`.
 - A pele não aparece mais através da roupa nas costas do anão e do orc nem nas botas ao correr.
 - A faixa de ato novo não aparece mais por cima do aviso de subida de nível, e a luta contra o chefe só começa depois da faixa, que cobria os avisos no chão.
