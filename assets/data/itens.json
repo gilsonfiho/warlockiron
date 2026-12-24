@@ -6,8 +6,9 @@
     "moeda_inicial": 150,
     "raio_coleta": 1.6,
     "duracao_chao": 180,
+    "roupa_save_antigo": ["calca_tatica", "coturno_rua"],
     "kit_inicial": {
-      "padrao": [ { "item": "espada_neon", "qtd": 1 }, { "item": "nanomedkit", "qtd": 3 }, { "item": "celula_energia", "qtd": 2 }, { "item": "calca_tatica", "qtd": 1 } ],
+      "padrao": [ { "item": "espada_neon", "qtd": 1 }, { "item": "nanomedkit", "qtd": 3 }, { "item": "celula_energia", "qtd": 2 }, { "item": "calca_tatica", "qtd": 1 }, { "item": "coturno_rua", "qtd": 1 } ],
       "humano": [ { "item": "pistola_neon", "qtd": 1 }, { "item": "jaqueta_kevlar", "qtd": 1 } ],
       "elfo": [ { "item": "arco_fibra_optica", "qtd": 1 }, { "item": "manto_bosque", "qtd": 1 } ],
       "anao": [ { "item": "martelo_runico", "qtd": 1 }, { "item": "couraca_reator", "qtd": 1 } ],
@@ -104,7 +105,7 @@
       "peso": 0.4, "valor": 90, "bonus": { "defesa": 1, "energia": 5 }, "cor": [0, 236, 255]
     },
     {
-      "id": "botas_magneticas", "nome": "Botas Magnéticas", "tipo": "armadura", "slot": "pernas", "raridade": "incomum",
+      "id": "botas_magneticas", "nome": "Botas Magnéticas", "tipo": "armadura", "slot": "pes", "raridade": "incomum",
       "descricao": "Solas eletromagnéticas que grudam em superfícies metálicas e amortecem quedas.",
       "peso": 2.2, "valor": 260, "bonus": { "defesa": 3, "velocidade": 0.06 }, "cor": [120, 140, 255]
     },
@@ -123,6 +124,7 @@
       "descricao": "Arco de prata com um cristal que concentra a magia de quem a usa.",
       "peso": 0.3, "valor": 520, "requisitos": { "atributos": {"magia": 5} }, "bonus": { "energia": 20, "dano": 2 }, "cor": [200, 140, 255]
     },
+    {"id": "coturno_rua", "nome": "Coturno de Rua", "tipo": "armadura", "slot": "pes", "raridade": "comum", "descricao": "Sola grossa e cadarço reforçado. Já pisou em todas as poças do Centro Neon.", "peso": 1.4, "valor": 90, "bonus": {"defesa": 1}, "cor": [120, 100, 88]},
     {
       "id": "calca_tatica", "nome": "Calça Tática de Kevlar", "tipo": "armadura", "slot": "pernas", "raridade": "comum",
       "descricao": "Tecido balístico com joelheiras. Não para bala, mas segura faca.",

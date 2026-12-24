@@ -77,7 +77,12 @@ struct Outfit {
     WornPiece cabeca;
     WornPiece torso;
     WornPiece pernas;
-    bool empty() const { return cabeca.empty() && torso.empty() && pernas.empty(); }
+    WornPiece maos;
+    WornPiece pes;
+    WornPiece costas;
+    bool empty() const {
+        return cabeca.empty() && torso.empty() && pernas.empty() && maos.empty() && pes.empty() && costas.empty();
+    }
 };
 
 // Estado de combate (vida e energia ficam em Stats). Os contadores só sobem:

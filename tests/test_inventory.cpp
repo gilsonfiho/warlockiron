@@ -273,12 +273,7 @@ TEST_CASE("Roupas e armaduras: equipar, vestir e desequipar") {
     const ItemRegistry& reg = itensReais();
     GameData data;
     REQUIRE(data.loadAll(WARLOCK_TEST_ASSETS));
-    auto peca = [](const Outfit& o, EquipSlot s) -> const WornPiece* {
-        if (s == EquipSlot::Cabeca) return &o.cabeca;
-        if (s == EquipSlot::Torso) return &o.torso;
-        if (s == EquipSlot::Pernas) return &o.pernas;
-        return nullptr;
-    };
+    auto peca = [](const Outfit& o, EquipSlot s) { return outfitPiece(o, s); };
     int testadas = 0;
     for (const ItemDef& d : reg.all()) {
         if (d.tipo != ItemType::Armadura) continue;

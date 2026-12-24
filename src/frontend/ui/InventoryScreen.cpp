@@ -56,6 +56,13 @@ void popUtf8(std::string& s) {
     s.erase(i);
 }
 
+// Corta com reticências o texto que não cabe em `largura`.
+std::string fitText(const Font& f, std::string t, float tam, float largura) {
+    if (measure(f, t, tam).x <= largura) return t;
+    while (!t.empty() && measure(f, t + "...", tam).x > largura) popUtf8(t);
+    return t + "...";
+}
+
 struct Linha {
     const Font* f;
     std::string t;
@@ -201,7 +208,7 @@ void drawItemIcon(const ItemDef& d, Rectangle r, float alpha) {
             DrawRectangleRec(Rectangle{cx - 0.66f * m, cy + 0.12f * m, 1.32f * m, 0.3f * m}, base);
             DrawRectangleRounded(Rectangle{cx - 0.56f * m, cy - 0.08f * m, 1.12f * m, 0.22f * m}, 0.6f, 6, claro);
             DrawRectangleRec(Rectangle{cx - 0.5f * m, cy - 0.02f * m, 1.0f * m, 0.06f * m}, withAlpha(WHITE, alpha));
-        } else if (d.slot == EquipSlot::Pernas) {
+        } else if (d.slot == EquipSlot::Pernas || d.slot == EquipSlot::Pes) {
             for (float lado : {-1.0f, 1.0f}) {
                 const float x = cx + lado * 0.3f * m;
                 DrawRectangleRec(Rectangle{x - 0.18f * m, cy - 0.65f * m, 0.36f * m, 0.95f * m}, base);
@@ -344,7 +351,7 @@ InventoryScreen::Layout InventoryScreen::layout(int nCelulas, int nReceitas) con
     Layout l;
     const float s = uiScale();
     l.s = s;
-    const float W = 1180.0f * s;
+    const float W = 1400.0f * s;
     const float H = 760.0f * s;
     l.painel = Rectangle{(screenW() - W) * 0.5f, (screenH() - H) * 0.5f, W, H};
     const float px = l.painel.x;
@@ -352,15 +359,16 @@ InventoryScreen::Layout InventoryScreen::layout(int nCelulas, int nReceitas) con
     l.abaGlossario = Rectangle{px + W - 440.0f * s, py + 26.0f * s, 190.0f * s, 38.0f * s};  // [glossario]
 
     // Equipamento (esquerda).
-    const float topo = py + 100.0f * s;
+    const float topo = py + 106.0f * s;
     const float xEq = px + 30.0f * s;
     for (int i = 0; i < kEquipSlots; ++i) {
-        l.equip[i] = Rectangle{xEq, topo + static_cast<float>(i) * 66.0f * s, 320.0f * s, 58.0f * s};
+        l.equip[i] = Rectangle{xEq, topo + static_cast<float>(i) * 56.0f * s, 252.0f * s, 50.0f * s};
     }
+    l.previa = Rectangle{xEq + 264.0f * s, topo, 290.0f * s, 498.0f * s};  // [roupas]
 
     // Área da direita: abas, controles e grade.
-    const float x0 = px + 390.0f * s;
-    const float largura = W - 390.0f * s - 30.0f * s;
+    const float x0 = px + 610.0f * s;
+    const float largura = W - 610.0f * s - 30.0f * s;
     // Abas com largura proporcional ao texto (estimativa: 8,2 px por letra a 15 px).
     static const char* nomes[kAbas] = {"Tudo", "Armas", "Armaduras", "Implantes", "Consumíveis", "Materiais", "Missão", "Receitas"};
     float soma = 0.0f;
@@ -481,8 +489,10 @@ InventoryScreen::Action InventoryScreen::update(float dt, const Context& c, cons
     if (c.icons && reg) {
         c.icons->beginFrame(2);
         for (int i = 0; i < kEquipSlots; ++i) {
-            const ItemStack& e = inv.equipped(static_cast<EquipSlot>(i));
-            if (const ItemDef* d = e.empty() ? nullptr : reg->find(e.id)) c.icons->prepare(*d, c.quem.racaId);
+            const EquipSlot es = static_cast<EquipSlot>(i);
+            const ItemStack& e = inv.equipped(es);
+            const std::array<uint8_t, 3> tintura = inv.dyeColor(es);
+            if (const ItemDef* d = e.empty() ? nullptr : reg->find(e.id)) c.icons->prepare(*d, c.quem.racaId, inv.dyed(es) ? &tintura : nullptr);
         }
         if (receitas) {
             for (const ItemRecipe& r : reg->receitas()) {
@@ -494,6 +504,19 @@ InventoryScreen::Action InventoryScreen::update(float dt, const Context& c, cons
                 if (const ItemDef* d = st.empty() ? nullptr : reg->find(st.id)) c.icons->prepare(*d, c.quem.racaId);
             }
         }
+    }
+
+    // [roupas] Prévia: arrastar sobre ela gira o personagem; vírgula e ponto giram pelo teclado.
+    if (modal_ == Modal::Nenhum && c.previa && c.personagens) {
+        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && CheckCollisionPointRec(mouse, l.previa)) girando_ = true;
+        if (!IsMouseButtonDown(MOUSE_BUTTON_LEFT)) girando_ = false;
+        if (girando_) previaYaw_ += GetMouseDelta().x * 0.011f / std::max(0.45f, l.s);
+        if (!buscando_ && IsKeyDown(KEY_COMMA)) previaYaw_ -= dt * 2.4f;
+        if (!buscando_ && IsKeyDown(KEY_PERIOD)) previaYaw_ += dt * 2.4f;
+        const RaceDef* raca = c.racas ? c.racas->find(c.quem.racaId) : nullptr;
+        c.previa->render(*c.personagens, c.quem.racaId, raca ? raca->corpo.altura : 1.8f, previewOutfit(c, nullptr), previaYaw_, tempo_,
+                         static_cast<int>(l.previa.width) * 2, static_cast<int>(l.previa.height) * 2);  // dobro: suaviza as bordas
+        if (girando_) return {};
     }
 
     // --- Janelas (confirmar descarte, dividir pilha): ficam com todo o teclado e o mouse.
@@ -774,8 +797,70 @@ InventoryScreen::Action InventoryScreen::update(float dt, const Context& c, cons
 }
 
 // --- Desenho -----------------------------------------------------------------------
-void InventoryScreen::drawIcone(const Context& c, const ItemDef& d, Rectangle r, float a) const {
-    const Texture2D* tex = c.icons ? c.icons->get(d, c.quem.racaId) : nullptr;
+Outfit InventoryScreen::previewOutfit(const Context& c, const ItemDef** provando) const {
+    if (provando) *provando = nullptr;
+    if (!c.inv) return {};
+    Outfit o = c.inv->outfit();
+    const ItemRegistry* reg = c.inv->registry();
+    if (!reg || focoEquip_ || !mostrarTooltip_) return o;
+    std::string id;
+    if (aba_ == kCategorias) {
+        const auto& rs = reg->receitas();
+        if (selReceita_ >= 0 && selReceita_ < static_cast<int>(rs.size())) id = rs[static_cast<size_t>(selReceita_)].saida.id;
+    } else {
+        id = c.inv->slot(resolveSelection(celulas(*c.inv), sel_)).id;
+    }
+    const ItemDef* d = id.empty() ? nullptr : reg->find(id);
+    if (!d) return o;
+    if (d->tipo == ItemType::Armadura) {
+        WornPiece* w = outfitPiece(o, d->slot);
+        // Falta de nível ou atributo não impede de provar; outra raça, sim (a peça não tem molde para o corpo).
+        if (!w || checkRequirements(*d, c.quem) == EquipResult::RacaIncompativel) return o;
+        *w = wornPieceFor(*d);
+        if (provando) *provando = d;
+    } else if (d->consumivel() && d->efeito.tinge && !o.empty()) {
+        for (EquipSlot es : kBodySlots) {
+            WornPiece* w = outfitPiece(o, es);
+            if (w->empty()) continue;
+            w->tingida = true;
+            w->tinta = d->efeito.tinta;
+        }
+        if (provando) *provando = d;
+    }
+    return o;
+}
+
+void InventoryScreen::drawPrevia(const Fonts& fonts, const Context& c, Rectangle r, float a) const {
+    const float s = uiScale();
+    const ItemDef* provando = nullptr;
+    previewOutfit(c, &provando);
+    const bool sobre = girando_ || CheckCollisionPointRec(GetMousePosition(), r);
+    const Color borda = provando ? rarityColor(provando->raridade) : cor::Violeta;
+    fillChamfer(r, 12 * s, withAlpha(Color{9, 11, 26, 255}, 0.92f * a));
+    DrawCircleGradient(static_cast<int>(r.x + r.width * 0.5f), static_cast<int>(r.y + r.height * 0.52f), r.width * 0.49f,
+                       withAlpha(borda, 0.20f * a), withAlpha(borda, 0.0f));
+    // Pedestal: elipses no chão.
+    const int cx = static_cast<int>(r.x + r.width * 0.5f);
+    const int cy = static_cast<int>(r.y + r.height * (0.5f + 0.5f * kChaoPrevia));
+    DrawEllipse(cx, cy, r.width * 0.34f, 17 * s, withAlpha(Color{16, 34, 54, 255}, 0.9f * a));
+    DrawEllipseLines(cx, cy, r.width * 0.34f, 17 * s, withAlpha(cor::Ciano, 0.8f * a));
+    DrawEllipseLines(cx, cy, r.width * 0.40f, 21 * s, withAlpha(cor::Magenta, (0.35f + 0.2f * std::sin(tempo_ * 2.5f)) * a));
+    if (const Texture2D* tex = c.previa ? c.previa->texture() : nullptr) {
+        const Rectangle src{0, 0, static_cast<float>(tex->width), -static_cast<float>(tex->height)};
+        DrawTexturePro(*tex, src, r, Vector2{0, 0}, 0.0f, withAlpha(WHITE, a));
+    }
+    strokeChamfer(r, 12 * s, (sobre ? 2.0f : 1.2f) * s, withAlpha(borda, (sobre || provando ? 0.9f : 0.5f) * a));
+    if (provando) {
+        text(fonts.negrito, "PROVANDO", Vector2{r.x + 14 * s, r.y + 10 * s}, 12 * s, withAlpha(cor::TextoFraco, a));
+        text(fonts.negrito, provando->nome, Vector2{r.x + 14 * s, r.y + 25 * s}, 16 * s, withAlpha(borda, a));
+    }
+    const std::string dica = "Arraste para girar";
+    const Vector2 m = measure(fonts.texto, dica, 13 * s);
+    text(fonts.texto, dica, Vector2{r.x + (r.width - m.x) * 0.5f, r.y + r.height - 20 * s}, 13 * s, withAlpha(cor::TextoFraco, (sobre ? 1.0f : 0.6f) * a));
+}
+
+void InventoryScreen::drawIcone(const Context& c, const ItemDef& d, Rectangle r, float a, const std::array<uint8_t, 3>* tintura) const {
+    const Texture2D* tex = c.icons ? c.icons->get(d, c.quem.racaId, tintura) : nullptr;
     if (!tex) {
         drawItemIcon(d, r, a);
         return;
@@ -911,9 +996,11 @@ void InventoryScreen::draw(const Fonts& fonts, const Context& c) const {
         const Rectangle icone{r.x + 5 * s, r.y + 5 * s, r.height - 10 * s, r.height - 10 * s};
         DrawRectangleRec(icone, withAlpha(Color{0, 0, 0, 255}, 0.35f * a));
         const bool arrastado = arrastando_ && arrastaEquip_ == i;
-        if (d) drawIcone(c, *d, icone, a * (arrastado ? 0.35f : 1.0f));
-        text(fonts.texto, equipSlotName(es), Vector2{icone.x + icone.width + 12 * s, r.y + 7 * s}, 14 * s, withAlpha(cor::TextoFraco, a));
-        text(d ? fonts.negrito : fonts.texto, d ? d->nome : "vazio", Vector2{icone.x + icone.width + 12 * s, r.y + 27 * s}, 17 * s,
+        const std::array<uint8_t, 3> tintura = inv.dyeColor(es);
+        if (d) drawIcone(c, *d, icone, a * (arrastado ? 0.35f : 1.0f), inv.dyed(es) ? &tintura : nullptr);
+        text(fonts.texto, equipSlotName(es), Vector2{icone.x + icone.width + 12 * s, r.y + 6 * s}, 13 * s, withAlpha(cor::TextoFraco, a));
+        text(d ? fonts.negrito : fonts.texto, d ? fitText(fonts.negrito, d->nome, 15 * s, r.x + r.width - 8 * s - (icone.x + icone.width + 12 * s)) : "vazio",
+             Vector2{icone.x + icone.width + 12 * s, r.y + 25 * s}, 15 * s,
              withAlpha(d ? cor::Texto : cor::Desabilitado, a));
         if (d) drawRaritySymbol(d->raridade, Vector2{r.x + r.width - 16 * s, r.y + 16 * s}, 5.2f * s, withAlpha(destaque, a));
         if (d && inv.isFavorite(d->id)) drawRaritySymbol(Rarity::Lendario, Vector2{r.x + r.width - 16 * s, r.y + r.height - 15 * s}, 5.5f * s, withAlpha(cor::Ambar, a));
@@ -922,21 +1009,22 @@ void InventoryScreen::draw(const Fonts& fonts, const Context& c) const {
     // Resumo dos bônus do equipamento: só o que não é zero, em duas colunas.
     {
         const ItemBonus b = inv.bonus();
+        drawPrevia(fonts, c, desloca(l.previa), a);  // [roupas]
         const Rectangle ult = desloca(l.equip[kEquipSlots - 1]);
-        float y = ult.y + ult.height + 14 * s;
+        float y = ult.y + ult.height + 10 * s;
         text(fonts.negrito, "BÔNUS DO EQUIPAMENTO", Vector2{ult.x, y}, 15 * s, withAlpha(cor::Violeta, a));
-        y += 26 * s;
+        y += 22 * s;
         int k = 0;
         for (int i = 0; i < kStats; ++i) {
             const Stat st = static_cast<Stat>(i);
             const float v = b.get(st);
             if (v == 0.0f) continue;
-            const float cx = ult.x + static_cast<float>(k % 2) * 165 * s;
-            const float cy = y + static_cast<float>(k / 2) * 21 * s;
+            const float cx = ult.x + static_cast<float>(k % 3) * 190 * s;
+            const float cy = y + static_cast<float>(k / 3) * 19 * s;
             text(fonts.texto, statName(st), Vector2{cx, cy}, 14 * s, withAlpha(cor::TextoFraco, a));
             const std::string val = formatStat(st, v, true);
             const Vector2 mv = measure(fonts.negrito, val, 14 * s);
-            text(fonts.negrito, val, Vector2{cx + 152 * s - mv.x, cy}, 14 * s, withAlpha(deltaColor(v), a));
+            text(fonts.negrito, val, Vector2{cx + 172 * s - mv.x, cy}, 14 * s, withAlpha(deltaColor(v), a));
             ++k;
         }
         if (k == 0) text(fonts.texto, "Nenhum bônus equipado", Vector2{ult.x, y}, 15 * s, withAlpha(cor::Desabilitado, a));
@@ -1018,7 +1106,7 @@ void InventoryScreen::draw(const Fonts& fonts, const Context& c) const {
         }
         if (cels.empty()) {
             const std::string vazio = query_.busca.empty() ? "Nada nesta categoria." : "Nenhum item com \"" + query_.busca + "\".";
-            const Rectangle r0 = desloca(Rectangle{l.celulas.empty() ? l.painel.x + 390 * s : l.celulas[0].x, l.painel.y + 200 * s, 600 * s, 30 * s});
+            const Rectangle r0 = desloca(Rectangle{l.celulas.empty() ? l.painel.x + 610 * s : l.celulas[0].x, l.painel.y + 200 * s, 600 * s, 30 * s});
             text(fonts.texto, vazio, Vector2{r0.x, r0.y}, 18 * s, withAlpha(cor::TextoFraco, a));
         }
     }
@@ -1067,7 +1155,9 @@ void InventoryScreen::draw(const Fonts& fonts, const Context& c) const {
         if (focoEquip_) {
             const ItemStack& st = inv.equipped(static_cast<EquipSlot>(selEquip_));
             if (const ItemDef* d = st.empty() ? nullptr : reg->find(st.id)) {
-                drawTooltip(fonts, c, *d, 1, desloca(l.equip[selEquip_]), true);
+                Rectangle ancora = desloca(l.equip[selEquip_]);  // a dica abre depois da prévia, sem cobrir o personagem
+                ancora.width = l.previa.x + l.previa.width - ancora.x;
+                drawTooltip(fonts, c, *d, 1, ancora, true);
             }
         } else {
             const int pos = posicaoDe(cels, resolveSelection(cels, sel_));
@@ -1134,7 +1224,7 @@ void InventoryScreen::drawReceitas(const Fonts& fonts, const Context& c, const L
         }
     }
     if (l.receitas.empty()) {
-        text(fonts.texto, "Nenhuma receita conhecida.", Vector2{l.celulas.empty() ? l.painel.x + 390 * s : l.celulas[0].x, l.painel.y + 200 * s + dy}, 18 * s,
+        text(fonts.texto, "Nenhuma receita conhecida.", Vector2{l.celulas.empty() ? l.painel.x + 610 * s : l.celulas[0].x, l.painel.y + 200 * s + dy}, 18 * s,
              withAlpha(cor::TextoFraco, a));
     }
 }
@@ -1282,7 +1372,9 @@ void InventoryScreen::drawTooltip(const Fonts& fonts, const Context& c, const It
                     const float v = g.bonus.get(st);
                     if (v != 0.0f) t += std::string("  ") + formatStat(st, v, true) + " " + statName(st);
                 }
-                linhas.push_back({&fonts.texto, t, 15 * s, tem >= g.pecas ? cor::Ok : cor::TextoFraco, 1 * s});
+                for (const std::string& parte : wrap(fonts.texto, t, 15 * s, texto)) {
+                    linhas.push_back({&fonts.texto, parte, 15 * s, tem >= g.pecas ? cor::Ok : cor::TextoFraco, 1 * s});
+                }
             }
             for (const std::string& t : wrap(fonts.texto, cj->lore, 14 * s, texto)) {
                 linhas.push_back({&fonts.texto, t, 14 * s, cor::TextoFraco, 1 * s});

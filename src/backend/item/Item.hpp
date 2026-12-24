@@ -18,9 +18,15 @@ enum class ItemType { Arma, Armadura, Implante, Acessorio, Consumivel, Material,
 // De que mundo o item vem (filtro e tooltip). Nenhum = neutro/sem origem marcada.
 enum class ItemWorld { Nenhum, Vertice, Eldoria, Hibrido };
 
-// Onde o item vai no corpo. Nenhum = não equipável.
-enum class EquipSlot { Arma, Cabeca, Torso, Pernas, Implante, Acessorio, Nenhum };
-constexpr int kEquipSlots = 6;
+// Onde o item vai no corpo. Nenhum = não equipável. O save guarda o id do slot (equipSlotId), não o índice.
+enum class EquipSlot { Arma, Cabeca, Torso, Pernas, Implante, Acessorio, Maos, Pes, Costas, Nenhum };
+constexpr int kEquipSlots = 9;
+// [roupas] Slots de armadura, os que aparecem no corpo (Outfit).
+constexpr std::array<EquipSlot, 6> kBodySlots{EquipSlot::Cabeca, EquipSlot::Torso, EquipSlot::Maos,
+                                              EquipSlot::Pernas, EquipSlot::Pes,   EquipSlot::Costas};
+// [roupas] Peça das vestes que corresponde ao slot (nullptr: slot que não aparece no corpo).
+WornPiece* outfitPiece(Outfit& o, EquipSlot s);
+const WornPiece* outfitPiece(const Outfit& o, EquipSlot s);
 
 enum class Rarity { Comum, Incomum, Raro, Epico, Lendario };
 
@@ -128,6 +134,8 @@ struct InventoryConfig {
     float pesoAviso = 0.8f;     // [inventario] acima disso a barra de peso/espaços fica amarela
     float pesoCritico = 0.95f;  // [inventario] e acima disso, vermelha
     std::vector<ItemQuantity> kitPadrao;
+    // [roupas] Peças comuns que cobrem pernas e pés de saves de antes do slot de botas (formato < 3).
+    std::vector<std::string> roupaSaveAntigo;
     std::vector<std::pair<std::string, std::vector<ItemQuantity>>> kitPorRaca;
 
     // Kit padrão + o da raça.
