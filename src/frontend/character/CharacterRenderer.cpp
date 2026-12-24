@@ -5,8 +5,10 @@
 #include <cfloat>
 #include <cctype>
 #include <cmath>
+#include <cstdlib>
 #include <initializer_list>
 
+#include "character/DerivedClips.hpp"
 #include "raymath.h"
 #include "rlgl.h"
 
@@ -197,6 +199,12 @@ int CharacterRenderer::loadAsset(const std::string& path) {
         }
     }
     a.anims = LoadModelAnimations(path.c_str(), &a.animCount);
+    // [#94] clipes de golpe derivados (lança, pesada, adagas, rajada, cajado), de assets/data/animacoes.json
+    if (!clipRecipesLoaded_) {
+        clipRecipes_ = loadClipRecipes(assetsDir_ + "/data/animacoes.json");
+        clipRecipesLoaded_ = true;
+    }
+    appendDerivedClips(a.anims, a.animCount, a.model, clipRecipes_);
     // [golpes] perna direita para o chute (esqueleto UAL ou o do androide)
     {
         const Model& m = a.model;
@@ -740,6 +748,16 @@ CharacterRenderer::PoseRequest CharacterRenderer::makePose(const RaceVisualState
     p.timeA = s.time;
     p.loopA = loops(s.clip);
     p.blend = s.blend;
+    // [#94] WARLOCK_DEBUG_FASE=0..1: congela o jogador na pose do golpe da arma nesse ponto do clipe (prints).
+    static const char* fase = std::getenv("WARLOCK_DEBUG_FASE");
+    if (fase && s.armaGolpe >= 0 && s.armaModelo >= 0) {
+        const ModelAnimation& g = assets_[static_cast<size_t>(r.asset)].anims[s.armaGolpe];
+        p.animA = s.armaGolpe;
+        p.timeA = clampf(static_cast<float>(std::atof(fase)), 0.0f, 1.0f) * static_cast<float>(g.frameCount - 1) * kFrameTime;
+        p.loopA = false;
+        p.blend = 1.0f;
+        return p;
+    }
     p.chute = s.chute;  // [golpes]
     if (s.clip == Clip::Montado) p.montado = s.blend;  // [montarias]
     else if (s.prevClip == Clip::Montado) p.montado = 1.0f - s.blend;
