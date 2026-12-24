@@ -220,6 +220,7 @@ private:
     void loadInventory(const Json& salvo);         // nulo (save v1) = kit inicial
     void openInventory();
     void updateInventory(float dt);
+    void debugWardrobe();  // [roupas] WARLOCK_DEBUG_VITRINE
     void applyEquipment(bool encher = false);      // bônus do equipamento na ficha (encher = vida/energia cheias)
     EquipContext equipContext() const;
     fe::ui::InventoryScreen::Context inventoryContext() const;
@@ -418,6 +419,7 @@ private:
     // [inventario]
     Inventory inventario_;
     fe::ui::InventoryScreen inventarioUi_;
+    mutable fe::ui::CharacterPreview previaPersonagem_;  // [roupas] personagem vestido no inventário
     mutable fe::ui::ItemIcons itemIcons_;  // [inventario] miniaturas 3D (cache na GPU)
     // [inventario] fim
     // [missoes]

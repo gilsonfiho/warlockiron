@@ -1,5 +1,5 @@
 {
-  "// nota": "Conjuntos de armadura (issue #96). pecas: ids de itens de armadura (um por slot). bonus: degraus acumulados; cada degrau soma ao anterior quando há 'pecas' ou mais peças vestidas (dano, defesa, vida, energia, velocidade). estilo: cyberpunk (Vértice), arcano (Eldoria) ou hibrido. lore liga o conjunto a lore.json. vestes_npc: conjuntos que os NPCs de corpo-base vestem por raça e mundo (escolhidos pelo id do NPC); em npcs.json, 'roupa' troca por um conjunto específico ou 'nenhuma'. A peça aparece com o conjunto na descrição do item e o bônus some ao desequipar.",
+  "// nota": "Conjuntos de armadura (issue #96). pecas: ids de itens de armadura (um por slot). Slots: cabeca, torso, pernas, pes, maos e costas. bonus: degraus (2, 3 e todas as peças) acumulados; cada degrau soma ao anterior quando há 'pecas' ou mais peças vestidas (dano, defesa, vida, energia, velocidade). estilo: cyberpunk (Vértice), arcano (Eldoria) ou hibrido. lore liga o conjunto a lore.json. vestes_npc: conjuntos que os NPCs de corpo-base vestem por raça e mundo (escolhidos pelo id do NPC); em npcs.json, 'roupa' troca por um conjunto específico ou 'nenhuma'. A peça aparece com o conjunto na descrição do item e o bônus some ao desequipar.",
   "vestes_npc": {
     "humano": {
       "nexo": [
@@ -40,11 +40,12 @@
       "nome": "Mercenário Neon",
       "estilo": "cyberpunk",
       "raca": "humano",
-      "lore": "Equipamento padrão de quem sobrevive nas vielas do Centro Neon: kevlar, visor e calça tática.",
+      "lore": "Equipamento padrão de quem sobrevive nas vielas do Centro Neon: kevlar, visor, calça tática e coturno.",
       "pecas": [
         "visor_hud",
         "jaqueta_kevlar",
-        "calca_tatica"
+        "calca_tatica",
+        "coturno_rua"
       ],
       "bonus": [
         {
@@ -53,9 +54,15 @@
         },
         {
           "pecas": 3,
-          "defesa": 4,
-          "energia": 10,
-          "vida": 10
+          "defesa": 2,
+          "energia": 5,
+          "vida": 5
+        },
+        {
+          "pecas": 4,
+          "defesa": 2,
+          "energia": 5,
+          "vida": 5
         }
       ]
     },
@@ -68,7 +75,8 @@
       "pecas": [
         "elmo_aurora",
         "sobretudo_aurora",
-        "grevas_aurora"
+        "grevas_aurora",
+        "calca_aurora"
       ],
       "bonus": [
         {
@@ -78,9 +86,15 @@
         },
         {
           "pecas": 3,
-          "defesa": 6,
-          "energia": 25,
-          "vida": 20
+          "defesa": 3,
+          "energia": 12,
+          "vida": 10
+        },
+        {
+          "pecas": 4,
+          "defesa": 3,
+          "energia": 13,
+          "vida": 10
         }
       ]
     },
@@ -93,7 +107,8 @@
       "pecas": [
         "visor_folha",
         "jaqueta_fibra",
-        "botas_fibra"
+        "botas_fibra",
+        "calca_fibra"
       ],
       "bonus": [
         {
@@ -102,9 +117,15 @@
         },
         {
           "pecas": 3,
-          "velocidade": 0.06,
-          "energia": 18,
-          "defesa": 3
+          "velocidade": 0.03,
+          "energia": 9,
+          "defesa": 1
+        },
+        {
+          "pecas": 4,
+          "velocidade": 0.03,
+          "energia": 9,
+          "defesa": 2
         }
       ]
     },
@@ -117,7 +138,8 @@
       "pecas": [
         "tiara_runica",
         "manto_bosque",
-        "calca_raizes"
+        "calca_raizes",
+        "botas_raizes"
       ],
       "bonus": [
         {
@@ -126,9 +148,15 @@
         },
         {
           "pecas": 3,
-          "energia": 25,
-          "defesa": 4,
-          "velocidade": 0.04
+          "energia": 12,
+          "defesa": 2,
+          "velocidade": 0.02
+        },
+        {
+          "pecas": 4,
+          "energia": 13,
+          "defesa": 2,
+          "velocidade": 0.02
         }
       ]
     },
@@ -141,7 +169,8 @@
       "pecas": [
         "elmo_reator",
         "couraca_reator",
-        "grevas_forja"
+        "grevas_forja",
+        "calca_forja"
       ],
       "bonus": [
         {
@@ -150,8 +179,13 @@
         },
         {
           "pecas": 3,
-          "defesa": 7,
-          "vida": 30
+          "defesa": 3,
+          "vida": 15
+        },
+        {
+          "pecas": 4,
+          "defesa": 4,
+          "vida": 15
         }
       ]
     },
@@ -164,7 +198,8 @@
       "pecas": [
         "elmo_pedra_viva",
         "couraca_pedra",
-        "grevas_pedra"
+        "grevas_pedra",
+        "calca_pedra"
       ],
       "bonus": [
         {
@@ -174,8 +209,13 @@
         },
         {
           "pecas": 3,
-          "defesa": 9,
-          "vida": 35
+          "defesa": 4,
+          "vida": 17
+        },
+        {
+          "pecas": 4,
+          "defesa": 5,
+          "vida": 18
         }
       ]
     },
@@ -188,7 +228,8 @@
       "pecas": [
         "mascara_gas",
         "colete_sucata",
-        "calca_sucata"
+        "calca_sucata",
+        "botas_sucata"
       ],
       "bonus": [
         {
@@ -197,9 +238,15 @@
         },
         {
           "pecas": 3,
-          "vida": 28,
-          "defesa": 4,
-          "dano": 2
+          "vida": 14,
+          "defesa": 2,
+          "dano": 1
+        },
+        {
+          "pecas": 4,
+          "vida": 14,
+          "defesa": 2,
+          "dano": 1
         }
       ]
     },
@@ -212,7 +259,8 @@
       "pecas": [
         "mascara_presas",
         "manto_totem",
-        "calca_totem"
+        "calca_totem",
+        "botas_totem"
       ],
       "bonus": [
         {
@@ -221,9 +269,15 @@
         },
         {
           "pecas": 3,
-          "dano": 5,
-          "vida": 20,
-          "energia": 12
+          "dano": 2,
+          "vida": 10,
+          "energia": 6
+        },
+        {
+          "pecas": 4,
+          "dano": 3,
+          "vida": 10,
+          "energia": 6
         }
       ]
     },
@@ -236,7 +290,8 @@
       "pecas": [
         "cranio_titanio",
         "chassi_reforcado",
-        "grevas_titanio"
+        "grevas_titanio",
+        "pes_titanio"
       ],
       "bonus": [
         {
@@ -245,8 +300,13 @@
         },
         {
           "pecas": 3,
-          "defesa": 8,
-          "vida": 30
+          "defesa": 4,
+          "vida": 15
+        },
+        {
+          "pecas": 4,
+          "defesa": 4,
+          "vida": 15
         }
       ]
     },
@@ -259,7 +319,8 @@
       "pecas": [
         "diadema_nucleo",
         "placa_nucleo",
-        "placa_nucleo_pernas"
+        "placa_nucleo_pernas",
+        "quadril_nucleo"
       ],
       "bonus": [
         {
@@ -268,9 +329,15 @@
         },
         {
           "pecas": 3,
-          "energia": 35,
-          "dano": 3,
-          "defesa": 4
+          "energia": 17,
+          "dano": 1,
+          "defesa": 2
+        },
+        {
+          "pecas": 4,
+          "energia": 18,
+          "dano": 2,
+          "defesa": 2
         }
       ]
     },
@@ -279,11 +346,14 @@
       "nome": "Regalia da Convergência",
       "estilo": "hibrido",
       "raca": "",
-      "lore": "Três peças lendárias nascidas na noite da Convergência. Quem as reúne carrega os dois céus ao mesmo tempo.",
+      "lore": "Seis peças lendárias nascidas na noite da Convergência. Quem as reúne carrega os dois céus ao mesmo tempo.",
       "pecas": [
         "coroa_convergencia",
         "manto_convergencia",
-        "botas_convergencia"
+        "botas_convergencia",
+        "calca_convergencia",
+        "manoplas_convergencia",
+        "capa_convergencia"
       ],
       "bonus": [
         {
@@ -293,11 +363,19 @@
         },
         {
           "pecas": 3,
-          "defesa": 10,
-          "energia": 40,
-          "vida": 40,
-          "dano": 4,
-          "velocidade": 0.05
+          "defesa": 5,
+          "energia": 20,
+          "vida": 20,
+          "dano": 2,
+          "velocidade": 0.025
+        },
+        {
+          "pecas": 6,
+          "defesa": 5,
+          "energia": 20,
+          "vida": 20,
+          "dano": 2,
+          "velocidade": 0.025
         }
       ]
     }

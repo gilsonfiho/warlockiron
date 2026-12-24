@@ -39,6 +39,7 @@ public:
 
     void load(const std::string& assetsDir, const RaceRegistry& races);  // carrega um modelo por raça
     void unload();
+    Shader shader() const { return sceneShader_; }
     void setShader(Shader shader);           // aplica a todos os materiais (iluminação da cidade)
     void update(const Entity& e, float dt);  // avança a animação da entidade (estado guardado por EntityId)
     void draw(const Entity& e) const;        // desenha na pose atual
@@ -48,7 +49,10 @@ public:
     // mãos no guidão e os pés nos pedais. Não guarda estado: vale para o jogador e
     // para os pilotos do tráfego (CharacterRider.cpp).
     void drawRider(const Entity& e, const RiderSeat& lugar, Vector3 pos, float tempo) const;
-    void drawPreview(const std::string& racaId, Vector3 pos, float yaw, float time) const;  // tela de criação
+    void drawPreview(const std::string& racaId, Vector3 pos, float yaw, float time,
+                     const Outfit* vestes = nullptr, bool correndo = false) const;  // tela de criação e inventário
+    // [roupas] Meia largura (m) dos corpos que são mais largos que altos (robô); 0 para os de pé, em pose.
+    float previewHalfWidth(const std::string& racaId) const;
 
     // [mobs] Mob com Entity::mobId usa o visual de mobs.json (modelo, animações,
     // escala e tinta) sobre a raça base.
@@ -107,7 +111,7 @@ private:
     };
 
     // [roupas] Camada de roupa/armadura: triângulos do corpo na região dos ossos
-    // de um slot (cabeça, torso, pernas), afastados pela normal a cada quadro e
+    // de um slot (cabeça, torso, pernas, mãos, pés), afastados pela normal a cada quadro e
     // pintados com a cor do item (faixas neon nas bordas). Serve para qualquer
     // modelo, sem malha própria por item.
     struct ShellPart {
@@ -120,8 +124,9 @@ private:
         float afasta = 0.0f;  // afastamento pela normal, em unidades da malha
         std::vector<ShellPart> partes;
     };
-    static constexpr int kRegioesRoupa = 3;  // 0 = cabeça, 1 = torso, 2 = pernas
+    static constexpr int kRegioesRoupa = 6;  // 0 = cabeça, 1 = torso, 2 = pernas, 3 = mãos, 4 = pés, 5 = costas
 
+    struct OutfitModel;
     struct ModelAsset {
         std::string path;
         Model model{};
@@ -130,6 +135,8 @@ private:
         std::vector<Shader> originalShaders;
         LegRig perna;  // [golpes]
         HandRig maos[2];  // [armas] 0 = direita, 1 = esquerda
+        bool esqueletoUal = false;  // [roupas] corpo de pele (humano e afins), não de lataria
+        mutable std::vector<const OutfitModel*> sombreadas;  // [roupas] peças que escureceram a pele por último
         mutable OutfitShell vestes[kRegioesRoupa];  // [roupas] montadas na primeira vez que são vestidas
     };
 
@@ -250,13 +257,17 @@ private:
         Model model{};
         std::vector<int> mapa;  // osso da peça -> osso do corpo (por nome)
         std::vector<Shader> originais;
+        std::vector<std::vector<float>> recolhe;  // [roupas] por malha do corpo: recuo da pele coberta (unid. da malha)
+        std::vector<std::vector<float>> sombra;   // [roupas] idem: 0..1, pele de perna e pé escondida pela peça
     };
     const OutfitModel* outfitModel(const std::string& item, const std::string& raca, const ModelAsset& corpo,
                                    const std::array<uint8_t, 3>* tinta = nullptr) const;
     bool drawOutfitModel(const RaceVisualState& r, const ModelAsset& corpo, const WornPiece& peca,
                          const Matrix& transform) const;
     void buildShell(const ModelAsset& a, int regiao) const;  // [roupas]
-    void afundaCorpoSobRoupa(const RaceVisualState& r, const ModelAsset& a, const WornPiece& peca) const;
+    void sombreiaPeleCoberta(const ModelAsset& a, const std::vector<const OutfitModel*>& pecas) const;
+    void measureCoverage(const Model& corpo, OutfitModel& om) const;
+    void afundaCorpoSobRoupa(const RaceVisualState& r, const ModelAsset& a, const Outfit& o) const;
     void drawOutfit(const RaceVisualState& r, const ModelAsset& a, const Outfit& o, const Matrix& transform) const;
     void drawProcedural(const RaceVisualState& r, Vector3 pos, float yaw, float walkPhase,
                         float swing) const;

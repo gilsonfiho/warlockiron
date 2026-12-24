@@ -31,6 +31,7 @@ constexpr StatInfo kStatInfo[kStats] = {
 constexpr Nome kSlots[] = {
     {"arma", "Arma"},         {"cabeca", "Cabeça"},     {"torso", "Torso"},
     {"pernas", "Pernas"},     {"implante", "Implante"}, {"acessorio", "Acessório"},
+    {"maos", "Mãos"},         {"pes", "Pés"},           {"costas", "Costas"},
     {"", "—"},
 };
 constexpr Nome kRaridades[] = {
@@ -282,6 +283,7 @@ bool ItemRegistry::loadFromJson(const Json& root, std::string* err) {
             cfg.fracaoVenda = std::clamp(c.value("fracao_venda", cfg.fracaoVenda), 0.0f, 1.0f);
             cfg.pesoAviso = std::clamp(c.value("peso_aviso", cfg.pesoAviso), 0.0f, 1.0f);
             cfg.pesoCritico = std::clamp(c.value("peso_critico", cfg.pesoCritico), 0.0f, 1.0f);
+            cfg.roupaSaveAntigo = c.value("roupa_save_antigo", std::vector<std::string>{});  // [roupas]
             if (c.contains("kit_inicial")) {
                 for (const auto& [chave, valor] : c["kit_inicial"].items()) {
                     if (chave == "padrao") cfg.kitPadrao = readKit(valor);
@@ -400,6 +402,20 @@ ItemBonus itemSetBonus(const ItemSetDef& s, int vestidas) {
     return b;
 }
 
+WornPiece* outfitPiece(Outfit& o, EquipSlot s) {
+    switch (s) {
+    case EquipSlot::Cabeca: return &o.cabeca;
+    case EquipSlot::Torso: return &o.torso;
+    case EquipSlot::Pernas: return &o.pernas;
+    case EquipSlot::Maos: return &o.maos;
+    case EquipSlot::Pes: return &o.pes;
+    case EquipSlot::Costas: return &o.costas;
+    default: return nullptr;
+    }
+}
+
+const WornPiece* outfitPiece(const Outfit& o, EquipSlot s) { return outfitPiece(const_cast<Outfit&>(o), s); }
+
 WornPiece wornPieceFor(const ItemDef& d) {
     WornPiece w;
     w.item = d.id;
@@ -435,9 +451,7 @@ Outfit ItemRegistry::npcOutfit(const std::string& raca, const std::string& mundo
         if (!d) continue;
         if (!d->requisitos.racas.empty() &&
             std::find(d->requisitos.racas.begin(), d->requisitos.racas.end(), raca) == d->requisitos.racas.end()) continue;
-        if (d->slot == EquipSlot::Cabeca) o.cabeca = wornPieceFor(*d);
-        else if (d->slot == EquipSlot::Torso) o.torso = wornPieceFor(*d);
-        else if (d->slot == EquipSlot::Pernas) o.pernas = wornPieceFor(*d);
+        if (WornPiece* w = outfitPiece(o, d->slot)) *w = wornPieceFor(*d);
     }
     return o;
 }

@@ -51,6 +51,7 @@ Game::~Game() {
     // Recursos de GPU antes de fechar a janela.
     audio_.unload();         // [audio]
     itemIcons_.unload();     // [inventario]
+    previaPersonagem_.unload();  // [roupas]
     epilogo_.close();        // [finais] imagem na GPU
     shutdownInterface();     // [interface]
     characters_.unload();    // [jogabilidade]

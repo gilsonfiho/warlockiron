@@ -12,8 +12,11 @@
 - Reputação do jogador com cada facção (`assets/data/reputacao.json`), com faixas, alterada por diálogos e por missões principais e secundárias. Vale como condição de diálogo e requisito de missão, aparece numa aba nova do diário e num aviso ao mudar. Vai em `extra["reputacao"]`; saves antigos recalculam pelas missões concluídas.
 - Áreas restritas (`assets/data/areas.json`): Perímetro Zero e Clareira Velada, com barreira para quem não tem acesso e recuperação de vida e energia para quem tem.
 - Missões: objetivos `abrir` (tela) e `portal` (chegar perto de um portal), `cena` narrativa ao concluir um objetivo, objetivo atual marcado no minimapa e ato atual no diário. Diálogos: condição `atitude_faccao`.
+- Roupas (#96, conclusão): slots de mãos, pés e costas, com luvas, manoplas, botas, capas e mochila; modelos 3D próprios de todas as peças para androide e robô e das grevas de titânio; e o personagem vestido em 3D no inventário, que gira com o mouse (ou `,` e `.`) e prova a peça ou a tintura sob o cursor antes de equipar. Cada conjunto passa a ter quatro peças (a Regalia, seis), com bônus em 2, 3 e todas.
 
 ### Alterado
+- As botas saem do slot de pernas e vão para o de pés, com bônus menor; saves antigos são convertidos sem perder o equipamento nem a tinta. O kit inicial ganha um coturno.
+- As peças dos conjuntos e as luvas, botas e capas passam a cair dos mobs e chefes; antes, várias não podiam ser obtidas.
 - O save passa à versão 6: `extra["campanha"]` guarda ato atual, atos concluídos e finais vistos. Saves antigos abrem no Ato I.
 - Luz sem Voz virou missão principal do Ato I e só aparece depois de Raízes no Mesmo Ritmo; quem já a concluiu não precisa repetir.
 - Portais estáveis pulsam de leve.
@@ -21,6 +24,7 @@
 
 ### Corrigido
 - As motos do trânsito não andam mais sozinhas e o personagem não some ao subir numa (#130): quem pilota aparece sentado, com as mãos no guidão e os pés nas pedaleiras, nas sete raças. O lugar do piloto é definido no bloco `piloto` de `veiculos.json`.
+- A pele não aparece mais através da roupa nas costas do anão e do orc nem nas botas ao correr.
 - A faixa de ato novo não aparece mais por cima do aviso de subida de nível, e a luta contra o chefe só começa depois da faixa, que cobria os avisos no chão.
 - O brilho de raridade da arma na mão não recorta mais o cenário em círculos: o brilho agora segue o formato da arma, e os efeitos de disparo, feitiço, impacto, rastro da lâmina, itens no chão e portais não gravam mais profundidade.
 

@@ -203,7 +203,7 @@ TEST_CASE("item de missão: não descarta, não vende e não pesa") {
     CHECK(real.peso() == 0.0f);
 }
 
-TEST_CASE("favoritar trava descarte e venda e vai no save (formato 2); save antigo carrega") {
+TEST_CASE("favoritar trava descarte e venda e vai no save; save antigo carrega") {
     ItemRegistry reg = mini();
     Inventory inv(&reg);
     inv.add("espada");
@@ -218,7 +218,7 @@ TEST_CASE("favoritar trava descarte e venda e vai no save (formato 2); save anti
     inv.setFavorite("espada", true);
     const Json j = inv.toJson();
     CHECK(j["formato"] == Inventory::kFormato);
-    CHECK(Inventory::kFormato == 2);
+    CHECK(Inventory::kFormato == 3);
     Inventory outro(&reg);
     REQUIRE(outro.fromJson(j));
     CHECK(outro.isFavorite("espada"));
