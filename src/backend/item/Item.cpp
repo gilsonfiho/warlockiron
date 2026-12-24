@@ -243,6 +243,11 @@ ItemDef parseItem(const Json& j) {
         d.visual.mao = v.value("mao", d.visual.mao);
         d.visual.postura = v.value("postura", std::string());
         d.visual.golpe = v.value("golpe", std::string());
+        if (v.contains("arco")) {  // [#124]
+            d.visual.arco.pega = v["arco"].value("pega", 0.0f);
+            d.visual.arco.pontaY = v["arco"].value("ponta_y", 0.0f);
+            d.visual.arco.pontaZ = v["arco"].value("ponta_z", 0.0f);
+        }
         d.visual.cor = d.cor;
         d.visual.raridade = static_cast<uint8_t>(d.raridade);  // [#94]
     }

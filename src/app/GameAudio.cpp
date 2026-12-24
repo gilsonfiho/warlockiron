@@ -94,6 +94,9 @@ void Game::audioCombatEvent(const CombatEvent& ev) {
     case CombatEventType::Combo:
         if (ev.atacante == world_.playerId()) audio_.play("combo", 0.8f);
         break;
+    case CombatEventType::Disparo:  // [#124]
+        audioSwing(ev.atacante);
+        break;
     case CombatEventType::Renascer:
         if (ev.alvo == world_.playerId()) audio_.play("renascer");
         break;

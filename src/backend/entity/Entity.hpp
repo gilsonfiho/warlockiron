@@ -41,6 +41,15 @@ struct Stats {
     float energiaMax = 100.0f;
 };
 
+// [#124] Medidas do arco no modelo (m, eixo Z): onde a mão pega e as pontas da corda, que o
+// frontend desenha à parte para poder puxar.
+struct BowShape {
+    float pega = 0.0f;
+    float pontaY = 0.0f;  // 0 = não é arco de corda (besta, pistola...)
+    float pontaZ = 0.0f;
+    bool empty() const { return pontaY <= 0.0f; }
+};
+
 // [armas] Arma na mão, para o frontend desenhar (itens.json, bloco "visual").
 // modelo: .glb relativo a assets/; mao: "direita" ou "esquerda"; postura e
 // golpe: clipes do .glb do personagem (braço segurando e golpe com a arma).
@@ -52,6 +61,7 @@ struct WeaponVisual {
     std::string golpe;    // ex.: Sword_Attack
     std::array<uint8_t, 3> cor{255, 255, 255};  // brilho do rastro e do disparo
     uint8_t raridade = 0;  // [#94] Rarity do item (0 comum .. 4 lendário): brilho da arma na mão
+    BowShape arco;         // [#124]
     bool empty() const { return modelo.empty(); }
 };
 
@@ -130,6 +140,10 @@ struct CombatState {
     bool golpeNoAr = false;           // o último golpe saiu no ar
     std::vector<uint8_t> comboSeq;    // entradas emendadas (AttackInput) dentro da janela
     float comboTempo = 0.0f;          // s que ainda dá para emendar o próximo golpe
+    // [#124] tiro com projétil: tempo total de preparo, quanto falta para soltar e disparos feitos
+    float preparoTiro = 0.0f;
+    float faltaSoltar = 0.0f;
+    uint32_t disparos = 0;
     float atordoado = 0.0f;           // s sem poder golpear (levou golpe que atordoa)
     uint32_t combos = 0;              // combos completados
     // [habilidades] bônus em vigor (passivas + ativas), recalculados pelo AbilitySystem

@@ -372,7 +372,9 @@ TEST_CASE("[#94] animações de golpe: pelo menos 5 clipes distintos, um por tip
     std::set<std::string> usados;
     for (const ItemDef* d : armasEquipaveis()) {
         const std::string golpe = d->visual.golpe;
-        porCategoria[d->categoria].insert(golpe);
+        // [#124] a besta divide a categoria com o arco, mas atira como arma de cano
+        const bool besta = d->categoria == "arco" && d->visual.arco.empty();
+        porCategoria[besta ? "besta" : d->categoria].insert(golpe);
         usados.insert(golpe);
         for (const char* raca : racas) {
             CHECK_MESSAGE((derivados.count(golpe) || clipesDoGlb(raca).count(golpe)), d->id << ": clipe " << golpe << " falta em " << raca);

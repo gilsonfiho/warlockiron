@@ -482,7 +482,7 @@ void Game::drawGroundLoot() {
         const bool alvo = g.id == alvoChao_;
         // Arma: o próprio modelo deitado; o resto: cristal de dados na cor do item.
         if (!d->visual.modelo.empty()) {
-            characters_.drawProp(d->visual.modelo, Vector3{c.x, c.y + flutua, c.z}, giro);
+            characters_.drawProp(d->visual.modelo, Vector3{c.x, c.y + flutua, c.z}, giro, d->visual.arco, Color{d->cor[0], d->cor[1], d->cor[2], 255});
         } else {
             const Vector3 meio{c.x, c.y + flutua, c.z};
             const float r = 0.13f;

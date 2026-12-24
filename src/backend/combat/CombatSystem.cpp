@@ -21,8 +21,13 @@ const WeaponDef& CombatSystem::weaponFor(const World& world, const Entity& e) co
 
 float CombatSystem::computeDamage(const World& world, const Entity& atacante, const Entity& alvo,
                                   const StrikeDef* golpe) const {
-    const CombatRules& g = defs(world).regras;
     const WeaponDef& w = weaponFor(world, atacante);
+    return finishDamage(world, atacante, alvo, rawDamage(world, atacante, w, golpe), w.tipo);
+}
+
+float CombatSystem::rawDamage(const World& world, const Entity& atacante, const WeaponDef& w,
+                              const StrikeDef* golpe) const {
+    const CombatRules& g = defs(world).regras;
     const GameData* d = world.data();
     const RaceDef* ra = d ? d->racas.find(atacante.racaId) : nullptr;
 
@@ -40,7 +45,7 @@ float CombatSystem::computeDamage(const World& world, const Entity& atacante, co
         const float sorte = static_cast<float>(sorteio_ & 0xFFFFu) / 65536.0f;
         if (sorte < clampf(atacante.combate.critico, 0.0f, 1.0f)) dano *= g.criticoMult;
     }
-    return finishDamage(world, atacante, alvo, dano, w.tipo);
+    return dano;
 }
 
 float CombatSystem::finishDamage(const World& world, const Entity& atacante, const Entity& alvo, float dano,
@@ -145,6 +150,28 @@ StrikeChoice CombatSystem::chooseStrike(const World& world, const Entity& a, Att
     return out;
 }
 
+Entity* CombatSystem::findTarget(World& world, const Entity& a, float alcance, float angulo) const {
+    const Vec3 frente = directionFromYaw(a.yaw);
+    const float cosMax = std::cos(std::min(angulo, 359.0f) * 0.5f * kPi / 180.0f);
+    const Vec3 peito{0.0f, 1.0f, 0.0f};
+    Entity* melhor = nullptr;
+    float melhorDist = 1e9f;
+    for (Entity& b : world.entities()) {
+        if (!canHarm(world, a, b)) continue;
+        if (std::fabs(b.pos.y - a.pos.y) > 1.5f) continue;
+        const Vec3 delta{b.pos.x - a.pos.x, 0.0f, b.pos.z - a.pos.z};
+        const float centro = lengthXZ(delta);
+        const float dist = std::max(0.0f, centro - a.raio - b.raio);
+        if (dist > alcance || dist >= melhorDist) continue;
+        // Colado no atacante não precisa estar no cone.
+        if (centro > 0.05f && dist > 0.15f && dot(delta / centro, frente) < cosMax) continue;
+        if (world.raycast(a.pos + peito, b.pos + peito) <= 1.0f) continue;  // parede no meio
+        melhor = &b;
+        melhorDist = dist;
+    }
+    return melhor;
+}
+
 EntityId CombatSystem::attack(World& world, EntityId atacanteId, const float* mira, bool* golpeou,
                               AttackInput entrada) {
     if (golpeou) *golpeou = false;
@@ -168,6 +195,7 @@ EntityId CombatSystem::attack(World& world, EntityId atacanteId, const float* mi
     a->combate.recarga = recarga;
     a->combate.travaGolpe = w.travaGolpe * (s ? s->multTrava : 1.0f) / ritmo;
     a->combate.golpes++;
+    a->combate.preparoTiro = a->combate.faltaSoltar = 0.0f;  // [#124]
     a->stats.energia = std::max(0.0f, a->stats.energia - custo);
     if (golpeou) *golpeou = true;
     a->combate.golpe = s ? s->id : std::string();
@@ -188,40 +216,38 @@ EntityId CombatSystem::attack(World& world, EntityId atacanteId, const float* mi
         a->vel.x += frente.x * w.impulso;
         a->vel.z += frente.z * w.impulso;
     }
-    const float cosMax = std::cos(std::min(angulo, 359.0f) * 0.5f * kPi / 180.0f);
-    const Vec3 peito{0.0f, 1.0f, 0.0f};
-    Entity* melhor = nullptr;
-    float melhorDist = 1e9f;
-    for (Entity& b : world.entities()) {
-        if (!canHarm(world, *a, b)) continue;
-        if (std::fabs(b.pos.y - a->pos.y) > 1.5f) continue;
-        const Vec3 delta{b.pos.x - a->pos.x, 0.0f, b.pos.z - a->pos.z};
-        const float centro = lengthXZ(delta);
-        const float dist = std::max(0.0f, centro - a->raio - b.raio);
-        if (dist > alcance || dist >= melhorDist) continue;
-        // Colado no atacante não precisa estar no cone.
-        if (centro > 0.05f && dist > 0.15f && dot(delta / centro, frente) < cosMax) continue;
-        if (world.raycast(a->pos + peito, b.pos + peito) <= 1.0f) continue;  // parede no meio
-        melhor = &b;
-        melhorDist = dist;
+    Entity* melhor = findTarget(world, *a, alcance, angulo);
+    // Golpe certeiro: vira para o alvo (o golpe "puxa" o corpo).
+    if (melhor) a->yaw = yawFromDirection(melhor->pos - a->pos);
+    if (w.projetil.ativo()) {  // [#124] começa a puxar a corda; updateShots solta a flecha
+        const float preparo = std::min(w.projetil.preparo * (s ? s->multRecarga : 1.0f) / ritmo, recarga * 0.8f);
+        a->combate.preparoTiro = a->combate.faltaSoltar = preparo;
+        tiros_.erase(std::remove_if(tiros_.begin(), tiros_.end(),
+                                    [&](const PendingShot& t) { return t.atirador == a->id; }),
+                     tiros_.end());
+        tiros_.push_back({a->id, melhor ? melhor->id : kInvalidEntity, w.id, a->combate.golpe, a->yaw, alcance, angulo});
+        return kInvalidEntity;
     }
     if (!melhor) return kInvalidEntity;
-    // Golpe certeiro: vira para o alvo (o golpe "puxa" o corpo).
-    a->yaw = yawFromDirection(melhor->pos - a->pos);
+    landStrike(world, *a, *melhor, w, s, rawDamage(world, *a, w, s));
+    return melhor->id;
+}
+
+void CombatSystem::landStrike(World& world, Entity& a, Entity& alvo, const WeaponDef& w, const StrikeDef* s,
+                              float dano) {
+    const float danoGolpe = finishDamage(world, a, alvo, dano, w.tipo);
     golpeNome_ = s ? s->nome : std::string();
-    const float danoGolpe = computeDamage(world, *a, *melhor, s);
-    applyDamage(world, *melhor, danoGolpe, a->id);
+    applyDamage(world, alvo, danoGolpe, a.id);
     golpeNome_.clear();
     // [#94] efeitos da arma (queimadura, choque...); o golpe forte aumenta a chance
-    if (melhor->combate.vivo && !w.efeitos.empty()) {
-        applyWeaponEffects(world, *a, *melhor, w, danoGolpe, s ? clampf(s->multDano, 1.0f, 2.0f) : 1.0f);
+    if (alvo.combate.vivo && !w.efeitos.empty()) {
+        applyWeaponEffects(world, a, alvo, w, danoGolpe, s ? clampf(s->multDano, 1.0f, 2.0f) : 1.0f);
     }
     // [golpes] atordoa: o alvo fica sem golpear e quase parado
-    if (s && s->atordoa > 0.0f && melhor->combate.vivo) {
-        melhor->combate.atordoado = std::max(melhor->combate.atordoado, s->atordoa);
-        melhor->combate.travaGolpe = std::max(melhor->combate.travaGolpe, s->atordoa);
+    if (s && s->atordoa > 0.0f && alvo.combate.vivo) {
+        alvo.combate.atordoado = std::max(alvo.combate.atordoado, s->atordoa);
+        alvo.combate.travaGolpe = std::max(alvo.combate.travaGolpe, s->atordoa);
     }
-    return melhor->id;
 }
 
 bool CombatSystem::hasStatus(const Entity& e, const std::string& id) {
@@ -427,6 +453,8 @@ void CombatSystem::respawn(World& world, Entity& e) {
 }
 
 void CombatSystem::update(World& world, float dt) {
+    updateProjectiles(world, dt);  // [#124] antes dos disparos: a flecha nova começa a voar no próximo passo
+    updateShots(world, dt);
     const CombatRules& g = defs(world).regras;
     for (Entity& e : world.entities()) {
         CombatState& c = e.combate;
