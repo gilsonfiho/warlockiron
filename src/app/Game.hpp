@@ -63,6 +63,8 @@
 // [inventario]
 #include "item/GroundLoot.hpp"
 #include "item/Inventory.hpp"
+#include "render/ChestRenderer.hpp"
+#include "ui/TradeScreen.hpp"
 #include "ui/InventoryScreen.hpp"
 #include "glossary/Glossary.hpp"  // [glossario]
 #include "ui/GlossaryScreen.hpp"
@@ -230,6 +232,13 @@ private:
     void discoverMob(const std::string& id, const Vec3& pos);
     void updateGlossaryDiscovery(float dt);
     // [inventario] fim
+    // [comercio] baú e vendedor (GameComercio.cpp)
+    void placeChest();                  // collider e posição do mundo atual
+    void updateComercio();              // alvo do baú, E e pedido vindo do diálogo
+    void openTrade(fe::ui::TradeScreen::Modo modo);
+    void updateTrade(float dt);
+    fe::ui::TradeScreen::Context tradeContext() const;
+    void resetChest(const Json& salvo);  // novo jogo (nulo) ou save carregado
     // [missoes] diário, marcador e gatilhos (GameMissoes.cpp)
     void initMissoes();                    // liga o QuestLog ao inventário, às flags e ao nível
     void resetMissoes(const Json& salvo);  // novo jogo (nulo) ou save carregado
@@ -424,6 +433,14 @@ private:
     mutable fe::ui::CharacterPreview previaPersonagem_;  // [roupas] personagem vestido no inventário
     mutable fe::ui::ItemIcons itemIcons_;  // [inventario] miniaturas 3D (cache na GPU)
     // [inventario] fim
+    // [comercio]
+    Inventory bau_;
+    ShopSpots comercio_{};
+    bool temComercio_ = false;   // o mundo atual tem baú e vendedor
+    bool bauAoAlcance_ = false;
+    bool negociando_ = false;    // tela do baú ou da loja aberta
+    fe::ui::TradeScreen tradeUi_;
+    fe::ChestRenderer bauFx_;
     // [missoes]
     QuestLog missoes_;
     fe::ui::QuestHud missoesHud_;

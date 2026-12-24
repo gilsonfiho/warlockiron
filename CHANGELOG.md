@@ -3,6 +3,7 @@
 ## [Não lançado]
 
 ### Adicionado
+- Baú e vendedor (#126): ao lado do ponto de partida do Nexo há um baú (tecla E) com 48 espaços sem limite de peso, que vai no save, e Nadir Troca-Tudo, que compra o que está na mochila e vende consumíveis, materiais e equipamento simples (`assets/data/loja.json`).
 - Tiro com arco (#124): o arqueiro vira de lado, encaixa a flecha, puxa a corda até o queixo, mira e solta, parado ou andando. A flecha voa de verdade, com rastro de luz e clarão no impacto, segue o alvo, pode ser barrada por quem entra na frente ou por uma parede, e o dano chega junto com ela. A besta ganhou o movimento próprio (mira e coice) e dispara virotes, e o traço de pistola e fuzil ficou mais visível.
 - Marchas das montarias (#123): o cavalo ganhou passo, trote, meio galope e galope próprios, com suspensão, patas que acompanham o chão, pescoço, garupa e cauda em movimento. A velocidade escolhe a marcha (`marchas` em `assets/data/montarias.json`), o corpo inclina nas curvas e segue o arco do salto, e o cavaleiro fica preso à sela e se inclina no galope. Vale também para o hipogrifo no chão, o raptor (corrida nova) e o unicórnio. O dragão não mudou.
 - Criação de itens (#125): 93 receitas em `assets/data/receitas.json` fazem armas, armaduras, implantes, acessórios, consumíveis, tinturas e materiais. Todo material passa a servir para alguma receita, e uma peça simples pode ser melhorada em outra. Receitas de peças raras em diante exigem nível.
