@@ -14,6 +14,9 @@
 ### Alterado
 - Balanceamento de raças e classes (#150): as 22 combinações foram simuladas na campanha inteira e contra O Chamador. Arqueiro, Guerreiro, Generalista e Especialista ficaram mais fortes; Hacker, Infiltrador, Blindado e Artilheiro, um pouco mais fracos; o Mago causa mais dano com a Chama Rúnica e menos com o cajado; Sangue Quente (orc) passa de +10% para +5% de dano. Os golpes do Chamador avisados no chão ficaram mais fortes e frequentes, então ficar parado nos círculos deixa de funcionar. Testes automáticos conferem cada combinação.
 
+### Corrigido
+- A galhada do cervo de luz não fica mais flutuando depois da morte ou de uma pose de ataque: o modelo `cervo.glb` prende a malha da galhada ao osso da cabeça, que antes ficava parada no lugar.
+
 ## [0.2.4] - 2026-12-24
 
 Campanha completa em três atos com finais, criação de itens, baú e vendedor, pular e pousar, tiro com arco, galope das montarias e motoristas nos veículos.
