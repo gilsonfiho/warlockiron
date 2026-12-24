@@ -166,9 +166,13 @@ TEST_CASE("conjuntos reais: raças, estilos, peças e bônus válidos") {
     std::set<std::string> estilos;
     for (const ItemSetDef& s : g.itens.sets()) {
         INFO(s.id);
-        CHECK(s.pecas.size() >= 3);
+        CHECK(s.pecas.size() >= 4);
         CHECK_FALSE(s.lore.empty());
-        CHECK(s.bonus.size() >= 2);
+        // bônus aos 2, aos 3 e com todas as peças
+        REQUIRE(s.bonus.size() >= 3);
+        CHECK(s.bonus[0].pecas == 2);
+        CHECK(s.bonus[1].pecas == 3);
+        CHECK(s.bonus.back().pecas == static_cast<int>(s.pecas.size()));
         std::set<EquipSlot> slots;
         for (const std::string& p : s.pecas) {
             const ItemDef* d = g.itens.find(p);
@@ -188,7 +192,7 @@ TEST_CASE("conjuntos reais: raças, estilos, peças e bônus válidos") {
 
 TEST_CASE("roupas: ao menos um épico e um lendário por slot de armadura") {
     const GameData& g = dadosReais();
-    for (EquipSlot es : {EquipSlot::Cabeca, EquipSlot::Torso, EquipSlot::Pernas}) {
+    for (EquipSlot es : kBodySlots) {
         bool epico = false, lendario = false;
         for (const ItemDef& d : g.itens.all()) {
             if (d.tipo != ItemType::Armadura || d.slot != es) continue;
@@ -201,26 +205,71 @@ TEST_CASE("roupas: ao menos um épico e um lendário por slot de armadura") {
     }
 }
 
+// Sem lista de exceções: item novo sem o .glb de alguma raça que pode vesti-lo derruba este teste.
 TEST_CASE("roupas: todo item de armadura tem modelo 3D para as raças que o vestem") {
-    // Lacunas conhecidas: androide, robô e as grevas de titânio ainda usam a casca genérica
-    // (faltam modelos Blender para o corpo sintético; ver docs/ASSETS.md).
-    const std::set<std::string> semModelo = {"androide", "robo"};
     const GameData& g = dadosReais();
-    const std::vector<std::string> corposComModelo = {"humano", "elfo", "anao", "orc", "ia_holografica"};
+    int conferidos = 0;
     for (const ItemDef& d : g.itens.all()) {
         if (d.tipo != ItemType::Armadura) continue;
-        const std::string pasta = d.modelo.empty() ? d.id : d.modelo;
-        for (const std::string& raca : corposComModelo) {
-            if (!d.requisitos.racas.empty() &&
-                std::find(d.requisitos.racas.begin(), d.requisitos.racas.end(), raca) == d.requisitos.racas.end()) continue;
-            const std::string arq = kAssets + "/models/outfits/" + pasta + "/" + raca + ".glb";
-            INFO(d.id << " / " << raca << " -> " << arq);
-            // peças só para sintéticos ou de modelo ainda não gerado entram na lista de lacunas
-            if (d.id == "elmo_pedra_viva" || d.id == "manto_seda_lunar" || d.id == "grevas_titanio" || d.id == "chassi_reforcado") continue;
+        for (const RaceDef& r : g.racas.all()) {
+            const auto& racas = d.requisitos.racas;
+            if (!racas.empty() && std::find(racas.begin(), racas.end(), r.id) == racas.end()) continue;
+            const std::string arq = kAssets + "/models/outfits/" + wornPieceFor(d).pasta() + "/" + r.id + ".glb";
+            INFO(d.id << " / " << r.id << " -> " << arq);
             CHECK(std::filesystem::exists(arq));
+            ++conferidos;
         }
     }
-    (void)semModelo;
+    CHECK(conferidos > 150);
+}
+
+TEST_CASE("mãos, pés e costas: equipam, aparecem no corpo, voltam do save e desequipam") {
+    const GameData& g = dadosReais();
+    Inventory inv(&g.itens);
+    equipaTudo(inv, {"luvas_taticas", "coturno_rua", "capa_vigia"});
+    const Outfit o = inv.outfit();
+    CHECK(o.maos.item == "luvas_taticas");
+    CHECK(o.pes.item == "coturno_rua");
+    CHECK(o.costas.item == "capa_vigia");
+    CHECK(o.pernas.empty());
+    REQUIRE(inv.dye({10, 200, 90}));
+
+    Inventory volta(&g.itens);
+    REQUIRE(volta.fromJson(inv.toJson()));
+    for (EquipSlot es : {EquipSlot::Maos, EquipSlot::Pes, EquipSlot::Costas}) {
+        INFO(equipSlotId(es));
+        CHECK(volta.equipped(es).id == inv.equipped(es).id);
+        CHECK(volta.dyeColor(es) == std::array<uint8_t, 3>{10, 200, 90});
+        CHECK(outfitPiece(volta.outfit(), es)->tingida);
+        REQUIRE(volta.unequip(es));
+        CHECK_FALSE(volta.dyed(es));
+    }
+    CHECK(volta.outfit().empty());
+}
+
+TEST_CASE("save antigo: botas que ocupavam o slot de pernas vão para os pés sem se perder") {
+    const GameData& g = dadosReais();
+    auto abre = [&](const char* json) {
+        Inventory inv(&g.itens);
+        REQUIRE(inv.fromJson(Json::parse(json)));
+        return inv;
+    };
+    // botas no slot antigo: mudam de slot com a tinta, e as pernas recebem a calça comum
+    const Inventory botas = abre(R"({"formato":2,"mochila":[],"equipado":{"pernas":"grevas_aurora","torso":"jaqueta_kevlar"},
+                                     "tintas":{"pernas":[1,2,3]}})");
+    CHECK(botas.equipped(EquipSlot::Pes).id == "grevas_aurora");
+    CHECK(botas.dyeColor(EquipSlot::Pes) == std::array<uint8_t, 3>{1, 2, 3});
+    CHECK_FALSE(botas.dyed(EquipSlot::Pernas));
+    CHECK(botas.equipped(EquipSlot::Pernas).id == "calca_tatica");
+    CHECK(botas.equipped(EquipSlot::Torso).id == "jaqueta_kevlar");
+    // calça continua nas pernas e os pés ganham o coturno (o modelo antigo da calça trazia as botas)
+    const Inventory calca = abre(R"({"formato":2,"mochila":[],"equipado":{"pernas":"calca_tatica"},"tintas":{"pernas":[4,5,6]}})");
+    CHECK(calca.equipped(EquipSlot::Pernas).id == "calca_tatica");
+    CHECK(calca.dyeColor(EquipSlot::Pernas) == std::array<uint8_t, 3>{4, 5, 6});
+    CHECK(calca.equipped(EquipSlot::Pes).id == "coturno_rua");
+    // quem não vestia nada nas pernas segue sem; save novo não ganha peça de graça
+    CHECK(abre(R"({"formato":2,"mochila":[],"equipado":{}})").equipped(EquipSlot::Pes).empty());
+    CHECK(abre(R"({"formato":3,"mochila":[],"equipado":{"pernas":"calca_tatica"}})").equipped(EquipSlot::Pes).empty());
 }
 
 TEST_CASE("NPCs: corpo-base sai vestido e modelo próprio fica como está") {
@@ -231,6 +280,7 @@ TEST_CASE("NPCs: corpo-base sai vestido e modelo próprio fica como está") {
             const Outfit o = g.itens.npcOutfit(raca, mundo, 7);
             CHECK_FALSE(o.torso.empty());
             CHECK_FALSE(o.pernas.empty());
+            CHECK_FALSE(o.pes.empty());
         }
     }
     CHECK(g.itens.npcOutfit("robo", "nexo", 1).empty());

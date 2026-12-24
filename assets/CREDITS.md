@@ -66,7 +66,7 @@ Not used on purpose: Quaternius "Characters - Fantasy Races Kit" (its Elf/Orc mo
 
 Characters (elf_realistic, dwarf_realistic, orc_realistic, mage_elf_sorceress, druid_elf, technomage, arcane_warden) are built on the Quaternius UAL skeleton; pointed ears are the base ear reshaped by tools/blender/refinar_racas.py (which also shapes jaw, nose, brow and cheekbones per race); tusks, braids, circlet, goggles, apron, bandolier, glow rings, visor and arm lines are new meshes made by script (CC0, this project). `car_sports_future` is Quaternius "Sports Car" repainted dark with emissive strips (modified).
 
-Outfits in `models/outfits/` (jaqueta_kevlar, manto_bosque, couraca_reator, sobretudo_runico, calca_tatica, botas_magneticas): Quaternius modular parts adapted by `tools/blender/criar_roupas.py`; visor_hud, capacete_neural, mascara_gas, tiara_runica, reactor chest plate and knee pads are modeled by that script (CC0, this project).
+Outfits in `models/outfits/` for humano, elfo, anao, orc and ia_holografica: jaquetas, mantos, couraças, calças and botas are Quaternius modular parts adapted by `tools/blender/criar_roupas.py`; helmets, visors, masks, tiaras, gloves, gauntlets, capes, backpack, armor plates and knee pads are modeled by that script (CC0, this project). All pieces for androide and robo are modeled by `tools/blender/criar_roupas_sinteticos.py` (CC0, this project).
 
 Weapons in `models/weapons/` (espada_neon, espada_sucata, katana_mono, sabre_runico, lamina_eclipse, faca_plasma, martelo_runico, machado_ferrugem, pistola_neon, arco_optico) are modeled by script in tools/blender/criar_armas.py (CC0, this project).
 
