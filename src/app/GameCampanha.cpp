@@ -73,7 +73,7 @@ void Game::updateCampanha(float dt) {
 
 bool Game::campaignBannerVisible() const {
     return flow_.current() == Screen::Jogo && !conversa_.active() && !ficha_.isOpen() && !realm_.traveling() &&
-           !historiaNaTela();
+           !xpHud_.levelUpVisivel() && !historiaNaTela();  // concluir a missão que fecha o ato costuma subir de nível
 }
 
 } // namespace warlock

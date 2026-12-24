@@ -119,6 +119,8 @@ void Game::updateChefe(float dt) {
     if (!conversa_.active() && flags_.erase(def.despertar)) {
         despertado_ = true;
         chefeEspera_ = 0.4f;
+        atoBanner_.reset();
+        if (const BossVariant* v = def.variant(flags_); v && !v->entrada.empty()) atoBanner_.show(def.rotulo, def.nome, v->entrada);
         removeBossEntity(sentinelaId_);
         sentinelaId_ = kInvalidEntity;
     }
@@ -127,10 +129,10 @@ void Game::updateChefe(float dt) {
     if (chefeId_ == kInvalidEntity) {
         chefeEspera_ -= dt;
         const MobDef* m = data_.mobs.find(def.mob);
-        if (chefeEspera_ > 0.0f || !m || !p->combate.vivo) return;
+        // A faixa cobre o meio da tela e esconderia os avisos no chão: a luta só começa depois dela.
+        if (chefeEspera_ > 0.0f || atoBanner_.showing() || !m || !p->combate.vivo) return;
         chefeId_ = mobs_.spawnMob(world_, npcs_, *m, def.nascimento);
         luta_.start(def, flags_);
-        if (const BossVariant* v = luta_.variant(); v && !v->entrada.empty()) atoBanner_.show(def.rotulo, def.nome, v->entrada);
         audio_.play(data_.portais.sounds().instavel);
         return;
     }
@@ -178,9 +180,7 @@ void Game::updateChefe(float dt) {
             std::string reforco = f.reforco.mob;
             if (reforco.empty() && luta_.variant()) reforco = luta_.variant()->reforco;
             if (const MobDef* r = data_.mobs.find(reforco)) {
-                MobDef ajudante = *r;  // não passeia nem desiste dentro da câmara
-                ajudante.implacavel = true;
-                ajudante.percepcao = 60.0f;
+                const MobDef ajudante = luta_.reinforcement(*r);
                 for (int i = 0; i < f.reforco.quantidade; ++i) {
                     const float lado = (i % 2 ? -1.0f : 1.0f) * (4.0f + static_cast<float>(i));
                     const Vec3 pos{def.centro.x + lado, 0.0f, def.centro.z + 5.0f};

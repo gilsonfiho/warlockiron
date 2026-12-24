@@ -104,7 +104,7 @@ Depois do chefe, Mira Santos oferece fechar, manter ou abrir a passagem (com con
 |-------|----------|
 | A Porta Fechada | fechar |
 | A Vigília | manter |
-| As Duas Margens | abrir, com reputação 65 no Conselho (lado do Conselho) ou 75 no Círculo (lado do Círculo), o que na prática pede a missão secundária do lado |
+| As Duas Margens | abrir, com reputação 65 no Conselho (lado do Conselho) ou 75 no Círculo (lado do Círculo), o que na prática pede a missão secundária do lado. Quem já nasce na facção (humano no Conselho, elfo no Círculo) chega lá sem ela |
 | A Porta Arrombada | abrir sem essa confiança |
 
 Os créditos de modelos, texturas, fontes e áudio saem das tabelas de `assets/CREDITS.md`, junto com os parágrafos de atribuição CC-BY. O menu principal lista os finais já vistos. Código em `src/backend/campaign/Endings.*`, `src/app/GameFinais.cpp` e `src/frontend/ui/Epilogo.*`. Depuração: `WARLOCK_DEBUG_EPILOGO=<página|creditos|fim>` com `WARLOCK_DEBUG_FLAGS=prologo_visto,passagem_decidida,decisao_fechar`.
@@ -114,6 +114,24 @@ Os créditos de modelos, texturas, fontes e áudio saem das tabelas de `assets/C
 `assets/data/chefes.json` descreve a arena (um círculo fechado fora do mapa da cidade), as flags de diálogo que levam até ela (`flag_descer`), acordam o chefe (`flag_despertar`) e marcam a vitória (`flag_vitoria`), as fases e as variantes por facção. Cada fase começa numa fração de vida (`vida_ate`), tem ataques em ciclo (`pulso`, `marca`, `anel`) com aviso no chão (`preparo`) e pode chamar reforços. O mob do chefe usa `implacavel: true`, que impede a IA de desistir e se curar.
 
 O jogo salva sozinho antes de descer, e um save feito lá embaixo guarda a posição de cima. Morrer devolve o jogador à entrada da câmara e o chefe volta inteiro. A lógica fica em `src/backend/boss/Boss.*` (testada em `tests/test_chefe.cpp`), a ligação em `src/app/GameChefe.cpp` e o desenho em `src/frontend/campaign/ArenaFx.*`. Depuração: `WARLOCK_DEBUG_ATO=ato_3` com `WARLOCK_DEBUG_FLAGS=lado_conselho,descer_agora,despertar_chamador` vai direto à luta.
+
+O reforço muda com o lado (`variantes`), e `reforco_dano` multiplica o dano dele: os dois lados chamam mobs de níveis diferentes e a escolha do Ato II não pode decidir a luta. A faixa com o texto do lado passa antes de o chefe aparecer, para não cobrir os avisos no chão.
+
+## Ritmo e dificuldade
+
+Nível de quem joga só a história, sem secundárias nem lutas extras:
+
+| Momento | Nível do jogador | Inimigos |
+|---------|------------------|----------|
+| Ato I | 1 a 5 | 2 a 5 |
+| Ato II | 5 a 6 | 2 a 5 |
+| Ato III até o chefe | 7 | 3 e 4 |
+| O Chamador | 7 | 9 |
+| Fim da campanha | 8 | |
+
+`tests/test_balanceamento.cpp` joga a campanha com as sete raças e os dois lados, soma o XP e simula cada luta obrigatória com o combate e a IA de verdade. O piloto simulado usa só o kit inicial, repete o golpe leve, demora de 0,35 a 0,65 s para reagir e leva metade das curas que a história deu. Os testes exigem que toda luta comum seja vencida sem cura, que o chefe seja vencido em pelo menos 6 de 8 tentativas e gaste curas, e que os dois lados tenham dificuldade parecida. Depois de mexer em XP, mobs ou chefe, veja a tabela completa com `warlock_tests -ns -tc="Balanceamento: relatório"`.
+
+`tests/test_campanha_completa.cpp` vai do prólogo a cada um dos quatro finais e confere que toda missão é alcançável, todo objetivo tem onde ser cumprido e todo ato tem saída.
 
 ## Reputação
 
@@ -135,4 +153,4 @@ Desde a versão 6 o save tem `extra["campanha"]`: `{"ato", "concluidos", "conclu
 
 ## Código
 
-`src/backend/campaign/Campaign.*` (dados e máquina de estados, testados em `tests/test_campanha.cpp`), `src/backend/campaign/Area.*` (áreas) e `src/backend/faction/Reputation.*` (reputação), testados em `tests/test_reputacao.cpp`, `src/app/GameCampanha.cpp` e `src/app/GameAreas.cpp` (ligação com o jogo), `src/frontend/campaign/AreaFx.*` (barreira) e `src/frontend/ui/AtoBanner.*` (faixa). Depuração: `WARLOCK_DEBUG_ATO=<id>` vai direto a um ato, com os anteriores concluídos; `WARLOCK_DEBUG_PROLOGO=<página>` mostra o prólogo nos prints automáticos (0 é a primeira página); `WARLOCK_DEBUG_FLAGS=a,b` define flags ao entrar; `WARLOCK_DEBUG_AREA=<id>` leva à área; `WARLOCK_DEBUG_SCREEN=diario` com `WARLOCK_DEBUG_DIARIO=2` abre a aba de reputação. A tela do prólogo é `src/frontend/ui/Prologo.*`.
+`src/backend/campaign/Campaign.*` (dados e máquina de estados, testados em `tests/test_campanha.cpp`), `src/backend/campaign/Area.*` (áreas) e `src/backend/faction/Reputation.*` (reputação), testados em `tests/test_reputacao.cpp`, `src/app/GameCampanha.cpp` e `src/app/GameAreas.cpp` (ligação com o jogo), `src/frontend/campaign/AreaFx.*` (barreira) e `src/frontend/ui/AtoBanner.*` (faixa). Depuração: `WARLOCK_DEBUG_ATO=<id>` vai direto a um ato, com os anteriores concluídos (some `WARLOCK_DEBUG_XP=2600` no Ato II ou `6500` no Ato III para chegar no nível esperado); `WARLOCK_DEBUG_PROLOGO=<página>` mostra o prólogo nos prints automáticos (0 é a primeira página); `WARLOCK_DEBUG_FLAGS=a,b` define flags ao entrar; `WARLOCK_DEBUG_AREA=<id>` leva à área; `WARLOCK_DEBUG_SCREEN=diario` com `WARLOCK_DEBUG_DIARIO=2` abre a aba de reputação. A tela do prólogo é `src/frontend/ui/Prologo.*`.

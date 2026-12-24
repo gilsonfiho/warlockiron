@@ -15,6 +15,7 @@ namespace warlock::fe::ui {
 class AtoBanner {
 public:
     void reset() { fila_.clear(); }
+    bool showing() const { return !fila_.empty(); }
     void show(const std::string& rotulo, const std::string& titulo, const std::string& detalhe);
     void update(float dt);
     void draw(const Fonts& fonts) const;

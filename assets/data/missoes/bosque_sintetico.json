@@ -13,7 +13,7 @@
         { "tipo": "falar", "alvo": "lethariel", "descricao": "Fale com Lethariel, a guardiã do Bosque." }
       ],
       "recompensa": {
-        "xp": 160,
+        "xp": 300,
         "itens": [{ "item": "elixir_arcano", "quantidade": 1 }]
       },
       "texto_conclusao": "Um robô velho garantiu que você pisa leve. No Bosque, isso vale mais que qualquer crachá."

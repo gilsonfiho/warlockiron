@@ -71,6 +71,8 @@ BossDef leChefe(const Json& j) {
         BossVariant x;
         x.flag = v.at("flag").get<std::string>();
         x.reforco = v.value("reforco", "");
+        x.reforcoDano = v.value("reforco_dano", x.reforcoDano);
+        if (x.reforcoDano <= 0.0f) throw std::runtime_error("reforco_dano precisa ser maior que zero");
         x.entrada = v.value("entrada", "");
         const Json& a = v.at("ajuda");
         const std::string tipo = a.at("tipo").get<std::string>();
@@ -160,6 +162,14 @@ std::string BossFight::reinforcementMob() const {
     if (!p || p->reforco.quantidade <= 0) return {};
     if (!p->reforco.mob.empty()) return p->reforco.mob;
     return variante_ ? variante_->reforco : std::string();
+}
+
+MobDef BossFight::reinforcement(const MobDef& mob) const {
+    MobDef m = mob;
+    m.implacavel = true;
+    m.percepcao = 60.0f;
+    if (variante_) m.dano *= variante_->reforcoDano;
+    return m;
 }
 
 std::vector<BossEvent> BossFight::update(float dt, float vida, const Vec3& chefe, const Vec3& jogador) {
