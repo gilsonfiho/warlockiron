@@ -1,5 +1,5 @@
 {
-  "// nota": "Montarias do jogador (issue #39). H monta/desmonta a escolhida; N troca entre as liberadas pelo nível. modelo: .glb relativo a assets/, escalado para 'comprimento' (m, eixo Z). velocidades em m/s; mult_corrida = Shift. voa: Espaço sobe, Ctrl desce, solto paira; velocidade_voo no ar; subida em m/s; altitude_max em m; pairar = altura mínima (voadora que não pousa). sela: [x, y, z] em m, onde fica o quadril do cavaleiro (relativo aos pés da montaria, +z = frente; com osso_sela, relativo a esse osso do .glb ou ao 'centro' da montaria). rotacao: graus que corrigem a orientação do .glb. anim: clipes do .glb (parado vazio = primeiro quadro de andar). asas: asas de penas procedurais. tinta: RGB que multiplica a cor; brilho: RGB do anel neon/rúnico no chão (0,0,0 = sem). racas_proibidas: ids de raças (racas.json) que não podem montar (ex.: o robô industrial é pesado demais para montarias equinas). pecas: lista de {malha, cor, emissivo} que recolore peças do .glb (trecho do nome do nó, malha ou material; a primeira que casar vale) e as faz brilhar (emissivo 0..1): implantes, óptica, filetes neon.",
+  "// nota": "Montarias do jogador (issue #39). H monta/desmonta a escolhida; N troca entre as liberadas pelo nível. modelo: .glb relativo a assets/, escalado para 'comprimento' (m, eixo Z). velocidades em m/s; mult_corrida = Shift. voa: Espaço sobe, Ctrl desce, solto paira; velocidade_voo no ar; subida em m/s; altitude_max em m; pairar = altura mínima (voadora que não pousa). sela: [x, y, z] em m, onde fica o quadril do cavaleiro (relativo aos pés da montaria, +z = frente; com osso_sela, relativo a esse osso do .glb ou ao 'centro' da montaria). rotacao: graus que corrigem a orientação do .glb. anim: clipes do .glb (parado vazio = primeiro quadro de andar). marchas: da mais lenta à mais rápida, {clipe, natural (m/s em que as patas acompanham o chão no ritmo normal), ate (m/s em que passa à marcha seguinte), inclinacao (graus do cavaleiro para a frente)}; sem marchas valem andar e correr. osso_corpo: osso do tronco que a sela acompanha nas marchas. asas: asas de penas procedurais. tinta: RGB que multiplica a cor; brilho: RGB do anel neon/rúnico no chão (0,0,0 = sem). racas_proibidas: ids de raças (racas.json) que não podem montar (ex.: o robô industrial é pesado demais para montarias equinas). pecas: lista de {malha, cor, emissivo} que recolore peças do .glb (trecho do nome do nó, malha ou material; a primeira que casar vale) e as faz brilhar (emissivo 0..1): implantes, óptica, filetes neon.",
   "montarias": [
     {
       "id": "cavalo_baio",
@@ -14,8 +14,15 @@
       "aceleracao": 9.0,
       "pulo": 7.0,
       "raio": 0.6,
-      "sela": [0.0, 1.62, -0.08],
+      "sela": [0.0, 1.62, 0.12],
       "ritmo": 1.0,
+      "osso_corpo": "Chest",
+      "marchas": [
+        { "clipe": "Walk_Stride", "natural": 1.1, "ate": 2.0 },
+        { "clipe": "Trot_Stride", "natural": 3.1, "ate": 4.8, "inclinacao": 3 },
+        { "clipe": "Canter_Loop", "natural": 7.3, "ate": 9.5, "inclinacao": 7 },
+        { "clipe": "Gallop_Loop", "natural": 12.3, "ate": 100.0, "inclinacao": 18 }
+      ],
       "anim": {
         "parado": "Idle_Loop",
         "andar": "Walk_Loop",
@@ -51,8 +58,14 @@
       "aceleracao": 11.0,
       "pulo": 9.0,
       "raio": 0.75,
-      "sela": [0.0, 1.12, -0.08],
+      "sela": [0.0, 1.12, 0.1],
       "ritmo": 1.0,
+      "osso_corpo": "Chest",
+      "marchas": [
+        { "clipe": "Walk_Loop", "natural": 1.2, "ate": 2.0 },
+        { "clipe": "Trot_Loop", "natural": 2.6, "ate": 4.5, "inclinacao": 3 },
+        { "clipe": "Run_Loop", "natural": 8.4, "ate": 100.0, "inclinacao": 12 }
+      ],
       "anim": {
         "parado": "Idle_Loop",
         "andar": "Walk_Loop",
@@ -84,8 +97,15 @@
       "aceleracao": 11.0,
       "pulo": 7.5,
       "raio": 0.6,
-      "sela": [0.0, 1.68, -0.08],
+      "sela": [0.0, 1.68, 0.12],
       "ritmo": 1.1,
+      "osso_corpo": "Chest",
+      "marchas": [
+        { "clipe": "Walk_Stride", "natural": 1.1, "ate": 2.0 },
+        { "clipe": "Trot_Stride", "natural": 3.1, "ate": 4.8, "inclinacao": 3 },
+        { "clipe": "Canter_Loop", "natural": 7.3, "ate": 10.8, "inclinacao": 7 },
+        { "clipe": "Gallop_Loop", "natural": 12.3, "ate": 100.0, "inclinacao": 18 }
+      ],
       "anim": {
         "parado": "Idle_Loop",
         "andar": "Walk_Loop",
@@ -132,8 +152,15 @@
       "altitude_max": 70.0,
       "aceleracao": 9.0,
       "raio": 0.6,
-      "sela": [0.0, 1.62, -0.08],
+      "sela": [0.0, 1.62, 0.12],
       "ritmo": 1.0,
+      "osso_corpo": "Chest",
+      "marchas": [
+        { "clipe": "Walk_Stride", "natural": 1.1, "ate": 2.0 },
+        { "clipe": "Trot_Stride", "natural": 3.1, "ate": 4.8, "inclinacao": 3 },
+        { "clipe": "Canter_Loop", "natural": 7.3, "ate": 8.8, "inclinacao": 7 },
+        { "clipe": "Gallop_Loop", "natural": 12.3, "ate": 100.0, "inclinacao": 18 }
+      ],
       "anim": {
         "parado": "Idle_Loop",
         "andar": "Walk_Loop",
@@ -192,7 +219,12 @@
       "lore": "Unicórnio das clareiras de Eldoria, domado com paciência e uma fruta de luar. Só obedece a quem já ficou quieto diante dele. Leva o cavaleiro com a leveza de quem pisa em névoa, e o chifre acende em quem merece a confiança.",
       "modelo": "models/fauna/unicornio.glb", "comprimento": 2.8,
       "velocidade": 8.5, "mult_corrida": 1.9, "aceleracao": 10.0, "pulo": 8.0, "raio": 0.65,
-      "sela": [0.0, 1.6, -0.1], "ritmo": 1.0,
+      "sela": [0.0, 1.6, 0.12], "ritmo": 1.0,
+      "osso_corpo": "Torso2",
+      "marchas": [
+        { "clipe": "Walk", "natural": 1.8, "ate": 3.2 },
+        { "clipe": "Gallop", "natural": 11.0, "ate": 100.0, "inclinacao": 12 }
+      ],
       "anim": { "parado": "Idle", "andar": "Walk", "correr": "Gallop" },
       "brilho": [200, 185, 255]
     }

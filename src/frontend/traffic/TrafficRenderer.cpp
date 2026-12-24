@@ -14,6 +14,10 @@ constexpr size_t kPontosRastro = 16;
 Color cor(const Rgb& c, float a) {
     return Color{c.r, c.g, c.b, static_cast<unsigned char>(std::clamp(a, 0.0f, 1.0f) * 255.0f)};
 }
+// Estacionado fica com o vidro escuro: não há ninguém dentro para mostrar.
+bool temMotorista(const Vehicle& v, const VehicleType& t) {
+    return t.piloto.visivel && v.controle != VehicleControl::Estacionado;
+}
 } // namespace
 
 float TrafficRenderer::flutua(const Vehicle& v, const VehicleType& t, float tempo) {
@@ -48,7 +52,7 @@ void TrafficRenderer::draw(const Camera3D& cam, const TrafficSystem& traffic, Ci
     for (const Vehicle* v : perto) {
         const VehicleType& t = traffic.type(*v);
         city.drawModel(t.modelo, Vector3{v->pos.x, v->pos.y + flutua(*v, t, tempo), v->pos.z}, v->yaw, env,
-                       t.levitacao > 0.0f ? 0.05f : 0.0f);
+                       t.levitacao > 0.0f ? 0.05f : 0.0f, temMotorista(*v, t));
     }
     // Brilhos (aditivos, sem escrever profundidade).
     rlDisableDepthMask();
@@ -102,6 +106,22 @@ void TrafficRenderer::draw(const Camera3D& cam, const TrafficSystem& traffic, Ci
                 }
             }
         }
+    }
+    EndBlendMode();
+    rlEnableDepthMask();
+}
+
+void TrafficRenderer::drawGlass(const Camera3D& cam, const TrafficSystem& traffic, CityRenderer& city,
+                                Environment& env, float tempo) const {
+    if (!traffic.defs()) return;
+    rlDrawRenderBatchActive();
+    rlDisableDepthMask();
+    BeginBlendMode(BLEND_ALPHA);
+    for (const Vehicle& v : traffic.vehicles()) {
+        const float dx = v.pos.x - cam.position.x, dz = v.pos.z - cam.position.z;
+        const VehicleType& t = traffic.type(v);
+        if (dx * dx + dz * dz >= kDistMax * kDistMax || !temMotorista(v, t)) continue;
+        city.drawGlass(t.modelo, Vector3{v.pos.x, v.pos.y + flutua(v, t, tempo), v.pos.z}, v.yaw, env);
     }
     EndBlendMode();
     rlEnableDepthMask();

@@ -402,7 +402,8 @@ void Game::drawCityScene() {
     }
     drawMountLineup();  // [montarias] WARLOCK_DEBUG_MONTARIAS (prints)
     trafficFx_.draw(cam, traffic_, cityRenderer_, env_, elapsed_);  // [veiculos]
-    drawRiders();  // [pilotar] quem está nas motos
+    drawRiders();  // [pilotar] quem está nos veículos
+    trafficFx_.drawGlass(cam, traffic_, cityRenderer_, env_, elapsed_);  // [motorista] por cima de quem dirige
     drawGroundLoot();  // [chao]
     projeteisFx_.draw(cam, combat_.projectiles());  // [#124] flechas e virotes em voo
     if (flow_.inGame()) habilidadeFx_.draw(world_, data_.habilidades, elapsed_);  // [habilidades]

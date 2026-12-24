@@ -1,4 +1,4 @@
-// [pilotar] Quem pilota um veículo aberto (moto): parte da pose sentada da raça,
+// [pilotar] Quem pilota a moto ou dirige um carro: parte da pose sentada da raça,
 // encaixa a bacia no banco, inclina o tronco e leva mãos e pés ao guidão e às
 // pedaleiras por cinemática inversa de dois ossos. Serve para qualquer raça com
 // pernas e braços, sem clipe próprio por veículo.
@@ -15,6 +15,7 @@ namespace warlock::fe {
 namespace {
 
 constexpr float kBaciaSobreBanco = 0.06f;    // da superfície do banco ao osso da bacia, por m de altura
+constexpr float kCabecaSobreBanco = 0.64f;  // do banco ao topo da cabeça sentado, por m de altura
 constexpr float kTornozelo = 0.09f;          // m da pedaleira ao tornozelo (sola da bota)
 constexpr float kPunhoAtras = 0.08f;         // m do punho até a manopla
 constexpr float kPunhoAcima = 0.035f;
@@ -136,11 +137,14 @@ void CharacterRenderer::drawRider(const Entity& e, const RiderSeat& lugar, Vecto
     const Matrix inv = MatrixInvert(bodyTransform(*r, *a, Vector3{0, 0, 0}, 0.0f));
     auto local = [&](Vector3 v) { return Vector3Transform(v, inv); };
     RiderPose rp;
-    rp.bacia = local(Vector3{lugar.assento.x, lugar.assento.y + kBaciaSobreBanco * altura, lugar.assento.z});
+    // Carro fechado: cada raça senta na altura em que a cabeça cabe sob o teto e
+    // aparece no vidro (o que desce além do banco fica escondido pela lataria).
+    const float banco = lugar.teto > 0.0f ? lugar.teto - kCabecaSobreBanco * altura : lugar.assento.y;
+    rp.bacia = local(Vector3{lugar.assento.x, banco + kBaciaSobreBanco * altura, lugar.assento.z});
     for (int i = 0; i < 2; ++i) {
         const float s = i == 0 ? -1.0f : 1.0f;  // x local cresce para a esquerda
-        rp.maos[i] = local(Vector3{s * lugar.mao.x, lugar.mao.y, lugar.mao.z});
-        rp.pes[i] = local(Vector3{s * lugar.pe.x, lugar.pe.y, lugar.pe.z});
+        rp.maos[i] = local(Vector3{lugar.assento.x + s * lugar.mao.x, lugar.mao.y, lugar.mao.z});
+        rp.pes[i] = local(Vector3{lugar.assento.x + s * lugar.pe.x, lugar.pe.y, lugar.pe.z});
     }
     rp.tronco = lugar.tronco;
     rp.metro = Vector3Distance(local(Vector3{0, 1, 0}), local(Vector3{0, 0, 0}));

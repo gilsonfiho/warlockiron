@@ -39,7 +39,12 @@ public:
     void drawColliders(const Camera3D& cam) const;
     // [veiculos] Desenha um modelo do catálogo (carregado uma vez) com a
     // transformação dada (escala e frente_yaw do catálogo já aplicadas aqui).
-    void drawModel(const std::string& id, Vector3 pos, float yaw, Environment& env, float emissivo = 0.0f);
+    // Com `semVidro`, as malhas de vidro ficam de fora para drawGlass, depois de
+    // quem está dentro.
+    void drawModel(const std::string& id, Vector3 pos, float yaw, Environment& env, float emissivo = 0.0f,
+                   bool semVidro = false);
+    // [motorista] Só os vidros, translúcidos (com blend ligado e sem escrever profundidade).
+    void drawGlass(const std::string& id, Vector3 pos, float yaw, Environment& env);
 
     const Stats& stats() const { return stats_; }
 
