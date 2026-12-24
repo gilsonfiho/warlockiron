@@ -5,6 +5,8 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include <iterator>
+#include <set>
 #include <sstream>
 
 #include "save/SaveGame.hpp"
@@ -24,7 +26,7 @@ void Game::grantXp(int64_t xp, const std::string& motivo) {
     if (g.xpAplicado > 0) xpHud_.notifyXp(g.xpAplicado, motivo);
     if (g.niveisGanhos() <= 0) return;
     if (const RaceDef* r = data_.racas.find(p->racaId)) {
-        applyProgressionStats(*p, *r, classTraits(data_.classes, *p), data_.progressao, true);
+        applyProgressionStats(*p, *r, classTraits(data_, *p), data_.progressao, true);
     }
     applyEquipment(true);  // [inventario] devolve os bônus do equipamento
     ui::XpHud::LevelUp l;
@@ -37,6 +39,9 @@ void Game::grantXp(int64_t xp, const std::string& motivo) {
         const auto teclas = AbilitySystem::loadout(world_, *p);
         const bool equipar = a->tipo == AbilityKind::Ativa && std::find(teclas.begin(), teclas.end(), a) == teclas.end();
         l.desbloqueios.push_back(a->nome + (equipar ? "  ·  equipe com K" : ""));
+    }
+    if (data_.arvores.find(p->classeId)) {  // [arvore] pontos para evoluir passivas
+        l.pontosHabilidade = data_.arvores.pontosGanhos(g.nivelNovo) - data_.arvores.pontosGanhos(g.nivelAnterior);
     }
     for (const LevelUnlock& u : g.desbloqueios) l.desbloqueios.push_back(u.nome);
     xpHud_.notifyLevelUp(l);
@@ -102,6 +107,14 @@ void Game::updateProgressao(float dt) {
             Entity* p = world_.player();
             for (int k = 0; p && std::getline(ids, id, ','); ++k) AbilitySystem::equip(world_, *p, id, k);
         }
+        // [arvore] WARLOCK_DEBUG_ARVORE=<id>[,<id>...] gasta um ponto em cada passiva, na ordem.
+        if (const char* v = std::getenv("WARLOCK_DEBUG_ARVORE")) {
+            std::stringstream ids(v);
+            std::string id;
+            Entity* p = world_.player();
+            while (p && std::getline(ids, id, ',')) SkillTree::upgrade(data_, *p, id);
+            applyEquipment();
+        }
         if (const char* v = std::getenv("WARLOCK_DEBUG_TELA_HAB")) {
             habilidadesUi_.open();
             habilidadesUi_.select(std::max(0, std::atoi(v) - 1));
@@ -113,7 +126,7 @@ void Game::updateProgressao(float dt) {
     if (!attr.empty()) {
         if (Entity* p = world_.player(); p && spendAttributePoint(p->progresso, attr)) {
             if (const RaceDef* r = data_.racas.find(p->racaId)) {
-                applyProgressionStats(*p, *r, classTraits(data_.classes, *p), data_.progressao, false);
+                applyProgressionStats(*p, *r, classTraits(data_, *p), data_.progressao, false);
             }
             applyEquipment();  // [inventario]
         }
@@ -122,7 +135,7 @@ void Game::updateProgressao(float dt) {
     xpHud_.update(dt, xpHudInfo());
 }
 
-// [habilidades] Tela de equipar: aplica o pedido no jogador (vai no save com a progressão).
+// [habilidades] Árvore de habilidades: aplica o pedido no jogador (vai no save com a progressão).
 void Game::updateHabilidades(float dt) {
     if (!habilidadesUi_.isOpen()) return;
     Entity* p = world_.player();
@@ -131,6 +144,8 @@ void Game::updateHabilidades(float dt) {
     const ui::AbilityScreen::Pedido r = habilidadesUi_.update(dt, habilidadesInfo(), &sons_);
     if (r.tipo == Tipo::Equipar) AbilitySystem::equip(world_, *p, r.id, r.tecla);
     else if (r.tipo == Tipo::Esvaziar) AbilitySystem::unequip(world_, *p, r.tecla);
+    else if (r.tipo == Tipo::Evoluir && SkillTree::upgrade(data_, *p, r.id) == SkillUpgrade::Ok) applyEquipment();  // refaz a ficha
+    else if (r.tipo == Tipo::Devolver && SkillTree::reset(data_, *p)) applyEquipment();
 }
 
 ui::AbilityScreen::Info Game::habilidadesInfo() const {
@@ -146,30 +161,76 @@ ui::AbilityScreen::Info Game::habilidadesInfo() const {
     }
     if (const ClassDef* c = data_.classes.find(p->classeId)) in.classe = c->nome;
     const auto teclas = AbilitySystem::loadout(world_, *p);
-    const auto monta = [&](const std::vector<const AbilityDef*>& lista) {
-        std::vector<ui::AbilityScreen::Habilidade> out;
-        for (const AbilityDef* a : lista) {
-            if (!a->classe.empty() && a->tipo == AbilityKind::Passiva) continue;  // árvore (#149)
-            ui::AbilityScreen::Habilidade h;
-            h.id = a->id;
-            h.nome = a->nome;
-            h.descricao = a->descricao;
-            h.linhas = abilityLines(*a, db.regras(), data_.combate, nivel);
-            h.icone = abilityIcon(*a);
-            h.cor = Color{a->cor[0], a->cor[1], a->cor[2], 255};
-            h.nivel = a->nivel;
-            h.custo = a->custo;
-            h.recarga = a->recarga;
-            h.passiva = a->tipo == AbilityKind::Passiva;
-            h.liberada = nivel >= a->nivel;
-            const auto it = std::find(teclas.begin(), teclas.end(), a);
-            if (it != teclas.end()) h.tecla = static_cast<int>(it - teclas.begin());
-            out.push_back(std::move(h));
-        }
-        return out;
+    const float multHabilidade = AbilitySystem::mods(world_, *p).multHabilidade;
+    const auto monta = [&](const AbilityDef& a) {
+        ui::AbilityScreen::Habilidade h;
+        h.id = a.id;
+        h.nome = a.nome;
+        h.descricao = a.descricao;
+        h.linhas = abilityLines(a, db.regras(), data_.combate, nivel, multHabilidade);
+        h.icone = abilityIcon(a);
+        h.cor = Color{a.cor[0], a.cor[1], a.cor[2], 255};
+        h.nivel = a.nivel;
+        h.custo = AbilitySystem::cost(world_, *p, a);
+        h.recarga = AbilitySystem::recharge(world_, *p, a);
+        h.passiva = a.tipo == AbilityKind::Passiva;
+        h.liberada = nivel >= a.nivel;
+        const auto it = std::find(teclas.begin(), teclas.end(), &a);
+        if (it != teclas.end()) h.tecla = static_cast<int>(it - teclas.begin());
+        return h;
     };
-    in.daClasse = monta(db.forClass(p->racaId, p->classeId));
-    in.daRaca = monta(db.forRace(p->racaId));
+    // [arvore] uma linha por nível de liberação; ativas no meio e um ramo de passivas de cada lado
+    if (const SkillTreeDef* arvore = data_.arvores.find(p->classeId)) {
+        in.ramos = arvore->ramos;
+        in.pontos = SkillTree::freePoints(data_, *p);
+        in.gastos = data_.arvores.pontosGanhos(nivel) - in.pontos;
+        const SkillGrades graus = SkillTree::grades(data_, *p);
+        std::vector<const SkillNode*> nos;
+        std::set<int> niveis;
+        for (const SkillNode& n : arvore->nos) {
+            const AbilityDef* a = db.find(n.habilidade);
+            if (!a || !a->permite(p->racaId, p->classeId)) continue;
+            nos.push_back(&n);
+            niveis.insert(a->nivel);
+        }
+        for (const SkillNode* n : nos) {
+            const AbilityDef& a = *db.find(n->habilidade);
+            ui::AbilityScreen::Habilidade h = monta(a);
+            h.linha = static_cast<int>(std::distance(niveis.begin(), niveis.find(a.nivel)));
+            if (h.passiva) {
+                h.coluna = n->ramo * 2;
+                h.graus = n->graus;
+                const auto g = graus.find(a.id);
+                h.grau = g == graus.end() ? 0 : g->second;
+                const auto efeito = [&](int grau) {
+                    AbilityDef x = a;
+                    x.efeito = effectAtGrade(a.efeito, grau);
+                    return abilityLines(x, db.regras(), data_.combate, nivel);
+                };
+                h.linhas = efeito(h.grau);
+                if (h.grau < h.graus) h.proximo = efeito(h.grau + 1);
+                const SkillUpgrade r = SkillTree::check(data_, *p, a.id);
+                h.podeEvoluir = r == SkillUpgrade::Ok;
+                h.liberada = r != SkillUpgrade::Nivel && r != SkillUpgrade::Requisito;
+                if (r == SkillUpgrade::Nivel) h.motivo = "Libera no nível " + std::to_string(a.nivel);
+                else if (r == SkillUpgrade::SemPontos) h.motivo = "Suba de nível para ganhar pontos";
+                else if (r == SkillUpgrade::Maximo) h.motivo = "Grau máximo";
+                for (const std::string& q : n->requer) {
+                    for (size_t i = 0; i < nos.size(); ++i) {
+                        if (nos[i]->habilidade != q) continue;
+                        h.requer.push_back(static_cast<int>(i));
+                        const int precisa = data_.arvores.grausExigidos(*nos[i]);
+                        const auto tem = graus.find(q);
+                        if (r == SkillUpgrade::Requisito && h.motivo.empty() && (tem == graus.end() || tem->second < precisa)) {
+                            h.motivo = "Pede " + db.find(q)->nome + " no grau " + std::to_string(precisa);
+                        }
+                    }
+                }
+            }
+            in.daClasse.push_back(std::move(h));
+        }
+    }
+    for (const AbilityDef* a : db.forRace(p->racaId)) in.daRaca.push_back(monta(*a));
     return in;
 }
 
@@ -182,6 +243,7 @@ ui::XpHud::Info Game::xpHudInfo() const {
     in.xp = p->progresso.xp;
     in.xpProximo = data_.progressao.xpParaProximo(p->progresso.nivel);
     in.pontosLivres = p->progresso.pontosLivres;
+    in.pontosHabilidade = SkillTree::freePoints(data_, *p);
     return in;
 }
 

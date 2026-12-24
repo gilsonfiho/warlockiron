@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "ability/Ability.hpp"
+#include "ability/SkillTree.hpp"
 #include "campaign/Area.hpp"
 #include "campaign/Campaign.hpp"
 #include "campaign/Endings.hpp"
@@ -49,6 +50,7 @@ struct GameData {
     FaunaDatabase fauna; // [fauna] fauna.json: animais místicos (os MobDef ficam em mobs.fauna())
     RiftDatabase eventos;  // [fendas] eventos.json: eventos de fenda
     AbilityDatabase habilidades;  // [habilidades] habilidades.json
+    SkillTreeDatabase arvores;    // [arvore] arvores.json: árvore de habilidades de cada classe (#149)
     TrafficDefs veiculos;
     QuestDatabase missoes;  // [missoes] missoes/*.json: diário e campanha
     BossDatabase chefes;  // [chefe] chefes.json: chefes em fases (#88)

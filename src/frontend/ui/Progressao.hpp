@@ -21,11 +21,13 @@ public:
         long long xp = 0;
         long long xpProximo = 0;  // 0 = nível máximo
         int pontosLivres = 0;
+        int pontosHabilidade = 0;  // [arvore]
     };
     struct LevelUp {
         int nivel = 1;
         float vida = 0, energia = 0;
         int pontos = 0;
+        int pontosHabilidade = 0;  // [arvore]
         std::vector<std::string> desbloqueios;  // nomes
     };
 

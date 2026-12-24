@@ -303,6 +303,14 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
             if (!combate.findEffect(s.efeito)) falha("aplica efeito inexistente: " + s.efeito);
         }
     }
+    // [arvore] árvore de habilidades de cada classe
+    err.clear();
+    if (!arvores.loadFromFile(dataPath("arvores.json"), &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    } else if (!arvores.validate(classes, habilidades, errors)) {
+        ok = false;
+    }
     // [comercio] loja e baú: depois dos itens
     err.clear();
     Json lojaRoot;

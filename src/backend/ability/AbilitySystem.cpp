@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 
+#include "ability/SkillTree.hpp"
+
 namespace warlock {
 
 namespace {
@@ -22,11 +24,20 @@ AbilityMods AbilitySystem::mods(const World& world, const Entity& e) {
     AbilityMods m;
     const AbilityDatabase* d = db(world);
     if (!d || e.kind != EntityKind::Player) return m;
-    m = d->passives(e.racaId, e.progresso.nivel);
+    m = SkillTree::mods(*world.data(), e);
+    m.add(d->passives(e.racaId, e.progresso.nivel));
     for (const AbilityBuff& b : e.habilidades.buffs) {
         if (const AbilityDef* a = d->find(b.id)) m.add(a->efeito);
     }
     return m;
+}
+
+float AbilitySystem::cost(const World& world, const Entity& e, const AbilityDef& a) {
+    return a.deItem() ? a.custo : a.custo * mods(world, e).multCusto;
+}
+
+float AbilitySystem::recharge(const World& world, const Entity& e, const AbilityDef& a) {
+    return a.deItem() ? a.recarga : a.recarga * mods(world, e).multRecarga;
 }
 
 float AbilitySystem::cooldown(const Entity& e, const std::string& id) {
@@ -47,6 +58,7 @@ void AbilitySystem::refresh(const World& world, Entity& e) {
     e.combate.reducaoDano = m.reducaoDano;
     e.combate.multVelocidade = m.multVelocidade;
     e.combate.invulneravel = m.invulneravel;
+    e.combate.criticoHabil = m.critico;
 }
 
 AbilityResult AbilitySystem::useSlot(World& world, CombatSystem& combat, EntityId id, int slot, const float* mira) {
@@ -99,10 +111,12 @@ AbilityResult AbilitySystem::use(World& world, CombatSystem& combat, EntityId id
     if (!e->combate.vivo) return AbilityResult::Morto;
     if (e->progresso.nivel < a->nivel) return AbilityResult::Bloqueada;
     if (cooldown(*e, a->id) > 0.0f || e->combate.atordoado > 0.0f) return AbilityResult::Recarga;
-    if (e->stats.energia < a->custo) return AbilityResult::SemEnergia;
+    const float custo = cost(world, *e, *a);
+    const float recarga = recharge(world, *e, *a);
+    if (e->stats.energia < custo) return AbilityResult::SemEnergia;
 
-    e->stats.energia -= a->custo;
-    if (a->recarga > 0.0f) e->habilidades.recargas[a->id] = a->recarga;
+    e->stats.energia -= custo;
+    if (recarga > 0.0f) e->habilidades.recargas[a->id] = recarga;
     e->habilidades.usos++;
     e->habilidades.ultima = a->id;
     if (mira) e->yaw = *mira;
@@ -124,7 +138,8 @@ AbilityResult AbilitySystem::use(World& world, CombatSystem& combat, EntityId id
     refresh(world, *e);
 
     if (f.temAlvo()) {
-        const float escala = 1.0f + d->regras().escalaPorNivel * static_cast<float>(std::max(0, e->progresso.nivel - 1));
+        float escala = 1.0f + d->regras().escalaPorNivel * static_cast<float>(std::max(0, e->progresso.nivel - 1));
+        if (!a->deItem()) escala *= mods(world, *e).multHabilidade;
         const float cosMax = std::cos(std::min(f.angulo, 359.0f) * 0.5f * kPi / 180.0f);
         const Vec3 peito{0.0f, 1.0f, 0.0f};
         const float alcance = f.raio > 0.0f ? f.raio : f.alcance;

@@ -52,7 +52,10 @@ TEST_CASE("Cada classe tem quatro habilidades ativas próprias, liberadas aos po
     for (const ClassDef& c : d.classes.all()) {
         CAPTURE(c.id);
         for (const std::string& raca : c.racas) {
-            const auto lista = d.habilidades.forClass(raca, c.id);
+            auto lista = d.habilidades.forClass(raca, c.id);
+            // As passivas são da árvore (test_arvore_habilidades.cpp).
+            lista.erase(std::remove_if(lista.begin(), lista.end(), [](const AbilityDef* a) { return a->tipo == AbilityKind::Passiva; }),
+                        lista.end());
             REQUIRE(lista.size() >= 4);
             CHECK(lista.front()->nivel == 1);  // já começa com uma
             int anterior = 0;
@@ -80,6 +83,7 @@ TEST_CASE("Toda habilidade de classe funciona no jogo") {
     const GameData& d = dados();
     for (const ClassDef& c : d.classes.all()) {
         for (const AbilityDef* a : d.habilidades.forClass(c.racas.front(), c.id)) {
+            if (a->tipo == AbilityKind::Passiva) continue;
             CAPTURE(a->id);
             Cena s(c.racas.front(), c.id);
             Entity& p = s.jog();

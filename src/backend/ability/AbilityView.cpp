@@ -17,7 +17,7 @@ std::string num(float v) {
     return s;
 }
 
-std::string pct(float fracao) { return std::to_string(static_cast<int>(std::lround(fracao * 100.0f))) + "%"; }
+std::string pct(float fracao) { return num(fracao * 100.0f) + "%"; }
 
 std::string comSinal(float mult) { return (mult >= 1.0f ? "+" : "-") + pct(std::fabs(mult - 1.0f)); }
 
@@ -30,7 +30,17 @@ const char* tipoNome(const std::string& tipo) {
 
 AbilityIcon abilityIcon(const AbilityDef& a) {
     const AbilityEffect& f = a.efeito;
-    if (a.tipo == AbilityKind::Passiva) return AbilityIcon::Passiva;
+    if (a.tipo == AbilityKind::Passiva) {
+        if (a.classe.empty()) return AbilityIcon::Passiva;
+        if (f.multDano != 1.0f) return AbilityIcon::Golpe;
+        if (f.multHabilidade != 1.0f) return AbilityIcon::Area;
+        if (f.critico > 0.0f) return AbilityIcon::Marca;
+        if (f.multVelocidade != 1.0f) return AbilityIcon::Avanco;
+        if (f.regenVida > 0.0f) return AbilityIcon::Cura;
+        if (f.reducaoDano > 0.0f || f.vidaMax > 0.0f) return AbilityIcon::Defesa;
+        if (f.energiaMax > 0.0f || f.regenEnergia > 0.0f || f.multXp != 1.0f) return AbilityIcon::Bonus;
+        return AbilityIcon::Passiva;
+    }
     if (f.impulso >= 10.0f) return AbilityIcon::Avanco;
     if (f.marca > 0.0f && f.raio <= 0.0f) return AbilityIcon::Marca;
     if (f.temAlvo()) {
@@ -42,12 +52,13 @@ AbilityIcon abilityIcon(const AbilityDef& a) {
     return AbilityIcon::Bonus;
 }
 
-std::vector<std::string> abilityLines(const AbilityDef& a, const AbilityRules& regras, const CombatDefs& combate, int nivel) {
+std::vector<std::string> abilityLines(const AbilityDef& a, const AbilityRules& regras, const CombatDefs& combate, int nivel,
+                                      float multHabilidade) {
     std::vector<std::string> out;
     const AbilityEffect& f = a.efeito;
     if (f.dano > 0.0f) {
         const float escala = 1.0f + regras.escalaPorNivel * static_cast<float>(std::max(0, nivel - 1));
-        out.push_back(std::string("Dano ") + tipoNome(f.tipoDano) + ": " + std::to_string(std::lround(f.dano * escala)));
+        out.push_back(std::string("Dano ") + tipoNome(f.tipoDano) + ": " + std::to_string(std::lround(f.dano * escala * multHabilidade)));
     }
     if (f.temAlvo()) {
         if (f.raio > 0.0f) out.push_back("Atinge todos em " + num(f.raio) + " m");
@@ -70,6 +81,12 @@ std::vector<std::string> abilityLines(const AbilityDef& a, const AbilityRules& r
     if (f.multVelocidade != 1.0f) out.push_back(comSinal(f.multVelocidade) + " de velocidade" + tempo);
     if (f.regenVida > 0.0f) out.push_back("+" + num(f.regenVida) + " de vida por segundo" + tempo);
     if (f.regenEnergia > 0.0f) out.push_back("+" + num(f.regenEnergia) + " de energia por segundo" + tempo);
+    if (f.vidaMax > 0.0f) out.push_back("+" + num(f.vidaMax) + " de vida máxima");
+    if (f.energiaMax > 0.0f) out.push_back("+" + num(f.energiaMax) + " de energia máxima");
+    if (f.critico > 0.0f) out.push_back("+" + pct(f.critico) + " de chance de crítico nos golpes");
+    if (f.multHabilidade != 1.0f) out.push_back(comSinal(f.multHabilidade) + " de dano das habilidades");
+    if (f.multCusto != 1.0f) out.push_back(comSinal(f.multCusto) + " de custo das habilidades");
+    if (f.multRecarga != 1.0f) out.push_back(comSinal(f.multRecarga) + " de recarga das habilidades");
     if (f.multXp != 1.0f) out.push_back(comSinal(f.multXp) + " de XP");
     return out;
 }

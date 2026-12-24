@@ -40,6 +40,13 @@ struct AbilityEffect {
     float multXp = 1.0f;
     float regenVida = 0.0f;
     float regenEnergia = 0.0f;
+    // Só em passivas (#149)
+    float vidaMax = 0.0f;
+    float energiaMax = 0.0f;
+    float critico = 0.0f;         // chance somada nos golpes
+    float multHabilidade = 1.0f;  // dano das habilidades
+    float multCusto = 1.0f;       // energia gasta pelas habilidades
+    float multRecarga = 1.0f;     // recarga das habilidades
 
     bool temBonus() const {
         return invulneravel || multDano != 1.0f || reducaoDano > 0.0f || multVelocidade != 1.0f || regenVida > 0.0f ||
@@ -76,8 +83,15 @@ struct AbilityMods {
     float multXp = 1.0f;
     float regenVida = 0.0f;
     float regenEnergia = 0.0f;
+    float vidaMax = 0.0f;
+    float energiaMax = 0.0f;
+    float critico = 0.0f;
+    float multHabilidade = 1.0f;
+    float multCusto = 1.0f;
+    float multRecarga = 1.0f;
     bool invulneravel = false;
     void add(const AbilityEffect& e);
+    void add(const AbilityMods& o);
 };
 
 struct AbilityRules {

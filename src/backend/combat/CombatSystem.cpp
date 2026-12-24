@@ -41,12 +41,13 @@ float CombatSystem::rawDamage(const World& world, const Entity& atacante, const 
     }
     dano *= atacante.combate.multDano;  // [mobs] nível do mob
     if (golpe) dano *= golpe->multDano;  // [golpes]
-    if (atacante.combate.critico > 0.0f) {  // [inventario] crítico do equipamento
+    const float critico = atacante.combate.critico + atacante.combate.criticoHabil;
+    if (critico > 0.0f) {  // [inventario] crítico do equipamento e da árvore de habilidades
         sorteio_ ^= sorteio_ << 13;
         sorteio_ ^= sorteio_ >> 17;
         sorteio_ ^= sorteio_ << 5;
         const float sorte = static_cast<float>(sorteio_ & 0xFFFFu) / 65536.0f;
-        if (sorte < clampf(atacante.combate.critico, 0.0f, 1.0f)) dano *= g.criticoMult;
+        if (sorte < clampf(critico, 0.0f, 1.0f)) dano *= g.criticoMult;
     }
     return dano;
 }

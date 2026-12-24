@@ -91,7 +91,7 @@ void Game::applyEquipment(bool encher) {
     Entity* p = world_.player();
     const RaceDef* r = p ? data_.racas.find(p->racaId) : nullptr;
     if (!r) return;
-    const DerivedStats base = computeStats(*r, classTraits(data_.classes, *p), p->progresso, data_.progressao);  // raça + classe + nível
+    const DerivedStats base = computeStats(*r, classTraits(data_, *p), p->progresso, data_.progressao);  // raça + classe + nível
     const ItemBonus b = inventario_.bonus();
     p->stats.vidaMax = std::max(1.0f, base.vidaMax + b.vida);
     p->stats.energiaMax = std::max(0.0f, base.energiaMax + b.energia);

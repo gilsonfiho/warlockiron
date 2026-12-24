@@ -151,6 +151,7 @@ struct CombatState {
     float reducaoDano = 0.0f;         // fração do dano recebido que some
     float multVelocidade = 1.0f;      // multiplica a velocidade de movimento
     bool invulneravel = false;        // não recebe dano
+    float criticoHabil = 0.0f;        // chance de crítico somada à do equipamento (#149)
     float marca = 0.0f;               // fração de dano extra recebido (Análise de Alvo)
     float marcaTempo = 0.0f;          // s até a marca sumir
     // [#94] efeitos de arma em andamento e a fração da defesa perdida por eles

@@ -4,6 +4,22 @@
 
 namespace warlock {
 
+void AbilityMods::add(const AbilityMods& o) {
+    multDano *= o.multDano;
+    reducaoDano = 1.0f - (1.0f - reducaoDano) * (1.0f - o.reducaoDano);
+    multVelocidade *= o.multVelocidade;
+    multXp *= o.multXp;
+    regenVida += o.regenVida;
+    regenEnergia += o.regenEnergia;
+    vidaMax += o.vidaMax;
+    energiaMax += o.energiaMax;
+    critico += o.critico;
+    multHabilidade *= o.multHabilidade;
+    multCusto *= o.multCusto;
+    multRecarga *= o.multRecarga;
+    invulneravel = invulneravel || o.invulneravel;
+}
+
 void AbilityMods::add(const AbilityEffect& e) {
     multDano *= e.multDano;
     reducaoDano = 1.0f - (1.0f - reducaoDano) * (1.0f - std::clamp(e.reducaoDano, 0.0f, 0.95f));
@@ -11,6 +27,12 @@ void AbilityMods::add(const AbilityEffect& e) {
     multXp *= e.multXp;
     regenVida += e.regenVida;
     regenEnergia += e.regenEnergia;
+    vidaMax += e.vidaMax;
+    energiaMax += e.energiaMax;
+    critico += e.critico;
+    multHabilidade *= e.multHabilidade;
+    multCusto *= e.multCusto;
+    multRecarga *= e.multRecarga;
     invulneravel = invulneravel || e.invulneravel;
 }
 
@@ -87,6 +109,12 @@ bool AbilityDatabase::loadFromJson(const Json& root, std::string* err) {
             f.multXp = e.value("mult_xp", f.multXp);
             f.regenVida = e.value("regen_vida", f.regenVida);
             f.regenEnergia = e.value("regen_energia", f.regenEnergia);
+            f.vidaMax = e.value("vida_max", f.vidaMax);
+            f.energiaMax = e.value("energia_max", f.energiaMax);
+            f.critico = e.value("critico", f.critico);
+            f.multHabilidade = e.value("mult_habilidade", f.multHabilidade);
+            f.multCusto = e.value("mult_custo", f.multCusto);
+            f.multRecarga = e.value("mult_recarga", f.multRecarga);
             if (d.find(a.id)) {
                 if (err) *err = "habilidades.json: id repetido: " + a.id;
                 return false;
@@ -136,7 +164,7 @@ std::vector<const AbilityDef*> AbilityDatabase::unlockedBetween(const std::strin
                                                                 const std::string& classe) const {
     std::vector<const AbilityDef*> out;
     for (const AbilityDef& a : lista_) {
-        if (!a.classe.empty() && a.tipo == AbilityKind::Passiva) continue;  // essas vêm da árvore (#149)
+        if (!a.classe.empty() && a.tipo == AbilityKind::Passiva) continue;  // essas evoluem na árvore (#149)
         if (a.permite(raca, classe) && a.nivel > nivelAnterior && a.nivel <= nivelNovo) out.push_back(&a);
     }
     return out;

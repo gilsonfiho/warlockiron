@@ -709,8 +709,8 @@ ui::Hud::Info Game::hudInfo() const {
             h.nivel = a->nivel;
             h.bloqueada = p->progresso.nivel < a->nivel;
             h.recarga = AbilitySystem::cooldown(*p, a->id);
-            h.recargaTotal = a->recarga;
-            h.semEnergia = p->stats.energia < a->custo;
+            h.recargaTotal = AbilitySystem::recharge(world_, *p, *a);
+            h.semEnergia = p->stats.energia < AbilitySystem::cost(world_, *p, *a);
             if (a->efeito.duracao > 0.0f) h.ativa = AbilitySystem::buffLeft(*p, a->id) / a->efeito.duracao;
         }
         in.habilidades.push_back(std::move(h));

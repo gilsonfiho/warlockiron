@@ -89,7 +89,7 @@ Resultado luta(const std::string& raca, int nivel, const std::string& mob, const
                 if (it && it->slot == EquipSlot::Arma && inv.equip(i, ctx) == EquipResult::Ok) break;
             }
         }
-        const DerivedStats base = computeStats(*r, classTraits(d.classes, *p), p->progresso, d.progressao);
+        const DerivedStats base = computeStats(*r, classTraits(d, *p), p->progresso, d.progressao);
         const ItemBonus b = inv.bonus();
         p->stats.vidaMax = p->stats.vida = base.vidaMax + b.vida;
         p->stats.energiaMax = p->stats.energia = base.energiaMax + b.energia;

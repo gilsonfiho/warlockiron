@@ -150,7 +150,7 @@ void restoreProgress(Entity& e, const Progress& prog, const GameData* data) {
     e.progresso.nivel = std::clamp(e.progresso.nivel, 1, maximo);
     if (e.progresso.nivel >= maximo) e.progresso.xp = 0;
     if (const RaceDef* r = data->racas.find(e.racaId)) {
-        applyProgressionStats(e, *r, classTraits(data->classes, e), data->progressao, true);
+        applyProgressionStats(e, *r, classTraits(*data, e), data->progressao, true);
     };
 }
 
