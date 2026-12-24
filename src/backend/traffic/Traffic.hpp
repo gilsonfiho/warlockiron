@@ -16,6 +16,18 @@ namespace warlock {
 class CityLayout;
 class World;
 
+// [pilotar] Lugar do piloto num veículo em que ele fica à vista ("piloto" em
+// veiculos.json). Pontos em metros a partir do centro do veículo no chão:
+// x para o lado (espelhado nas duas mãos e nos dois pés), y para cima, z para a frente.
+struct VehicleSeat {
+    bool visivel = false;    // false = ninguém é desenhado (veículo fechado)
+    Vec3 assento;            // superfície do banco
+    Vec3 mao;                // manopla do guidão ou volante
+    Vec3 pe;                 // pedaleira
+    float tronco = 0.0f;     // rad que o tronco inclina para a frente
+    std::vector<std::string> racas;  // raças sorteadas para os pilotos do tráfego
+};
+
 // [veiculos] Tipos de veículo do tráfego ambiente (assets/data/veiculos.json, issue #16).
 struct VehicleType {
     std::string id;
@@ -29,6 +41,7 @@ struct VehicleType {
     bool rastro = false;     // faixa de luz atrás
     std::string som;
     RideParams conducao;     // [pilotar] como responde quando o jogador dirige
+    VehicleSeat piloto;      // [pilotar] onde o piloto aparece sentado
 };
 
 struct TrafficDistrict {
@@ -110,6 +123,10 @@ public:
     std::vector<Vehicle>& vehicles() { return veiculos_; }
     const TrafficDefs* defs() const { return defs_; }
     const VehicleType& type(const Vehicle& v) const { return defs_->tipos()[static_cast<size_t>(v.tipo)]; }
+
+    // [pilotar] Raça do piloto que guia o veículo pela IA (sempre a mesma para o
+    // mesmo veículo). Vazio: estacionado, com o jogador ou de tipo sem piloto à vista.
+    const std::string& pilotRace(const Vehicle& v) const;
 
     // [pilotar] Veículo pelo id, o mais perto de p (até alcance da lataria) e o
     // controle do jogador: assumir, guiar um passo e largar (fica estacionado).

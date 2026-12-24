@@ -14,6 +14,15 @@
 
 namespace warlock::fe {
 
+// [pilotar] Lugar de quem pilota um veículo aberto, em metros a partir da origem
+// do veículo: x para a esquerda, y para cima, z para a frente. Mãos e pés são espelhados.
+struct RiderSeat {
+    Vector3 assento{0.0f, 0.8f, 0.0f};
+    Vector3 mao{0.3f, 0.8f, 0.4f};
+    Vector3 pe{0.2f, 0.35f, 0.0f};
+    float tronco = 0.0f;  // rad para a frente
+};
+
 // Desenha os personagens: um modelo .glb por raça (mapeado em racas.json),
 // altura normalizada por corpo.altura, tinta por raça, animação
 // parado/andar/correr/pular com transição suave e velocidade proporcional ao
@@ -36,6 +45,10 @@ public:
     void draw(const Entity& e) const;        // desenha na pose atual
     // [montarias] Altura do quadril (m, acima dos pés) na pose sentada da raça.
     float mountedHipHeight(const Entity& e) const;
+    // [pilotar] Desenha a entidade sentada no veículo em `pos` (rumo e.yaw), com as
+    // mãos no guidão e os pés nos pedais. Não guarda estado: vale para o jogador e
+    // para os pilotos do tráfego (CharacterRider.cpp).
+    void drawRider(const Entity& e, const RiderSeat& lugar, Vector3 pos, float tempo) const;
     void drawPreview(const std::string& racaId, Vector3 pos, float yaw, float time,
                      const Outfit* vestes = nullptr, bool correndo = false) const;  // tela de criação e inventário
     // [roupas] Meia largura (m) dos corpos que são mais largos que altos (robô); 0 para os de pé, em pose.
@@ -90,6 +103,7 @@ private:
         int peE = -1;
         int tronco = -1;  // primeiro osso da coluna (inclina para equilibrar)
         int bacia = -1;   // pelve: bascula para trás e alivia a flexão do quadril
+        int pescoco = -1;  // [pilotar] ergue a cabeça de quem pilota inclinado
         Vector3 frente{0.0f, 0.0f, 1.0f};  // frente do modelo (do pé para a ponta), espaço do modelo
         Vector3 lado{-1.0f, 0.0f, 0.0f};   // do quadril esquerdo para o direito
         bool ok() const { return coxa >= 0 && canela >= 0 && pe >= 0; }
@@ -169,6 +183,7 @@ private:
         float armaT = 0.0f;        // tempo da postura (laço)
     };
 
+    struct RiderPose;  // [pilotar]
     // Pose de amostragem: clipe + tempo, misturada com a anterior.
     struct PoseRequest {
         int animA = -1;
@@ -185,6 +200,16 @@ private:
         float posturaPeso = 0.0f;  // 0 = sem postura, 1 = braço todo da postura
         int mao = 0;
         float montado = 0.0f;      // [montarias] peso das pernas abertas na sela
+        const RiderPose* piloto = nullptr;  // [pilotar] corpo encaixado no veículo
+    };
+
+    // [pilotar] RiderSeat já no espaço do modelo.
+    struct RiderPose {
+        Vector3 bacia;
+        Vector3 maos[2];  // 0 = direita, 1 = esquerda
+        Vector3 pes[2];
+        float tronco = 0.0f;
+        float metro = 1.0f;  // unidades do modelo por metro
     };
 
     // [armas] Rastro da lâmina: pares base/ponta em coordenadas do mundo.
@@ -211,6 +236,7 @@ private:
     void samplePose(const ModelAnimation& anim, float time, bool loop, std::vector<Transform>& out) const;
     void applyKick(const ModelAsset& a, const PoseRequest& p) const;
     void applyStraddle(const ModelAsset& a, float peso) const;  // [montarias] pernas na sela  // [golpes] perna sobre poseA_
+    void applyRider(const ModelAsset& a, const RiderPose& p) const;  // [pilotar] sobre poseA_
     float giroChute(const RaceVisualState& r, const AnimState& s) const;  // [golpes] rad extras de yaw
     // [armas]
     int clipIndex(const RaceVisualState& r, const AnimState& s, Clip c) const;
