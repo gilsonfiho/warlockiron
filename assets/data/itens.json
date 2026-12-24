@@ -41,7 +41,7 @@
       "id": "arco_fibra_optica", "nome": "Arco de Fibra Óptica", "tipo": "arma", "slot": "arma", "raridade": "raro", "mundo": "hibrido", "categoria": "arco",
       "descricao": "Arco élfico tecido com fibras de luz; as flechas carregam energia arcana.",
       "peso": 2.0, "valor": 510, "requisitos": { "racas": ["elfo"], "atributos": {"agilidade": 7} }, "combate": "arco_optico", "bonus": { "dano": 4, "energia": 10 }, "cor": [120, 255, 170],
-      "visual": { "modelo": "models/weapons/arco_optico.glb", "golpe": "Bow_Release", "mao": "esquerda" }
+      "visual": { "modelo": "models/weapons/arco_optico.glb", "golpe": "Bow_Release", "mao": "esquerda", "arco": { "pega": 0.12, "ponta_y": 0.6, "ponta_z": -0.04 } }
     },
     {
       "id": "machado_ferrugem", "nome": "Machado da Horda Ferrugem", "tipo": "arma", "slot": "arma", "raridade": "incomum", "mundo": "vertice", "categoria": "pesada",

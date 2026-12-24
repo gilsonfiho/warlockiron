@@ -207,7 +207,7 @@ void World::stepEntity(Entity& e, float dt) {
 
     // Corrida gasta energia; sem energia, volta a andar.
     const bool podeCorrer = e.stats.energia > p.energiaMinimaCorrida;
-    e.correndo = e.input.correr && querMover && podeCorrer;
+    e.correndo = e.input.correr && querMover && podeCorrer && e.combate.faltaSoltar <= 0.0f;  // [#124] mirando, só anda
     if (e.correndo) {
         e.stats.energia = std::max(0.0f, e.stats.energia - p.custoEnergiaCorrida * dt);
     } else {
@@ -239,8 +239,8 @@ void World::stepEntity(Entity& e, float dt) {
     resolveCollisions(e);
     landOnGround(e, dt);
 
-    // Vira o corpo na direção do movimento (o golpe mantém a mira)
-    if (querMover && e.combate.travaGolpe <= 0.0f) {
+    // Vira o corpo na direção do movimento (o golpe e a corda puxada mantêm a mira)
+    if (querMover && e.combate.travaGolpe <= 0.0f && e.combate.faltaSoltar <= 0.0f) {
         const float alvoYaw = yawFromDirection(dir);
         const float d = angleDelta(e.yaw, alvoYaw);
         const float passo = p.velocidadeGiro * dt;

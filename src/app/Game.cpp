@@ -169,6 +169,7 @@ void Game::update(float dt) {
                 montariasFx_.update(e, dt);  // [montarias]
             }
         }
+        projeteisFx_.update(dt, combat_.projectiles(), world_);  // [#124] flechas
         combatFx_.update(dt);             // [combate] números de dano e flashes
         habilidadeFx_.update(dt, world_, data_.habilidades);  // [habilidades]
         trafficFx_.update(dt, traffic_);  // [veiculos]
@@ -188,7 +189,7 @@ void Game::fixedUpdate(float dt) {
         if (const Entity* p = world_.player()) {
             const float mira = camera_.yaw();
             combat_.attack(world_, p->id, &mira, &golpeou, golpeEntrada_);
-            if (golpeou) audioSwing(p->id);  // [audio]
+            if (golpeou && p->combate.faltaSoltar <= 0.0f) audioSwing(p->id);  // [audio] flecha soa ao soltar (#124)
         }
         golpeBuffer_ -= dt;
         if (golpeou || golpeBuffer_ <= 0.0f) golpePedido_ = false;  // [golpes] buffer de entrada
@@ -371,6 +372,8 @@ void Game::buildWorld(uint64_t seed) {
     initFauna();  // [fauna]
     // [combate] renascimento no ponto de partida da cidade (área segura)
     combat_.takeEvents();
+    combat_.clearProjectiles();  // [#124]
+    projeteisFx_.reset();
     combat_.setRespawnPoint(c, 0.0f);
     combatFx_.reset();
     habilidadeFx_.reset();  // [habilidades]
@@ -407,6 +410,7 @@ void Game::drawCityScene() {
     drawRiders();  // [pilotar] quem está nos veículos
     trafficFx_.drawGlass(cam, traffic_, cityRenderer_, env_, elapsed_);  // [motorista] por cima de quem dirige
     drawGroundLoot();  // [chao]
+    projeteisFx_.draw(cam, combat_.projectiles());  // [#124] flechas e virotes em voo
     if (flow_.inGame()) habilidadeFx_.draw(world_, data_.habilidades, elapsed_);  // [habilidades]
     arcano_.drawGlow(cam, env_, elapsed_);    // [arcano] runas, glifos, portais, partículas
     if (flow_.inGame()) drawAreas();          // [areas]
@@ -646,6 +650,16 @@ void Game::debugCombat() {
         }
         const bool quieto = std::getenv("WARLOCK_DEBUG_QUIETO") != nullptr;  // [#82] prints: mais longe e de lado
         p->pos = melhor->pos + (quieto ? Vec3{3.6f, 0.0f, -2.2f} : Vec3{1.6f, 0.0f, -1.6f});
+        // [#124] WARLOCK_DEBUG_COMBATE_DIST=<m>: luta de longe, num ponto com linha de visão (prints de tiro)
+        if (const char* longe = std::getenv("WARLOCK_DEBUG_COMBATE_DIST")) {
+            const Vec3 peito{0.0f, 1.0f, 0.0f};
+            for (int i = 0; i < 16; ++i) {
+                const Vec3 q = melhor->pos + directionFromYaw(kPi * 0.125f * static_cast<float>(i)) * static_cast<float>(std::atof(longe));
+                if (world_.raycast(q + peito, melhor->pos + peito) <= 1.0f) continue;
+                p->pos = q;
+                break;
+            }
+        }
         p->yaw = yawFromDirection(melhor->pos - p->pos);
         camera_.reset(*p);
         camera_.setYawPitch(p->yaw + (quieto ? 0.45f : 0.5f), quieto ? 0.16f : 0.28f);
