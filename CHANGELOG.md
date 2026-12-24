@@ -33,6 +33,8 @@
 - O Chamador foi reequilibrado para a luta de frente, agora que não dá para lutar de dentro dele (#127): 10% a mais de vida, 28% a mais de dano no corpo a corpo e reforço mais fraco no lado do Círculo Élfico.
 
 ### Corrigido
+- Carros com interior (#129): piso, forro das portas, painel e bancos aparecem pelos vidros, que antes deixavam ver a rua através da cabine.
+- Só humanoides (humano, elfo, anão e orc) dirigem carros. Androide, robô e IA holográfica não dirigem, nem o jogador nem o trânsito; a moto não muda. A cabeça do motorista androide não atravessa mais o teto, e o Táxi Autônomo passa a se chamar Táxi da Frota.
 - O hipogrifo não levanta mais voo sozinho ao descer da calçada, e as penas das patas dianteiras não se soltam mais do corpo.
 - O jogador não atravessa mais os mobs nem fica preso dentro deles na luta (#127): mobs e NPCs hostis vivos têm corpo, a pé ou montado. Quem começa sobreposto é afastado aos poucos, e quem fica cercado consegue abrir caminho. Quadrúpedes, drones e robôs ganharam um corpo do tamanho do modelo (campo `raio`).
 - Carros sem motorista (#129): todo veículo do tráfego e o carro que o jogador dirige mostram quem está ao volante, e o vidro fica translúcido quando há alguém dentro. Carros estacionados continuam vazios, com vidro escuro. O Táxi Autônomo passa a ser guiado por um androide.

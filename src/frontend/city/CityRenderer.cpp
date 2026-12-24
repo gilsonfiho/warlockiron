@@ -136,6 +136,11 @@ void CityRenderer::unload() {
         UnloadModel(e.model);
     }
     models_.clear();
+    if (cubo_.vertexCount > 0) {  // o shader do material é do Environment: não descarregar
+        UnloadMesh(cubo_);
+        MemFree(matCubo_.maps);
+        cubo_ = Mesh{};
+    }
     for (auto& [nome, t] : textures_) UnloadTexture(t);
     textures_.clear();
     for (auto& [k, s] : signTextures_) UnloadRenderTexture(s.rt);
@@ -534,6 +539,37 @@ void CityRenderer::drawModel(const std::string& id, Vector3 pos, float yaw, Envi
         DrawMesh(m->meshes[i], m->materials[m->meshMaterial[i]], final);
     }
     env.setEmissive(0.0f);
+}
+
+bool CityRenderer::glassBounds(const std::string& id, Environment& env, BoundingBox& caixa) {
+    if (!loaded_ || !defs_) return false;
+    const ModelDef* def = defs_->findModel(id);
+    Model* m = def && !def->vidro.empty() ? getModel(id, *defs_, env) : nullptr;
+    if (!m) return false;
+    const Matrix t = transformacaoModelo(*m, *def, Vector3{0, 0, 0}, 0.0f);
+    bool achou = false;
+    for (const int i : def->vidro) {
+        if (i < 0 || i >= m->meshCount) continue;
+        const BoundingBox b = GetMeshBoundingBox(m->meshes[i]);
+        for (int k = 0; k < 8; ++k) {
+            const Vector3 p = Vector3Transform(
+                Vector3{(k & 1) ? b.max.x : b.min.x, (k & 2) ? b.max.y : b.min.y, (k & 4) ? b.max.z : b.min.z}, t);
+            caixa.min = achou ? Vector3Min(caixa.min, p) : p;
+            caixa.max = achou ? Vector3Max(caixa.max, p) : p;
+            achou = true;
+        }
+    }
+    return achou;
+}
+
+void CityRenderer::drawBox(const Matrix& transform, Color cor, Environment& env) {
+    if (cubo_.vertexCount == 0) {
+        cubo_ = GenMeshCube(1.0f, 1.0f, 1.0f);
+        matCubo_ = LoadMaterialDefault();
+    }
+    matCubo_.shader = env.opaqueShader();
+    matCubo_.maps[MATERIAL_MAP_DIFFUSE].color = cor;
+    DrawMesh(cubo_, matCubo_, transform);
 }
 
 void CityRenderer::drawGlass(const std::string& id, Vector3 pos, float yaw, Environment& env) {

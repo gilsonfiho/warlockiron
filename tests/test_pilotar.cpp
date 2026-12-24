@@ -182,3 +182,19 @@ TEST_CASE("[motorista] todo veículo tem quem dirija, dentro da lataria") {
         for (const std::string& r : t.piloto.racas) CHECK(d.racas.find(r) != nullptr);
     }
 }
+
+TEST_CASE("[motorista] carro só tem humanoide ao volante; a moto aceita qualquer raça com pernas") {
+    const GameData& d = dadosPilotar();
+    for (const VehicleType& t : d.veiculos.tipos()) {
+        CAPTURE(t.id);
+        CHECK(t.aceitaPiloto(false));
+        CHECK(t.aceitaPiloto(true) == !t.carro());
+        if (!t.carro()) continue;
+        for (const std::string& id : t.piloto.racas) {
+            const RaceDef* r = d.racas.find(id);
+            REQUIRE(r != nullptr);
+            CHECK_FALSE(r->sintetico);
+        }
+    }
+    CHECK_FALSE(d.veiculos.find("moto_sintetica")->carro());
+}

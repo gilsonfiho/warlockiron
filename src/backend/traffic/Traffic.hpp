@@ -46,6 +46,10 @@ struct VehicleType {
     std::string som;
     RideParams conducao;     // [pilotar] como responde quando o jogador dirige
     VehicleSeat piloto;      // [pilotar] onde o piloto aparece sentado
+
+    bool carro() const { return piloto.volante > 0.0f; }
+    // [motorista] Carro (tem volante) só é dirigido por humanoide; raça sintética só leva o resto.
+    bool aceitaPiloto(bool sintetico) const { return !sintetico || !carro(); }
 };
 
 struct TrafficDistrict {

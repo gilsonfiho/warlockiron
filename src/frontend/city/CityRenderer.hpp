@@ -46,6 +46,12 @@ public:
     // [motorista] Só os vidros, translúcidos (com blend ligado e sem escrever profundidade).
     void drawGlass(const std::string& id, Vector3 pos, float yaw, Environment& env);
 
+    // [motorista] Caixa dos vidros de um modelo, em metros e no espaço do veículo
+    // (é o tamanho da cabine). Falso se o modelo não tem vidro separado.
+    bool glassBounds(const std::string& id, Environment& env, BoundingBox& caixa);
+    // [motorista] Bloco iluminado pela cena (peças do interior dos carros).
+    void drawBox(const Matrix& transform, Color cor, Environment& env);
+
     const Stats& stats() const { return stats_; }
 
 private:
@@ -96,6 +102,8 @@ private:
     std::string assetsDir_;
     const CityDefs* defs_ = nullptr;  // [veiculos]
     std::map<std::string, ModelEntry> models_;
+    Mesh cubo_{};  // [motorista] cubo unitário das peças do interior
+    Material matCubo_{};
     std::map<std::string, Texture2D> textures_;
     std::map<std::string, SignTexture> signTextures_;
     std::vector<Instance> instances_;
