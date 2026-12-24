@@ -72,7 +72,7 @@ Resultado luta(const std::string& raca, int nivel, const std::string& mob, const
         Entity* p = w.get(pid);
         addXp(p->progresso, d.progressao.xpTotalAte(nivel), d.progressao, raca);
         const RaceDef* r = d.racas.find(raca);
-        inv.giveStarterKit(raca);
+        inv.giveStarterKit(raca, d.classes.find(p->classeId));
         EquipContext ctx;
         ctx.racaId = raca;
         ctx.atributos = effectiveAttributes(*r, classTraits(d.classes, *p), p->progresso);

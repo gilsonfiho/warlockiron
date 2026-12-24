@@ -4,6 +4,15 @@
 
 namespace warlock {
 
+std::vector<ItemQuantity> ClassDef::kitInicial(const std::string& racaId) const {
+    std::vector<ItemQuantity> out;
+    for (const std::string& chave : {std::string("padrao"), racaId}) {
+        const auto it = kit.find(chave);
+        if (it != kit.end()) out.insert(out.end(), it->second.begin(), it->second.end());
+    }
+    return out;
+}
+
 bool ClassDef::permiteRaca(const std::string& racaId) const {
     return std::find(racas.begin(), racas.end(), racaId) != racas.end();
 }
@@ -58,6 +67,13 @@ bool ClassRegistry::loadFromJson(const Json& root, std::string* err) {
             c.crescimento = j.value("crescimento", std::vector<std::string>{});
             for (const std::string& nome : c.crescimento) {
                 if (!attributeByName(c.atributos, nome)) return falha("'" + c.id + "' com atributo inválido no crescimento: " + nome);
+            }
+            const Json kit = j.value("kit_inicial", Json::object());
+            for (const auto& [chave, lista] : kit.items()) {
+                if (chave != "padrao" && !c.permiteRaca(chave)) return falha("'" + c.id + "' com kit para raça que não a usa: " + chave);
+                for (const Json& k : lista) {
+                    c.kit[chave].push_back({k.at("item").get<std::string>(), std::max(1, k.value("qtd", 1))});
+                }
             }
             d.classes_.push_back(std::move(c));
         }

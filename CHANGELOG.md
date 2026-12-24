@@ -3,6 +3,7 @@
 ## [Não lançado]
 
 ### Adicionado
+- Itens iniciais por classe (#147): cada raça e classe começa com o seu kit (`kit_inicial` em `assets/data/classes.json`), já vestido e com a arma na mão. Magos começam com o Cajado das Sete Luas, que passa a exigir magia 5 (antes 6) para o anão mago poder usá-lo.
 - Base de classes (#143): cada raça tem a sua lista de classes em `assets/data/classes.json`, com ajustes de atributos, vida, energia, velocidade, dano, resistências e crescimento por nível aplicados na ficha e no combate. O save (versão 7) guarda raça e classe, e saves antigos abrem com a classe padrão da raça, sem perder progresso. Formato em `docs/classes.md`.
 - Classes das máquinas (#145): Soldado e Infiltrador (androide), Blindado e Artilheiro (robô), Generalista e Especialista (IA holográfica) ganharam números próprios na ficha e no combate.
 - Classes dos humanoides (#144): Guerreiro, Mago, Arqueiro e Hacker ganharam números próprios na ficha e no combate para humano, elfo, anão e orc. A resistência da classe também vale contra os efeitos de arma.
