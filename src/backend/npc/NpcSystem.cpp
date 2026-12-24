@@ -204,7 +204,7 @@ bool NpcSystem::thinkCombat(World& world, NpcState& s, Entity& e, const Entity* 
     const float distCasa = distanceXZ(e.pos, s.origem);
 
     if (s.emCombate) {
-        if (!podeLutar || distCasa > ia.raioDesistir || distJogador > ia.raioPerder) {
+        if (!podeLutar || (!s.def.implacavel && (distCasa > ia.raioDesistir || distJogador > ia.raioPerder))) {
             s.emCombate = false;
             s.voltando = true;
             s.temAlvo = false;

@@ -46,6 +46,7 @@ ActDef parseAct(const Json& j) {
     a.missaoInicial = j.value("missao_inicial", "");
     a.pendente = j.value("pendente", false);
     a.avisoPendente = j.value("aviso_pendente", "");
+    a.avisoConclusao = j.value("aviso_conclusao", "");
     if (!a.pendente && a.missoes.empty() && a.flags.empty()) {
         throw std::runtime_error("sem missões nem flag de avanço (use \"pendente\": true se o conteúdo ainda não existe)");
     }
@@ -198,6 +199,13 @@ bool CampaignDatabase::validatePrologue(const std::vector<std::string>& racas, s
 const ActDef* CampaignDatabase::find(const std::string& id) const {
     for (const ActDef& a : atos_) {
         if (a.id == id) return &a;
+    }
+    return nullptr;
+}
+
+const ActDef* CampaignDatabase::finalAct() const {
+    for (const ActDef& a : atos_) {
+        if (a.proximo.empty()) return &a;
     }
     return nullptr;
 }

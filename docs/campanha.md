@@ -37,8 +37,9 @@ O motor da campanha (#85) guarda em que ponto da história o jogador está. Os a
 - `ao_entrar`: flags definidas ao entrar no ato. É o que libera conteúdo: use `"requisitos": { "flag": "ato_2" }` nas missões ou `{ "flag": "ato_2" }` nos diálogos. As flags dos atos anteriores continuam valendo; para algo exclusivo do Ato I, some `"sem_flag": "ato_2"`.
 - `proximo`: ato seguinte; `""` marca o ato final, que conclui a campanha.
 - `missao_inicial`: missão que começa sozinha quando o jogador está no ato e ela está disponível. Precisa existir.
-- `pendente`: o conteúdo do ato ainda não existe, então ele nunca avança. Os Atos I (#86) e II (#87) já estão completos; a #88 tira o campo ao preencher o Ato III.
+- `pendente`: o conteúdo do ato ainda não existe, então ele nunca avança. Os três atos já estão completos.
 - `aviso_pendente`: texto de um ato `pendente`. Aparece numa segunda faixa logo depois da transição e no diário quando não há missão ativa, para o jogador saber que a história continua em outra versão. Sai junto com `pendente`.
+- `aviso_conclusao`: no ato final, o texto mostrado numa faixa e no diário depois de concluído.
 
 O **prólogo** é uma tela de páginas mostrada uma vez, antes de o jogador ganhar o controle: `abertura`, depois as páginas da raça e por fim `fecho`. Ao terminar (ou pular com Esc) define a `flag`, que vai no save. Toda raça jogável precisa ter páginas em `racas`.
 
@@ -81,6 +82,23 @@ Flags que o Ato III (#88) e os finais (#89) podem ler, todas no save:
 | `versao_completa` | as duas metades juntas, fim do ato |
 
 Mira tem um salvo-conduto (`salvo_conduto`) que melhora a relação com o Conselho antes da escolha e, se o Conselho voltar a ficar hostil, ela intercede de novo. Sem isso uma raça malvista ficaria sem com quem falar. Os testes percorrem os dois ramos com as sete raças.
+
+## Ato III: A Última Noite
+
+| Ordem | Missão | O que acontece |
+|-------|--------|----------------|
+| 1 | A Porta Debaixo | Mira acha as plantas e Hilda lê o poço |
+| 2 | Ordem de Abertura (Conselho) ou A Raiz que Desce (Círculo) | o lado escolhido abre a entrada (`entrada_aberta`) |
+| 3 | Sob o Centro Neon | o Poço do Limiar (área `poco_do_limiar`) e a primeira parte da revelação |
+| 4 | A Última Noite | ponto sem volta com Mira, a Sentinela do Limiar e o chefe (`noite_encerrada`) |
+
+A resposta ao mistério do cânone só aparece aqui: nem o Limiar nem o Rito começaram. Algo no vão entre os mundos chamou os dois, e os grandes dragões seguram a passagem desde então. A passagem continua aberta depois do chefe: o que fazer com ela fica para os finais (#89).
+
+## Chefes
+
+`assets/data/chefes.json` descreve a arena (um círculo fechado fora do mapa da cidade), as flags de diálogo que levam até ela (`flag_descer`), acordam o chefe (`flag_despertar`) e marcam a vitória (`flag_vitoria`), as fases e as variantes por facção. Cada fase começa numa fração de vida (`vida_ate`), tem ataques em ciclo (`pulso`, `marca`, `anel`) com aviso no chão (`preparo`) e pode chamar reforços. O mob do chefe usa `implacavel: true`, que impede a IA de desistir e se curar.
+
+O jogo salva sozinho antes de descer, e um save feito lá embaixo guarda a posição de cima. Morrer devolve o jogador à entrada da câmara e o chefe volta inteiro. A lógica fica em `src/backend/boss/Boss.*` (testada em `tests/test_chefe.cpp`), a ligação em `src/app/GameChefe.cpp` e o desenho em `src/frontend/campaign/ArenaFx.*`. Depuração: `WARLOCK_DEBUG_ATO=ato_3` com `WARLOCK_DEBUG_FLAGS=lado_conselho,descer_agora,despertar_chamador` vai direto à luta.
 
 ## Reputação
 

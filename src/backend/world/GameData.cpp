@@ -152,6 +152,11 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
             if (errors) errors->push_back("areas.json: '" + a.id + "' em distrito inexistente: " + a.distrito);
         }
     }
+    // [chefe] chefes em fases (os ids de mob são conferidos nos testes e ao começar a luta)
+    if (!chefes.loadFromFile(dataPath("chefes.json"), &err)) {
+        if (errors) errors->push_back(err);
+        ok = false;
+    }
     // [campanha] atos e missões obrigatórias (as flags dependem dos diálogos: ver Game::initCampanha)
     if (!campanha.loadFromFile(dataPath("campanha.json"), errors)) ok = false;
     if (!campanha.validateQuests(missoes, errors)) ok = false;

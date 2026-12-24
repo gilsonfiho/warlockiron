@@ -511,7 +511,7 @@ TEST_CASE("Campanha: os dois ramos do Ato II chegam ao Ato III com as sete raça
             REQUIRE(h.campanha.current()->id == "ato_2");
             const int rivalAntes = h.reputacao.value(r.rival);
             std::vector<std::string> jogadas;
-            while (!h.ativa().empty() && jogadas.size() < 12) {
+            while (h.campanha.current()->id == "ato_2" && !h.ativa().empty() && jogadas.size() < 12) {
                 jogadas.push_back(h.joga());
                 h.quadro();
             }
@@ -529,11 +529,23 @@ TEST_CASE("Campanha: os dois ramos do Ato II chegam ao Ato III com as sete raça
             const bool conselho = std::string(r.flag) == "lado_conselho";
             CHECK(h.log.available("selos_vencidos") == conselho);
             CHECK(h.log.available("vigilia_dos_brotos") == !conselho);
-            // O Ato III ainda não tem conteúdo: segura o avanço e diz isso ao jogador.
-            CHECK(h.campanha.current()->id == "ato_3");
-            CHECK(h.campanha.current()->pendente);
-            CHECK_FALSE(h.campanha.current()->avisoPendente.empty());
-            CHECK_FALSE(h.campanha.update());
+            // Ato III: a entrada abre pelo lado escolhido e tudo termina no chefe.
+            REQUIRE(h.campanha.current()->id == "ato_3");
+            CHECK(h.ativa() == "a_porta_debaixo");
+            std::vector<std::string> ato3;
+            for (int i = 0; i < 12 && !h.campanha.finished(); ++i) {
+                if (h.ativa().empty()) h.fala("mira_santos");  // parou antes de descer: Mira chama de novo
+                ato3.push_back(h.joga());
+                h.quadro();
+            }
+            const std::string abertura = conselho ? "ordem_de_abertura" : "raiz_que_desce";
+            CHECK(ato3 == std::vector<std::string>{"a_porta_debaixo", abertura, "sob_o_centro_neon", "a_ultima_noite"});
+            CHECK(h.flags.count("noite_encerrada") == 1);
+            CHECK(h.campanha.finished());
+            const ActDef* fim = h.data.campanha.finalAct();
+            REQUIRE(fim);
+            CHECK(fim->id == "ato_3");
+            CHECK_FALSE(fim->avisoConclusao.empty());  // ninguém cai num vazio esperando os finais
         }
     }
 }
@@ -589,5 +601,7 @@ TEST_CASE("Campanha: os Atos I e II não entregam o mistério do cânone") {
         CHECK(q->tipo == MissionKind::Principal);
         texto += q->descricao + q->textoConclusao;
     }
-    for (const char* termo : {"terceira vontade", "Entremundo", "entre os mundos"}) CHECK(texto.find(termo) == std::string::npos);
+    for (const char* termo : {"terceira vontade", "Entremundo", "entre os mundos", "Chamador", "dragão grande"}) {
+        CHECK(texto.find(termo) == std::string::npos);
+    }
 }

@@ -65,6 +65,7 @@
 #include "ui/InventoryScreen.hpp"
 #include "glossary/Glossary.hpp"  // [glossario]
 #include "ui/GlossaryScreen.hpp"
+#include "boss/Boss.hpp"  // [chefe]
 #include "campaign/Campaign.hpp"  // [campanha]
 #include "quest/Quest.hpp"  // [missoes]
 #include "ui/AtoBanner.hpp"  // [campanha]
@@ -252,6 +253,16 @@ private:
     bool insideArea(const std::string& id) const;
     void notifyReputation();
     // [campanha] fim
+    // [chefe] câmara fechada e chefe em fases (GameChefe.cpp, #88)
+    void updateChefe(float dt);              // passo fixo, depois da física
+    void enterArena(const BossDef& def);     // autosave e descida
+    void leaveArena();                       // devolve o jogador à cidade
+    void forgetArena();                      // o mundo foi refeito: só zera o estado
+    void resetFight(float espera);           // morte: chefe volta inteiro depois de `espera`
+    void removeBossEntity(EntityId id);
+    void drawArena() const;
+    void drawBossHud() const;
+    // [chefe] fim
     // [progressao] nível e XP (GameProgressao.cpp)
 public:
     // Soma XP ao jogador (abate, missão, descoberta...) e avisa na tela.
@@ -417,6 +428,19 @@ private:
     fe::ui::AtoBanner atoBanner_;
     fe::ui::Prologo prologo_;
     // [campanha] fim
+    // [chefe]
+    const BossDef* arena_ = nullptr;     // nullptr = fora da câmara
+    BossFight luta_;
+    EntityId chefeId_ = kInvalidEntity;
+    EntityId sentinelaId_ = kInvalidEntity;
+    std::vector<EntityId> reforcos_;
+    Vec3 voltaPos_;                      // onde o jogador estava antes de descer (e o que o save grava)
+    bool despertado_ = false;
+    float chefeEspera_ = 0.0f;           // s até o chefe (re)aparecer
+    float saidaEm_ = 0.0f;               // s até subir, depois da vitória
+    float impactoT_ = 0.0f;              // clarão do último golpe
+    BossStrike impacto_;
+    // [chefe] fim
     // [glossario]
     Glossary glossario_;
     fe::ui::GlossaryScreen glossarioUi_;

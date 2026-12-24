@@ -3,6 +3,8 @@
   "inicio": "abertura",
   "entradas": [
     { "no": "hostil", "condicoes": [{ "atitude": "hostil" }] },
+    { "no": "abertura_entrega", "condicoes": [{ "missao_pronta": "ordem_de_abertura" }] },
+    { "no": "abertura_pedido", "condicoes": [{ "missao_ativa": "ordem_de_abertura" }] },
     { "no": "ordem_entrega", "condicoes": [{ "missao_pronta": "ordem_de_servico" }] },
     { "no": "registro_entrega", "condicoes": [{ "missao_pronta": "registro_que_falta" }] },
     { "no": "silencio_entrega", "condicoes": [{ "missao_pronta": "silencio_de_servico" }] },
@@ -18,6 +20,18 @@
     { "no": "aguarda", "condicoes": [{ "flag": "ouviu_conselho" }] }
   ],
   "nos": {
+    "abertura_pedido": {
+      "texto": "O poço. Eu carimbei a ordem de lacre quando era estagiário e fingi que era um almoxarifado. Assino a abertura, mas há androides desertores rondando a tampa. Algo os chama até lá.",
+      "opcoes": [
+        { "texto": "Eu tiro os androides de lá.", "proximo": "fim" }
+      ]
+    },
+    "abertura_entrega": {
+      "texto": "Assinado. Levei o abafador para a borda, aquele mesmo. Não calou o pulso no Bosque, mas aqui, perto da fonte, ele faz a coisa engasgar. Vou deixá-lo ligado enquanto você estiver embaixo.",
+      "opcoes": [
+        { "texto": "Obrigado, Brandt.", "proximo": "fim", "acoes": [{ "concluir_missao": "ordem_de_abertura" }, { "iniciar_missao": "sob_o_centro_neon" }] }
+      ]
+    },
     "hostil": {
       "texto": "O salvo-conduto venceu. Fale com quem o emitiu e volte com a papelada em ordem.",
       "opcoes": [

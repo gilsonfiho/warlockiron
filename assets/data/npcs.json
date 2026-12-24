@@ -107,6 +107,14 @@
       "falas": { "amigavel": "Olá, {jogador}! Precisa de rota?", "neutro": "Bem-vindo ao Centro Neon!" }
     },
     {
+      "id": "sentinela_do_limiar", "nome": "A Sentinela do Limiar", "raca": "ia_holografica", "faccao": "rede_ia", "mundo": "limiar", "aura": "arcana",
+      "distrito": "centro_neon", "comportamento": "parado",
+      "descricao": "O que sobrou de quem estava de plantão na câmara há quarenta e dois anos. Fala com o fôlego de outra coisa, muito maior.",
+      "parametros": { "distancia_olhar": 10 },
+      "dialogo": "sentinela_do_limiar",
+      "falas": { "neutro": "Você desceu. Ninguém descia há muito tempo." }
+    },
+    {
       "id": "vesper", "nome": "Vesper", "raca": "ia_holografica", "modelo": "models/characters/technomage.glb", "faccao": "rede_ia",
       "distrito": "bosque_sintetico", "comportamento": "parado",
       "descricao": "Oráculo da Rede escondido entre as árvores. Responde perguntas com outras perguntas.",

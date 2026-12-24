@@ -62,7 +62,9 @@ void Game::updateCampanha(float dt) {
             if (a->pendente && !a->avisoPendente.empty()) atoBanner_.show(a->rotulo, a->titulo, a->avisoPendente);
             TraceLog(LOG_INFO, "campanha: entrou em %s", a->id.c_str());
         } else {
-            TraceLog(LOG_INFO, "campanha: concluída em %s", a->id.c_str());  // epílogo e créditos na #89
+            // Epílogo e créditos são da #89: até lá, avisa que a história continua.
+            if (!a->avisoConclusao.empty()) atoBanner_.show(a->rotulo, a->titulo, a->avisoConclusao);
+            TraceLog(LOG_INFO, "campanha: concluída em %s", a->id.c_str());
         }
     }
 }

@@ -2,6 +2,7 @@
   "id": "hilda_pedravolt",
   "inicio": "abertura",
   "entradas": [
+    { "no": "subsolo", "condicoes": [{ "missao_ativa": "a_porta_debaixo" }] },
     { "no": "pulso_entrega", "condicoes": [{ "missao_pronta": "turno_do_reator" }] },
     { "no": "pulso_pedido", "condicoes": [{ "missao_ativa": "turno_do_reator" }, { "sem_flag": "hilda_pulso" }] },
     { "no": "pulso_lembrete", "condicoes": [{ "missao_ativa": "turno_do_reator" }] },
@@ -10,6 +11,12 @@
     { "no": "robo", "condicoes": [{ "raca_jogador": ["robo", "androide"] }] }
   ],
   "nos": {
+    "subsolo": {
+      "texto": "Deixe ver. Parede de dois metros, duto de refrigeração, cabo de força que não vai a lugar nenhum. Isso é um poço, e a tranca é do lado de dentro. Quem fechou queria garantir que nada subisse. Diga à detetive: três quadras ao pé do nariz dela.",
+      "opcoes": [
+        { "texto": "Vou avisar.", "proximo": "fim" }
+      ]
+    },
     "noite": {
       "texto": "Me dê isso. Hum. Lembra da marcha dos robôs, para o Centro e para baixo? Ponha a sua leitura por cima da minha, e agora a do RX-90. Três linhas, três medidores que nunca se falaram. Cruzam no mesmo ponto, sob o Centro Neon, mais fundo que qualquer fundação que eu assinei.",
       "acoes": [{ "definir_flag": "hilda_noite" }],

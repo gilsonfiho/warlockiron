@@ -262,6 +262,13 @@
         {"id": "conjunto", "garantido": true, "linhas": [{"item": "clava_quebra_montes", "peso": 1}, {"item": "colar_do_quebra_montes", "peso": 1}]},
         {"id": "equipamento", "chance": 0.3, "por_raridade": true, "linhas": [{"item": "coroa_aurora", "nivel_min": 12}, {"item": "sobretudo_runico"}, {"item": "martelo_runico"}, {"item": "clava_quebra_montes", "nivel_min": 12}, {"item": "colar_do_quebra_montes", "nivel_min": 12}]}
       ] },
+    { "id": "o_chamador", "chefe": true, "max_equipamento": 2,
+      "grupos": [
+        {"id": "materiais", "rolagens": [3, 4], "garantido": true, "linhas": [{"item": "cristal_arcano", "peso": 3, "min": 2, "max": 4}, {"item": "nucleo_de_dados", "peso": 1, "min": 1, "max": 2}, {"item": "fragmento_de_fenda", "peso": 1, "min": 1, "max": 2}]},
+        {"id": "consumiveis", "garantido": true, "linhas": [{"item": "elixir_arcano", "min": 2, "max": 3}]},
+        {"id": "conjunto", "garantido": true, "linhas": [{"item": "coroa_aurora"}, {"item": "lamina_eclipse"}]},
+        {"id": "equipamento", "chance": 0.4, "por_raridade": true, "linhas": [{"item": "sobretudo_runico"}, {"item": "katana_monofilamento"}, {"item": "cajado_sete_luas"}, {"item": "lanca_dragao_ancia"}]}
+      ] },
     { "id": "fenda_arcana",
       "grupos": [
         {"id": "fragmentos", "garantido": true, "linhas": [{"item": "fragmento_de_fenda", "min": 1, "max": 2}]},

@@ -30,6 +30,7 @@ struct ActDef {
     std::string missaoInicial;          // começa sozinha ao entrar no ato ("" = nenhuma)
     bool pendente = false;              // conteúdo ainda não existe: nunca avança
     std::string avisoPendente;          // o que dizer ao jogador enquanto o ato não tem conteúdo
+    std::string avisoConclusao;         // no ato final: o que dizer depois de concluído
 };
 
 // Prólogo mostrado antes do ato inicial: páginas de abertura, as da raça do jogador e as de fecho.
@@ -62,6 +63,8 @@ public:
     bool validatePrologue(const std::vector<std::string>& racas, std::vector<std::string>* errors = nullptr) const;
 
     const PrologueDef& prologo() const { return prologo_; }
+    // Ato sem seguinte (nullptr sem dados).
+    const ActDef* finalAct() const;
     const ActDef* find(const std::string& id) const;
     const std::vector<ActDef>& all() const { return atos_; }
     const std::string& inicial() const { return inicial_; }

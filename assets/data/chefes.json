@@ -1,0 +1,72 @@
+{
+  "_comentario": "Chefes em fases (#88). arena: círculo fechado fora do mapa da cidade, em metros. flag_descer (diálogo) leva o jogador à arena, flag_despertar começa a luta e flag_vitoria é definida na queda. fases: a primeira com vida_ate 1; cada ataque avisa no chão por 'preparo' segundos. tipos: pulso (em volta do chefe), marca (onde o jogador está) e anel (entre raio_interno e raio). variantes: pela escolha do Ato II. Formato em docs/campanha.md.",
+  "chefes": [
+    {
+      "id": "o_chamador",
+      "mob": "o_chamador",
+      "nome": "O Chamador",
+      "arena": { "centro": [600, 600], "raio": 17, "entrada": [600, 587], "nascimento": [600, 608],
+        "rotulo": "SOB O CENTRO NEON", "titulo": "A Câmara do Limiar",
+        "texto": "A máquina está fria há quarenta e dois anos. A passagem atrás dela nunca se fechou." },
+      "npc": "sentinela_do_limiar",
+      "flag_descer": "descer_agora",
+      "flag_despertar": "despertar_chamador",
+      "flag_vitoria": "chamado_calado",
+      "titulo_vitoria": "O Chamado se Cala",
+      "texto_vitoria": "A voz se desfaz no meio de uma palavra. Lá no fundo, os dragões respiram uma vez, sem pressa, e continuam segurando a passagem. Alguém vai ter de decidir o que fazer com ela.",
+      "fases": [
+        {
+          "vida_ate": 1.0,
+          "nome": "A Voz que Chama",
+          "aviso": "Ele fala com a sua voz. Saia dos círculos antes que se fechem.",
+          "intervalo": 3.5,
+          "ataques": [
+            { "tipo": "marca", "nome": "Chamado", "raio": 3.0, "preparo": 1.3, "dano": 18 },
+            { "tipo": "pulso", "nome": "Sessenta e Três", "raio": 5.5, "preparo": 1.4, "dano": 22 }
+          ]
+        },
+        {
+          "vida_ate": 0.66,
+          "nome": "As Duas Portas",
+          "aviso": "Ele abre as duas portas de uma vez. No anel, só o perto e o longe são seguros.",
+          "intervalo": 3.0,
+          "velocidade": 3.4,
+          "reforco": { "quantidade": 2 },
+          "ataques": [
+            { "tipo": "anel", "nome": "Porta Dupla", "raio": 10.0, "raio_interno": 4.0, "preparo": 1.6, "dano": 26 },
+            { "tipo": "marca", "nome": "Chamado", "raio": 3.0, "preparo": 1.1, "dano": 18 },
+            { "tipo": "pulso", "nome": "Sessenta e Três", "raio": 5.5, "preparo": 1.3, "dano": 22 }
+          ]
+        },
+        {
+          "vida_ate": 0.33,
+          "nome": "A Fome",
+          "aviso": "Sem máscara. Ele tem pressa: a passagem está se fechando nele.",
+          "intervalo": 2.2,
+          "dano": 1.2,
+          "velocidade": 3.9,
+          "reforco": { "quantidade": 1 },
+          "ataques": [
+            { "tipo": "marca", "nome": "Chamado", "raio": 3.5, "preparo": 0.9, "dano": 20 },
+            { "tipo": "anel", "nome": "Porta Dupla", "raio": 12.0, "raio_interno": 4.0, "preparo": 1.3, "dano": 28 },
+            { "tipo": "pulso", "nome": "Fome", "raio": 6.5, "preparo": 1.1, "dano": 30 }
+          ]
+        }
+      ],
+      "variantes": [
+        {
+          "flag": "lado_conselho",
+          "reforco": "drone_vigia",
+          "entrada": "Brandt no rádio: \"Liguei o abafador no máximo. A cada tanto ele engasga. Bata nessa hora.\"",
+          "ajuda": { "tipo": "silencio", "intervalo": 18, "valor": 3, "aviso": "O abafador de Brandt cala o Chamador" }
+        },
+        {
+          "flag": "lado_circulo",
+          "reforco": "vagalume_runico",
+          "entrada": "A voz de Lethariel desce pela pedra: \"Plantei o que pude aí embaixo. Quando a raiz tocar você, respire.\"",
+          "ajuda": { "tipo": "cura", "intervalo": 16, "valor": 35, "aviso": "As raízes do Círculo fecham as suas feridas" }
+        }
+      ]
+    }
+  ]
+}
