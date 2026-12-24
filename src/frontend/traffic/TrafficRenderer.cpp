@@ -18,6 +18,55 @@ Color cor(const Rgb& c, float a) {
 bool temMotorista(const Vehicle& v, const VehicleType& t) {
     return t.piloto.visivel && v.controle != VehicleControl::Estacionado;
 }
+
+// Os modelos de carro são só a casca: com o vidro translúcido dava para ver a
+// rua através da cabine. Monta piso, forro, painel e bancos dentro da caixa dos
+// vidros; o banco do motorista vem do bloco "piloto".
+void desenharInterior(CityRenderer& city, Environment& env, const VehicleType& t, Vector3 pos, float yaw) {
+    BoundingBox cabine{};
+    if (!city.glassBounds(t.modelo, env, cabine)) return;  // van: o modelo já tem interior
+    const Matrix veiculo = MatrixMultiply(MatrixRotateY(yaw), MatrixTranslate(pos.x, pos.y, pos.z));
+    auto bloco = [&](float x0, float x1, float y0, float y1, float z0, float z1, Color cor) {
+        if (x1 <= x0 || y1 <= y0 || z1 <= z0) return;
+        const Matrix caixa = MatrixMultiply(MatrixScale(x1 - x0, y1 - y0, z1 - z0),
+                                            MatrixTranslate((x0 + x1) * 0.5f, (y0 + y1) * 0.5f, (z0 + z1) * 0.5f));
+        city.drawBox(MatrixMultiply(caixa, veiculo), cor, env);
+    };
+    const Color piso{38, 38, 46, 255}, forro{72, 74, 88, 255}, painel{50, 54, 68, 255};
+    const Color couro{105, 68, 52, 255}, detalhe{135, 90, 66, 255};
+    const float meia = cabine.max.x - 0.03f, peitoril = cabine.min.y - 0.02f, chao = 0.24f;
+    const float tras = cabine.min.z + 0.06f, frente = cabine.max.z - 0.04f;
+    const float bancoZ = t.piloto.assento.z - 0.20f, bancoX = std::fabs(t.piloto.assento.x);
+    const float ombro = std::min(t.piloto.teto - 0.36f, peitoril + 0.16f);
+
+    env.setEmissive(0.10f);  // a cabine não some no escuro da rua
+    bloco(-meia, meia, chao - 0.05f, chao, tras, frente, piso);
+    for (const float lado : {-1.0f, 1.0f}) {  // forro das portas
+        const float x = lado * meia;
+        bloco(x - 0.02f, x + 0.02f, chao, peitoril, tras, frente, forro);
+        bloco(x - 0.04f, x + 0.04f, peitoril - 0.20f, peitoril - 0.14f, tras + 0.3f, frente - 0.4f, detalhe);
+    }
+    bloco(-meia, meia, chao, peitoril, frente - 0.04f, frente, painel);        // parede corta-fogo
+    bloco(-meia, meia, peitoril - 0.18f, peitoril, frente - 0.30f, frente, painel);  // painel
+    bloco(-0.09f, 0.09f, chao, chao + 0.22f, bancoZ, frente - 0.04f, forro);    // console central
+    // Bancos da frente: assento, encosto e apoio de cabeça.
+    for (const float lado : {-1.0f, 1.0f}) {
+        const float x = lado * bancoX;
+        bloco(x - 0.23f, x + 0.23f, chao, chao + 0.16f, bancoZ, bancoZ + 0.50f, couro);
+        bloco(x - 0.23f, x + 0.23f, chao, ombro, bancoZ - 0.14f, bancoZ, couro);
+        bloco(x - 0.14f, x + 0.14f, ombro - 0.20f, ombro - 0.04f, bancoZ - 0.155f, bancoZ - 0.14f, detalhe);
+        bloco(x - 0.10f, x + 0.10f, ombro + 0.03f, std::min(ombro + 0.19f, t.piloto.teto - 0.06f), bancoZ - 0.12f,
+              bancoZ - 0.02f, couro);
+    }
+    // Banco de trás e tampão sob o vidro traseiro (picape e cabines curtas não têm).
+    if (bancoZ - 0.55f > tras) {
+        bloco(-meia + 0.04f, meia - 0.04f, chao, chao + 0.18f, bancoZ - 0.70f, bancoZ - 0.30f, couro);
+        bloco(-meia + 0.04f, meia - 0.04f, chao, peitoril + 0.06f, bancoZ - 0.82f, bancoZ - 0.70f, couro);
+        bloco(-meia, meia, peitoril - 0.06f, peitoril, tras, bancoZ - 0.82f, painel);
+    }
+    bloco(-meia, meia, chao, peitoril, tras - 0.04f, tras, forro);
+    env.setEmissive(0.0f);
+}
 } // namespace
 
 float TrafficRenderer::flutua(const Vehicle& v, const VehicleType& t, float tempo) {
@@ -53,6 +102,9 @@ void TrafficRenderer::draw(const Camera3D& cam, const TrafficSystem& traffic, Ci
         const VehicleType& t = traffic.type(*v);
         city.drawModel(t.modelo, Vector3{v->pos.x, v->pos.y + flutua(*v, t, tempo), v->pos.z}, v->yaw, env,
                        t.levitacao > 0.0f ? 0.05f : 0.0f, temMotorista(*v, t));
+        if (temMotorista(*v, t) && !t.piloto.aroNoModelo && t.piloto.volante > 0.0f) {
+            desenharInterior(city, env, t, Vector3{v->pos.x, v->pos.y + flutua(*v, t, tempo), v->pos.z}, v->yaw);
+        }
     }
     // Brilhos (aditivos, sem escrever profundidade).
     rlDisableDepthMask();

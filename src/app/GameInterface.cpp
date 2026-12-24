@@ -635,7 +635,9 @@ ui::Hud::Info Game::hudInfo() const {
         }
     } else if (alvoVeiculo_ != 0 && alvoChao_ == 0 && alvoInteracao_ == kInvalidEntity) {
         if (const Vehicle* v = traffic_.find(alvoVeiculo_)) {
-            in.prompt = "Dirigir " + traffic_.type(*v).nome;
+            const VehicleType& t = traffic_.type(*v);
+            const RaceDef* r = data_.racas.find(p->racaId);
+            in.prompt = r && !t.aceitaPiloto(r->sintetico) ? r->nome + " não dirige carros" : "Dirigir " + t.nome;
             in.teclaPrompt = "F";
         }
     } else if (const GroundItem* g = alvoChao_ ? chao_.find(alvoChao_) : nullptr) {  // [chao]

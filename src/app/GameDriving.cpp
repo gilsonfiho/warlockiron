@@ -25,7 +25,16 @@ void Game::resetDriving() {
 
 void Game::enterVehicle(uint32_t id) {
     Entity* p = world_.player();
-    if (!p || !traffic_.takeControl(id)) return;
+    if (!p) return;
+    if (const Vehicle* alvo = traffic_.find(id)) {  // [motorista] sintéticos não dirigem carro
+        const RaceDef* r = data_.racas.find(p->racaId);
+        if (r && !traffic_.type(*alvo).aceitaPiloto(r->sintetico)) {
+            combatFx_.pushNotice(p->pos, traffic_.type(*alvo).nome, {r->nome + " não dirige carros"});
+            audio_.play(data_.portais.sounds().negado);
+            return;
+        }
+    }
+    if (!traffic_.takeControl(id)) return;
     Vehicle* v = traffic_.find(id);
     v->vel = 0.0f;
     conduzindo_.tipo = RideKind::Veiculo;

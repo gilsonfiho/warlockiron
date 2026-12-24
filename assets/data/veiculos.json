@@ -1,5 +1,5 @@
 {
-  "// nota": "Veículos do tráfego ambiente (issue #16). tipos: modelo = id em modelos_cidade.json; velocidade em m/s; levitacao = altura do voo em m (0 = rodas no chão); neon = RGB da luz sob o chassi e do rastro; runico = anel de runas sob o veículo (núcleo rúnico); rastro = faixa de luz atrás; som = id futuro em audio.json. piloto (opcional) = quem guia aparece sentado: assento, mao e pe em m a partir do centro do veículo no chão (x para o lado, positivo = esquerda, com mãos e pés espelhados em volta do assento; y para cima; z para a frente), volante = raio do volante num carro (mao é o centro em y e z, e as mãos vão nas laterais; o pe.y do carro é quanto os pés ficam abaixo do banco; volante_no_modelo quando o .glb já tem um), teto = altura do topo da cabeça num carro fechado (substitui a altura do assento, para toda raça aparecer no vidro), tronco = graus que ele inclina para a frente, racas = raças sorteadas para o tráfego; sem o bloco, ninguém é desenhado. distritos: quantos veículos circulam em cada distrito e os tipos sorteados (cada veículo fica no seu distrito). regras: faixa = distância do centro da rua ao centro da faixa (mão direita); semáforo com verde, amarelo e todos vermelhos em s; distancia_seguranca = folga mínima até o veículo ou pedestre à frente.",
+  "// nota": "Veículos do tráfego ambiente (issue #16). tipos: modelo = id em modelos_cidade.json; velocidade em m/s; levitacao = altura do voo em m (0 = rodas no chão); neon = RGB da luz sob o chassi e do rastro; runico = anel de runas sob o veículo (núcleo rúnico); rastro = faixa de luz atrás; som = id futuro em audio.json. piloto (opcional) = quem guia aparece sentado: assento, mao e pe em m a partir do centro do veículo no chão (x para o lado, positivo = esquerda, com mãos e pés espelhados em volta do assento; y para cima; z para a frente), volante = raio do volante num carro (mao é o centro em y e z, e as mãos vão nas laterais; o pe.y do carro é quanto os pés ficam abaixo do banco; volante_no_modelo quando o .glb já tem um), teto = altura do topo da cabeça num carro fechado (substitui a altura do assento, para toda raça aparecer no vidro), tronco = graus que ele inclina para a frente, racas = raças sorteadas para o tráfego (nos carros, só humanoides: nenhuma sintética, e o jogador sintético também não dirige); sem o bloco, ninguém é desenhado. distritos: quantos veículos circulam em cada distrito e os tipos sorteados (cada veículo fica no seu distrito). regras: faixa = distância do centro da rua ao centro da faixa (mão direita); semáforo com verde, amarelo e todos vermelhos em s; distancia_seguranca = folga mínima até o veículo ou pedestre à frente.",
   "regras": {
     "faixa": 1.75,
     "verde": 9.0,
@@ -20,7 +20,7 @@
       "id": "levitador_runico", "nome": "Levitador Rúnico", "modelo": "car_sports_future",
       "lore": "Carro de luxo sem rodas: um núcleo rúnico encantado na Forja Arcana o mantém a meio metro do asfalto. Status de executivo no Centro Neon.",
       "velocidade": 11.0, "levitacao": 0.45, "neon": [150, 110, 255], "runico": true, "rastro": true, "som": "veiculo_levitador", "conducao": { "velocidade_max": 24.0, "aceleracao": 9.0, "giro": 2.1, "atrito": 1.5 },
-      "piloto": { "assento": [0.38, 0.45, -0.20], "teto": 1.3, "mao": [0.17, 0.80, 0.23], "volante": 0.17, "pe": [0.13, 0.22, 0.40], "tronco": -8, "racas": ["humano", "elfo", "orc", "anao", "androide"] }
+      "piloto": { "assento": [0.38, 0.45, -0.20], "teto": 1.3, "mao": [0.17, 0.80, 0.23], "volante": 0.17, "pe": [0.13, 0.22, 0.40], "tronco": -8, "racas": ["humano", "elfo", "orc", "anao"] }
     },
     {
       "id": "moto_sintetica", "nome": "Moto Sintética", "modelo": "moto_sport",
@@ -29,52 +29,52 @@
       "piloto": { "assento": [0.0, 0.80, -0.34], "mao": [0.31, 0.82, 0.40], "pe": [0.21, 0.36, -0.30], "tronco": 32, "racas": ["humano", "elfo", "orc", "androide"] }
     },
     {
-      "id": "taxi_holografico", "nome": "Táxi Autônomo", "modelo": "car_taxi",
-      "lore": "Táxi guiado por um androide ligado à IA da frota, que conversa com o passageiro e cobra em créditos por quarteirão.",
+      "id": "taxi_holografico", "nome": "Táxi da Frota", "modelo": "car_taxi",
+      "lore": "Táxi da frota: o motorista segue as rotas ditadas pela IA, que conversa com o passageiro e cobra em créditos por quarteirão.",
       "velocidade": 9.0, "levitacao": 0.0, "neon": [255, 210, 60], "runico": false, "rastro": false, "som": "veiculo_eletrico", "conducao": { "velocidade_max": 17.0 },
-      "piloto": { "assento": [0.38, 0.45, 0.00], "teto": 1.21, "mao": [0.17, 0.71, 0.43], "volante": 0.17, "pe": [0.13, 0.22, 0.60], "tronco": -8, "racas": ["androide"] }
+      "piloto": { "assento": [0.38, 0.45, 0.00], "teto": 1.21, "mao": [0.17, 0.71, 0.43], "volante": 0.17, "pe": [0.13, 0.22, 0.60], "tronco": -8, "racas": ["humano", "elfo", "orc", "anao"] }
     },
     {
       "id": "sedan_corporativo", "nome": "Sedã Corporativo", "modelo": "car_sedan",
       "lore": "Sedã elétrico blindado das corporações, vidros escuros e assinatura de luz da empresa dona do carro.",
       "velocidade": 9.5, "levitacao": 0.0, "neon": [60, 220, 255], "runico": false, "rastro": false, "som": "veiculo_eletrico", "conducao": { "velocidade_max": 19.0, "perda_batida": 0.45 },
-      "piloto": { "assento": [0.38, 0.45, 0.00], "teto": 1.21, "mao": [0.17, 0.71, 0.43], "volante": 0.17, "pe": [0.13, 0.22, 0.60], "tronco": -8, "racas": ["humano", "elfo", "orc", "anao", "androide"] }
+      "piloto": { "assento": [0.38, 0.45, 0.00], "teto": 1.21, "mao": [0.17, 0.71, 0.43], "volante": 0.17, "pe": [0.13, 0.22, 0.60], "tronco": -8, "racas": ["humano", "elfo", "orc", "anao"] }
     },
     {
       "id": "cargueiro_industrial", "nome": "Cargueiro Industrial", "modelo": "car_van",
       "lore": "Furgão de carga do Clã da Forja, reforçado para levar ligas e reatores entre as fundições da Zona Industrial.",
       "velocidade": 7.0, "levitacao": 0.0, "neon": [255, 140, 40], "runico": false, "rastro": false, "som": "veiculo_carga", "conducao": { "velocidade_max": 13.0, "aceleracao": 4.5, "giro": 1.4, "perda_batida": 0.55 },
-      "piloto": { "assento": [0.48, 0.45, 1.10], "teto": 1.75, "mao": [0.22, 1.14, 1.55], "volante": 0.23, "volante_no_modelo": true, "pe": [0.13, 0.22, 1.70], "tronco": -8, "racas": ["humano", "elfo", "orc", "anao", "androide"] }
+      "piloto": { "assento": [0.48, 0.45, 1.10], "teto": 1.75, "mao": [0.22, 1.14, 1.55], "volante": 0.23, "volante_no_modelo": true, "pe": [0.13, 0.22, 1.70], "tronco": -8, "racas": ["humano", "elfo", "orc", "anao"] }
     },
     {
       "id": "picape_sucata", "nome": "Picape de Sucata", "modelo": "car_pickup",
       "lore": "Picape remendada com peças de robôs desmontados; os mecânicos orcs juram que ela anda melhor assim.",
       "velocidade": 8.0, "levitacao": 0.0, "neon": [200, 255, 80], "runico": false, "rastro": false, "som": "veiculo_carga", "conducao": { "velocidade_max": 16.0, "aceleracao": 6.0, "giro": 1.7 },
-      "piloto": { "assento": [0.45, 0.45, 0.30], "teto": 1.78, "mao": [0.17, 1.28, 0.73], "volante": 0.17, "pe": [0.13, 0.22, 0.90], "tronco": -8, "racas": ["humano", "elfo", "orc", "anao", "androide"] }
+      "piloto": { "assento": [0.45, 0.45, 0.30], "teto": 1.78, "mao": [0.17, 1.28, 0.73], "volante": 0.17, "pe": [0.13, 0.22, 0.90], "tronco": -8, "racas": ["humano", "elfo", "orc", "anao"] }
     },
     {
       "id": "viatura_conselho", "nome": "Viatura do Conselho", "modelo": "car_police",
       "lore": "Patrulha da guarda do Conselho Neon, com sirene silenciosa e scanner de identidade no teto.",
       "velocidade": 10.0, "levitacao": 0.0, "neon": [80, 120, 255], "runico": false, "rastro": true, "som": "veiculo_eletrico", "conducao": { "velocidade_max": 22.0, "aceleracao": 8.5 },
-      "piloto": { "assento": [0.42, 0.45, 0.00], "teto": 1.37, "mao": [0.17, 0.87, 0.43], "volante": 0.17, "pe": [0.13, 0.22, 0.60], "tronco": -8, "racas": ["humano", "elfo", "orc", "anao", "androide"] }
+      "piloto": { "assento": [0.42, 0.45, 0.00], "teto": 1.37, "mao": [0.17, 0.87, 0.43], "volante": 0.17, "pe": [0.13, 0.22, 0.60], "tronco": -8, "racas": ["humano", "elfo", "orc", "anao"] }
     },
     {
       "id": "planador_bosque", "nome": "Planador Silencioso", "modelo": "car_compact",
       "lore": "Carro compacto élfico que flutua sobre musgo de fibra óptica sem fazer barulho nem tocar as raízes.",
       "velocidade": 6.5, "levitacao": 0.35, "neon": [110, 255, 170], "runico": true, "rastro": true, "som": "veiculo_levitador", "conducao": { "velocidade_max": 15.0, "aceleracao": 6.0, "giro": 2.2, "atrito": 1.2 },
-      "piloto": { "assento": [0.38, 0.45, -0.05], "teto": 1.4, "mao": [0.17, 0.90, 0.38], "volante": 0.17, "pe": [0.13, 0.22, 0.55], "tronco": -8, "racas": ["humano", "elfo", "orc", "anao", "androide"] }
+      "piloto": { "assento": [0.38, 0.45, -0.05], "teto": 1.4, "mao": [0.17, 0.90, 0.38], "volante": 0.17, "pe": [0.13, 0.22, 0.55], "tronco": -8, "racas": ["humano", "elfo", "orc", "anao"] }
     },
     {
       "id": "utilitario_blindado", "nome": "Utilitário Blindado", "modelo": "car_suv",
       "lore": "SUV de chapa reforçada que os mercenários deixam estacionado na porta dos bares do Centro Neon, sempre com o motor de célula de fusão morno.",
       "velocidade": 8.5, "levitacao": 0.0, "neon": [255, 80, 80], "runico": false, "rastro": false, "som": "veiculo_carga", "conducao": { "velocidade_max": 17.0, "aceleracao": 6.5, "giro": 1.6, "perda_batida": 0.5 },
-      "piloto": { "assento": [0.45, 0.45, 0.10], "teto": 1.61, "mao": [0.17, 1.11, 0.53], "volante": 0.17, "pe": [0.13, 0.22, 0.70], "tronco": -8, "racas": ["humano", "elfo", "orc", "anao", "androide"] }
+      "piloto": { "assento": [0.45, 0.45, 0.10], "teto": 1.61, "mao": [0.17, 1.11, 0.53], "volante": 0.17, "pe": [0.13, 0.22, 0.70], "tronco": -8, "racas": ["humano", "elfo", "orc", "anao"] }
     },
     {
       "id": "esportivo_cromado", "nome": "Esportivo Cromado", "modelo": "car_sports",
       "lore": "Esportivo antigo restaurado com injeção de nitro sintético. Os corredores clandestinos o deixam no meio-fio de propósito, como isca.",
       "velocidade": 11.0, "levitacao": 0.0, "neon": [255, 230, 90], "runico": false, "rastro": true, "som": "veiculo_eletrico", "conducao": { "velocidade_max": 25.0, "aceleracao": 10.0, "giro": 2.0 },
-      "piloto": { "assento": [0.38, 0.45, -0.15], "teto": 1.21, "mao": [0.17, 0.71, 0.28], "volante": 0.17, "pe": [0.13, 0.22, 0.45], "tronco": -8, "racas": ["humano", "elfo", "orc", "anao", "androide"] }
+      "piloto": { "assento": [0.38, 0.45, -0.15], "teto": 1.21, "mao": [0.17, 0.71, 0.28], "volante": 0.17, "pe": [0.13, 0.22, 0.45], "tronco": -8, "racas": ["humano", "elfo", "orc", "anao"] }
     }
   ],
   "distritos": [
