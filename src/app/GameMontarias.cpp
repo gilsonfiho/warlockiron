@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "Game.hpp"
+#include "rlgl.h"
 
 namespace warlock {
 
@@ -105,7 +106,16 @@ void Game::drawMounted(const Entity& e) {
     const Vector3 sela = montariasFx_.seatPosition(e);
     Entity cavaleiro = e;
     cavaleiro.pos = Vec3{sela.x, sela.y - characters_.mountedHipHeight(e), sela.z};
+    const Vector2 inclina = montariasFx_.riderLean(e);  // galope e curvas, girando em torno do quadril
+    rlPushMatrix();
+    rlTranslatef(sela.x, sela.y, sela.z);
+    rlRotatef(e.yaw * RAD2DEG, 0.0f, 1.0f, 0.0f);
+    rlRotatef(inclina.y * RAD2DEG, 0.0f, 0.0f, 1.0f);
+    rlRotatef(inclina.x * RAD2DEG, 1.0f, 0.0f, 0.0f);
+    rlRotatef(-e.yaw * RAD2DEG, 0.0f, 1.0f, 0.0f);
+    rlTranslatef(-sela.x, -sela.y, -sela.z);
     characters_.draw(cavaleiro);
+    rlPopMatrix();
 }
 
 // WARLOCK_DEBUG_MONTARIAS: todas as montarias paradas lado a lado à frente

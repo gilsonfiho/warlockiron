@@ -3,6 +3,7 @@
 ## [Não lançado]
 
 ### Adicionado
+- Marchas das montarias (#123): o cavalo ganhou passo, trote, meio galope e galope próprios, com suspensão, patas que acompanham o chão, pescoço, garupa e cauda em movimento. A velocidade escolhe a marcha (`marchas` em `assets/data/montarias.json`), o corpo inclina nas curvas e segue o arco do salto, e o cavaleiro fica preso à sela e se inclina no galope. Vale também para o hipogrifo no chão, o raptor (corrida nova) e o unicórnio. O dragão não mudou.
 - Animações de golpe por tipo de arma (#94): sete clipes novos montados a partir dos quatro do esqueleto (`assets/data/animacoes.json`): estocada de lança, esmagar da arma pesada, rajada de adagas, rajada de fuzil, coice da escopeta, gesto do cajado e soltar do arco. Cada tipo de arma passou a usar o seu, com teste automático de que nenhum tipo divide o clipe de outro.
 - Motor da campanha (#85): `assets/data/campanha.json` define os atos (textos, missões obrigatórias, flags de avanço e ato seguinte), com validação ao carregar. O ato avança por missões concluídas e flags dos diálogos, e uma faixa na tela apresenta cada ato novo. Formato em `docs/campanha.md`.
 - Ato I da campanha, "O Pulso" (#86): prólogo curto que muda conforme a raça e seis missões encadeadas pelos três distritos (Ninguém Viu Nada, O Que os Drones Vigiam, O Turno do Reator 7, Raízes no Mesmo Ritmo, Luz sem Voz e As Duas Metades), que ensinam conversa, combate, inventário e glossário, mostram o primeiro portal pulsando e entregam as primeiras pistas do Projeto Limiar e do Rito das Sete Luas. Termina na transição para o Ato II.
@@ -20,6 +21,7 @@
 - Campanha balanceada (#90): as missões dos Atos II e III dão mais XP, e quem joga só a história chega ao Chamador no nível 7 em vez do 6. O chefe bate mais fraco no corpo a corpo, tem um pouco mais de vida e dá tempo de sair dos golpes da última fase. O reforço e a ajuda do lado do Círculo Élfico foram ajustados para as duas escolhas terem dificuldade parecida. Robô de Carga e Mutante da Ferrugem causam um pouco menos de dano.
 
 ### Corrigido
+- O hipogrifo não levanta mais voo sozinho ao descer da calçada, e as penas das patas dianteiras não se soltam mais do corpo.
 - A faixa de ato novo não aparece mais por cima do aviso de subida de nível, e a luta contra o chefe só começa depois da faixa, que cobria os avisos no chão.
 - O brilho de raridade da arma na mão não recorta mais o cenário em círculos: o brilho agora segue o formato da arma, e os efeitos de disparo, feitiço, impacto, rastro da lâmina, itens no chão e portais não gravam mais profundidade.
 
