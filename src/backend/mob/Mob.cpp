@@ -79,6 +79,7 @@ MobDef parseMobDef(const Json& j) {
         m.temAnim = true;
     }
     m.escala = j.value("escala", m.escala);
+    m.raio = std::max(0.0f, j.value("raio", m.raio));
     if (j.contains("tinta")) {
         const Json& t = j["tinta"];
         for (size_t i = 0; i < 3; ++i) m.tinta[i] = static_cast<uint8_t>(std::clamp(t.at(i).get<int>(), 0, 255));

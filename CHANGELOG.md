@@ -4,6 +4,10 @@
 
 ### Adicionado
 - Marchas das montarias (#123): o cavalo ganhou passo, trote, meio galope e galope próprios, com suspensão, patas que acompanham o chão, pescoço, garupa e cauda em movimento. A velocidade escolhe a marcha (`marchas` em `assets/data/montarias.json`), o corpo inclina nas curvas e segue o arco do salto, e o cavaleiro fica preso à sela e se inclina no galope. Vale também para o hipogrifo no chão, o raptor (corrida nova) e o unicórnio. O dragão não mudou.
+- Criação de itens (#125): 93 receitas em `assets/data/receitas.json` fazem armas, armaduras, implantes, acessórios, consumíveis, tinturas e materiais. Todo material passa a servir para alguma receita, e uma peça simples pode ser melhorada em outra. Receitas de peças raras em diante exigem nível.
+- Desmontar equipamento (tecla Z no inventário, com confirmação): a peça vira materiais conforme o mundo e a raridade. Favoritos não são desmontados nem gastos em receitas.
+- Aba Receitas refeita: lista com rolagem, o que o item faz, ingredientes que faltam, busca por item ou ingrediente, filtro por categoria e só as possíveis, e criar todas de uma vez (Shift+Enter). A tecla C num item da mochila mostra as receitas dele.
+- Tooltip e glossário dizem o que cada item faz, o que ele ajuda a criar, como criá-lo e o que rende desmontado.
 - Animações de golpe por tipo de arma (#94): sete clipes novos montados a partir dos quatro do esqueleto (`assets/data/animacoes.json`): estocada de lança, esmagar da arma pesada, rajada de adagas, rajada de fuzil, coice da escopeta, gesto do cajado e soltar do arco. Cada tipo de arma passou a usar o seu, com teste automático de que nenhum tipo divide o clipe de outro.
 - Motor da campanha (#85): `assets/data/campanha.json` define os atos (textos, missões obrigatórias, flags de avanço e ato seguinte), com validação ao carregar. O ato avança por missões concluídas e flags dos diálogos, e uma faixa na tela apresenta cada ato novo. Formato em `docs/campanha.md`.
 - Ato I da campanha, "O Pulso" (#86): prólogo curto que muda conforme a raça e seis missões encadeadas pelos três distritos (Ninguém Viu Nada, O Que os Drones Vigiam, O Turno do Reator 7, Raízes no Mesmo Ritmo, Luz sem Voz e As Duas Metades), que ensinam conversa, combate, inventário e glossário, mostram o primeiro portal pulsando e entregam as primeiras pistas do Projeto Limiar e do Rito das Sete Luas. Termina na transição para o Ato II.
@@ -16,15 +20,19 @@
 - Roupas (#96, conclusão): slots de mãos, pés e costas, com luvas, manoplas, botas, capas e mochila; modelos 3D próprios de todas as peças para androide e robô e das grevas de titânio; e o personagem vestido em 3D no inventário, que gira com o mouse (ou `,` e `.`) e prova a peça ou a tintura sob o cursor antes de equipar. Cada conjunto passa a ter quatro peças (a Regalia, seis), com bônus em 2, 3 e todas.
 
 ### Alterado
+- Três receitas antigas mudaram de custo (kit de reparo, antídoto e granada EMP), para criar valer a pena sem render lucro demais.
 - As botas saem do slot de pernas e vão para o de pés, com bônus menor; saves antigos são convertidos sem perder o equipamento nem a tinta. O kit inicial ganha um coturno.
 - As peças dos conjuntos e as luvas, botas e capas passam a cair dos mobs e chefes; antes, várias não podiam ser obtidas.
 - O save passa à versão 6: `extra["campanha"]` guarda ato atual, atos concluídos e finais vistos. Saves antigos abrem no Ato I.
 - Luz sem Voz virou missão principal do Ato I e só aparece depois de Raízes no Mesmo Ritmo; quem já a concluiu não precisa repetir.
 - Portais estáveis pulsam de leve.
 - Campanha balanceada (#90): as missões dos Atos II e III dão mais XP, e quem joga só a história chega ao Chamador no nível 7 em vez do 6. O chefe bate mais fraco no corpo a corpo, tem um pouco mais de vida e dá tempo de sair dos golpes da última fase. O reforço e a ajuda do lado do Círculo Élfico foram ajustados para as duas escolhas terem dificuldade parecida. Robô de Carga e Mutante da Ferrugem causam um pouco menos de dano.
+- O Chamador foi reequilibrado para a luta de frente, agora que não dá para lutar de dentro dele (#127): 10% a mais de vida, 28% a mais de dano no corpo a corpo e reforço mais fraco no lado do Círculo Élfico.
 
 ### Corrigido
 - O hipogrifo não levanta mais voo sozinho ao descer da calçada, e as penas das patas dianteiras não se soltam mais do corpo.
+- O jogador não atravessa mais os mobs nem fica preso dentro deles na luta (#127): mobs e NPCs hostis vivos têm corpo, a pé ou montado. Quem começa sobreposto é afastado aos poucos, e quem fica cercado consegue abrir caminho. Quadrúpedes, drones e robôs ganharam um corpo do tamanho do modelo (campo `raio`).
+- As motos do trânsito não andam mais sozinhas e o personagem não some ao subir numa (#130): quem pilota aparece sentado, com as mãos no guidão e os pés nas pedaleiras, nas sete raças. O lugar do piloto é definido no bloco `piloto` de `veiculos.json`.
 - A pele não aparece mais através da roupa nas costas do anão e do orc nem nas botas ao correr.
 - A faixa de ato novo não aparece mais por cima do aviso de subida de nível, e a luta contra o chefe só começa depois da faixa, que cobria os avisos no chão.
 - O brilho de raridade da arma na mão não recorta mais o cenário em círculos: o brilho agora segue o formato da arma, e os efeitos de disparo, feitiço, impacto, rastro da lâmina, itens no chão e portais não gravam mais profundidade.

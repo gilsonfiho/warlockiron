@@ -46,7 +46,7 @@ Dano final = dano da arma x (1 + (força - 5) x `bonus_forca`) x multiplicador d
 
 Criaturas e máquinas do mundo aberto (`src/backend/mob`, sem raylib), sempre hostis ao jogador de qualquer raça. Usam a mesma IA dos NPCs hostis: patrulham ou vagam, percebem o jogador, perseguem, atacam e voltam.
 
-- `assets/data/mobs.json`: `mobs` (nome, descrição, `tipo` `criatura_magica`/`drone`/`robo`/`mutante`, distrito, nível, raça base, modelo e animações opcionais, escala, tinta, vida, dano, arma, comportamento, `percepcao`, `agressivo`, `xp` e tabela de `drops`), `areas` (distrito, mobs sorteados por peso, `max` ao mesmo tempo e `respawn` em segundos) e `regras` (quanto cada nível soma em vida e dano, tempo que o corpo fica no chão e distância mínima do jogador e do ponto de partida para nascer).
+- `assets/data/mobs.json`: `mobs` (nome, descrição, `tipo` `criatura_magica`/`drone`/`robo`/`mutante`, distrito, nível, raça base, modelo e animações opcionais, escala, `raio` de colisão em metros (opcional, padrão: o da raça vezes a escala; use em quadrúpedes e máquinas mais largas que uma pessoa), tinta, vida, dano, arma, comportamento, `percepcao`, `agressivo`, `xp` e tabela de `drops`), `areas` (distrito, mobs sorteados por peso, `max` ao mesmo tempo e `respawn` em segundos) e `regras` (quanto cada nível soma em vida e dano, tempo que o corpo fica no chão e distância mínima do jogador e do ponto de partida para nascer).
 - `assets/data/eventos.json` (#47): eventos de fenda. `regras` (espera da primeira fenda, `intervalo_min`/`intervalo_max` entre sorteios, `chance`, `duracao`, `raio_onda`, distância ao jogador, `max_simultaneas` e `preferencia_instavel`), `textos` (aviso, painel e origens) e `fendas` (mundo onde abre, `origem`, `cor`, `peso`, `onda` com `mob`/`min`/`max`, `guardiao` com `mob` e `chance`, e `recompensa` com `xp` e `drops`). Cada mob de `mobs.json` leva `origem` (`arcano`, `tecnologico` ou `hibrido`). Depuração: `WARLOCK_DEBUG_FENDA=<id|1>` abre uma fenda e leva o jogador perto do portal (`WARLOCK_DEBUG_FENDA_DIST`, `WARLOCK_DEBUG_FENDA_LADO`).
 - `assets/data/drops.json`: tabelas de saque com ids de `itens.json`; cada item rola a própria chance e uma quantidade entre `min` e `max`.
 
@@ -159,6 +159,17 @@ Um arquivo por NPC ou por tema. O arquivo pode ter um diálogo só (como abaixo)
 | `ajustar_relacao` | `{"ajustar_relacao": 5}` ou `{"ajustar_relacao": {"faccao": "rede_ia", "valor": -10}}` | soma ao valor da relação entre a facção do jogador e a do NPC (ou a indicada) |
 | `definir_flag` | `{"definir_flag": "ajudou_brokk"}` | define a flag |
 | `remover_flag` | `{"remover_flag": "ajudou_brokk"}` | remove a flag |
+
+## Criação e desmonte de itens (#125)
+
+`assets/data/receitas.json` é lido depois de todos os arquivos de itens:
+
+- `receitas`: `id`, `entrada` (lista de `item` e `qtd`, gasta), `saida` (`item` e `qtd`; equipamento sai um por vez) e, opcionais, `nivel` (mínimo do personagem) e `nome`. A ordem é a da tela. Equipamento na entrada é uma melhoria: a peça é gasta, a menos que seja favorita.
+- `desmontar`: o que uma peça rende, por mundo (`nenhum`, `vertice`, `eldoria`, `hibrido`) e raridade.
+
+Os testes exigem que todo material entre em alguma receita, que a saída valha no máximo três vezes os ingredientes e que desmontar renda menos do que criar. Material novo precisa de receita.
+
+Para prints: `WARLOCK_DEBUG_SCREEN=inventario`, `WARLOCK_DEBUG_ITENS=id:qtd,...`, `WARLOCK_DEBUG_INVENTARIO=7[,busca]` (7 é a aba Receitas) e `WARLOCK_DEBUG_INV_SEL=<n>` (espaço da mochila ou número da receita).
 
 ## Roupas, conjuntos e tinturas (#96)
 

@@ -30,7 +30,7 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
         ok = false;
         if (errors) errors->push_back(err);
     }
-    // [inventario] itens e receitas extras (consumíveis, itens de missão, tecnomagia, lendários)
+    // [inventario] itens extras (consumíveis, itens de missão, tecnomagia, lendários)
     err.clear();
     if (!itens.appendFromFile(dataPath("itens_inventario.json"), &err)) {
         ok = false;
@@ -272,6 +272,12 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
     err.clear();
     Json conjuntosRoot;
     if (!loadJsonFile(dataPath("conjuntos.json"), conjuntosRoot, &err) || !itens.appendSetsFromJson(conjuntosRoot, &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
+    // [criacao] receitas e desmonte: por último, porque citam itens de todos os arquivos acima
+    err.clear();
+    if (!itens.appendFromFile(dataPath("receitas.json"), &err)) {
         ok = false;
         if (errors) errors->push_back(err);
     }

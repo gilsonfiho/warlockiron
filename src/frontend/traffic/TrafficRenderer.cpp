@@ -14,10 +14,11 @@ constexpr size_t kPontosRastro = 16;
 Color cor(const Rgb& c, float a) {
     return Color{c.r, c.g, c.b, static_cast<unsigned char>(std::clamp(a, 0.0f, 1.0f) * 255.0f)};
 }
-float flutua(const Vehicle& v, const VehicleType& t, float tempo) {
+} // namespace
+
+float TrafficRenderer::flutua(const Vehicle& v, const VehicleType& t, float tempo) {
     return t.levitacao > 0.0f ? t.levitacao + 0.06f * std::sin(tempo * 2.2f + static_cast<float>(v.id)) : 0.0f;
 }
-} // namespace
 
 void TrafficRenderer::update(float dt, const TrafficSystem& traffic) {
     if (!traffic.defs()) return;

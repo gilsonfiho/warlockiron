@@ -158,12 +158,61 @@ std::string formatStat(Stat s, float v, bool comSinal) {
     return buf;
 }
 
-std::string usedInText(const ItemRegistry& reg, const ItemDef& d) {
-    std::string out;
+std::string usedInText(const ItemRegistry& reg, const ItemDef& d, int max) {
+    std::vector<std::string> nomes;
     for (const ItemRecipe* r : reg.recipesUsing(d.id)) {
         const ItemDef* saida = reg.find(r->saida.id);
-        if (!out.empty()) out += ", ";
-        out += saida ? saida->nome : r->saida.id;
+        const std::string nome = saida ? saida->nome : r->saida.id;
+        if (std::find(nomes.begin(), nomes.end(), nome) == nomes.end()) nomes.push_back(nome);
+    }
+    const int total = static_cast<int>(nomes.size());
+    const int mostra = max > 0 ? std::min(max, total) : total;
+    std::string out;
+    for (int i = 0; i < mostra; ++i) out += (i ? ", " : "") + nomes[static_cast<size_t>(i)];
+    if (mostra < total) out += " e mais " + std::to_string(total - mostra);
+    return out;
+}
+
+std::string quantitiesText(const ItemRegistry& reg, const std::vector<ItemQuantity>& itens) {
+    std::string out;
+    for (const ItemQuantity& q : itens) {
+        const ItemDef* d = reg.find(q.id);
+        out += (out.empty() ? "" : ", ") + std::to_string(q.qtd) + "x " + (d ? d->nome : q.id);
+    }
+    return out;
+}
+
+std::vector<std::string> functionLines(const ItemDef& d, const AbilityDatabase* habilidades) {
+    std::vector<std::string> out;
+    for (int i = 0; i < kStats; ++i) {
+        const Stat s = static_cast<Stat>(i);
+        if (const float v = d.bonus.get(s); v != 0.0f) out.push_back(formatStat(s, v, true) + " " + statName(s));
+    }
+    const ItemEffect& e = d.efeito;
+    auto num = [](float v) { return std::to_string(static_cast<int>(std::round(v))); };
+    if (e.vida > 0.0f) out.push_back("Restaura " + num(e.vida) + " de vida");
+    if (e.energia > 0.0f) out.push_back("Restaura " + num(e.energia) + " de energia");
+    if (const AbilityDef* a = habilidades && !e.habilidade.empty() ? habilidades->find(e.habilidade) : nullptr) out.push_back(a->descricao);
+    if (e.antidoto) out.push_back("Remove marcas e atordoamento");
+    if (e.tinge) out.push_back("Pinta as peças de armadura vestidas");
+    if (e.limpaTinta) out.push_back("Tira a tinta das peças vestidas");
+    return out;
+}
+
+std::vector<int> filterRecipes(const Inventory& inv, const RecipeQuery& q, int nivel) {
+    std::vector<int> out;
+    const ItemRegistry* reg = inv.registry();
+    if (!reg) return out;
+    const std::vector<ItemRecipe>& rs = reg->receitas();
+    for (size_t i = 0; i < rs.size(); ++i) {
+        const ItemDef* saida = reg->find(rs[i].saida.id);
+        if (!saida || !inCategory(*saida, q.categoria)) continue;
+        bool acha = matches(*saida, q.busca);
+        for (const ItemQuantity& e : rs[i].entradas) {
+            const ItemDef* d = acha ? nullptr : reg->find(e.id);
+            acha = acha || (d && matches(*d, q.busca));
+        }
+        if (acha && (!q.soPossiveis || inv.canCraft(rs[i], nivel))) out.push_back(static_cast<int>(i));
     }
     return out;
 }

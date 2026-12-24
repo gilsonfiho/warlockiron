@@ -19,6 +19,9 @@ public:
     void update(float dt, const TrafficSystem& traffic);
     void draw(const Camera3D& cam, const TrafficSystem& traffic, CityRenderer& city, Environment& env, float tempo) const;
 
+    // m acima do asfalto em que o veículo é desenhado (0 = rodas no chão).
+    static float flutua(const Vehicle& v, const VehicleType& t, float tempo);
+
 private:
     struct Rastro {
         std::vector<Vector3> pontos;  // mais novo no fim

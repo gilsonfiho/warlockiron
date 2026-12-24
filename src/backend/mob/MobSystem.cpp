@@ -36,7 +36,7 @@ EntityId MobSystem::spawnMob(World& world, NpcSystem& npcs, const MobDef& def, c
     e->stats.energiaMax = e->stats.energia = def.energia;
     if (def.velocidade > 0.0f) e->velocidade = def.velocidade;
     e->altura *= def.escala;
-    e->raio *= def.escala;
+    e->raio = def.raio > 0.0f ? def.raio : e->raio * def.escala;
     e->escala *= def.escala;
     e->combate.arma = def.arma;
     e->combate.multDano = mobs_->danoNoNivel(def);

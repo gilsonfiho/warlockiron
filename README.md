@@ -136,6 +136,8 @@ Derrotar mobs e inimigos dá XP ajustado pela diferença de nível. A cada níve
 
 Nove mobs (criaturas mágicas, drones, robôs e mutantes) espalhados pelos três distritos, do nível 2 ao 8. Cada um tem sua tabela de saque, e os itens vão direto para o inventário (tecla I), onde você equipa armas e usa consumíveis.
 
+Todo item serve para algo: na aba Receitas os materiais viram armas, armaduras, implantes, consumíveis e tinturas, e uma peça simples pode ser melhorada em outra. C mostra as receitas do item escolhido e Z desmonta um equipamento em materiais.
+
 ![Inventário com arma, visor e jaqueta equipados](docs/images/inventario.jpg)
 
 ### Veículos e trânsito

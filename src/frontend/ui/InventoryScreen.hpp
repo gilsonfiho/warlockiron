@@ -22,7 +22,9 @@ namespace warlock::fe::ui {
 // com o equipado. A tela só pede ações; quem altera o inventário é o Game.
 // Mouse: passar por cima seleciona, clique equipa/usa/desequipa, arrastar move/equipa, Shift+clique divide a
 // pilha. Teclado: setas/WASD navegam, Tab troca mochila/equipamento, Enter/E age, X descarta (Shift+X a pilha
-// toda), F favorita, O organiza, / busca, 1-8 abas, G glossário.
+// toda), F favorita, O organiza, / busca, 1-8 abas, G glossário, C mostra as receitas do item e Z o desmonta.
+// Receitas: lista à esquerda (rolagem) e, à direita, o que o item faz, os ingredientes e o botão Criar;
+// T troca a categoria, R mostra só as possíveis, Enter cria uma e Shift+Enter todas as que der.
 class InventoryScreen {
 public:
     struct Context {
@@ -38,12 +40,12 @@ public:
     };
 
     struct Action {
-        enum class Tipo { Nenhuma, Fechar, Usar, Equipar, Desequipar, Descartar, Glossario, Mover, Dividir, Favoritar, Organizar, Criar };
+        enum class Tipo { Nenhuma, Fechar, Usar, Equipar, Desequipar, Descartar, Glossario, Mover, Dividir, Favoritar, Organizar, Criar, Desmontar };
         Tipo tipo = Tipo::Nenhuma;
         int espaco = -1;                     // mochila
         EquipSlot slot = EquipSlot::Nenhum;  // equipamento
         int destino = -1;                    // Mover/Dividir/Desequipar: espaço de destino
-        int qtd = 1;                         // Descartar/Dividir
+        int qtd = 1;                         // Descartar/Dividir/Criar (Criar: 0 = quantas os materiais derem)
         std::string id;                      // Favoritar (item) e Criar (receita)
     };
 
@@ -58,16 +60,20 @@ public:
     // Estado da apresentação (testes e prints).
     ViewQuery& query() { return query_; }
     void setTab(int aba);  // 0..6 = Categoria, 7 = Receitas
+    void setSearch(const std::string& t);  // busca da aba atual (a de receitas é separada)
 
 private:
     static constexpr int kColunas = 7;
     static constexpr int kAbas = kCategorias + 1;
-    enum class Modal { Nenhum, Descartar, Dividir };
+    static constexpr int kLinhasReceita = 9;  // [criacao] receitas à vista na lista
+    enum class Modal { Nenhum, Descartar, Dividir, Desmontar };
 
     struct Layout {
         Rectangle painel{};
         std::vector<Rectangle> celulas;  // uma por espaço exibido
-        std::vector<Rectangle> receitas;
+        std::vector<Rectangle> receitas;  // linhas visíveis da lista
+        Rectangle detalhe{};              // [criacao] receita escolhida
+        Rectangle criar{};
         Rectangle abas[kAbas]{};
         Rectangle busca{};
         Rectangle ordem{};
@@ -98,7 +104,11 @@ private:
     // [roupas] O que a prévia veste: o equipado, mais a peça (ou a tintura) em foco. `provando` = item em prova.
     Outfit previewOutfit(const Context& c, const ItemDef** provando) const;
     void drawPrevia(const Fonts& fonts, const Context& c, Rectangle r, float a) const;
+    std::string& busca() { return aba_ == kCategorias ? qReceita_.busca : query_.busca; }
+    const std::string& busca() const { return aba_ == kCategorias ? qReceita_.busca : query_.busca; }
+    Action updateReceitas(const Context& c, const Layout& l, const std::vector<int>& lista, bool clicou, const UiSounds* sons);
     void drawReceitas(const Fonts& fonts, const Context& c, const Layout& l, float dy, float a) const;
+    void drawDetalheReceita(const Fonts& fonts, const Context& c, const ItemRecipe& r, Rectangle d, Rectangle botao, float a) const;
     void drawModal(const Fonts& fonts, const Context& c, const Layout& l, float a) const;
     void typeSearch();
 
@@ -107,7 +117,9 @@ private:
     int sel_ = 0;       // espaço da mochila escolhido (fica guardado mesmo que o filtro o esconda)
     int selEquip_ = 0;  // slot de equipamento em foco
     int aba_ = 0;       // 0..6 categorias, 7 receitas
-    int selReceita_ = 0;
+    int selReceita_ = 0;    // índice em ItemRegistry::receitas()
+    int topoReceita_ = 0;   // primeira linha visível da lista filtrada
+    RecipeQuery qReceita_;  // [criacao]
     ViewQuery query_;
     bool buscando_ = false;
     Modal modal_ = Modal::Nenhum;

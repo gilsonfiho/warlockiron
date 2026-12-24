@@ -174,8 +174,9 @@ private:
     void enterVehicle(uint32_t id);
     void exitVehicle();
     void resetDriving();
+    void drawRiders();                            // [pilotar] jogador e pilotos do tráfego à vista
     void updateDrivingAudio();
-    void debugDriving();  // WARLOCK_DEBUG_DIRIGIR: entra no veículo mais perto e acelera (prints)
+    void debugDriving();  // WARLOCK_DEBUG_DIRIGIR: entra no veículo mais perto e acelera; com um id de tipo, escolhe por ele (prints)
     void initMobs();
     void updateMobs(float dt);
     // [fauna] animais místicos de Eldoria: IA, ciclo lunar e doma (GameFauna.cpp)

@@ -270,13 +270,31 @@ void Game::updateInventory(float dt) {
     case Tipo::Criar: {
         const ItemRecipe* r = data_.itens.findRecipe(acao.id);
         if (!r) break;
-        const CraftResult res = inventario_.craft(*r);
+        const int nivel = equipContext().nivel;
+        const int pedidas = acao.qtd > 0 ? acao.qtd : inventario_.craftableTimes(*r);
+        CraftResult res = inventario_.craft(*r, nivel);  // a primeira diz por que não deu
         const bool ok = res == CraftResult::Ok;
-        inventarioUi_.notify(ok ? nome(r->saida.id) + " criado" : describe(res), ok);
+        int feitas = ok ? 1 : 0;
+        while (feitas > 0 && feitas < pedidas && inventario_.craft(*r, nivel) == CraftResult::Ok) ++feitas;
+        const int total = feitas * r->saida.qtd;
+        inventarioUi_.notify(ok ? "Criado: " + (total > 1 ? std::to_string(total) + "x " : std::string()) + nome(r->saida.id) : describe(res), ok);
         if (ok) {
             glossario_.discoverItem(r->saida.id);  // [glossario]
             audio_.play("saque");
             sons_.confirm();
+        } else {
+            sons_.back();
+        }
+        break;
+    }
+    case Tipo::Desmontar: {  // [criacao]
+        const std::string id = inventario_.slot(acao.espaco).id;
+        const CraftResult res = inventario_.salvage(acao.espaco);
+        const bool ok = res == CraftResult::Ok;
+        inventarioUi_.notify(ok ? nome(id) + " desmontado" : describe(res), ok);
+        if (ok) {
+            syncGlossaryInventory();  // materiais novos entram no glossário
+            audio_.play("saque");
         } else {
             sons_.back();
         }

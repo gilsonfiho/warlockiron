@@ -80,6 +80,8 @@ private:
     void stepEntity(Entity& e, float dt);
     void stepMounted(Entity& e, const MountDef& m, float dt);  // [montarias]
     void resolveCollisions(Entity& e);
+    bool solidFor(const Entity& jogador, const Entity& npc) const;  // [#127] mob ou NPC hostil vivo
+    void separatePlayersFromMobs(float dt);
     // Apoia a entidade no chão (sobe o meio-fio e desce sem "pular").
     void landOnGround(Entity& e, float dt);
 
@@ -90,6 +92,7 @@ private:
     EntityId nextId_ = 1;
     EntityId playerId_ = kInvalidEntity;
     std::vector<Entity> entities_;
+    std::vector<Vec3> anteriores_;  // posições no início do passo, na ordem de entities_
     std::vector<AABB> colliders_;
     std::vector<AABB> pisos_;
     AABB bounds_{};
