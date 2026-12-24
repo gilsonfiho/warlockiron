@@ -8,6 +8,7 @@
 #include "entity/Entity.hpp"
 #include "mob/Mob.hpp"
 #include "race/Race.hpp"
+#include "character/DerivedClips.hpp"
 #include "combat/CombatDefs.hpp"
 #include "raylib.h"
 
@@ -252,6 +253,8 @@ private:
     std::vector<RaceVisualState> races_;
     std::unordered_map<std::string, RaceVisualState> variants_;  // "raca|modelo"
     std::string assetsDir_;
+    std::vector<ClipRecipe> clipRecipes_;  // [#94]
+    bool clipRecipesLoaded_ = false;
     const MobDatabase* mobs_ = nullptr;
     std::unordered_map<EntityId, AnimState> states_;
     Shader sceneShader_{};

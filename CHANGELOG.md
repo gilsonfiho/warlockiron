@@ -3,6 +3,7 @@
 ## [Não lançado]
 
 ### Adicionado
+- Animações de golpe por tipo de arma (#94): sete clipes novos montados a partir dos quatro do esqueleto (`assets/data/animacoes.json`): estocada de lança, esmagar da arma pesada, rajada de adagas, rajada de fuzil, coice da escopeta, gesto do cajado e soltar do arco. Cada tipo de arma passou a usar o seu, com teste automático de que nenhum tipo divide o clipe de outro.
 - Motor da campanha (#85): `assets/data/campanha.json` define os atos (textos, missões obrigatórias, flags de avanço e ato seguinte), com validação ao carregar. O ato avança por missões concluídas e flags dos diálogos, e uma faixa na tela apresenta cada ato novo. Formato em `docs/campanha.md`.
 - Ato I da campanha, "O Pulso" (#86): prólogo curto que muda conforme a raça e seis missões encadeadas pelos três distritos (Ninguém Viu Nada, O Que os Drones Vigiam, O Turno do Reator 7, Raízes no Mesmo Ritmo, Luz sem Voz e As Duas Metades), que ensinam conversa, combate, inventário e glossário, mostram o primeiro portal pulsando e entregam as primeiras pistas do Projeto Limiar e do Rito das Sete Luas. Termina na transição para o Ato II.
 - Ato II da campanha, "Duas Versões" (#87): depois de ouvir os dois lados, o jogador escolhe entre o Conselho Neon (arquivo do Projeto Limiar) e o Círculo Élfico (anais do Rito das Sete Luas). Cada ramo tem três missões principais próprias, uma secundária e diálogos que reagem à escolha, e os dois se juntam em A Mesma Noite. NPC novo: Otávio Brandt, arquivista-chefe do Conselho. As flags da escolha ficam no save para o Ato III e os finais.
@@ -11,14 +12,18 @@
 - Reputação do jogador com cada facção (`assets/data/reputacao.json`), com faixas, alterada por diálogos e por missões principais e secundárias. Vale como condição de diálogo e requisito de missão, aparece numa aba nova do diário e num aviso ao mudar. Vai em `extra["reputacao"]`; saves antigos recalculam pelas missões concluídas.
 - Áreas restritas (`assets/data/areas.json`): Perímetro Zero e Clareira Velada, com barreira para quem não tem acesso e recuperação de vida e energia para quem tem.
 - Missões: objetivos `abrir` (tela) e `portal` (chegar perto de um portal), `cena` narrativa ao concluir um objetivo, objetivo atual marcado no minimapa e ato atual no diário. Diálogos: condição `atitude_faccao`.
+- Roupas (#96, conclusão): slots de mãos, pés e costas, com luvas, manoplas, botas, capas e mochila; modelos 3D próprios de todas as peças para androide e robô e das grevas de titânio; e o personagem vestido em 3D no inventário, que gira com o mouse (ou `,` e `.`) e prova a peça ou a tintura sob o cursor antes de equipar. Cada conjunto passa a ter quatro peças (a Regalia, seis), com bônus em 2, 3 e todas.
 
 ### Alterado
+- As botas saem do slot de pernas e vão para o de pés, com bônus menor; saves antigos são convertidos sem perder o equipamento nem a tinta. O kit inicial ganha um coturno.
+- As peças dos conjuntos e as luvas, botas e capas passam a cair dos mobs e chefes; antes, várias não podiam ser obtidas.
 - O save passa à versão 6: `extra["campanha"]` guarda ato atual, atos concluídos e finais vistos. Saves antigos abrem no Ato I.
 - Luz sem Voz virou missão principal do Ato I e só aparece depois de Raízes no Mesmo Ritmo; quem já a concluiu não precisa repetir.
 - Portais estáveis pulsam de leve.
 - Campanha balanceada (#90): as missões dos Atos II e III dão mais XP, e quem joga só a história chega ao Chamador no nível 7 em vez do 6. O chefe bate mais fraco no corpo a corpo, tem um pouco mais de vida e dá tempo de sair dos golpes da última fase. O reforço e a ajuda do lado do Círculo Élfico foram ajustados para as duas escolhas terem dificuldade parecida. Robô de Carga e Mutante da Ferrugem causam um pouco menos de dano.
 
 ### Corrigido
+- A pele não aparece mais através da roupa nas costas do anão e do orc nem nas botas ao correr.
 - A faixa de ato novo não aparece mais por cima do aviso de subida de nível, e a luta contra o chefe só começa depois da faixa, que cobria os avisos no chão.
 - O brilho de raridade da arma na mão não recorta mais o cenário em círculos: o brilho agora segue o formato da arma, e os efeitos de disparo, feitiço, impacto, rastro da lâmina, itens no chão e portais não gravam mais profundidade.
 
