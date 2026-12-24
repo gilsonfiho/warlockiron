@@ -45,6 +45,7 @@
 // [progressao] fim
 // [combate]
 #include "combat/CombatOverlay.hpp"
+#include "combat/ProjectileFx.hpp"
 #include "ability/AbilityFx.hpp"
 #include "traffic/Traffic.hpp"
 #include "traffic/TrafficRenderer.hpp"
@@ -354,6 +355,7 @@ private:
     // [combate]
     CombatSystem combat_;
     fe::CombatOverlay combatFx_;
+    fe::ProjectileFx projeteisFx_;  // [#124]
     AbilitySystem habilidades_;   // [habilidades] habilidades de raça (teclas 1 a 4)
     fe::AbilityFx habilidadeFx_;  // [habilidades] efeitos visuais
     int habilidadePedida_ = -1;   // tecla lida no frame, aplicada no passo fixo

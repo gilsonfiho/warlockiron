@@ -61,7 +61,8 @@ public:
     void setMobs(const MobDatabase* mobs) { mobs_ = mobs; }
 
     // [chao] Arma deitada no chão (mesmo modelo da mão), centrada em `pos`.
-    void drawProp(const std::string& modelo, Vector3 pos, float yaw);
+    // `arco`/`cor`: corda do arco, que não faz parte do modelo (#124).
+    void drawProp(const std::string& modelo, Vector3 pos, float yaw, const BowShape& arco = {}, Color cor = WHITE);
 
     // Extras opcionais.
     void forget(EntityId id) {  // entidade removida do mundo
@@ -156,6 +157,13 @@ private:
         BodyProportions corpo;
     };
 
+    // [#124] Pose do tiro com arco: tronco de lado, um braço estende o arco, o outro puxa a corda.
+    struct BowAim {
+        float peso = 0.0f;     // 0 = pose normal, 1 = mirando
+        float puxada = 0.0f;   // mão da corda: 0 = corda em repouso, 1 = junto ao queixo
+        bool flecha = false;   // flecha encaixada (até soltar)
+    };
+
     struct AnimState {
         std::string racaId;
         Clip clip = Clip::Parado;
@@ -183,6 +191,9 @@ private:
         uint8_t golpeArma = 0;     // StrikeAnim do golpe de arma em curso
         float ritmoArma = 1.35f;   // velocidade do clipe desse golpe
         float armaT = 0.0f;        // tempo da postura (laço)
+        BowAim arco;               // [#124] tiro com arco em curso
+        float desdeSolta = 9.0f;   // s desde que a corda foi solta
+        uint32_t disparosVistos = 0;
     };
 
     struct RiderPose;  // [pilotar]
@@ -203,6 +214,7 @@ private:
         int mao = 0;
         float montado = 0.0f;      // [montarias] peso das pernas abertas na sela
         const RiderPose* piloto = nullptr;  // [pilotar] corpo encaixado no veículo
+        BowAim arco;                        // [#124]
     };
 
     // [pilotar] RiderSeat já no espaço do modelo.
@@ -248,6 +260,11 @@ private:
     int loadWeapon(const std::string& path);
     void applyPosture(const ModelAsset& a, const PoseRequest& p) const;
     Matrix bodyTransform(const RaceVisualState& r, const ModelAsset& a, Vector3 pos, float yaw) const;
+    // [#124] tiro com arco (CharacterBow.cpp)
+    void updateBow(const Entity& e, AnimState& s, float dt) const;
+    void applyBow(const ModelAsset& a, const BowAim& arco, int mao) const;  // sobre poseA_
+    void drawBowString(const ModelAsset& a, const Entity& e, const AnimState& s, const Matrix& corpo, Vector3 centro,
+                       Vector3 X, Vector3 Y, Vector3 Z, float k) const;
     void drawWeapon(const Entity& e, const RaceVisualState& r, const AnimState& s, Vector3 pos, float yaw) const;
     void skin(const ModelAsset& a) const;
     void skinModel(const Model& model, const std::vector<Matrix>& bones) const;  // [roupas]
