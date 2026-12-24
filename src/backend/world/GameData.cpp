@@ -62,14 +62,14 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
         ok = false;
         if (errors) errors->push_back(err);
     }
-    // [habilidades] habilidades por raça
+    // [habilidades] habilidades por raça e por classe
     err.clear();
     if (!habilidades.loadFromFile(dataPath("habilidades.json"), &err)) {
         ok = false;
         if (errors) errors->push_back(err);
     }
     for (const AbilityDef& a : habilidades.all()) {
-        if (a.raca != AbilityDatabase::kRacaItem && !racas.find(a.raca)) {
+        if (!a.raca.empty() && !a.deItem() && !racas.find(a.raca)) {
             ok = false;
             if (errors) errors->push_back("habilidades.json: '" + a.id + "' aponta para raça inexistente: " + a.raca);
         }
@@ -288,6 +288,20 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
     if (!itens.appendFromFile(dataPath("receitas.json"), &err)) {
         ok = false;
         if (errors) errors->push_back(err);
+    }
+    // [habilidades] classe e efeitos citados pelas habilidades (depois de classes.json e combate.json)
+    for (const AbilityDef& a : habilidades.all()) {
+        auto falha = [&](const std::string& msg) {
+            ok = false;
+            if (errors) errors->push_back("habilidades.json: '" + a.id + "' " + msg);
+        };
+        if (!a.classe.empty() && !classes.find(a.classe)) falha("aponta para classe inexistente: " + a.classe);
+        else if (!a.classe.empty() && !a.raca.empty() && !classes.findFor(a.raca, a.classe)) {
+            falha("é da classe " + a.classe + ", que a raça " + a.raca + " não pode usar");
+        }
+        for (const AbilityStatus& s : a.efeito.aplica) {
+            if (!combate.findEffect(s.efeito)) falha("aplica efeito inexistente: " + s.efeito);
+        }
     }
     // [comercio] loja e baú: depois dos itens
     err.clear();

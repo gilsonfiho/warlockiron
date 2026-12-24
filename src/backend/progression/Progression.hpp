@@ -21,6 +21,8 @@ struct Progress {
     int pontosLivres = 0;    // pontos de atributo ainda não distribuídos
     Attributes gastos{0, 0, 0, 0, 0, 0};   // pontos distribuídos pelo jogador
     Attributes racial{0, 0, 0, 0, 0, 0};   // ganho automático da raça
+    // [habilidades] id em cada tecla (#148). Vazia = teclas padrão; "" = tecla esvaziada pelo jogador.
+    std::vector<std::string> habilidadesEquipadas;
 };
 
 // Algo que um nível libera (habilidade, título...). As habilidades em si

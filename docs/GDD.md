@@ -72,7 +72,8 @@ Nomes, descrições, cores, modelos, densidades, alturas e os textos dos letreir
 | Zoom | roda do mouse | |
 | Soltar o cursor | Alt (segurar) | |
 | Interagir | E | |
-| Habilidades da raça | 1 a 4 | |
+| Habilidades equipadas | 1 a 4 | |
+| Tela de habilidades | K | |
 | Pausa | Esc | |
 | Mostrar FPS | F3 | |
 
@@ -171,9 +172,24 @@ Multiplicador do abate pela diferença (mob − jogador): +10% por nível acima 
 
 **Save.** O save passa para a versão 2 com `progressao` (nível, XP, pontos livres, pontos distribuídos e ganho racial) e `descobertas`. Saves da versão 1 carregam no nível 1, sem perder nada.
 
-## Habilidades por raça
+## Habilidades por raça e classe
 
 Cada raça joga diferente: uma passiva sempre ligada e três ativas nas teclas 1 a 4, liberadas nos níveis 1, 3 e 6. Custo de energia, recarga, dano (que cresce 5% por nível), atordoamento, impulso, cura, bônus temporários (dano, redução de dano, velocidade, invulnerabilidade) e marca no alvo ficam em `assets/data/habilidades.json`. Destaques: elfo com Rajada Rúnica, anão com Armadura Reforçada, orc com Investida, androide com Análise de Alvo (alvo leva +30%), robô com Blindagem, IA holográfica com Fase de Luz (invulnerável por 2 s) e humano com Adaptação (+15% de XP).
+
+Cada classe soma quatro ativas próprias, liberadas nos níveis 1, 4, 8 e 12. Na tela de habilidades (tecla **K**) o jogador escolhe quais quatro, entre as da raça e as da classe, ficam nas teclas. Trocar é livre e não zera a recarga.
+
+| Classe | Nível 1 | Nível 4 | Nível 8 | Nível 12 |
+|--------|---------|---------|---------|----------|
+| Guerreiro | Corte Giratório | Postura de Ferro | Quebra-Guarda | Golpe Decisivo |
+| Mago | Chama Rúnica | Véu de Mana | Nova Arcana | Chuva de Estrelas |
+| Arqueiro | Tiro Perfurante | Salto do Caçador | Olho do Falcão | Saraivada |
+| Hacker | Curto-Circuito | Sifão de Dados | Travar Sistemas | Overclock |
+| Soldado | Rajada de Supressão | Protocolo de Combate | Granada de Fragmentação | Ataque Coordenado |
+| Infiltrador | Lâmina Oculta | Camuflagem Óptica | Ponto Vital | Golpe Fantasma |
+| Blindado | Impacto de Carcaça | Muralha de Aço | Campo Magnético | Colapso de Titânio |
+| Artilheiro | Míssil de Ombro | Estabilizadores | Barragem | Canhão de Plasma |
+| Generalista | Inferência Rápida | Autocorreção | Ajuste Dinâmico | Rede Distribuída |
+| Especialista | Feixe Focado | Hiperfoco | Ataque Adversarial | Singularidade |
 
 ## Veículos
 

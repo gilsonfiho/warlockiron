@@ -12,7 +12,7 @@ Além da raça, o jogador tem uma classe, e cada raça oferece a sua lista. Esta
 | Robô | Blindado, Artilheiro | Blindado |
 | IA holográfica | Generalista, Especialista | Generalista |
 
-A classe ainda não aparece na interface (#146).
+Na criação do personagem a classe é escolhida depois da raça (#146).
 
 ## Números dos humanoides (#144)
 
@@ -103,6 +103,10 @@ O save passa para a versão 7, com dois campos novos em `jogador`:
 
 Saves da versão 6 e anteriores abrem com a classe padrão da raça e `classe_escolhida: false`; nível, XP, atributos, inventário, missões e campanha não mudam. Classe inexistente, ou de outra raça, também volta para a padrão (`normalizeSave`). Personagens criados antes da tela de classe (#146) ficam na mesma situação, então essa tela pode oferecer a escolha uma vez a todos eles.
 
+## Tela de criação
+
+`CharacterCreation` tem dois passos: nome e raça, depois classe (`classes.forRace(raca)`, com descrição, atributos e ficha). No Continuar, um save com `classe_escolhida: false` abre antes a mesma tela só no passo da classe (`precisaEscolherClasse` e `escolherClasse` em `save/SaveGame.hpp`); voltar leva ao menu sem mudar o save. Para prints: `WARLOCK_DEBUG_SCREEN=criacao` com `WARLOCK_DEBUG_CLASSE` e `WARLOCK_DEBUG_RACE` abre no passo da classe.
+
 ## Código
 
 - `src/backend/charclass/CharacterClass.*`: `ClassDef` e `ClassRegistry` (`forRace`, `findFor`, `defaultFor`, `attributesAt`), em `GameData::classes`.
@@ -111,11 +115,30 @@ Saves da versão 6 e anteriores abrem com a classe padrão da raça e `classe_es
 - `World::spawnCharacter(..., classeId)` e `Game::startNewGame(nome, raca, classe)` já aceitam a classe.
 - Testes em `tests/test_classes.cpp`. Depuração: `WARLOCK_DEBUG_CLASSE=<id>`, junto com `WARLOCK_DEBUG_RACE=<id>`.
 
+## Habilidades (#148)
+
+Em `habilidades.json`, o campo `classe` diz de qual classe é a habilidade. Se também houver `raca`, ela é só daquela raça com aquela classe; sem `classe`, continua sendo da raça. Toda classe tem quatro ativas, nos níveis 1, 4, 8 e 12.
+
+```json
+{ "id": "chama_runica", "classe": "mago", "tipo": "ativa", "nivel": 1, "nome": "Chama Rúnica", "custo": 14, "recarga": 5,
+  "descricao": "...", "cor": [255, 130, 60],
+  "efeito": { "dano": 18, "tipo_dano": "arcano", "alcance": 11, "angulo": 18, "aplica": [{ "efeito": "queimadura" }] } }
+```
+
+`aplica` deixa nos alvos atingidos efeitos de `combate.json`, na proporção do dano que entrou; `potencia` (opcional, padrão 1) multiplica o efeito.
+
+**Teclas.** As equipadas são uma lista de ids na ordem das teclas, em `progressao.habilidades.equipadas` no save; `""` é uma tecla esvaziada. A lista só existe depois da primeira troca. Sem ela:
+
+- classe escolhida: as quatro primeiras em ordem de nível, com a da classe antes da raça no empate;
+- classe ainda padrão (save antigo): só as da raça, como antes. As da classe podem ser equipadas na tela.
+
+Se um id não serve mais (a classe mudou, a habilidade saiu do jogo), a tecla recebe uma das padrão.
+
+**Código.** `AbilityDatabase::forClass`, `forRace` e `loadout`; `AbilitySystem::loadout`, `equip` e `unequip`; `abilityLines` e `abilityIcon` (`AbilityView.hpp`) dão o texto e o símbolo para qualquer tela. A tela é `src/frontend/ui/AbilityScreen.*`. Testes em `tests/test_habilidades_classe.cpp`.
+
+**Para a árvore (#149).** Uma passiva com `classe` já carrega, mas não liga sozinha pelo nível nem aparece na tela: quem a aplica é a árvore. O nível que libera uma ativa hoje é o `nivel` dela; quando a árvore passar a liberar, a trava fica em `AbilitySystem::use` e `equip`.
+
 ## Próximas etapas (formato combinado, ainda não lido pelo jogo)
-
-**Tela de criação (#146).** Listar `classes.forRace(raca)` com nome e descrição e chamar `startNewGame(nome, raca, classe)`. Num save com `classe_escolhida: false`, oferecer a escolha e gravar `classeId` e `classeEscolhida`; depois, refazer a ficha com `applyProgressionStats` e `applyEquipment`.
-
-**Habilidades (#148).** Em `habilidades.json`, o campo `classe` ao lado de `raca`. Com `classe`, a habilidade é da classe; se também tiver `raca`, só daquela raça com aquela classe. Sem `classe`, continua sendo da raça, como hoje. As equipadas são uma lista de ids na ordem das teclas, em `progressao.habilidades.equipadas` no save. Save sem a lista usa a ordem atual das teclas.
 
 **Árvore e passivas (#149).** Arquivo próprio, `assets/data/arvores.json`, com uma árvore por classe:
 

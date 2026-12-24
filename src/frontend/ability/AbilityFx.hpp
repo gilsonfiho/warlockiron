@@ -9,7 +9,7 @@
 namespace warlock::fe {
 
 // [habilidades] Efeitos visuais simples das habilidades (dentro do BeginMode3D):
-// anel que se expande no uso (área ou cone), aura do bônus ativo, bolha da
+// onda de luz no uso (área ou cone), raio de luz dos tiros, aura do bônus ativo, bolha da
 // invulnerabilidade e losango vermelho sobre alvos marcados.
 class AbilityFx {
 public:
@@ -23,6 +23,7 @@ private:
         float yaw = 0.0f;
         float alcance = 3.0f;
         float angulo = 360.0f;  // 360 = anel completo
+        bool feixe = false;     // tiro estreito: raio de luz em vez do leque no chão
         Color cor;
         float t = 0.0f;
     };

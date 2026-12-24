@@ -59,6 +59,11 @@ SaveData saveFromJson(const Json& j);
 struct GameData;
 bool normalizeSave(SaveData& s, const GameData& data);
 
+// [classes] #146: save normalizado cujo personagem ainda está na classe padrão e tem classes para escolher.
+bool precisaEscolherClasse(const SaveData& s, const GameData& data);
+// Grava a escolha no save. false (sem mudar nada) se a classe não existir ou não for da raça.
+bool escolherClasse(SaveData& s, const GameData& data, const std::string& classeId);
+
 bool writeSave(const std::string& path, const SaveData& s, std::string* err = nullptr);
 std::optional<SaveData> readSave(const std::string& path, std::string* err = nullptr);
 bool saveExists(const std::string& path);
