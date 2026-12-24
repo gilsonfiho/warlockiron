@@ -2,6 +2,9 @@
 
 ## [Não lançado]
 
+### Corrigido
+- Carros sem motorista (#129): todo veículo do tráfego e o carro que o jogador dirige mostram quem está ao volante, e o vidro fica translúcido quando há alguém dentro. Carros estacionados continuam vazios, com vidro escuro. O Táxi Autônomo passa a ser guiado por um androide.
+
 ### Adicionado
 - Criação de itens (#125): 93 receitas em `assets/data/receitas.json` fazem armas, armaduras, implantes, acessórios, consumíveis, tinturas e materiais. Todo material passa a servir para alguma receita, e uma peça simples pode ser melhorada em outra. Receitas de peças raras em diante exigem nível.
 - Desmontar equipamento (tecla Z no inventário, com confirmação): a peça vira materiais conforme o mundo e a raridade. Favoritos não são desmontados nem gastos em receitas.

@@ -176,6 +176,7 @@ bool CityDefs::loadModelsJson(const Json& root, std::string* err) {
                 m.colisaoMax = readVec3(j["colisao_max"]);
             }
             m.frenteYaw = j.value("frente_yaw", 0.0f) * kPi / 180.0f;
+            if (j.contains("vidro")) m.vidro = j["vidro"].get<std::vector<int>>();
             if (j.contains("luzes")) {
                 for (const Json& l : j["luzes"]) m.luzes.push_back(readVec3(l));
             }
