@@ -22,6 +22,7 @@ struct RiderSeat {
     Vector3 pe{0.2f, 0.35f, 0.0f};
     float tronco = 0.0f;  // rad para a frente
     float teto = 0.0f;    // [motorista] topo da cabeça (0 = senta em assento.y)
+    bool carro = false;   // [motorista] mãos no volante e tronco no encosto, não pose de moto
 };
 
 // Desenha os personagens: um modelo .glb por raça (mapeado em racas.json),
@@ -206,6 +207,7 @@ private:
 
     // [pilotar] RiderSeat já no espaço do modelo.
     struct RiderPose {
+        bool carro = false;
         Vector3 bacia;
         Vector3 maos[2];  // 0 = direita, 1 = esquerda
         Vector3 pes[2];

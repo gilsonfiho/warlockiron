@@ -14,12 +14,13 @@ namespace warlock::fe {
 namespace {
 
 constexpr float kBaciaSobreBanco = 0.06f;    // da superfície do banco ao osso da bacia, por m de altura
-constexpr float kCabecaSobreBanco = 0.64f;  // do banco ao topo da cabeça sentado, por m de altura
+constexpr float kCabecaSobreBanco = 0.60f;  // do banco ao topo da cabeça sentado, por m de altura
 constexpr float kTornozelo = 0.09f;          // m da pedaleira ao tornozelo (sola da bota)
 constexpr float kPunhoAtras = 0.08f;         // m do punho até a manopla
 constexpr float kPunhoAcima = 0.035f;
 constexpr float kFolgaPatas = 0.12f;         // m das patas do robô ao asfalto
 constexpr float kDobraDedo = 58.0f * DEG2RAD;
+constexpr float kQuadrilAvancaMax = 0.30f;           // m: banco corre para a frente para braço curto
 constexpr float kInclinaExtraMax = 36.0f * DEG2RAD;  // braço curto (anão): debruça mais até alcançar
 
 // Ponto do veículo (z para a frente) girado pelo rumo.
@@ -127,7 +128,7 @@ void CharacterRenderer::applyRider(const ModelAsset& a, const RiderPose& p) cons
     auto medir = [&] {
         falta = 0.0f;
         for (int i = 0; i < 2; ++i) {
-            punho[i] = Vector3Add(p.maos[i], Vector3Add(Vector3Scale(frente, -kPunhoAtras * p.metro), Vector3Scale(cima, kPunhoAcima * p.metro)));
+            punho[i] = Vector3Add(p.maos[i], Vector3Add(Vector3Scale(frente, -kPunhoAtras * p.metro), Vector3Scale(cima, p.carro ? 0.0f : kPunhoAcima * p.metro)));
             const HandRig& h = a.maos[i];
             if (h.mao < 0 || h.braco < 0) continue;
             const int ante = ed.parent(h.mao);
@@ -136,6 +137,11 @@ void CharacterRenderer::applyRider(const ModelAsset& a, const RiderPose& p) cons
         }
     };
     medir();
+    // Motorista: quem tem braço curto puxa o banco para a frente, sem debruçar.
+    if (p.carro && falta > 0.0f) {
+        ed.moveAll(Vector3Scale(frente, std::min(falta * 1.15f, kQuadrilAvancaMax * p.metro)));
+        medir();
+    }
     constexpr float kPasso = 3.0f * DEG2RAD;
     for (float extra = 0.0f; falta > 0.0f && extra < kInclinaExtraMax && !coluna.empty(); extra += kPasso) {
         inclinar(kPasso);
@@ -151,7 +157,9 @@ void CharacterRenderer::applyRider(const ModelAsset& a, const RiderPose& p) cons
         const int canela = i == 0 ? l.canela : l.canelaE;
         const int pe = i == 0 ? l.pe : l.peE;
         const Vector3 tornozelo = Vector3Add(p.pes[i], Vector3Scale(cima, kTornozelo * p.metro));
-        ed.reach(coxa, canela, pe, tornozelo, Vector3Add(Vector3Add(frente, Vector3Scale(cima, 0.35f)), Vector3Scale(fora, 0.22f)));
+        ed.reach(coxa, canela, pe, tornozelo,
+                 Vector3Add(Vector3Add(frente, Vector3Scale(cima, p.carro ? 1.0f : 0.35f)),
+                            Vector3Scale(fora, p.carro ? 0.1f : 0.22f)));
         // Sola apoiada: a ponta do pé para a frente, quase na horizontal.
         for (int b = 0; b < m.boneCount; ++b) {
             if (m.bones[b].parent != pe) continue;
@@ -163,18 +171,20 @@ void CharacterRenderer::applyRider(const ModelAsset& a, const RiderPose& p) cons
         if (h.mao < 0 || h.braco < 0) continue;
         const int ante = ed.parent(h.mao);
         if (ed.parent(ante) != h.braco) continue;
-        ed.reach(h.braco, ante, h.mao, punho[i], Vector3Add(fora, Vector3Scale(baixo, 0.75f)));
+        ed.reach(h.braco, ante, h.mao, punho[i],
+                 Vector3Add(Vector3Scale(fora, p.carro ? 0.45f : 1.0f), Vector3Scale(baixo, p.carro ? 1.0f : 0.75f)));
         if (!h.ok() || !ed.under(h.indicador, h.mao) || !ed.under(h.minimo, h.mao)) continue;
-        // Mão: dedos para a frente, por cima da manopla, e a palma virada para baixo.
-        const Vector3 dedos = Vector3Normalize(Vector3Add(frente, Vector3Scale(baixo, 0.3f)));
+        // Mão. Moto: dedos para a frente por cima da manopla, palma para baixo.
+        // Volante: mãos nas laterais do aro, polegar para cima e palma para dentro.
+        const Vector3 dedos = Vector3Normalize(Vector3Add(frente, Vector3Scale(p.carro ? cima : baixo, 0.3f)));
         ed.align(h.mao, Vector3Subtract(ed.pos(h.medio), ed.pos(h.mao)), dedos);
         Vector3 nos = Vector3Subtract(ed.pos(h.indicador), ed.pos(h.minimo));
         nos = Vector3Subtract(nos, Vector3Scale(dedos, Vector3DotProduct(nos, dedos)));
-        const Vector3 dentro = Vector3Negate(fora);
+        const Vector3 dentro = p.carro ? cima : Vector3Negate(fora);  // lado do polegar
         const float giro = std::atan2(Vector3DotProduct(Vector3CrossProduct(nos, dentro), dedos), Vector3DotProduct(nos, dentro));
         ed.rotate(h.mao, dedos, giro);
         // Dedos fechados em volta da manopla (o polegar fica como na pose de base).
-        const Vector3 eixoDobra = Vector3CrossProduct(dedos, baixo);
+        const Vector3 eixoDobra = Vector3CrossProduct(dedos, p.carro ? Vector3Negate(fora) : baixo);
         for (int b = 0; b < m.boneCount; ++b) {
             if (b == h.mao || !ed.under(b, h.mao)) continue;
             const std::string nome = m.bones[b].name;
@@ -209,9 +219,11 @@ void CharacterRenderer::drawRider(const Entity& e, const RiderSeat& lugar, Vecto
     for (int i = 0; i < 2; ++i) {
         const float s = i == 0 ? -1.0f : 1.0f;  // x local cresce para a esquerda
         rp.maos[i] = local(Vector3{lugar.assento.x + s * lugar.mao.x, lugar.mao.y, lugar.mao.z});
-        rp.pes[i] = local(Vector3{lugar.assento.x + s * lugar.pe.x, lugar.pe.y, lugar.pe.z});
+        // No carro os pés acompanham o banco, que muda de altura conforme a raça.
+        rp.pes[i] = local(Vector3{lugar.assento.x + s * lugar.pe.x, lugar.carro ? banco - lugar.pe.y : lugar.pe.y, lugar.pe.z});
     }
     rp.tronco = lugar.tronco;
+    rp.carro = lugar.carro;
     rp.metro = Vector3Distance(local(Vector3{0, 1, 0}), local(Vector3{0, 0, 0}));
     PoseRequest p;
     p.animA = resolveClip(*r, Clip::Montado);
