@@ -17,6 +17,9 @@ class TrafficRenderer {
 public:
     void reset() { rastros_.clear(); }
     void update(float dt, const TrafficSystem& traffic);
+    // [farol] Luz de verdade à frente do veículo do jogador e dos mais próximos
+    // (ilumina chão, paredes e gente). Chamar antes de env.beginFrame.
+    void pushLights(Environment& env, const Camera3D& cam, const TrafficSystem& traffic) const;
     // [motorista] Volante à frente do motorista, centrado entre as duas mãos.
     static void drawWheel(Vector3 pos, float yaw, const VehicleSeat& lugar);
     // [motorista] Vidros dos veículos com alguém dentro; chamar depois de desenhar os motoristas.

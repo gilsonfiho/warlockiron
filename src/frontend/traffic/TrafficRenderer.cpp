@@ -67,7 +67,110 @@ void desenharInterior(CityRenderer& city, Environment& env, const VehicleType& t
     bloco(-meia, meia, chao, peitoril, tras - 0.04f, tras, forro);
     env.setEmissive(0.0f);
 }
+// [farol] Estacionado fica apagado.
+bool faroisAcesos(const Vehicle& v) { return v.controle != VehicleControl::Estacionado; }
+
+// Moto tem um farol só, no meio; os demais, um de cada lado.
+bool farolUnico(const VehicleType& t) { return t.piloto.visivel && t.piloto.volante <= 0.0f; }
+
+constexpr Color kFarol{255, 236, 196, 255};
+constexpr float kFachoAlcance = 13.0f;  // m à frente do para-choque
+
+// Mancha de luz no asfalto: uma grade com o brilho calculado por vértice, com
+// um foco por farol que abre e enfraquece com a distância.
+void desenharFachoNoChao(const Vehicle& v, const VehicleType& t, float forca) {
+    constexpr int kAo = 12, kTransv = 14;
+    const Vec3 f = directionFromYaw(v.yaw);
+    const Vec3 r{-f.z, 0.0f, f.x};
+    const bool unico = farolUnico(t);
+    const float meiaLampada = unico ? 0.0f : v.meiaLargura * 0.65f;
+    const float meiaInicio = meiaLampada + 0.45f, meiaFim = meiaLampada + 2.6f;
+    const Vec3 origem = v.pos + f * (v.meioComprimento * 0.98f);
+
+    auto vertice = [&](int i, int j) {
+        const float u = static_cast<float>(i) / kAo;
+        const float lat = (static_cast<float>(j) / kTransv * 2.0f - 1.0f) * (meiaInicio + (meiaFim - meiaInicio) * u);
+        const float sigma = 0.28f + 1.25f * u;
+        auto foco = [&](float centro) {
+            const float d = (lat - centro) / sigma;
+            return std::exp(-d * d);
+        };
+        const float lados = unico ? foco(0.0f) : std::min(1.0f, foco(meiaLampada) + foco(-meiaLampada));
+        const float longe = 1.0f - u;
+        const float nasce = std::min(1.0f, u / 0.12f);
+        const float borda = (j == 0 || j == kTransv) ? 0.0f : 1.0f;
+        const Vec3 p = origem + f * (u * kFachoAlcance) + r * lat;
+        const Color c = cor(Rgb{kFarol.r, kFarol.g, kFarol.b}, lados * longe * std::sqrt(longe) * nasce * borda * forca);
+        rlColor4ub(c.r, c.g, c.b, c.a);
+        rlVertex3f(p.x, v.pos.y + 0.035f, p.z);
+    };
+    for (int i = 0; i < kAo; ++i) {
+        rlCheckRenderBatchLimit(kTransv * 6);
+        rlBegin(RL_TRIANGLES);
+        for (int j = 0; j < kTransv; ++j) {
+            vertice(i, j); vertice(i + 1, j); vertice(i + 1, j + 1);
+            vertice(i, j); vertice(i + 1, j + 1); vertice(i, j + 1);
+        }
+        rlEnd();
+    }
+}
+
+// Cone de luz no ar (aparece na chuva e na névoa): leque fraco que sai da
+// lente e desce até o chão.
+void desenharCone(Vec3 lente, Vec3 f, Vec3 r, float chaoY, float forca) {
+    constexpr int kLados = 10;
+    constexpr float kComp = 5.5f;
+    const Vec3 fim = lente + f * kComp;
+    const float alturaFim = std::max(chaoY + 0.45f, lente.y - 0.25f);
+    rlCheckRenderBatchLimit(kLados * 3);
+    rlBegin(RL_TRIANGLES);
+    for (int k = 0; k < kLados; ++k) {
+        auto ponta = [&](int n) {
+            const float a = static_cast<float>(n) / kLados * 2.0f * PI;
+            const Vec3 p = fim + r * (std::cos(a) * 0.85f);
+            rlColor4ub(kFarol.r, kFarol.g, kFarol.b, 0);
+            rlVertex3f(p.x, std::max(chaoY, alturaFim + std::sin(a) * 0.5f), p.z);
+        };
+        rlColor4ub(kFarol.r, kFarol.g, kFarol.b, static_cast<unsigned char>(std::clamp(forca, 0.0f, 1.0f) * 255.0f));
+        rlVertex3f(lente.x, lente.y, lente.z);
+        ponta(k);
+        ponta(k + 1);
+    }
+    rlEnd();
+}
+
+// Lente acesa: barra clara com um halo em camadas.
+void desenharLente(Vec3 p, float yaw, float largura, float forca) {
+    rlPushMatrix();
+    rlTranslatef(p.x, p.y, p.z);
+    rlRotatef(yaw * RAD2DEG, 0.0f, 1.0f, 0.0f);
+    DrawCube(Vector3{0, 0, 0}, largura, 0.11f, 0.06f, Color{255, 250, 232, static_cast<unsigned char>(255.0f * forca)});
+    rlPopMatrix();
+    DrawSphereEx(Vector3{p.x, p.y, p.z}, 0.15f, 8, 12, cor(Rgb{kFarol.r, kFarol.g, kFarol.b}, 0.28f * forca));
+    DrawSphereEx(Vector3{p.x, p.y, p.z}, 0.28f, 8, 12, cor(Rgb{kFarol.r, kFarol.g, kFarol.b}, 0.10f * forca));
+}
 } // namespace
+
+void TrafficRenderer::pushLights(Environment& env, const Camera3D& cam, const TrafficSystem& traffic) const {
+    if (!traffic.defs()) return;
+    // Só alguns: o shader tem poucas luzes e os postes e letreiros também contam.
+    constexpr size_t kMaxVeiculos = 4;
+    constexpr float kAlcanceLuz = 45.0f;
+    std::vector<std::pair<float, const Vehicle*>> acesos;
+    for (const Vehicle& v : traffic.vehicles()) {
+        if (!faroisAcesos(v)) continue;
+        const float dx = v.pos.x - cam.position.x, dz = v.pos.z - cam.position.z;
+        const float d = v.controle == VehicleControl::Jogador ? -1.0f : std::sqrt(dx * dx + dz * dz);
+        if (d < kAlcanceLuz) acesos.push_back({d, &v});
+    }
+    std::sort(acesos.begin(), acesos.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+    for (size_t i = 0; i < std::min(acesos.size(), kMaxVeiculos); ++i) {
+        const Vehicle& v = *acesos[i].second;
+        const float k = 1.0f - std::clamp((acesos[i].first - 30.0f) / (kAlcanceLuz - 30.0f), 0.0f, 1.0f);
+        const Vec3 p = v.pos + directionFromYaw(v.yaw) * (v.meioComprimento + 3.0f);
+        env.pushDynamicLight(Vector3{p.x, p.y + 1.1f, p.z}, kFarol, 7.0f, 0.75f * k);
+    }
+}
 
 float TrafficRenderer::flutua(const Vehicle& v, const VehicleType& t, float tempo) {
     return t.levitacao > 0.0f ? t.levitacao + 0.06f * std::sin(tempo * 2.2f + static_cast<float>(v.id)) : 0.0f;
@@ -107,7 +210,9 @@ void TrafficRenderer::draw(const Camera3D& cam, const TrafficSystem& traffic, Ci
         }
     }
     // Brilhos (aditivos, sem escrever profundidade).
+    rlDrawRenderBatchActive();
     rlDisableDepthMask();
+    rlDisableBackfaceCulling();  // [farol] facho e cone são folhas vistas dos dois lados
     BeginBlendMode(BLEND_ADDITIVE);
     for (const Vehicle* v : perto) {
         const VehicleType& t = traffic.type(*v);
@@ -126,10 +231,23 @@ void TrafficRenderer::draw(const Camera3D& cam, const TrafficSystem& traffic, Ci
         const float yl = v->pos.y + h + 0.6f;
         for (int lado = -1; lado <= 1; lado += 2) {
             const float x = v->meiaLargura * 0.65f * static_cast<float>(lado);
-            const Vec3 frente = v->pos + f * (v->meioComprimento * 0.98f) + r * x;
             const Vec3 tras = v->pos - f * (v->meioComprimento * 0.98f) + r * x;
-            DrawSphere(Vector3{frente.x, yl, frente.z}, 0.09f, Color{255, 240, 210, 230});
             DrawSphere(Vector3{tras.x, yl, tras.z}, v->freando ? 0.1f : 0.07f, Color{255, 30, 40, static_cast<unsigned char>(v->freando ? 255 : 150)});
+        }
+        if (faroisAcesos(*v)) {
+            // Some aos poucos com a distância, para não acender de repente.
+            const float dist = std::hypot(v->pos.x - cam.position.x, v->pos.z - cam.position.z);
+            const float longe = 1.0f - std::clamp((dist - 90.0f) / (kDistMax - 90.0f), 0.0f, 1.0f);
+            desenharFachoNoChao(*v, t, 0.62f * longe);
+            const bool unico = farolUnico(t);
+            for (int lado = -1; lado <= 1; lado += 2) {
+                const float x = unico ? 0.0f : v->meiaLargura * 0.65f * static_cast<float>(lado);
+                Vec3 lente = v->pos + f * (v->meioComprimento * 0.99f) + r * x;
+                lente.y = yl;
+                desenharLente(lente, v->yaw, unico ? 0.18f : 0.3f, longe);
+                desenharCone(lente, f, r, v->pos.y + 0.04f, 0.13f * longe);
+                if (unico) break;
+            }
         }
         // Núcleo rúnico: anéis girando sob o veículo.
         if (t.runico) {
@@ -160,6 +278,7 @@ void TrafficRenderer::draw(const Camera3D& cam, const TrafficSystem& traffic, Ci
         }
     }
     EndBlendMode();
+    rlEnableBackfaceCulling();
     rlEnableDepthMask();
 }
 

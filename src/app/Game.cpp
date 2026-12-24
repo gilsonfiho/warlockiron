@@ -394,6 +394,7 @@ void Game::drawCityScene() {
     env_.drawSky(cam);
     BeginMode3D(cam);
     arcano_.pushLights(env_, cam, elapsed_);  // [arcano] luzes de cristais e portais
+    trafficFx_.pushLights(env_, cam, traffic_);  // [farol]
     env_.beginFrame(cam, elapsed_);
     renderer().draw(cam, env_, elapsed_);
     arcano_.drawSolid(cam, env_, elapsed_);   // [arcano]
