@@ -21,6 +21,7 @@ struct RiderSeat {
     Vector3 mao{0.3f, 0.8f, 0.4f};
     Vector3 pe{0.2f, 0.35f, 0.0f};
     float tronco = 0.0f;  // rad para a frente
+    float teto = 0.0f;    // [motorista] topo da cabeça (0 = senta em assento.y)
 };
 
 // Desenha os personagens: um modelo .glb por raça (mapeado em racas.json),

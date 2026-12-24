@@ -33,6 +33,15 @@ struct MountPart {
     float emissivo = 0.0f;  // 0..1: brilha no escuro
 };
 
+// [montarias] Marcha terrestre (passo, trote, galope...): clipe do .glb e a
+// velocidade em que as patas dele acompanham o chão sem patinar.
+struct MountGait {
+    std::string clipe;
+    float natural = 1.0f;    // m/s com a animação em ritmo normal
+    float ate = 1000.0f;     // m/s: acima disso passa à marcha seguinte
+    float inclinacao = 0.0f; // graus que o cavaleiro se inclina para a frente
+};
+
 struct MountDef {
     std::string id;
     std::string nome;
@@ -55,6 +64,8 @@ struct MountDef {
     float ritmo = 1.0f;          // velocidade da animação
     Vec3 rotacao{};              // graus: corrige a orientação do .glb (frente em +Z, patas em -Y)
     MountAnims anim;
+    std::vector<MountGait> marchas;  // da mais lenta à mais rápida; vazio = só andar/correr
+    std::string ossoCorpo;       // com marchas: osso do tronco que a sela acompanha
     bool asas = false;           // asas de penas procedurais (hipogrifo)
     std::array<uint8_t, 3> tinta{255, 255, 255};
     std::array<uint8_t, 3> brilho{0, 0, 0};  // neon/runas (0 = sem)
@@ -83,6 +94,12 @@ private:
 };
 
 enum class MountResult { Ok, NaoExiste, Bloqueada, RacaIncompativel, Morto, NoAr, JaMontado, NaoMontado };
+
+// Marcha para a velocidade (índice em `marchas`; -1 = sem marchas). `atual` dá uma
+// folga nas trocas, para a montaria não oscilar entre duas marchas no limite.
+int chooseGait(const MountDef& m, float velocidade, int atual);
+// Ritmo da animação para as patas acompanharem o chão nessa velocidade.
+float gaitRate(const MountGait& g, float velocidade);
 
 // Montar e desmontar (o movimento montado fica em World::stepEntity).
 MountResult mountUp(World& world, Entity& e, const MountDef& m);

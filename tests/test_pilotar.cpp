@@ -167,3 +167,18 @@ TEST_CASE("[pilotar] moto do tráfego anda com piloto à vista e fica vazia ao e
     t.park(id);
     CHECK(t.pilotRace(*t.find(id)).empty());  // vazia no meio-fio
 }
+
+TEST_CASE("[motorista] todo veículo tem quem dirija, dentro da lataria") {
+    const GameData& d = dadosPilotar();
+    for (const VehicleType& t : d.veiculos.tipos()) {
+        CAPTURE(t.id);
+        REQUIRE(t.piloto.visivel);
+        const ModelDef* modelo = d.cidade.findModel(t.modelo);
+        REQUIRE(modelo != nullptr);
+        CHECK(std::fabs(t.piloto.assento.x) <= modelo->max.x * modelo->escala);
+        CHECK(t.piloto.teto <= modelo->max.y * modelo->escala);
+        CHECK(t.piloto.assento.z >= modelo->min.z * modelo->escala);
+        CHECK(t.piloto.assento.z <= modelo->max.z * modelo->escala);
+        for (const std::string& r : t.piloto.racas) CHECK(d.racas.find(r) != nullptr);
+    }
+}

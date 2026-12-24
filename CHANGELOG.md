@@ -4,6 +4,7 @@
 
 ### Adicionado
 - Baú e vendedor (#126): ao lado do ponto de partida do Nexo há um baú (tecla E) com 48 espaços sem limite de peso, que vai no save, e Nadir Troca-Tudo, que compra o que está na mochila e vende consumíveis, materiais e equipamento simples (`assets/data/loja.json`).
+- Marchas das montarias (#123): o cavalo ganhou passo, trote, meio galope e galope próprios, com suspensão, patas que acompanham o chão, pescoço, garupa e cauda em movimento. A velocidade escolhe a marcha (`marchas` em `assets/data/montarias.json`), o corpo inclina nas curvas e segue o arco do salto, e o cavaleiro fica preso à sela e se inclina no galope. Vale também para o hipogrifo no chão, o raptor (corrida nova) e o unicórnio. O dragão não mudou.
 - Criação de itens (#125): 93 receitas em `assets/data/receitas.json` fazem armas, armaduras, implantes, acessórios, consumíveis, tinturas e materiais. Todo material passa a servir para alguma receita, e uma peça simples pode ser melhorada em outra. Receitas de peças raras em diante exigem nível.
 - Desmontar equipamento (tecla Z no inventário, com confirmação): a peça vira materiais conforme o mundo e a raridade. Favoritos não são desmontados nem gastos em receitas.
 - Aba Receitas refeita: lista com rolagem, o que o item faz, ingredientes que faltam, busca por item ou ingrediente, filtro por categoria e só as possíveis, e criar todas de uma vez (Shift+Enter). A tecla C num item da mochila mostra as receitas dele.
@@ -30,7 +31,9 @@
 - O Chamador foi reequilibrado para a luta de frente, agora que não dá para lutar de dentro dele (#127): 10% a mais de vida, 28% a mais de dano no corpo a corpo e reforço mais fraco no lado do Círculo Élfico.
 
 ### Corrigido
+- O hipogrifo não levanta mais voo sozinho ao descer da calçada, e as penas das patas dianteiras não se soltam mais do corpo.
 - O jogador não atravessa mais os mobs nem fica preso dentro deles na luta (#127): mobs e NPCs hostis vivos têm corpo, a pé ou montado. Quem começa sobreposto é afastado aos poucos, e quem fica cercado consegue abrir caminho. Quadrúpedes, drones e robôs ganharam um corpo do tamanho do modelo (campo `raio`).
+- Carros sem motorista (#129): todo veículo do tráfego e o carro que o jogador dirige mostram quem está ao volante, e o vidro fica translúcido quando há alguém dentro. Carros estacionados continuam vazios, com vidro escuro. O Táxi Autônomo passa a ser guiado por um androide.
 - As motos do trânsito não andam mais sozinhas e o personagem não some ao subir numa (#130): quem pilota aparece sentado, com as mãos no guidão e os pés nas pedaleiras, nas sete raças. O lugar do piloto é definido no bloco `piloto` de `veiculos.json`.
 - A pele não aparece mais através da roupa nas costas do anão e do orc nem nas botas ao correr.
 - A faixa de ato novo não aparece mais por cima do aviso de subida de nível, e a luta contra o chefe só começa depois da faixa, que cobria os avisos no chão.

@@ -404,7 +404,8 @@ void Game::drawCityScene() {
     if (temComercio_) bauFx_.draw(comercio_.bau, static_cast<float>(elapsed_), bauAoAlcance_);  // [comercio]
     drawMountLineup();  // [montarias] WARLOCK_DEBUG_MONTARIAS (prints)
     trafficFx_.draw(cam, traffic_, cityRenderer_, env_, elapsed_);  // [veiculos]
-    drawRiders();  // [pilotar] quem está nas motos
+    drawRiders();  // [pilotar] quem está nos veículos
+    trafficFx_.drawGlass(cam, traffic_, cityRenderer_, env_, elapsed_);  // [motorista] por cima de quem dirige
     drawGroundLoot();  // [chao]
     if (flow_.inGame()) habilidadeFx_.draw(world_, data_.habilidades, elapsed_);  // [habilidades]
     arcano_.drawGlow(cam, env_, elapsed_);    // [arcano] runas, glifos, portais, partículas
