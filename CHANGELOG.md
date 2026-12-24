@@ -26,8 +26,10 @@
 - Luz sem Voz virou missão principal do Ato I e só aparece depois de Raízes no Mesmo Ritmo; quem já a concluiu não precisa repetir.
 - Portais estáveis pulsam de leve.
 - Campanha balanceada (#90): as missões dos Atos II e III dão mais XP, e quem joga só a história chega ao Chamador no nível 7 em vez do 6. O chefe bate mais fraco no corpo a corpo, tem um pouco mais de vida e dá tempo de sair dos golpes da última fase. O reforço e a ajuda do lado do Círculo Élfico foram ajustados para as duas escolhas terem dificuldade parecida. Robô de Carga e Mutante da Ferrugem causam um pouco menos de dano.
+- O Chamador foi reequilibrado para a luta de frente, agora que não dá para lutar de dentro dele (#127): 10% a mais de vida, 28% a mais de dano no corpo a corpo e reforço mais fraco no lado do Círculo Élfico.
 
 ### Corrigido
+- O jogador não atravessa mais os mobs nem fica preso dentro deles na luta (#127): mobs e NPCs hostis vivos têm corpo, a pé ou montado. Quem começa sobreposto é afastado aos poucos, e quem fica cercado consegue abrir caminho. Quadrúpedes, drones e robôs ganharam um corpo do tamanho do modelo (campo `raio`).
 - As motos do trânsito não andam mais sozinhas e o personagem não some ao subir numa (#130): quem pilota aparece sentado, com as mãos no guidão e os pés nas pedaleiras, nas sete raças. O lugar do piloto é definido no bloco `piloto` de `veiculos.json`.
 - A pele não aparece mais através da roupa nas costas do anão e do orc nem nas botas ao correr.
 - A faixa de ato novo não aparece mais por cima do aviso de subida de nível, e a luta contra o chefe só começa depois da faixa, que cobria os avisos no chão.

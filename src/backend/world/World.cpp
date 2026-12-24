@@ -97,7 +97,78 @@ void World::setInput(EntityId id, const MoveInput& input) {
 
 void World::update(float dt) {
     tempo_ += dt;
+    anteriores_.clear();
+    for (const auto& e : entities_) anteriores_.push_back(e.pos);
     for (auto& e : entities_) stepEntity(e, dt);
+    separatePlayersFromMobs(dt);
+}
+
+bool World::solidFor(const Entity& jogador, const Entity& npc) const {
+    if (npc.kind != EntityKind::Npc || !npc.combate.vivo) return false;
+    if (!npc.mobId.empty()) return true;
+    return data_ && data_->faccoes.attitude(npc.faccaoId, jogador.faccaoId) == Attitude::Hostil;
+}
+
+// [#127] Jogador e mob não ocupam o mesmo lugar. Quem avançou sobre o outro é
+// quem para; o jogador ainda empurra o mob devagar, para não ficar cercado sem
+// saída. Se já começaram sobrepostos (nascer, cair em cima, desmontar), os dois
+// se afastam aos poucos em vez de saltar.
+void World::separatePlayersFromMobs(float dt) {
+    constexpr float kAfastar = 4.0f;    // m/s para desfazer uma sobreposição antiga
+    constexpr float kEmpurrar = 0.6f;   // m/s que o mob cede ao jogador que insiste
+    for (size_t i = 0; i < entities_.size(); ++i) {
+        Entity& a = entities_[i];
+        if (a.kind != EntityKind::Player || !a.combate.vivo || a.pilotando) continue;
+        for (size_t j = 0; j < entities_.size(); ++j) {
+            Entity& b = entities_[j];
+            const float alcance = a.raio + b.raio;
+            const Vec3 d{a.pos.x - b.pos.x, 0.0f, a.pos.z - b.pos.z};
+            const float dist = lengthXZ(d);
+            if (dist >= alcance || !solidFor(a, b)) continue;
+            // Só vale na mesma altura: dá para passar por cima voando.
+            const float base = b.pos.y + b.alturaVoo;
+            if (a.pos.y >= base + b.altura || a.pos.y + a.altura <= base) continue;
+
+            // Normal do mob para o jogador. Um passo longo pode ter cruzado o
+            // centro: aí vale o lado em que o jogador estava antes.
+            const Vec3 antes{anteriores_[i].x - anteriores_[j].x, 0.0f, anteriores_[i].z - anteriores_[j].z};
+            const float distAntes = lengthXZ(antes);
+            Vec3 n = dist > 1e-4f ? d / dist : directionFromYaw(a.yaw) * -1.0f;
+            float lado = dist;  // posição do jogador ao longo de n
+            if (distAntes > 1e-4f && dot(d, antes) < 0.0f) {
+                n = antes / distAntes;
+                lado = dot(d, n);
+            }
+            const float sobra = alcance - lado;
+
+            const float avancoA = std::max(0.0f, -dot(a.pos - anteriores_[i], n));
+            const float avancoB = std::max(0.0f, dot(b.pos - anteriores_[j], n));
+            const float avanco = avancoA + avancoB;
+            const float nova = std::min(sobra, avanco);
+            const float antiga = std::min(sobra - nova, kAfastar * dt) * 0.5f;
+            const float doJogador = avanco > 0.0f ? nova * avancoA / avanco : 0.0f;
+            const float peso = std::min(1.0f, a.raio * a.raio / std::max(1e-4f, b.raio * b.raio));
+            const float cede = std::min(doJogador, kEmpurrar * peso * dt);
+            a.pos += n * (doJogador - cede + antiga);
+            b.pos += n * -(nova - doJogador + cede + antiga);
+
+            // Tira a velocidade que leva um para dentro do outro (desliza de lado).
+            const float va = a.vel.x * n.x + a.vel.z * n.z;
+            if (va < 0.0f) {
+                a.vel.x -= n.x * va;
+                a.vel.z -= n.z * va;
+                a.velocidadeAtual = lengthXZ(a.vel);
+            }
+            const float vb = b.vel.x * n.x + b.vel.z * n.z;
+            if (vb > 0.0f) {
+                b.vel.x -= n.x * vb;
+                b.vel.z -= n.z * vb;
+                b.velocidadeAtual = lengthXZ(b.vel);
+            }
+            resolveCollisions(a);  // o empurrão não atravessa parede
+            resolveCollisions(b);
+        }
+    }
 }
 
 void World::stepEntity(Entity& e, float dt) {
