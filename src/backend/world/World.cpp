@@ -311,7 +311,9 @@ void World::stepMounted(Entity& e, const MountDef& m, float dt) {
             e.vel.y = std::min(e.vel.y, 0.0f);
         }
         const float pairar = groundHeight(e.pos) + m.pairar;
-        if (e.pos.y <= pairar) {
+        // Quem galopa desce o degrau da calçada em vez de sair voando (só com marchas: o dragão não muda).
+        const bool degrau = !m.marchas.empty() && !e.montaria.voando && vy <= 0.0f && e.pos.y - pairar < 0.35f;
+        if (e.pos.y <= pairar || degrau) {
             e.pos.y = pairar;
             if (e.vel.y < 0.0f) e.vel.y = 0.0f;
         }

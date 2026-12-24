@@ -165,3 +165,65 @@ TEST_CASE("montar: robô não monta cavalo, mas monta raptor e dragão") {
     CHECK(robo.montaria.id.empty());
     CHECK(mountUp(w, robo, *raptor) == MountResult::Ok);
 }
+
+TEST_CASE("marchas: a velocidade escolhe passo, trote, meio galope e galope, sem oscilar no limite") {
+    const MountDatabase& db = dados().montarias;
+    const MountDef* cavalo = db.find("cavalo_baio");
+    REQUIRE(cavalo);
+    REQUIRE(cavalo->marchas.size() == 4);
+    CHECK(chooseGait(*cavalo, 1.0f, -1) == 0);
+    CHECK(cavalo->marchas[static_cast<size_t>(chooseGait(*cavalo, cavalo->velocidade, -1))].clipe == "Canter_Loop");
+    const float correndo = cavalo->velocidade * cavalo->multCorrida;
+    CHECK(cavalo->marchas[static_cast<size_t>(chooseGait(*cavalo, correndo, -1))].clipe == "Gallop_Loop");
+    // no limite, fica na marcha em que está
+    const float limite = cavalo->marchas[2].ate;
+    CHECK(chooseGait(*cavalo, limite * 1.02f, 2) == 2);
+    CHECK(chooseGait(*cavalo, limite * 0.98f, 3) == 3);
+    // as patas aceleram com a montaria
+    CHECK(gaitRate(cavalo->marchas[3], correndo) > gaitRate(cavalo->marchas[3], limite));
+}
+
+TEST_CASE("marchas: toda montaria terrestre tem as suas e o dragão continua sem") {
+    for (const MountDef& m : dados().montarias.all()) {
+        INFO("montaria " << m.id);
+        if (m.id == "dragao_rubro") {
+            CHECK(m.marchas.empty());
+            CHECK(chooseGait(m, 5.0f, -1) == -1);
+        } else {
+            CHECK(m.marchas.size() >= 2);
+            CHECK_FALSE(m.ossoCorpo.empty());
+        }
+    }
+}
+
+TEST_CASE("marchas fora de ordem são recusadas") {
+    MountDatabase db;
+    std::string err;
+    const Json j = Json::parse(R"({"montarias": [{"id": "x", "marchas": [
+        {"clipe": "A", "natural": 2, "ate": 5}, {"clipe": "B", "natural": 4, "ate": 3}]}]})");
+    CHECK_FALSE(db.loadFromJson(j, &err));
+    CHECK(err.find("marcha") != std::string::npos);
+}
+
+TEST_CASE("hipogrifo desce o degrau da calçada galopando, sem levantar voo") {
+    Cena c;
+    AABB calcada;
+    calcada.min = Vec3{-5.0f, 0.0f, -5.0f};
+    calcada.max = Vec3{5.0f, 0.15f, 3.0f};
+    c.w.addFloor(calcada);
+    const MountDef* hipo = dados().montarias.find("hipogrifo");
+    REQUIRE(hipo);
+    c.p().progresso.nivel = hipo->nivel;
+    c.p().pos = Vec3{0.0f, 0.15f, 0.0f};
+    c.passos(2, MoveInput{});
+    REQUIRE(mountUp(c.w, c.p(), *hipo) == MountResult::Ok);
+    c.passos(120, frente(true));
+    REQUIRE(c.p().pos.z > 4.0f);
+    CHECK_FALSE(c.p().montaria.voando);
+    CHECK(c.p().noChao);
+    CHECK(c.p().pos.y == doctest::Approx(0.0f));
+    MoveInput sobe = frente(true);
+    sobe.subir = true;
+    c.passos(60, sobe);
+    CHECK(c.p().montaria.voando);  // Espaço continua decolando
+}
