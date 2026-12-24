@@ -12,7 +12,18 @@ Além da raça, o jogador tem uma classe, e cada raça oferece a sua lista. Esta
 | Robô | Blindado, Artilheiro | Blindado |
 | IA holográfica | Generalista, Especialista | Generalista |
 
-Por enquanto as classes têm só nome, descrição e raças. Os números entram nas issues #144 e #145, e até lá nenhuma classe muda a ficha. A classe também ainda não aparece na interface (#146).
+As classes das máquinas ainda têm só nome, descrição e raças: os números delas entram na #145, e até lá não mudam a ficha. A classe também ainda não aparece na interface (#146).
+
+## Números dos humanoides (#144)
+
+| Classe | Atributos | Vida e energia | Golpes e movimento | Resistência | Crescimento (a cada 3 níveis) |
+|--------|-----------|----------------|--------------------|-------------|-------------------------------|
+| Guerreiro | força +1, vigor +2 | energia -10 | velocidade -3% | físico 5% | força, vigor |
+| Mago | magia +3, intelecto +2 | vida -10, energia +30 | dano -5% | arcano 15% | magia, intelecto, magia |
+| Arqueiro | agilidade +2, vigor +1 | | dano +10% | | agilidade, força, agilidade |
+| Hacker | tecnologia +3, intelecto +2 | energia +15 | | energia 15% | tecnologia, intelecto |
+
+Os efeitos dos atributos (vida, energia, velocidade, dano por força) somam com os da tabela. O dano da classe vale para golpes e tiros; o que Mago e Hacker fazem de próprio vem com os itens (#147) e as habilidades (#148).
 
 ## Formato (`assets/data/classes.json`)
 
@@ -69,7 +80,7 @@ Saves da versão 6 e anteriores abrem com a classe padrão da raça e `classe_es
 
 ## Próximas etapas (formato combinado, ainda não lido pelo jogo)
 
-**Números das classes (#144 e #145).** Só preencher os ajustes em `classes.json`; o motor já os aplica.
+**Números das máquinas (#145).** Só preencher os ajustes em `classes.json`; o motor já os aplica.
 
 **Tela de criação (#146).** Listar `classes.forRace(raca)` com nome e descrição e chamar `startNewGame(nome, raca, classe)`. Num save com `classe_escolhida: false`, oferecer a escolha e gravar `classeId` e `classeEscolhida`; depois, refazer a ficha com `applyProgressionStats` e `applyEquipment`.
 
