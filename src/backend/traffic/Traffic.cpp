@@ -54,6 +54,23 @@ bool TrafficDefs::loadFromJson(const Json& root, std::string* err) {
             t.rastro = j.value("rastro", t.rastro);
             t.som = j.value("som", std::string());
             t.conducao = parseRideParams(j.value("conducao", Json::object()), conducaoPadrao);
+            if (j.contains("piloto")) {
+                const Json& p = j["piloto"];
+                auto ponto = [&](const char* campo) {
+                    const Json& a = p.at(campo);
+                    return Vec3{a.at(0).get<float>(), a.at(1).get<float>(), a.at(2).get<float>()};
+                };
+                t.piloto.visivel = true;
+                t.piloto.assento = ponto("assento");
+                t.piloto.mao = ponto("mao");
+                t.piloto.pe = ponto("pe");
+                t.piloto.tronco = p.value("tronco", 0.0f) * kPi / 180.0f;
+                t.piloto.racas = p.at("racas").get<std::vector<std::string>>();
+                if (t.piloto.racas.empty()) {
+                    if (err) *err = "veiculos.json: piloto sem raças: " + t.id;
+                    return false;
+                }
+            }
             if (t.velocidade <= 0.0f || d.find(t.id)) {
                 if (err) *err = "veiculos.json: tipo inválido ou repetido: " + t.id;
                 return false;
@@ -120,6 +137,14 @@ int TrafficSystem::segmentDistrict(int i, int j, int dir) const {
     if (!inGrid(i2, j2)) return -1;
     const Vec3 meio = (nodePos(i, j) + nodePos(i2, j2)) * 0.5f;
     return city_->districtIndexAt(meio);
+}
+
+const std::string& TrafficSystem::pilotRace(const Vehicle& v) const {
+    static const std::string kNinguem;
+    const VehicleSeat& p = type(v).piloto;
+    if (!p.visivel || v.controle != VehicleControl::Ia) return kNinguem;
+    // Espalha ids vizinhos (hash multiplicativo de Knuth).
+    return p.racas[((v.id * 2654435761u) >> 16) % p.racas.size()];
 }
 
 TrafficLight TrafficSystem::light(int i, int j, bool eixoX) const {

@@ -160,6 +160,17 @@ Um arquivo por NPC ou por tema. O arquivo pode ter um diálogo só (como abaixo)
 | `definir_flag` | `{"definir_flag": "ajudou_brokk"}` | define a flag |
 | `remover_flag` | `{"remover_flag": "ajudou_brokk"}` | remove a flag |
 
+## Criação e desmonte de itens (#125)
+
+`assets/data/receitas.json` é lido depois de todos os arquivos de itens:
+
+- `receitas`: `id`, `entrada` (lista de `item` e `qtd`, gasta), `saida` (`item` e `qtd`; equipamento sai um por vez) e, opcionais, `nivel` (mínimo do personagem) e `nome`. A ordem é a da tela. Equipamento na entrada é uma melhoria: a peça é gasta, a menos que seja favorita.
+- `desmontar`: o que uma peça rende, por mundo (`nenhum`, `vertice`, `eldoria`, `hibrido`) e raridade.
+
+Os testes exigem que todo material entre em alguma receita, que a saída valha no máximo três vezes os ingredientes e que desmontar renda menos do que criar. Material novo precisa de receita.
+
+Para prints: `WARLOCK_DEBUG_SCREEN=inventario`, `WARLOCK_DEBUG_ITENS=id:qtd,...`, `WARLOCK_DEBUG_INVENTARIO=7[,busca]` (7 é a aba Receitas) e `WARLOCK_DEBUG_INV_SEL=<n>` (espaço da mochila ou número da receita).
+
 ## Roupas, conjuntos e tinturas (#96)
 
 - `assets/data/roupas.json`: itens extras no formato de `itens.json`. `modelo` aponta a pasta de `models/outfits` usada pela peça (variante de cor de um modelo existente) e `tinta_base` [r,g,b] refaz a textura na cor pedida (faixas neon não mudam). Consumíveis com `efeito: {"tinta": [r,g,b]}` pintam todas as peças vestidas e `{"limpar_tinta": true}` remove a tinta.

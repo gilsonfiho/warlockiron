@@ -224,6 +224,7 @@ int CharacterRenderer::loadAsset(const std::string& path) {
         l.peE = findBone(m, {"foot_l", "foot.l", "leftfoot", "lowerleg.l_end"});
         l.tronco = findBone(m, {"spine_01", "abdomen", "spine"});
         l.bacia = findBone(m, {"pelvis", "hips"});
+        l.pescoco = findBone(m, {"neck_01", "neck"});
         const int ponta = findBone(m, {"ball_r", "foot.r_end", "righttoebase"});
         if (l.ok() && m.bindPose && ponta >= 0) {
             Vector3 f = Vector3Subtract(m.bindPose[ponta].translation, m.bindPose[l.pe].translation);
@@ -972,6 +973,7 @@ void CharacterRenderer::applyPose(const ModelAsset& a, const PoseRequest& p) con
 
     if (p.chute) applyKick(a, p);  // [golpes]
     if (p.montado > 0.0f) applyStraddle(a, p.montado);  // [montarias]
+    if (p.piloto) applyRider(a, *p.piloto);  // [pilotar]
     if (p.postura >= 0 && p.posturaPeso > 0.0f) applyPosture(a, p);  // [armas]
 
     // Mesma conta de UpdateModelAnimationBones, sobre a pose misturada.

@@ -478,7 +478,7 @@ void Game::updateInterface(float dt) {
             const std::string spec = v;
             const size_t vg = spec.find(',');
             inventarioUi_.setTab(std::atoi(spec.substr(0, vg).c_str()));
-            if (vg != std::string::npos) inventarioUi_.query().busca = spec.substr(vg + 1);
+            if (vg != std::string::npos) inventarioUi_.setSearch(spec.substr(vg + 1));
         }
         openInventory();
     }

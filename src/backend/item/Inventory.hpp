@@ -39,7 +39,7 @@ const char* describe(EquipResult r);
 enum class DiscardResult { Ok, Vazio, Missao, Favorito };
 const char* describe(DiscardResult r);
 
-enum class CraftResult { Ok, SemMateriais, SemEspaco };
+enum class CraftResult { Ok, SemMateriais, SemEspaco, NivelInsuficiente, Favorito, NaoDesmonta };
 const char* describe(CraftResult r);
 
 // Verifica só os requisitos do item (sem olhar o inventário).
@@ -101,9 +101,18 @@ public:
     // Ordem de chegada do item (maior = mais recente). Não vai no save.
     uint32_t acquired(const std::string& id) const;
 
-    // Criação: gasta as entradas e entrega a saída (só se couber).
-    bool canCraft(const ItemRecipe& r) const;
-    CraftResult craft(const ItemRecipe& r);
+    // Criação: gasta as entradas e entrega a saída (só se couber). Equipamento marcado como favorito não é
+    // gasto. `nivel` é o do personagem, comparado com o mínimo da receita.
+    static constexpr int kQualquerNivel = 1 << 20;
+    // Pode criar agora? Olha nível, materiais e favoritos (o espaço só craft() confere).
+    CraftResult checkCraft(const ItemRecipe& r, int nivel = kQualquerNivel) const;
+    bool canCraft(const ItemRecipe& r, int nivel = kQualquerNivel) const { return checkCraft(r, nivel) == CraftResult::Ok; }
+    int craftableTimes(const ItemRecipe& r) const;  // quantas vezes os materiais dão
+    CraftResult craft(const ItemRecipe& r, int nivel = kQualquerNivel);
+    // Desmontar: troca um equipamento da mochila pelos materiais de ItemRegistry::salvage (só se couberem todos).
+    // Item favorito e item que não rende nada são recusados.
+    CraftResult canSalvage(int slot) const;
+    CraftResult salvage(int slot);
 
     // Recarga entre usos de consumíveis (s). tick() é chamado a cada quadro.
     float cooldown(const std::string& id) const;
