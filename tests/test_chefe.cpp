@@ -107,6 +107,23 @@ TEST_CASE("Chefe: variante da facção ajuda, morte e recomeço zeram a luta") {
     CHECK_FALSE(f.pending());
 }
 
+TEST_CASE("Chefe: o reforço luta com o dano da variante e não desiste") {
+    Json j = exemplo();
+    j["chefes"][0]["variantes"][0]["reforco_dano"] = 0.5;
+    BossDatabase db;
+    REQUIRE(db.loadFromJson(j));
+    MobDef mob;
+    mob.dano = 0.8f;
+    BossFight f;
+    f.start(*db.find("c"), {"lado"});
+    CHECK(f.reinforcement(mob).dano == doctest::Approx(0.4f));
+    CHECK(f.reinforcement(mob).implacavel);
+    f.start(*db.find("c"), {});
+    CHECK(f.reinforcement(mob).dano == doctest::Approx(0.8f));
+    j["chefes"][0]["variantes"][0]["reforco_dano"] = 0;
+    CHECK_FALSE(db.loadFromJson(j));
+}
+
 TEST_CASE("Chefe: chefes.json inválido é recusado") {
     BossDatabase db;
     Json umaFase = exemplo();

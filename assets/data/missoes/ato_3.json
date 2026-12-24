@@ -24,7 +24,7 @@
         }
       ],
       "recompensa": {
-        "xp": 200,
+        "xp": 450,
         "itens": [
           {
             "item": "nanomedkit",
@@ -59,7 +59,7 @@
         }
       ],
       "recompensa": {
-        "xp": 220,
+        "xp": 550,
         "itens": [
           {
             "item": "celula_energia",
@@ -107,7 +107,7 @@
         }
       ],
       "recompensa": {
-        "xp": 220,
+        "xp": 550,
         "itens": [
           {
             "item": "elixir_arcano",
@@ -149,7 +149,7 @@
         }
       ],
       "recompensa": {
-        "xp": 240,
+        "xp": 500,
         "itens": [
           {
             "item": "elixir_arcano",
@@ -176,7 +176,7 @@
         }
       ],
       "recompensa": {
-        "xp": 600,
+        "xp": 1000,
         "flags": [
           "noite_encerrada"
         ],

@@ -6,6 +6,7 @@
 
 #include "core/Math.hpp"
 #include "data/Json.hpp"
+#include "mob/Mob.hpp"
 
 namespace warlock {
 
@@ -54,6 +55,7 @@ enum class BossAidType {
 struct BossVariant {
     std::string flag;
     std::string reforco;  // mob das fases que pedem reforço sem dizer qual
+    float reforcoDano = 1.0f;  // multiplicador do dano do reforço: cada lado chama um mob de nível diferente
     std::string entrada;  // texto ao começar a luta
     BossAidType ajuda = BossAidType::Silencio;
     float intervalo = 20.0f;
@@ -120,6 +122,8 @@ public:
     const BossStrike* pending() const { return temGolpe_ ? &golpe_ : nullptr; }
     // Mob do reforço da fase atual ("" = nenhum).
     std::string reinforcementMob() const;
+    // O mob do reforço como ele luta na câmara: não passeia, não desiste e com o dano da variante.
+    MobDef reinforcement(const MobDef& mob) const;
 
     // `vida` é a fração de vida do chefe. As fases só avançam.
     std::vector<BossEvent> update(float dt, float vida, const Vec3& chefe, const Vec3& jogador);

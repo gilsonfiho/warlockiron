@@ -14,7 +14,7 @@
         { "tipo": "falar", "alvo": "otavio_brandt", "descricao": "Ouça Otávio Brandt, arquivista do Conselho, no Centro Neon." },
         { "tipo": "falar", "alvo": "lethariel", "descricao": "Ouça Lethariel, do Círculo Élfico, no Bosque Sintético." }
       ],
-      "recompensa": { "xp": 150, "itens": [{ "item": "nanomedkit", "quantidade": 2 }] },
+      "recompensa": { "xp": 400, "itens": [{ "item": "nanomedkit", "quantidade": 2 }] },
       "texto_conclusao": "Você escolheu em quem acreditar primeiro. A outra porta se fechou sem fazer barulho."
     },
     {
@@ -30,7 +30,7 @@
         { "tipo": "matar", "alvo": "mutante_ferrugem", "quantidade": 2, "descricao": "Limpe o duto da Zona Industrial: derrote 2 Mutantes da Ferrugem." },
         { "tipo": "falar", "alvo": "orin_vigia_arcano", "descricao": "Peça a Orin Vigia-Arcano, no Centro Neon, que valide a chave." }
       ],
-      "recompensa": { "xp": 190, "itens": [{ "item": "nanomedkit", "quantidade": 2 }, { "item": "celula_energia", "quantidade": 2 }], "relacoes": [{ "faccao": "conselho_neon", "valor": 5 }], "flags": ["passe_perimetro"] },
+      "recompensa": { "xp": 550, "itens": [{ "item": "nanomedkit", "quantidade": 2 }, { "item": "celula_energia", "quantidade": 2 }], "relacoes": [{ "faccao": "conselho_neon", "valor": 5 }], "flags": ["passe_perimetro"] },
       "texto_conclusao": "A barreira do Perímetro Zero reconhece você. Orin pediu que não demorasse lá dentro."
     },
     {
@@ -44,7 +44,7 @@
       "objetivos": [
         { "tipo": "chegar", "alvo": "perimetro_zero", "descricao": "Entre no Perímetro Zero, no Centro Neon, e chegue ao terminal.", "cena": { "rotulo": "PERÍMETRO ZERO", "titulo": "O Medidor", "texto": "O terminal reconhece o cartão. Projeto Limiar: desligado sete dias antes da Noite dos Portais. Logo abaixo, a coluna que ninguém riscou: sete dias de máquina fria, sete dias de ponteiro subindo. Na margem, sete círculos à mão." } }
       ],
-      "recompensa": { "xp": 170, "itens": [{ "item": "registro_do_desligamento", "quantidade": 1 }], "relacoes": [{ "faccao": "conselho_neon", "valor": 5 }] },
+      "recompensa": { "xp": 450, "itens": [{ "item": "registro_do_desligamento", "quantidade": 1 }], "relacoes": [{ "faccao": "conselho_neon", "valor": 5 }] },
       "texto_conclusao": "A máquina estava desligada, e mesmo assim o ponteiro subia. O Conselho contou a verdade e escondeu a metade."
     },
     {
@@ -59,7 +59,7 @@
         { "tipo": "portal", "alvo": "bosque_sintetico", "raio": 8, "descricao": "Instale o abafador num portal do Bosque Sintético.", "cena": { "rotulo": "PORTAL DO BOSQUE SINTÉTICO", "titulo": "O Abafador", "texto": "O aparelho encaixa na base do anel. O pulso engasga e some, e o Bosque inteiro fica mudo. Você conta. Aos sessenta e três segundos ele volta, mais forte, e os vagalumes acordam com raiva." } },
         { "tipo": "matar", "alvo": "vagalume_runico", "quantidade": 2, "descricao": "Contenha 2 Vagalumes Rúnicos que o silêncio enfureceu." }
       ],
-      "recompensa": { "xp": 200, "itens": [{ "item": "kit_reparo", "quantidade": 2 }], "relacoes": [{ "faccao": "conselho_neon", "valor": 10 }, { "faccao": "circulo_elfico", "valor": -5 }], "flags": ["abafador_no_bosque", "verdade_ouvida"] },
+      "recompensa": { "xp": 600, "itens": [{ "item": "kit_reparo", "quantidade": 2 }], "relacoes": [{ "faccao": "conselho_neon", "valor": 10 }, { "faccao": "circulo_elfico", "valor": -5 }], "flags": ["abafador_no_bosque", "verdade_ouvida"] },
       "texto_conclusao": "O pulso não vem do Bosque. O Conselho arquivou o fracasso como sucesso."
     },
     {
@@ -76,7 +76,7 @@
         { "tipo": "falar", "alvo": "ilvaren_tinta_de_lua", "descricao": "Diga a Ilvaren Tinta-de-Lua que o Círculo autoriza." },
         { "tipo": "matar", "alvo": "esqueleto_runico", "quantidade": 2, "descricao": "Afaste 2 Esqueletos Rúnicos da torre do cofre." }
       ],
-      "recompensa": { "xp": 190, "itens": [{ "item": "copia_da_ultima_pagina", "quantidade": 1 }, { "item": "elixir_arcano", "quantidade": 2 }], "relacoes": [{ "faccao": "circulo_elfico", "valor": 5 }] },
+      "recompensa": { "xp": 550, "itens": [{ "item": "copia_da_ultima_pagina", "quantidade": 1 }, { "item": "elixir_arcano", "quantidade": 2 }], "relacoes": [{ "faccao": "circulo_elfico", "valor": 5 }] },
       "texto_conclusao": "No meio da escrita élfica, o selo do Projeto Limiar. Ilvaren pediu uma lanterna a mais."
     },
     {
@@ -91,7 +91,7 @@
         { "tipo": "falar", "alvo": "lethariel", "descricao": "Leve a cópia da página a Lethariel." },
         { "tipo": "chegar", "alvo": "clareira_velada", "descricao": "Entre na Clareira Velada, no Bosque Sintético, e escute a raiz.", "cena": { "rotulo": "CLAREIRA VELADA", "titulo": "A Raiz Mais Funda", "texto": "Sete vozes cantam dentro da madeira, longe, há quarenta e dois anos. Você conta as batidas por baixo delas: sessenta e três segundos. Volta ao começo e conta de novo. O chão já batia antes da primeira nota." } }
       ],
-      "recompensa": { "xp": 170, "relacoes": [{ "faccao": "circulo_elfico", "valor": 5 }], "itens": [{ "item": "elixir_arcano", "quantidade": 1 }] },
+      "recompensa": { "xp": 450, "relacoes": [{ "faccao": "circulo_elfico", "valor": 5 }], "itens": [{ "item": "elixir_arcano", "quantidade": 1 }] },
       "texto_conclusao": "Os sete cantaram por cima de algo que já vinha. O Círculo contou a verdade e escondeu a metade."
     },
     {
@@ -106,7 +106,7 @@
         { "tipo": "matar", "alvo": "drone_vigia", "quantidade": 3, "descricao": "Derrube 3 Drones Vigia no Centro Neon." },
         { "tipo": "portal", "alvo": "centro_neon", "raio": 8, "descricao": "Plante a semente ao pé de um portal do Centro Neon.", "cena": { "rotulo": "PORTAL DO CENTRO NEON", "titulo": "A Semente", "texto": "A casca racha o concreto e a raiz se enrola no anel. Por um instante o Centro inteiro cheira a floresta, e alguém na calçada levanta os olhos. Aos sessenta e três segundos, a raiz inteira se vira. Para baixo." } }
       ],
-      "recompensa": { "xp": 200, "itens": [{ "item": "elixir_arcano", "quantidade": 2 }], "relacoes": [{ "faccao": "circulo_elfico", "valor": 10 }, { "faccao": "conselho_neon", "valor": -5 }], "flags": ["semente_no_centro", "verdade_ouvida"] },
+      "recompensa": { "xp": 600, "itens": [{ "item": "elixir_arcano", "quantidade": 2 }], "relacoes": [{ "faccao": "circulo_elfico", "valor": 10 }, { "faccao": "conselho_neon", "valor": -5 }], "flags": ["semente_no_centro", "verdade_ouvida"] },
       "texto_conclusao": "Todas as raízes apontam para o mesmo lugar, sob a cidade. O Conselho chamou de sabotagem, e não estava errado."
     },
     {
@@ -121,7 +121,7 @@
         { "tipo": "falar", "alvo": "vesper", "descricao": "Mostre a Vesper, no Bosque Sintético, o que você encontrou." },
         { "tipo": "falar", "alvo": "hilda_pedravolt", "descricao": "Peça a Hilda Pedravolt, na Zona Industrial, que ponha tudo no mapa." }
       ],
-      "recompensa": { "xp": 260, "itens": [{ "item": "elixir_arcano", "quantidade": 1 }, { "item": "kit_reparo", "quantidade": 1 }], "relacoes": [{ "faccao": "cidadaos", "valor": 10 }], "flags": ["versao_completa"] },
+      "recompensa": { "xp": 650, "itens": [{ "item": "elixir_arcano", "quantidade": 1 }, { "item": "kit_reparo", "quantidade": 1 }], "relacoes": [{ "faccao": "cidadaos", "valor": 10 }], "flags": ["versao_completa"] },
       "texto_conclusao": "Três medidores que nunca se falaram apontam para o mesmo ponto, sob o Centro Neon. E ele está subindo."
     },
     {

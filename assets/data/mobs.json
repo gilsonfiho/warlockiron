@@ -13,7 +13,7 @@
       "id": "o_chamador", "origem": "hibrido", "nome": "O Chamador", "tipo": "criatura_magica", "distrito": "centro_neon", "nivel": 9,
       "descricao": "A voz que soprou números a Vértice e profecias a Eldoria. Tomou corpo na Câmara do Limiar para terminar de atravessar.",
       "raca": "humano", "modelo": "models/characters/arcane_warden.glb", "escala": 2.3, "tinta": [235, 140, 255],
-      "vida": 400, "energia": 500, "dano": 0.45, "arma": "lamina_runica", "velocidade": 3.0, "voo": 0.35,
+      "vida": 440, "energia": 500, "dano": 0.25, "arma": "lamina_runica", "velocidade": 3.0, "voo": 0.35,
       "comportamento": "parado", "percepcao": 60, "implacavel": true, "xp": 600, "drops": "o_chamador", "chefe": true
     },
     {
@@ -46,7 +46,7 @@
       "id": "robo_carga", "origem": "tecnologico", "nome": "Robô de Carga", "tipo": "robo", "distrito": "zona_industrial", "nivel": 4,
       "descricao": "Carregador pesado dos galpões. Ignora quem passa, mas revida com o punho hidráulico.",
       "raca": "robo", "escala": 1.35, "tinta": [255, 205, 70],
-      "vida": 120, "energia": 80, "dano": 1.0, "arma": "punho_hidraulico", "velocidade": 3.0,
+      "vida": 120, "energia": 80, "dano": 0.85, "arma": "punho_hidraulico", "velocidade": 3.0,
       "comportamento": "patrulha", "patrulha": [[0, 0, 0], [10, 0, 0], [10, 0, 4]], "ritmo": 0.45,
       "agressivo": false, "xp": 40, "drops": "robo_carga"
     },
@@ -54,7 +54,7 @@
       "id": "mutante_ferrugem", "origem": "hibrido", "nome": "Mutante da Ferrugem", "tipo": "mutante", "distrito": "zona_industrial", "nivel": 5,
       "descricao": "Orc exposto aos tanques de resíduo. A pele virou casca de ferrugem e as garras cortam metal.",
       "raca": "orc", "escala": 1.1, "tinta": [150, 200, 110],
-      "vida": 95, "energia": 80, "dano": 1.1, "arma": "garras_ferrugem",
+      "vida": 95, "energia": 80, "dano": 1.0, "arma": "garras_ferrugem",
       "comportamento": "vagando", "raio_vagar": 9,
       "percepcao": 10, "xp": 52, "drops": "mutante"
     },
