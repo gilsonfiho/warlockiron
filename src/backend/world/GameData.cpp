@@ -10,6 +10,14 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
         ok = false;
         if (errors) errors->push_back(err);
     }
+    // [classes] classes de cada raça
+    err.clear();
+    if (!classes.loadFromFile(dataPath("classes.json"), &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    } else if (!classes.validate(racas, errors)) {
+        ok = false;
+    }
     err.clear();
     if (!faccoes.loadFromFile(dataPath("faccoes.json"), &err)) {
         ok = false;

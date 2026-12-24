@@ -75,7 +75,7 @@ Resultado luta(const std::string& raca, int nivel, const std::string& mob, const
         inv.giveStarterKit(raca);
         EquipContext ctx;
         ctx.racaId = raca;
-        ctx.atributos = effectiveAttributes(*r, p->progresso);
+        ctx.atributos = effectiveAttributes(*r, classTraits(d.classes, *p), p->progresso);
         ctx.nivel = nivel;
         for (int i = 0; i < inv.capacidade(); ++i) {
             const ItemStack& st = inv.slot(i);
@@ -89,7 +89,7 @@ Resultado luta(const std::string& raca, int nivel, const std::string& mob, const
                 if (it && it->slot == EquipSlot::Arma && inv.equip(i, ctx) == EquipResult::Ok) break;
             }
         }
-        const DerivedStats base = computeStats(*r, p->progresso, d.progressao);
+        const DerivedStats base = computeStats(*r, classTraits(d.classes, *p), p->progresso, d.progressao);
         const ItemBonus b = inv.bonus();
         p->stats.vidaMax = p->stats.vida = base.vidaMax + b.vida;
         p->stats.energiaMax = p->stats.energia = base.energiaMax + b.energia;

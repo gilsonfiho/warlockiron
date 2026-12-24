@@ -47,7 +47,7 @@ EntityId World::spawn(Entity e) {
 
 EntityId World::spawnCharacter(const std::string& nome, const std::string& racaId,
                                EntityKind kind, const Vec3& pos, float yaw,
-                               const std::string& faccaoId) {
+                               const std::string& faccaoId, const std::string& classeId) {
     Entity e;
     e.kind = kind;
     e.nome = nome;
@@ -57,7 +57,13 @@ EntityId World::spawnCharacter(const std::string& nome, const std::string& racaI
     e.faccaoId = faccaoId;
     const RaceDef* race = data_ ? data_->racas.find(racaId) : nullptr;
     if (race) {
-        const DerivedStats s = computeStats(*race);
+        if (kind == EntityKind::Player) {  // [classes]
+            const ClassDef* c = data_->classes.findFor(racaId, classeId);
+            e.classeEscolhida = c != nullptr;
+            if (!c) c = data_->classes.defaultFor(racaId);
+            if (c) e.classeId = c->id;
+        }
+        const DerivedStats s = computeStats(*race, classTraits(data_->classes, e), e.progresso, data_->progressao);
         e.altura = race->corpo.altura;
         e.escala = race->corpo.altura / 1.8f;
         e.raio = s.raio;

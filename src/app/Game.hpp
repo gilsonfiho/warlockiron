@@ -103,7 +103,7 @@ private:
     // [jogabilidade]
     void loadContent();       // dados, modelos, iluminação, NPCs e diálogos
     void readDebugEnv();
-    void spawnPlayer(std::string nome, std::string raca, Vec3 pos, float yaw);
+    void spawnPlayer(std::string nome, std::string raca, std::string classe, Vec3 pos, float yaw);
     void setupPlayerCamera();  // câmera atrás do jogador já criado
 
     // [cidade]
@@ -147,7 +147,8 @@ private:
     void drawInterface();
     void enterMainMenu();
     void enterCreation();
-    void startNewGame(const std::string& nome, const std::string& raca);
+    // [classes] classe vazia = a padrão da raça, marcada como ainda não escolhida.
+    void startNewGame(const std::string& nome, const std::string& raca, const std::string& classe = {});
     bool continueGame();
     bool saveGame(std::string* mensagem);
     void returnToMainMenu();
@@ -308,6 +309,7 @@ private:
     fe::ThirdPersonCamera camera_;
     fe::PlayerInput playerInput_;
     std::string debugRace_;    // WARLOCK_DEBUG_RACE
+    std::string debugClasse_;  // WARLOCK_DEBUG_CLASSE
     std::string debugShot_;    // WARLOCK_DEBUG_SHOT: salva um print e fecha
     float debugShotTime_ = 4.0f;  // WARLOCK_DEBUG_SHOT_TIME (s)
     bool debugWalk_ = false;   // WARLOCK_DEBUG_WALK: anda sozinho (para prints)

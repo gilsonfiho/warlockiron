@@ -81,7 +81,7 @@ void Game::initInterface() {
         enterCreation();
     } else if (debugScreen_ == "jogo" || debugScreen_ == "pausa" || debugScreen_ == "inventario" ||
                debugScreen_ == "glossario" || debugScreen_ == "diario" || debugScreen_ == "bau" || debugScreen_ == "loja") {
-        startNewGame(kNomePadrao, debugRace_.empty() ? "humano" : debugRace_);
+        startNewGame(kNomePadrao, debugRace_.empty() ? "humano" : debugRace_, debugClasse_);
     } else if (debugScreen_ == "continuar") {  // abre o save existente (testa o Continuar)
         continueGame();
     } else if (debugScreen_ == "opcoes") {
@@ -149,7 +149,7 @@ void Game::enterCreation() {
     creation_.enter(data_, characters_, kNomePadrao, ultimaRaca_);
 }
 
-void Game::startNewGame(const std::string& nome, const std::string& raca) {
+void Game::startNewGame(const std::string& nome, const std::string& raca, const std::string& classe) {
     characters_.setShader(env_.litShader());
     montariasFx_.setShader(env_.litShader());  // [montarias]
     resetRealms();  // [eldoria] jogo novo sempre começa no Nexo
@@ -167,7 +167,7 @@ void Game::startNewGame(const std::string& nome, const std::string& raca) {
             yaw = yawFromDirection(alvo - spawn);
         }
     }
-    spawnPlayer(nome, raca, spawn, yaw);
+    spawnPlayer(nome, raca, classe, spawn, yaw);
     glossario_.clear();  // [glossario] antes do kit: os itens iniciais já entram
     newInventory(raca);  // [inventario]
     resetChest(Json());  // [comercio]
