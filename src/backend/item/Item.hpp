@@ -84,6 +84,7 @@ struct ItemRecipe {
     std::string nome;
     std::vector<ItemQuantity> entradas;
     ItemQuantity saida;
+    int nivel = 1;  // [criacao] nível mínimo de quem cria
 };
 
 struct ItemRequirements {
@@ -188,6 +189,8 @@ public:
     // Receitas que gastam `id` (para a linha "usado em" do tooltip) e que o produzem.
     std::vector<const ItemRecipe*> recipesUsing(const std::string& id) const;
     std::vector<const ItemRecipe*> recipesMaking(const std::string& id) const;
+    // [criacao] O que `d` rende ao ser desmontado (receitas.json > desmontar). Vazio = não se desmonta.
+    const std::vector<ItemQuantity>& salvage(const ItemDef& d) const;
     bool empty() const { return itens_.empty(); }
     const InventoryConfig& config() const { return config_; }
 
@@ -197,6 +200,7 @@ private:
     std::vector<ItemSetDef> conjuntos_;
     std::vector<std::pair<std::string, std::vector<std::string>>> vestesNpc_;  // "raca|mundo" -> conjuntos
     std::vector<ItemRecipe> receitas_;
+    std::array<std::array<std::vector<ItemQuantity>, 5>, 4> desmonte_;  // [criacao] [ItemWorld][Rarity]
     InventoryConfig config_;
 };
 
