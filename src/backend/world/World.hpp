@@ -22,6 +22,15 @@ struct PhysicsConfig {
     float energiaMinimaCorrida = 5.0f;
 };
 
+// [#128] Topo de um obstáculo móvel (veículo): caixa orientada onde dá para ficar em pé.
+struct Apoio {
+    Vec3 centro;
+    float yaw = 0.0f;
+    float meiaLargura = 1.0f;
+    float meioComprimento = 1.0f;
+    float topo = 0.0f;
+};
+
 // Estado da simulação. Não conhece raylib: recebe comandos (MoveInput) e
 // avança com passo fixo. É a parte que vira servidor no multiplayer.
 class World {
@@ -62,6 +71,11 @@ public:
     const std::vector<AABB>& floors() const { return pisos_; }
     // Altura do chão em (x, z): o piso mais alto que contém o ponto, ou 0.
     float groundHeight(const Vec3& p) const;
+    // [#128] Topos de veículos, refeitos a cada passo pelo tráfego.
+    std::vector<Apoio>& supports() { return apoios_; }
+    // Onde os pés apoiam em (x, z): piso, topo de obstáculo ou de veículo que não
+    // esteja acima de 'pe' (altura dos pés antes do passo).
+    float supportHeight(const Vec3& p, float raio, float pe) const;
     const AABB& bounds() const { return bounds_; }
 
     // Primeiro contato do segmento com algum collider (t em [0,1]) ou > 1.
@@ -82,8 +96,10 @@ private:
     void resolveCollisions(Entity& e);
     bool solidFor(const Entity& jogador, const Entity& npc) const;  // [#127] mob ou NPC hostil vivo
     void separatePlayersFromMobs(float dt);
-    // Apoia a entidade no chão (sobe o meio-fio e desce sem "pular").
-    void landOnGround(Entity& e, float dt);
+    // Apoia a entidade no chão ou em cima de um obstáculo; yAntes = pés antes do passo.
+    void landOnGround(Entity& e, float dt, float yAntes);
+    // [#128] No ar, andando contra uma borda pouco acima dos pés, o jogador sobe nela.
+    void climbLedge(Entity& e, const Vec3& dir) const;
 
     const GameData* data_ = nullptr;
     uint64_t seed_;
@@ -95,6 +111,7 @@ private:
     std::vector<Vec3> anteriores_;  // posições no início do passo, na ordem de entities_
     std::vector<AABB> colliders_;
     std::vector<AABB> pisos_;
+    std::vector<Apoio> apoios_;
     AABB bounds_{};
     bool hasBounds_ = false;
     PhysicsConfig physics_;

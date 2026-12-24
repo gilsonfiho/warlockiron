@@ -272,6 +272,11 @@ private:
         p.colisao = m->temCaixaColisao ? translated(rotatedBox(m->colisaoMin, m->colisaoMax, p.escala, yaw), pos)
                                        : p.caixa;
         p.colisao.min.y = std::max(0.0f, p.colisao.min.y);
+        if (p.colide) {
+            for (const auto& t : m->telhado) {  // [#128]
+                p.relevo.push_back(translated(rotatedBox({t[0], 0.0f, t[1]}, {t[2], t[4], t[3]}, p.escala, yaw), pos));
+            }
+        }
         p.distrito = distrito;
         if (tipo == PlacementKind::Vegetacao && distrito >= 0 &&
             distrito < static_cast<int>(out_.layout.distritos.size())) {

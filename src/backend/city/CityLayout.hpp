@@ -40,6 +40,7 @@ struct Placement {
     AABB caixa;              // caixa visual em metros (para culling)
     bool colide = false;
     AABB colisao;            // caixa de colisão, se colide
+    std::vector<AABB> relevo;  // [#128] telhado em partes; substitui 'colisao' na física
     int distrito = 0;        // índice em CityLayout::distritos
     Rgb tinta{255, 255, 255};
     float emissivo = 0.0f;   // brilho próprio (vegetação bioluminescente)
