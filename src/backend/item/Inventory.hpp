@@ -49,7 +49,7 @@ EquipResult checkRequirements(const ItemDef& d, const EquipContext& ctx);
 // slot do corpo e créditos. Lógica pura: o frontend só desenha e pede ações.
 class Inventory {
 public:
-    static constexpr int kFormato = 2;  // versão do bloco "inventario" no save (1 = sem favoritos)
+    static constexpr int kFormato = 3;  // versão do bloco "inventario" no save (1 = sem favoritos; 2 = sem mãos, pés e costas)
 
     Inventory() = default;
     Inventory(const ItemRegistry* itens, int capacidade, float pesoMax);
