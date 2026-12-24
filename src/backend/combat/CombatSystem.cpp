@@ -266,7 +266,9 @@ float CombatSystem::resistFactor(const World& world, const Entity& alvo, const s
     const GameData* d = world.data();
     const RaceDef* rb = d ? d->racas.find(alvo.racaId) : nullptr;
     if (!rb) return 1.0f;
-    return 1.0f - clampf(rb->combate.resistencia(tipo), g.fraquezaMax, g.resistenciaMax);
+    float res = rb->combate.resistencia(tipo);
+    if (const ClassDef* c = d->classes.findFor(alvo.racaId, alvo.classeId)) res += c->resistencia(tipo);  // [classes]
+    return 1.0f - clampf(res, g.fraquezaMax, g.resistenciaMax);
 }
 
 int CombatSystem::applyWeaponEffects(World& world, Entity& atacante, Entity& alvo, const WeaponDef& arma,
