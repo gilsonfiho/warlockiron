@@ -509,18 +509,47 @@ bool CityRenderer::visible(const Camera3D&, const Vector3& c, float raio, float 
     return true;
 }
 
-void CityRenderer::drawModel(const std::string& id, Vector3 pos, float yaw, Environment& env, float emissivo) {
+namespace {
+Matrix transformacaoModelo(const Model& m, const ModelDef& def, Vector3 pos, float yaw) {
+    const Matrix t = MatrixMultiply(MatrixMultiply(MatrixScale(def.escala, def.escala, def.escala),
+                                                   MatrixRotateY(yaw + def.frenteYaw)),
+                                    MatrixTranslate(pos.x, pos.y, pos.z));
+    return MatrixMultiply(m.transform, t);
+}
+bool ehVidro(const ModelDef& def, int malha) {
+    return std::find(def.vidro.begin(), def.vidro.end(), malha) != def.vidro.end();
+}
+} // namespace
+
+void CityRenderer::drawModel(const std::string& id, Vector3 pos, float yaw, Environment& env, float emissivo,
+                             bool semVidro) {
     if (!loaded_ || !defs_) return;
     const ModelDef* def = defs_->findModel(id);
     Model* m = def ? getModel(id, *defs_, env) : nullptr;
     if (!m) return;
-    const Matrix t = MatrixMultiply(MatrixMultiply(MatrixScale(def->escala, def->escala, def->escala),
-                                                   MatrixRotateY(yaw + def->frenteYaw)),
-                                    MatrixTranslate(pos.x, pos.y, pos.z));
     env.setEmissive(emissivo);
-    const Matrix final = MatrixMultiply(m->transform, t);
-    for (int i = 0; i < m->meshCount; ++i) DrawMesh(m->meshes[i], m->materials[m->meshMaterial[i]], final);
+    const Matrix final = transformacaoModelo(*m, *def, pos, yaw);
+    for (int i = 0; i < m->meshCount; ++i) {
+        if (semVidro && ehVidro(*def, i)) continue;
+        DrawMesh(m->meshes[i], m->materials[m->meshMaterial[i]], final);
+    }
     env.setEmissive(0.0f);
+}
+
+void CityRenderer::drawGlass(const std::string& id, Vector3 pos, float yaw, Environment& env) {
+    if (!loaded_ || !defs_) return;
+    const ModelDef* def = defs_->findModel(id);
+    Model* m = def && !def->vidro.empty() ? getModel(id, *defs_, env) : nullptr;
+    if (!m) return;
+    const Matrix final = transformacaoModelo(*m, *def, pos, yaw);
+    for (const int i : def->vidro) {
+        if (i < 0 || i >= m->meshCount) continue;
+        Material& mat = m->materials[m->meshMaterial[i]];
+        const Color original = mat.maps[MATERIAL_MAP_DIFFUSE].color;
+        mat.maps[MATERIAL_MAP_DIFFUSE].color = Color{90, 140, 190, 70};
+        DrawMesh(m->meshes[i], mat, final);
+        mat.maps[MATERIAL_MAP_DIFFUSE].color = original;
+    }
 }
 
 void CityRenderer::draw(const Camera3D& cam, Environment& env, float tempo) {

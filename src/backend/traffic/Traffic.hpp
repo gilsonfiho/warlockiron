@@ -18,13 +18,15 @@ class World;
 
 // [pilotar] Lugar do piloto num veículo em que ele fica à vista ("piloto" em
 // veiculos.json). Pontos em metros a partir do centro do veículo no chão:
-// x para o lado (espelhado nas duas mãos e nos dois pés), y para cima, z para a frente.
+// x para o lado (positivo = esquerda; mãos e pés abrem a partir do x do assento,
+// espelhados), y para cima, z para a frente.
 struct VehicleSeat {
     bool visivel = false;    // false = ninguém é desenhado (veículo fechado)
     Vec3 assento;            // superfície do banco
     Vec3 mao;                // manopla do guidão ou volante
     Vec3 pe;                 // pedaleira
     float tronco = 0.0f;     // rad que o tronco inclina para a frente
+    float teto = 0.0f;       // [motorista] altura do topo da cabeça num carro fechado (0 = usa assento.y)
     std::vector<std::string> racas;  // raças sorteadas para os pilotos do tráfego
 };
 

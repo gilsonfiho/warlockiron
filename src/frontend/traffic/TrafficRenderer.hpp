@@ -17,6 +17,9 @@ class TrafficRenderer {
 public:
     void reset() { rastros_.clear(); }
     void update(float dt, const TrafficSystem& traffic);
+    // [motorista] Vidros dos veículos com alguém dentro; chamar depois de desenhar os motoristas.
+    void drawGlass(const Camera3D& cam, const TrafficSystem& traffic, CityRenderer& city, Environment& env,
+                   float tempo) const;
     void draw(const Camera3D& cam, const TrafficSystem& traffic, CityRenderer& city, Environment& env, float tempo) const;
 
     // m acima do asfalto em que o veículo é desenhado (0 = rodas no chão).

@@ -65,6 +65,7 @@ bool TrafficDefs::loadFromJson(const Json& root, std::string* err) {
                 t.piloto.mao = ponto("mao");
                 t.piloto.pe = ponto("pe");
                 t.piloto.tronco = p.value("tronco", 0.0f) * kPi / 180.0f;
+                t.piloto.teto = std::max(0.0f, p.value("teto", 0.0f));
                 t.piloto.racas = p.at("racas").get<std::vector<std::string>>();
                 if (t.piloto.racas.empty()) {
                     if (err) *err = "veiculos.json: piloto sem raças: " + t.id;

@@ -35,6 +35,7 @@ struct ModelDef {
     Vec3 colisaoMax;
     float frenteYaw = 0.0f;   // radianos: gira o modelo para a fachada olhar para +Z
     std::vector<Vec3> luzes;  // pontos de luz (unidades do arquivo)
+    std::vector<int> vidro;   // [motorista] malhas do .glb que são vidro (translúcidas com gente dentro)
 
     Vec3 tamanho(float escalaExtra = 1.0f) const { return (max - min) * (escala * escalaExtra); }
 };
