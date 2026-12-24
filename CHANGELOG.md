@@ -3,7 +3,8 @@
 ## [Não lançado]
 
 ### Adicionado
-- Base de classes (#143): cada raça tem a sua lista de classes em `assets/data/classes.json`, com ajustes de atributos, vida, energia, velocidade, dano, resistências e crescimento por nível aplicados na ficha e no combate. O save (versão 7) guarda raça e classe, e saves antigos abrem com a classe padrão da raça, sem perder progresso. As classes ainda não têm números nem tela de escolha. Formato em `docs/classes.md`.
+- Base de classes (#143): cada raça tem a sua lista de classes em `assets/data/classes.json`, com ajustes de atributos, vida, energia, velocidade, dano, resistências e crescimento por nível aplicados na ficha e no combate. O save (versão 7) guarda raça e classe, e saves antigos abrem com a classe padrão da raça, sem perder progresso. As classes ainda não têm números. Formato em `docs/classes.md`.
+- Escolha de classe (#146): a criação de personagem passa a ter dois passos, raça e depois classe, mostrando só as classes da raça com descrição e ficha. Quem continua um save que ainda está na classe padrão escolhe a classe uma vez antes de entrar no jogo.
 
 ## [0.2.4] - 2026-12-24
 

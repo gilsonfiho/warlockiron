@@ -226,3 +226,19 @@ TEST_CASE("Save com classe inexistente ou de outra raça volta para a padrão") 
     CHECK(s.classeId == "blindado");
     CHECK_FALSE(s.classeEscolhida);
 }
+
+TEST_CASE("Save sem classe escolhida oferece a escolha uma vez") {
+    SaveData s;
+    s.racaId = "elfo";
+    normalizeSave(s, dados());
+    REQUIRE(precisaEscolherClasse(s, dados()));
+
+    CHECK_FALSE(escolherClasse(s, dados(), "blindado"));  // classe de outra raça
+    CHECK(s.classeId == "arqueiro");
+    CHECK_FALSE(s.classeEscolhida);
+
+    REQUIRE(escolherClasse(s, dados(), "mago"));
+    const SaveData lido = saveFromJson(saveToJson(s));
+    CHECK(lido.classeId == "mago");
+    CHECK_FALSE(precisaEscolherClasse(lido, dados()));
+}
