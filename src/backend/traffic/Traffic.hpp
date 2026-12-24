@@ -23,10 +23,12 @@ class World;
 struct VehicleSeat {
     bool visivel = false;    // false = ninguém é desenhado (veículo fechado)
     Vec3 assento;            // superfície do banco
-    Vec3 mao;                // manopla do guidão ou volante
+    Vec3 mao;                // manopla do guidão ou mão no volante
     Vec3 pe;                 // pedaleira
     float tronco = 0.0f;     // rad que o tronco inclina para a frente
     float teto = 0.0f;       // [motorista] altura do topo da cabeça num carro fechado (0 = usa assento.y)
+    float volante = 0.0f;    // [motorista] raio do volante (0 = guidão de moto); mao.x/y/z dá o centro e as mãos
+    bool aroNoModelo = false; // o .glb já traz o volante (van), não desenhar outro
     std::vector<std::string> racas;  // raças sorteadas para os pilotos do tráfego
 };
 

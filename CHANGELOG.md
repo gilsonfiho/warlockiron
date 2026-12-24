@@ -3,6 +3,7 @@
 ## [Não lançado]
 
 ### Adicionado
+- Baú e vendedor (#126): ao lado do ponto de partida do Nexo há um baú (tecla E) com 48 espaços sem limite de peso, que vai no save, e Nadir Troca-Tudo, que compra o que está na mochila e vende consumíveis, materiais e equipamento simples (`assets/data/loja.json`).
 - Pular e ficar em cima de objetos (#128): caixas, caçambas, barreiras, pedras e carros viram apoio; no ar, andar contra uma borda pouco acima dos pés faz o personagem subir nela. O dragão pousa em cima dos prédios, com o telhado medido na malha de cada modelo (`colisao_telhado`, gerado por `tools/modelos/medir_telhados.py`) para não flutuar na altura das antenas.
 - Tiro com arco (#124): o arqueiro vira de lado, encaixa a flecha, puxa a corda até o queixo, mira e solta, parado ou andando. A flecha voa de verdade, com rastro de luz e clarão no impacto, segue o alvo, pode ser barrada por quem entra na frente ou por uma parede, e o dano chega junto com ela. A besta ganhou o movimento próprio (mira e coice) e dispara virotes, e o traço de pistola e fuzil ficou mais visível.
 - Marchas das montarias (#123): o cavalo ganhou passo, trote, meio galope e galope próprios, com suspensão, patas que acompanham o chão, pescoço, garupa e cauda em movimento. A velocidade escolhe a marcha (`marchas` em `assets/data/montarias.json`), o corpo inclina nas curvas e segue o arco do salto, e o cavaleiro fica preso à sela e se inclina no galope. Vale também para o hipogrifo no chão, o raptor (corrida nova) e o unicórnio. O dragão não mudou.
@@ -35,6 +36,7 @@
 - O hipogrifo não levanta mais voo sozinho ao descer da calçada, e as penas das patas dianteiras não se soltam mais do corpo.
 - O jogador não atravessa mais os mobs nem fica preso dentro deles na luta (#127): mobs e NPCs hostis vivos têm corpo, a pé ou montado. Quem começa sobreposto é afastado aos poucos, e quem fica cercado consegue abrir caminho. Quadrúpedes, drones e robôs ganharam um corpo do tamanho do modelo (campo `raio`).
 - Carros sem motorista (#129): todo veículo do tráfego e o carro que o jogador dirige mostram quem está ao volante, e o vidro fica translúcido quando há alguém dentro. Carros estacionados continuam vazios, com vidro escuro. O Táxi Autônomo passa a ser guiado por um androide.
+- O motorista dos carros deixa de usar a pose de moto (#129): senta no banco, recostado, com as duas mãos num volante visível.
 - As motos do trânsito não andam mais sozinhas e o personagem não some ao subir numa (#130): quem pilota aparece sentado, com as mãos no guidão e os pés nas pedaleiras, nas sete raças. O lugar do piloto é definido no bloco `piloto` de `veiculos.json`.
 - A pele não aparece mais através da roupa nas costas do anão e do orc nem nas botas ao correr.
 - A faixa de ato novo não aparece mais por cima do aviso de subida de nível, e a luta contra o chefe só começa depois da faixa, que cobria os avisos no chão.

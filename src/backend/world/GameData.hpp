@@ -14,6 +14,7 @@
 #include "faction/Reputation.hpp"
 #include "fauna/Fauna.hpp"
 #include "item/Item.hpp"
+#include "item/Shop.hpp"
 #include "lore/Lore.hpp"
 #include "mob/Mob.hpp"
 #include "mount/Mount.hpp"
@@ -39,6 +40,7 @@ struct GameData {
     ProgressionDef progressao;  // progressao.json: nível e XP
     CityDefs cidade;  // distritos.json, modelos_cidade.json e mundo.json
     ItemRegistry itens;  // itens.json (itens e configuração do inventário)
+    ShopDef loja;  // [comercio] loja.json: vendedor, estoque e baú
     CombatDefs combate;  // combate.json: armas, regras e IA hostil
     MobDatabase mobs;    // mobs.json: mobs, níveis e áreas de spawn
     DropDatabase drops;  // drops.json: tabelas de saque

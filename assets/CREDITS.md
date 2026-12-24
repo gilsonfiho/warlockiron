@@ -8,6 +8,7 @@ using Blender 5.3. Some characters were edited: extra weapons/shields removed, a
 | Pack | Author | Source | License | Files |
 |---|---|---|---|---|
 | KayKit City Builder Bits 1.0 | Kay Lousberg | https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0 | CC0 1.0 | models/city/prop_bench.glb, prop_trash_bag.glb, prop_dumpster.glb, prop_fire_hydrant.glb |
+| KayKit Dungeon Remastered 1.0 | Kay Lousberg | https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0 | CC0 1.0 | models/city/prop_chest.glb (baú, #126) |
 | KayKit Space Base Bits 1.0 | Kay Lousberg | https://github.com/KayKit-Game-Assets/KayKit-Space-Base-Bits-1.0 | CC0 1.0 | models/city/bld_scifi_module_a.glb, bld_scifi_structure_tall.glb, bld_scifi_cargodepot.glb, prop_scifi_containers.glb, prop_scifi_cargo_stack.glb, prop_scifi_lights.glb, prop_solar_panel.glb |
 | Universal Base Characters [Standard] | Quaternius | https://quaternius.itch.io/universal-base-characters | CC0 1.0 | models/characters/human_base_male.glb (Superhero_Male), hologram_ai_female.glb (Superhero_Female) — meshes |
 | Universal Animation Library [Standard] | Quaternius | https://quaternius.itch.io/universal-animation-library | CC0 1.0 | animations merged into human_base_male.glb and hologram_ai_female.glb |

@@ -1,0 +1,21 @@
+{
+  "id": "nadir_troca",
+  "inicio": "abertura",
+  "nos": {
+    "abertura": {
+      "texto": "Sobrou peça? Faltou remédio? Nadir compra o que você não quer e vende o que você esqueceu de trazer.",
+      "opcoes": [
+        { "texto": "Vamos negociar.", "acoes": [{ "definir_flag": "abrir_loja" }], "proximo": "fim" },
+        { "texto": "De quem é esse baú aí do lado?", "proximo": "bau" },
+        { "texto": "Até mais.", "proximo": "fim" }
+      ]
+    },
+    "bau": {
+      "texto": "Seu, se quiser. Eu só tomo conta. O que entra nele não pesa nas suas costas e ninguém mexe.",
+      "opcoes": [
+        { "texto": "Bom saber. Agora quero negociar.", "acoes": [{ "definir_flag": "abrir_loja" }], "proximo": "fim" },
+        { "texto": "Obrigado.", "proximo": "fim" }
+      ]
+    }
+  }
+}

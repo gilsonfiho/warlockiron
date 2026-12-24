@@ -23,6 +23,7 @@ EquipContext Game::equipContext() const {
 
 void Game::newInventory(const std::string& raca) {
     // [#94] WARLOCK_DEBUG_ARMA: mochila maior e sem limite de peso, para caber todas as armas nos prints
+    negociando_ = false;
     inventario_ = std::getenv("WARLOCK_DEBUG_ARMA") ? Inventory(&data_.itens, 42, 999.0f) : Inventory(&data_.itens);
     inventario_.giveStarterKit(raca);
     // Começa vestindo o que o kit trouxe.
@@ -146,6 +147,10 @@ fe::ui::InventoryScreen::Context Game::inventoryContext() const {
 
 void Game::updateInventory(float dt) {
     using Tipo = fe::ui::InventoryScreen::Action::Tipo;
+    if (negociando_) {  // [comercio]
+        updateTrade(dt);
+        return;
+    }
     if (glossarioAberto_) {  // [glossario]
         using TipoG = fe::ui::GlossaryScreen::Action::Tipo;
         const auto g = glossarioUi_.update(dt, {&glossario_, &data_}, &sons_);

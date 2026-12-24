@@ -197,9 +197,10 @@ NPCs com rotinas (parados, vagando ou patrulhando), diálogos ramificados com es
 | Habilidades | 1, 2, 3, 4 | |
 | Girar a câmera / zoom | mouse / roda do mouse | analógico direito |
 | Soltar o cursor | segurar Alt | |
-| Falar com NPC / atravessar portal | E | |
+| Falar com NPC / atravessar portal / abrir o baú | E | |
 | Escolher opção do diálogo | 1-9, setas + Enter ou mouse | |
 | Inventário | I | |
+| No baú e na loja: passar o item / a pilha | clique ou Enter / com Shift (Tab troca de lado) | |
 | Glossário (dentro do inventário) | G | |
 | Diário de missões | J | |
 | Ficha do personagem | C | |

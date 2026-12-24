@@ -17,6 +17,8 @@ class TrafficRenderer {
 public:
     void reset() { rastros_.clear(); }
     void update(float dt, const TrafficSystem& traffic);
+    // [motorista] Volante à frente do motorista, centrado entre as duas mãos.
+    static void drawWheel(Vector3 pos, float yaw, const VehicleSeat& lugar);
     // [motorista] Vidros dos veículos com alguém dentro; chamar depois de desenhar os motoristas.
     void drawGlass(const Camera3D& cam, const TrafficSystem& traffic, CityRenderer& city, Environment& env,
                    float tempo) const;
