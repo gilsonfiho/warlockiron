@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+## [0.2.4] - 2026-12-24
+
+Campanha completa em três atos com finais, criação de itens, baú e vendedor, pular e pousar, tiro com arco, galope das montarias e motoristas nos veículos.
+
 ### Adicionado
 - Baú e vendedor (#126): ao lado do ponto de partida do Nexo há um baú (tecla E) com 48 espaços sem limite de peso, que vai no save, e Nadir Troca-Tudo, que compra o que está na mochila e vende consumíveis, materiais e equipamento simples (`assets/data/loja.json`).
 - Pular e ficar em cima de objetos (#128): caixas, caçambas, barreiras, pedras e carros viram apoio; no ar, andar contra uma borda pouco acima dos pés faz o personagem subir nela. O dragão pousa em cima dos prédios, com o telhado medido na malha de cada modelo (`colisao_telhado`, gerado por `tools/modelos/medir_telhados.py`) para não flutuar na altura das antenas.
