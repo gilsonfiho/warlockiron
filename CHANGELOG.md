@@ -16,6 +16,7 @@
 
 ### Corrigido
 - A galhada do cervo de luz não fica mais flutuando depois da morte ou de uma pose de ataque: o modelo `cervo.glb` prende a malha da galhada ao osso da cabeça, que antes ficava parada no lugar.
+- O elmo do esqueleto, o chapéu e a capa do capitão orc e do mago, a capa do bandido e os olhos da gárgula também passam a acompanhar o corpo (#82). Um teste automático barra modelo novo com peça solta.
 
 ## [0.2.4] - 2026-12-24
 

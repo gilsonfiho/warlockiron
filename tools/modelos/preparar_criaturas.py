@@ -10,6 +10,9 @@ Vide assets/CREDITS.md para a origem e a licença (CC0 1.0) de cada arquivo.
 """
 import json, struct, sys, pathlib
 
+from gltf_para_glb import carregar_glb, gravar_glb
+from prender_pecas import prender
+
 def ler(p):
     b = pathlib.Path(p).read_bytes()
     n = struct.unpack('<I', b[12:16])[0]
@@ -45,6 +48,13 @@ def preparar(origem, destino, manter=None, tirar=(), renomear=True, ganho=None):
         if 'mesh' in no and ((manter is not None and nome not in manter) or nome in tirar):
             del no['mesh']
     gravar(destino, j, b)
+    # Chapéu, capa e olhos vêm sem pesos: sem isto ficam parados no ar enquanto o corpo anima.
+    prender_pecas(destino)
+
+def prender_pecas(caminho):
+    j, b = carregar_glb(str(caminho))
+    if prender(j, b):
+        gravar_glb(str(caminho), j, b)
 
 if __name__ == '__main__':
     src, out = map(pathlib.Path, sys.argv[1:3])
