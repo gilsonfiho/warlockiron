@@ -1,5 +1,5 @@
 {
-  "// nota": "Veículos do tráfego ambiente (issue #16). tipos: modelo = id em modelos_cidade.json; velocidade em m/s; levitacao = altura do voo em m (0 = rodas no chão); neon = RGB da luz sob o chassi e do rastro; runico = anel de runas sob o veículo (núcleo rúnico); rastro = faixa de luz atrás; som = id futuro em audio.json. distritos: quantos veículos circulam em cada distrito e os tipos sorteados (cada veículo fica no seu distrito). regras: faixa = distância do centro da rua ao centro da faixa (mão direita); semáforo com verde, amarelo e todos vermelhos em s; distancia_seguranca = folga mínima até o veículo ou pedestre à frente.",
+  "// nota": "Veículos do tráfego ambiente (issue #16). tipos: modelo = id em modelos_cidade.json; velocidade em m/s; levitacao = altura do voo em m (0 = rodas no chão); neon = RGB da luz sob o chassi e do rastro; runico = anel de runas sob o veículo (núcleo rúnico); rastro = faixa de luz atrás; som = id futuro em audio.json. piloto (opcional) = quem guia aparece sentado: assento, mao e pe em m a partir do centro do veículo no chão (x para o lado, espelhado; y para cima; z para a frente), tronco = graus que ele inclina para a frente, racas = raças sorteadas para o tráfego; sem o bloco, ninguém é desenhado. distritos: quantos veículos circulam em cada distrito e os tipos sorteados (cada veículo fica no seu distrito). regras: faixa = distância do centro da rua ao centro da faixa (mão direita); semáforo com verde, amarelo e todos vermelhos em s; distancia_seguranca = folga mínima até o veículo ou pedestre à frente.",
   "regras": {
     "faixa": 1.75,
     "verde": 9.0,
@@ -24,7 +24,8 @@
     {
       "id": "moto_sintetica", "nome": "Moto Sintética", "modelo": "moto_sport",
       "lore": "Moto de fibra de carbono com pneus que regeneram sozinhos. Favorita dos entregadores e dos mensageiros da Horda da Ferrugem.",
-      "velocidade": 12.5, "levitacao": 0.0, "neon": [255, 60, 160], "runico": false, "rastro": true, "som": "veiculo_moto", "conducao": { "velocidade_max": 26.0, "aceleracao": 11.0, "giro": 2.6, "re": 3.0 }
+      "velocidade": 12.5, "levitacao": 0.0, "neon": [255, 60, 160], "runico": false, "rastro": true, "som": "veiculo_moto", "conducao": { "velocidade_max": 26.0, "aceleracao": 11.0, "giro": 2.6, "re": 3.0 },
+      "piloto": { "assento": [0.0, 0.80, -0.34], "mao": [0.31, 0.82, 0.40], "pe": [0.21, 0.36, -0.30], "tronco": 32, "racas": ["humano", "elfo", "orc", "androide"] }
     },
     {
       "id": "taxi_holografico", "nome": "Táxi Autônomo", "modelo": "car_taxi",

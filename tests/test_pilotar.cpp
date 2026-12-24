@@ -132,3 +132,38 @@ TEST_CASE("[pilotar] carros estacionados da cidade viram veículos dirigíveis")
     for (int i = 0; i < 60; ++i) t.drive(id, rc, 1.0f / 60.0f, w);
     CHECK(t.find(id)->vel > 1.0f);
 }
+
+TEST_CASE("[pilotar] moto do tráfego anda com piloto à vista e fica vazia ao estacionar") {
+    const GameData& d = dadosPilotar();
+    const VehicleType* moto = d.veiculos.find("moto_sintetica");
+    REQUIRE(moto != nullptr);
+    REQUIRE(moto->piloto.visivel);
+    const ModelDef* modelo = d.cidade.findModel(moto->modelo);
+    REQUIRE(modelo != nullptr);
+    // Banco, guidão e pedais ficam dentro da caixa do modelo.
+    for (const Vec3& p : {moto->piloto.assento, moto->piloto.mao, moto->piloto.pe}) {
+        CHECK(p.x <= modelo->max.x * modelo->escala);
+        CHECK(p.y <= modelo->max.y * modelo->escala);
+        CHECK(p.z >= modelo->min.z * modelo->escala);
+        CHECK(p.z <= modelo->max.z * modelo->escala);
+    }
+    for (const std::string& r : moto->piloto.racas) CHECK(d.racas.find(r) != nullptr);
+
+    const CityLayout cidade = generateCity(d.cidade.mundo.seed, d.cidade);
+    TrafficSystem t;
+    t.build(cidade, d.cidade, d.veiculos, 7);
+    uint32_t id = 0;
+    for (const Vehicle& v : t.vehicles()) {
+        if (t.type(v).id != "moto_sintetica") {
+            if (!t.type(v).piloto.visivel) CHECK(t.pilotRace(v).empty());
+            continue;
+        }
+        id = v.id;
+        CHECK_FALSE(t.pilotRace(v).empty());
+    }
+    REQUIRE(id != 0);
+    REQUIRE(t.takeControl(id));
+    CHECK(t.pilotRace(*t.find(id)).empty());  // agora é o jogador
+    t.park(id);
+    CHECK(t.pilotRace(*t.find(id)).empty());  // vazia no meio-fio
+}
