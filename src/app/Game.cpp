@@ -97,6 +97,8 @@ void Game::update(float dt) {
             dialogueUi_.reset();
         } else if (ficha_.isOpen()) {  // [progressao] Esc fecha a ficha
             ficha_.close();
+        } else if (habilidadesUi_.isOpen()) {  // [habilidades]
+            habilidadesUi_.close();
         } else if (flow_.current() == Screen::Inventario && !glossarioAberto_ && !diarioAberto_ && !negociando_ && inventarioUi_.escape()) {
             // [inventario] Esc fechou a confirmação, o divisor de pilha ou a busca
         } else {
@@ -124,15 +126,22 @@ void Game::update(float dt) {
         if (inspecting_) inspectCam_.update(dt, inspectView_);
         // [progressao] C abre/fecha a tela de personagem
         if (IsKeyPressed(KEY_C) && !conversa_.active()) {
+            habilidadesUi_.close();
             if (ficha_.isOpen()) ficha_.close();
             else ficha_.open();
+        }
+        // [habilidades] K abre/fecha a tela de habilidades
+        if (IsKeyPressed(KEY_K) && !conversa_.active()) {
+            ficha_.close();
+            if (habilidadesUi_.isOpen()) habilidadesUi_.close();
+            else habilidadesUi_.open();
         }
     }
 
     // [jogabilidade] input -> MoveInput (antes do passo fixo), câmera e animação.
     // [interface] menus, pausa e diálogo bloqueiam o movimento e soltam o cursor.
-    const bool controla = jogando && !conversa_.active() && !inspecting_ && !ficha_.isOpen() && !realm_.traveling() && !portalMenu_;
-    camera_.setCursorLocked(jogando && !inspecting_ && !conversa_.active() && !ficha_.isOpen() && !portalMenu_);
+    const bool controla = jogando && !conversa_.active() && !inspecting_ && !telaPersonagemAberta() && !realm_.traveling() && !portalMenu_;
+    camera_.setCursorLocked(jogando && !inspecting_ && !conversa_.active() && !telaPersonagemAberta() && !portalMenu_);
     camera_.setEnabled(controla);
     if (jogando) updateDriving(dt, controla);  // [pilotar] F entra/sai; dirigindo, guia e segue o veículo
     if (Entity* p = world_.player(); p && flow_.inGame() && !conduzindo_.active()) {
@@ -202,8 +211,7 @@ void Game::fixedUpdate(float dt) {
             if (r == AbilityResult::Ok) audioSwing(p->id);  // [audio]
             else if (r == AbilityResult::SemEnergia) combatFx_.pushNotice(p->pos, "Sem energia", {});
             else if (r == AbilityResult::Bloqueada) {
-                const auto ativas = data_.habilidades.actives(p->racaId);
-                const auto* a = ativas[static_cast<size_t>(habilidadePedida_)];
+                const auto* a = AbilitySystem::loadout(world_, *p)[static_cast<size_t>(habilidadePedida_)];
                 combatFx_.pushNotice(p->pos, a->nome, {"Libera no nível " + std::to_string(a->nivel)});
             }
         }

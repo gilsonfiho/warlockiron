@@ -265,11 +265,13 @@ void applyProgressionStats(Entity& e, const RaceDef& race, const ClassTraits& cl
 }
 
 Json progressToJson(const Progress& p) {
-    return Json{{"nivel", p.nivel},
-                {"xp", p.xp},
-                {"pontos_livres", p.pontosLivres},
-                {"gastos", attributesToJson(p.gastos)},
-                {"racial", attributesToJson(p.racial)}};
+    Json j{{"nivel", p.nivel},
+           {"xp", p.xp},
+           {"pontos_livres", p.pontosLivres},
+           {"gastos", attributesToJson(p.gastos)},
+           {"racial", attributesToJson(p.racial)}};
+    if (!p.habilidadesEquipadas.empty()) j["habilidades"] = Json{{"equipadas", p.habilidadesEquipadas}};
+    return j;
 }
 
 Progress progressFromJson(const Json& j) {
@@ -280,6 +282,11 @@ Progress progressFromJson(const Json& j) {
     p.pontosLivres = std::max(0, j.value("pontos_livres", 0));
     p.gastos = attributesFromJson(j.value("gastos", Json::object()));
     p.racial = attributesFromJson(j.value("racial", Json::object()));
+    // [habilidades] sem a lista (saves anteriores à #148) valem as teclas padrão
+    const Json h = j.value("habilidades", Json::object());
+    if (h.is_object() && h.contains("equipadas") && h["equipadas"].is_array()) {
+        for (const Json& id : h["equipadas"]) p.habilidadesEquipadas.push_back(id.is_string() ? id.get<std::string>() : std::string());
+    }
     return p;
 }
 

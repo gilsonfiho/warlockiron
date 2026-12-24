@@ -10,6 +10,12 @@ const AbilityDatabase* db(const World& world) {
     const GameData* d = world.data();
     return d ? &d->habilidades : nullptr;
 }
+
+// Grava as teclas inteiras: a partir da primeira troca a escolha é do jogador.
+void gravaTeclas(Entity& e, const std::vector<const AbilityDef*>& teclas) {
+    e.progresso.habilidadesEquipadas.clear();
+    for (const AbilityDef* a : teclas) e.progresso.habilidadesEquipadas.push_back(a ? a->id : std::string());
+}
 } // namespace
 
 AbilityMods AbilitySystem::mods(const World& world, const Entity& e) {
@@ -47,9 +53,38 @@ AbilityResult AbilitySystem::useSlot(World& world, CombatSystem& combat, EntityI
     const Entity* e = world.get(id);
     const AbilityDatabase* d = db(world);
     if (!e || !d) return AbilityResult::Inexistente;
-    const auto ativas = d->actives(e->racaId);
-    if (slot < 0 || slot >= static_cast<int>(ativas.size())) return AbilityResult::Inexistente;
-    return use(world, combat, id, ativas[static_cast<size_t>(slot)]->id, mira);
+    const auto teclas = loadout(world, *e);
+    if (slot < 0 || slot >= static_cast<int>(teclas.size()) || !teclas[static_cast<size_t>(slot)]) {
+        return AbilityResult::Inexistente;
+    }
+    return use(world, combat, id, teclas[static_cast<size_t>(slot)]->id, mira);
+}
+
+std::vector<const AbilityDef*> AbilitySystem::loadout(const World& world, const Entity& e) {
+    const AbilityDatabase* d = db(world);
+    if (!d) return {};
+    return d->loadout(e.racaId, e.classeId, e.classeEscolhida, e.progresso.habilidadesEquipadas);
+}
+
+bool AbilitySystem::equip(const World& world, Entity& e, const std::string& habId, int slot) {
+    const AbilityDatabase* d = db(world);
+    const AbilityDef* a = d ? d->find(habId) : nullptr;
+    if (!a || a->tipo != AbilityKind::Ativa || !a->permite(e.racaId, e.classeId) || e.progresso.nivel < a->nivel) return false;
+    auto teclas = loadout(world, e);
+    if (slot < 0 || slot >= static_cast<int>(teclas.size())) return false;
+    const auto antes = std::find(teclas.begin(), teclas.end(), a);
+    if (antes != teclas.end()) std::swap(*antes, teclas[static_cast<size_t>(slot)]);
+    else teclas[static_cast<size_t>(slot)] = a;
+    gravaTeclas(e, teclas);
+    return true;
+}
+
+bool AbilitySystem::unequip(const World& world, Entity& e, int slot) {
+    auto teclas = loadout(world, e);
+    if (slot < 0 || slot >= static_cast<int>(teclas.size()) || !teclas[static_cast<size_t>(slot)]) return false;
+    teclas[static_cast<size_t>(slot)] = nullptr;
+    gravaTeclas(e, teclas);
+    return true;
 }
 
 AbilityResult AbilitySystem::use(World& world, CombatSystem& combat, EntityId id, const std::string& habId,
@@ -59,7 +94,7 @@ AbilityResult AbilitySystem::use(World& world, CombatSystem& combat, EntityId id
     if (!e || !d) return AbilityResult::Inexistente;
     const AbilityDef* a = d->find(habId);
     // raca "item": habilidade disparada por um consumível (sem custo nem recarga própria)
-    if (!a || (a->raca != e->racaId && a->raca != AbilityDatabase::kRacaItem)) return AbilityResult::Inexistente;
+    if (!a || (!a->permite(e->racaId, e->classeId) && !a->deItem())) return AbilityResult::Inexistente;
     if (a->tipo == AbilityKind::Passiva) return AbilityResult::Passiva;
     if (!e->combate.vivo) return AbilityResult::Morto;
     if (e->progresso.nivel < a->nivel) return AbilityResult::Bloqueada;
@@ -112,11 +147,16 @@ AbilityResult AbilitySystem::use(World& world, CombatSystem& combat, EntityId id
                 b->combate.marca = f.marca;
                 b->combate.marcaTempo = f.duracao > 0.0f ? f.duracao : d->regras().marcaPadrao;
             }
+            const float vidaAntes = b->stats.vida;
             if (f.dano > 0.0f) combat.applyAbilityDamage(world, *e, *b, f.dano * escala, f.tipoDano, a->nome);
             else b->combate.ultimoAgressor = e->id;  // marca/atordoa sem dano também provoca
             if (f.atordoa > 0.0f && b->combate.vivo) {
                 b->combate.atordoado = std::max(b->combate.atordoado, f.atordoa);
                 b->combate.travaGolpe = std::max(b->combate.travaGolpe, f.atordoa);
+            }
+            // [#148] efeitos de combate.json, na proporção do dano que entrou
+            for (const AbilityStatus& s : f.aplica) {
+                combat.applyEffect(world, *e, *b, s.efeito, std::max(0.0f, vidaAntes - b->stats.vida), s.potencia);
             }
         }
     }

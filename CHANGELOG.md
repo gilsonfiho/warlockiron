@@ -7,6 +7,7 @@
 - Classes das máquinas (#145): Soldado e Infiltrador (androide), Blindado e Artilheiro (robô), Generalista e Especialista (IA holográfica) ganharam números próprios na ficha e no combate.
 - Classes dos humanoides (#144): Guerreiro, Mago, Arqueiro e Hacker ganharam números próprios na ficha e no combate para humano, elfo, anão e orc. A resistência da classe também vale contra os efeitos de arma.
 - Escolha de classe (#146): a criação de personagem passa a ter dois passos, raça e depois classe, mostrando só as classes da raça com descrição e ficha. Quem continua um save que ainda está na classe padrão escolhe a classe uma vez antes de entrar no jogo.
+- Habilidades por classe (#148): cada uma das 10 classes ganhou quatro habilidades ativas, liberadas nos níveis 1, 4, 8 e 12 (`assets/data/habilidades.json`). A tela de habilidades (tecla K) mostra as da classe e as da raça e equipa qualquer uma nas teclas 1 a 4; a escolha vai no save. As habilidades agora podem deixar os efeitos de combate nos alvos (sangramento, queimadura, choque...), têm símbolo próprio na barra e efeitos visuais novos: onda de luz nas áreas e raio nos tiros.
 
 ## [0.2.4] - 2026-12-24
 

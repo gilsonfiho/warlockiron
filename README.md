@@ -120,9 +120,11 @@ Murro no clique esquerdo, chute no direito e voadora pulando. Emende golpes dent
 |---|---|
 | ![Chute contra um androide desertor](docs/images/combate_chute.jpg) | ![Anão derruba um mutante da ferrugem com o martelo e sobe de nível](docs/images/combate_golpe.jpg) |
 
-### Habilidades por raça
+### Habilidades por raça e classe
 
 Cada raça libera quatro habilidades conforme sobe de nível, nas teclas 1 a 4: Rajada Rúnica e Passo Feérico dos elfos, Martelo Sísmico do anão, Investida e Brado de Guerra do orc, Pulso EMP do robô, Lança de Fótons da IA holográfica e muitas outras.
+
+Cada classe tem mais quatro, como a Chama Rúnica do mago, o Sifão de Dados do hacker e o Canhão de Plasma do artilheiro. Na tela de habilidades (tecla K) você escolhe quais ficam nas teclas.
 
 ![IA holográfica em combate contra um drone vigia, com a barra de habilidades no HUD](docs/images/habilidades.jpg)
 
@@ -195,6 +197,7 @@ NPCs com rotinas (parados, vagando ou patrulhando), diálogos ramificados com es
 | Murro / chute | botão esquerdo / botão direito | X / Y |
 | Voadora | pular + botão direito | |
 | Habilidades | 1, 2, 3, 4 | |
+| Tela de habilidades (equipar nas teclas) | K | |
 | Girar a câmera / zoom | mouse / roda do mouse | analógico direito |
 | Soltar o cursor | segurar Alt | |
 | Falar com NPC / atravessar portal / abrir o baú | E | |

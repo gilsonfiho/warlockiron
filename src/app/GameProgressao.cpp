@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include <sstream>
 
 #include "save/SaveGame.hpp"
 
@@ -31,8 +32,11 @@ void Game::grantXp(int64_t xp, const std::string& motivo) {
     l.vida = p->stats.vidaMax - vidaAntes;
     l.energia = p->stats.energiaMax - energiaAntes;
     l.pontos = g.pontosGanhos;
-    for (const AbilityDef* a : data_.habilidades.unlockedBetween(p->racaId, g.nivelAnterior, g.nivelNovo)) {
-        l.desbloqueios.push_back(a->nome);  // [habilidades]
+    for (const AbilityDef* a : data_.habilidades.unlockedBetween(p->racaId, g.nivelAnterior, g.nivelNovo, p->classeId)) {
+        // [habilidades] quem não coube nas teclas precisa ser equipada
+        const auto teclas = AbilitySystem::loadout(world_, *p);
+        const bool equipar = a->tipo == AbilityKind::Ativa && std::find(teclas.begin(), teclas.end(), a) == teclas.end();
+        l.desbloqueios.push_back(a->nome + (equipar ? "  ·  equipe com K" : ""));
     }
     for (const LevelUnlock& u : g.desbloqueios) l.desbloqueios.push_back(u.nome);
     xpHud_.notifyLevelUp(l);
@@ -44,6 +48,7 @@ void Game::resetProgressao(const std::vector<std::string>& descobertas) {
     descobertas_ = std::set<std::string>(descobertas.begin(), descobertas.end());
     xpHud_.reset();
     ficha_.close();
+    habilidadesUi_.close();
 }
 
 void Game::updateProgressao(float dt) {
@@ -89,6 +94,18 @@ void Game::updateProgressao(float dt) {
             }
         }
         if (std::getenv("WARLOCK_DEBUG_FICHA") && !ficha_.isOpen()) ficha_.open();
+        // [habilidades] WARLOCK_DEBUG_EQUIPAR=<id>[,<id>...] equipa a partir da tecla 1;
+        // WARLOCK_DEBUG_TELA_HAB=N abre a tela com a N-ésima habilidade escolhida.
+        if (const char* v = std::getenv("WARLOCK_DEBUG_EQUIPAR")) {
+            std::stringstream ids(v);
+            std::string id;
+            Entity* p = world_.player();
+            for (int k = 0; p && std::getline(ids, id, ','); ++k) AbilitySystem::equip(world_, *p, id, k);
+        }
+        if (const char* v = std::getenv("WARLOCK_DEBUG_TELA_HAB")) {
+            habilidadesUi_.open();
+            habilidadesUi_.select(std::max(0, std::atoi(v) - 1));
+        }
     }
 
     const ui::CharacterSheet::Info info = fichaInfo();
@@ -101,7 +118,59 @@ void Game::updateProgressao(float dt) {
             applyEquipment();  // [inventario]
         }
     }
+    updateHabilidades(dt);
     xpHud_.update(dt, xpHudInfo());
+}
+
+// [habilidades] Tela de equipar: aplica o pedido no jogador (vai no save com a progressão).
+void Game::updateHabilidades(float dt) {
+    if (!habilidadesUi_.isOpen()) return;
+    Entity* p = world_.player();
+    if (!p) return;
+    using Tipo = ui::AbilityScreen::Pedido::Tipo;
+    const ui::AbilityScreen::Pedido r = habilidadesUi_.update(dt, habilidadesInfo(), &sons_);
+    if (r.tipo == Tipo::Equipar) AbilitySystem::equip(world_, *p, r.id, r.tecla);
+    else if (r.tipo == Tipo::Esvaziar) AbilitySystem::unequip(world_, *p, r.tecla);
+}
+
+ui::AbilityScreen::Info Game::habilidadesInfo() const {
+    ui::AbilityScreen::Info in;
+    const Entity* p = world_.player();
+    if (!p) return in;
+    const AbilityDatabase& db = data_.habilidades;
+    const int nivel = p->progresso.nivel;
+    in.teclas = db.regras().teclas;
+    if (const RaceDef* r = data_.racas.find(p->racaId)) {
+        in.raca = r->nome;
+        in.corRaca = Color{r->cor[0], r->cor[1], r->cor[2], 255};
+    }
+    if (const ClassDef* c = data_.classes.find(p->classeId)) in.classe = c->nome;
+    const auto teclas = AbilitySystem::loadout(world_, *p);
+    const auto monta = [&](const std::vector<const AbilityDef*>& lista) {
+        std::vector<ui::AbilityScreen::Habilidade> out;
+        for (const AbilityDef* a : lista) {
+            if (!a->classe.empty() && a->tipo == AbilityKind::Passiva) continue;  // árvore (#149)
+            ui::AbilityScreen::Habilidade h;
+            h.id = a->id;
+            h.nome = a->nome;
+            h.descricao = a->descricao;
+            h.linhas = abilityLines(*a, db.regras(), data_.combate, nivel);
+            h.icone = abilityIcon(*a);
+            h.cor = Color{a->cor[0], a->cor[1], a->cor[2], 255};
+            h.nivel = a->nivel;
+            h.custo = a->custo;
+            h.recarga = a->recarga;
+            h.passiva = a->tipo == AbilityKind::Passiva;
+            h.liberada = nivel >= a->nivel;
+            const auto it = std::find(teclas.begin(), teclas.end(), a);
+            if (it != teclas.end()) h.tecla = static_cast<int>(it - teclas.begin());
+            out.push_back(std::move(h));
+        }
+        return out;
+    };
+    in.daClasse = monta(db.forClass(p->racaId, p->classeId));
+    in.daRaca = monta(db.forRace(p->racaId));
+    return in;
 }
 
 ui::XpHud::Info Game::xpHudInfo() const {
@@ -150,9 +219,9 @@ ui::CharacterSheet::Info Game::fichaInfo() const {
         in.atributos.push_back(std::move(a));
     }
     // Os desbloqueios mais recentes já liberados e os próximos.
-    // [habilidades] as habilidades da raça entram junto com os títulos.
+    // [habilidades] as habilidades da raça e da classe entram junto com os títulos.
     std::vector<LevelUnlock> todos = data_.progressao.desbloqueios();
-    for (const AbilityDef* a : data_.habilidades.forRace(p->racaId)) {
+    for (const AbilityDef* a : data_.habilidades.unlockedBetween(p->racaId, 0, in.nivelMax, p->classeId)) {
         todos.push_back({a->nivel, "habilidade", a->id, a->nome});
     }
     std::stable_sort(todos.begin(), todos.end(), [](const LevelUnlock& a, const LevelUnlock& b) { return a.nivel < b.nivel; });

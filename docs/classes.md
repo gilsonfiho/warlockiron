@@ -95,6 +95,29 @@ Saves da versão 6 e anteriores abrem com a classe padrão da raça e `classe_es
 - `World::spawnCharacter(..., classeId)` e `Game::startNewGame(nome, raca, classe)` já aceitam a classe.
 - Testes em `tests/test_classes.cpp`. Depuração: `WARLOCK_DEBUG_CLASSE=<id>`, junto com `WARLOCK_DEBUG_RACE=<id>`.
 
+## Habilidades (#148)
+
+Em `habilidades.json`, o campo `classe` diz de qual classe é a habilidade. Se também houver `raca`, ela é só daquela raça com aquela classe; sem `classe`, continua sendo da raça. Toda classe tem quatro ativas, nos níveis 1, 4, 8 e 12.
+
+```json
+{ "id": "chama_runica", "classe": "mago", "tipo": "ativa", "nivel": 1, "nome": "Chama Rúnica", "custo": 14, "recarga": 5,
+  "descricao": "...", "cor": [255, 130, 60],
+  "efeito": { "dano": 18, "tipo_dano": "arcano", "alcance": 11, "angulo": 18, "aplica": [{ "efeito": "queimadura" }] } }
+```
+
+`aplica` deixa nos alvos atingidos efeitos de `combate.json`, na proporção do dano que entrou; `potencia` (opcional, padrão 1) multiplica o efeito.
+
+**Teclas.** As equipadas são uma lista de ids na ordem das teclas, em `progressao.habilidades.equipadas` no save; `""` é uma tecla esvaziada. A lista só existe depois da primeira troca. Sem ela:
+
+- classe escolhida: as quatro primeiras em ordem de nível, com a da classe antes da raça no empate;
+- classe ainda padrão (save antigo): só as da raça, como antes. As da classe podem ser equipadas na tela.
+
+Se um id não serve mais (a classe mudou, a habilidade saiu do jogo), a tecla recebe uma das padrão.
+
+**Código.** `AbilityDatabase::forClass`, `forRace` e `loadout`; `AbilitySystem::loadout`, `equip` e `unequip`; `abilityLines` e `abilityIcon` (`AbilityView.hpp`) dão o texto e o símbolo para qualquer tela. A tela é `src/frontend/ui/AbilityScreen.*`. Testes em `tests/test_habilidades_classe.cpp`.
+
+**Para a árvore (#149).** Uma passiva com `classe` já carrega, mas não liga sozinha pelo nível nem aparece na tela: quem a aplica é a árvore. O nível que libera uma ativa hoje é o `nivel` dela; quando a árvore passar a liberar, a trava fica em `AbilitySystem::use` e `equip`.
+
 ## Próximas etapas (formato combinado, ainda não lido pelo jogo)
 
 **Itens iniciais (#147).** Bloco `kit_inicial` em cada classe, com os mesmos pares `item` e `qtd` do `kit_inicial` de `itens.json`:
@@ -107,8 +130,6 @@ Saves da versão 6 e anteriores abrem com a classe padrão da raça e `classe_es
 ```
 
 O kit é `padrao` mais o da raça e substitui o kit por raça de `itens.json`, que continua valendo para a classe sem `kit_inicial`. Só entra em personagem novo: um save migrado já tem inventário.
-
-**Habilidades (#148).** Em `habilidades.json`, o campo `classe` ao lado de `raca`. Com `classe`, a habilidade é da classe; se também tiver `raca`, só daquela raça com aquela classe. Sem `classe`, continua sendo da raça, como hoje. As equipadas são uma lista de ids na ordem das teclas, em `progressao.habilidades.equipadas` no save. Save sem a lista usa a ordem atual das teclas.
 
 **Árvore e passivas (#149).** Arquivo próprio, `assets/data/arvores.json`, com uma árvore por classe:
 
