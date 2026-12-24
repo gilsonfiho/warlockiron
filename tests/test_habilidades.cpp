@@ -155,7 +155,7 @@ TEST_CASE("Investida do orc avança, fere e atordoa") {
     CHECK(s.inim().stats.vida < v0);
     CHECK(s.inim().combate.atordoado > 0.0f);
     // Sangue Quente: +10% no dano causado.
-    CHECK(s.jog().combate.multDanoHabil == doctest::Approx(1.1f));
+    CHECK(s.jog().combate.multDanoHabil == doctest::Approx(1.05f));
 }
 
 TEST_CASE("Adaptação humana dá bônus de XP; dano escala com o nível") {

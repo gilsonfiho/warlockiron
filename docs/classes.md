@@ -1,6 +1,6 @@
 # Classes
 
-Além da raça, o jogador tem uma classe, e cada raça oferece a sua lista. Esta página descreve o que já funciona (#143) e o formato combinado para as próximas etapas da 0.2.5 (#144 a #150).
+Além da raça, o jogador tem uma classe, e cada raça oferece a sua lista. Esta página descreve as classes da 0.2.5 (#143 a #150): números, itens, habilidades, árvore e balanceamento.
 
 ## Classes de cada raça
 
@@ -18,10 +18,10 @@ Na criação do personagem a classe é escolhida depois da raça (#146).
 
 | Classe | Atributos | Vida e energia | Golpes e movimento | Resistência | Crescimento (a cada 3 níveis) |
 |--------|-----------|----------------|--------------------|-------------|-------------------------------|
-| Guerreiro | força +1, vigor +2 | energia -10 | velocidade -3% | físico 5% | força, vigor |
-| Mago | magia +3, intelecto +2 | vida -10, energia +30 | dano -5% | arcano 15% | magia, intelecto, magia |
-| Arqueiro | agilidade +2, vigor +1 | | dano +10% | | agilidade, força, agilidade |
-| Hacker | tecnologia +3, intelecto +2 | energia +15 | | energia 15% | tecnologia, intelecto |
+| Guerreiro | força +1, vigor +2 | energia -10 | velocidade -3%, dano +10% | físico 5% | força, vigor |
+| Mago | magia +3, intelecto +2 | vida -10, energia +30 | dano -10% | arcano 15% | magia, intelecto, magia |
+| Arqueiro | agilidade +2, vigor +1 | vida +5 | dano +40% | | agilidade, força, agilidade |
+| Hacker | tecnologia +3, intelecto +2 | vida -25, energia +15 | dano -8% | energia 15% | tecnologia, intelecto |
 
 Os efeitos dos atributos (vida, energia, velocidade, dano por força) somam com os da tabela. O dano da classe vale para golpes e tiros; o que Mago e Hacker fazem de próprio vem com os itens iniciais e as habilidades (#148).
 
@@ -30,13 +30,13 @@ Os efeitos dos atributos (vida, energia, velocidade, dano por força) somam com 
 | Classe | Atributos | Vida e energia | Golpes e movimento | Resistência | Crescimento (a cada 3 níveis) |
 |--------|-----------|----------------|--------------------|-------------|-------------------------------|
 | Soldado | força +1, tecnologia +1 | vida -5, energia -10 | dano -4% | energia 10% | tecnologia, vigor, força |
-| Infiltrador | agilidade +3, tecnologia +1 | vida -10 | velocidade +3%, dano +8% | | agilidade, tecnologia |
-| Blindado | vigor +2 | energia -10 | velocidade -5%, dano -12% | energia 15% | vigor, força, vigor |
-| Artilheiro | tecnologia +3 | vida -45, energia +10 | velocidade -6%, dano +7% | | tecnologia, força |
-| Generalista | todos os seis +1 | | | | intelecto, vigor, tecnologia, agilidade, magia, força |
-| Especialista | intelecto +3, magia +2 | vida -5, energia +25 | dano +5% | arcano 10% | intelecto, magia, intelecto |
+| Infiltrador | agilidade +3, tecnologia +1 | vida -10 | velocidade +3%, dano +2% | | agilidade, tecnologia |
+| Blindado | vigor +2 | vida -15, energia -10 | velocidade -5%, dano -12% | energia 15% | vigor, força, vigor |
+| Artilheiro | tecnologia +3 | vida -65, energia +10 | velocidade -6%, dano +5% | | tecnologia, força |
+| Generalista | todos os seis +1 | vida +38 | dano +3% | arcano 10% | intelecto, vigor, tecnologia, agilidade, magia, força |
+| Especialista | intelecto +3, magia +2 | vida +18, energia +25 | dano +10% | arcano 15% | intelecto, magia, intelecto |
 
-Os ajustes são pequenos porque o robô já entra na luta final com muita folga: Blindado troca dano por aguentar mais, e Artilheiro paga o dano em vida, para o Chamador continuar cobrando curas. Como nos humanoides, nenhuma classe tira atributos, para não travar equipamento de save antigo.
+Os números já trazem o ajuste da #150. Blindado troca dano por aguentar mais, e Artilheiro paga o dano em vida, para o Chamador continuar cobrando curas. Como nos humanoides, nenhuma classe tira atributos, para não travar equipamento de save antigo.
 
 ## Itens iniciais (#147)
 
@@ -122,7 +122,7 @@ Em `habilidades.json`, o campo `classe` diz de qual classe é a habilidade. Se t
 ```json
 { "id": "chama_runica", "classe": "mago", "tipo": "ativa", "nivel": 1, "nome": "Chama Rúnica", "custo": 14, "recarga": 5,
   "descricao": "...", "cor": [255, 130, 60],
-  "efeito": { "dano": 18, "tipo_dano": "arcano", "alcance": 11, "angulo": 18, "aplica": [{ "efeito": "queimadura" }] } }
+  "efeito": { "dano": 21, "tipo_dano": "arcano", "alcance": 11, "angulo": 18, "aplica": [{ "efeito": "queimadura" }] } }
 ```
 
 `aplica` deixa nos alvos atingidos efeitos de `combate.json`, na proporção do dano que entrou; `potencia` (opcional, padrão 1) multiplica o efeito.
@@ -176,6 +176,29 @@ Os outros (`mult_dano`, `reducao_dano`, `mult_velocidade`, `mult_xp`, `regen_vid
 
 **Código.** `src/backend/ability/SkillTree.*`: `SkillTreeDatabase` (`GameData::arvores`) e `SkillTree` (`grades`, `freePoints`, `check`, `upgrade`, `reset`, `mods`). A vida e a energia entram na ficha por `classTraits(GameData, Entity)`; o resto, por `AbilitySystem::mods`, `cost` e `recharge`. Testes em `tests/test_arvore_habilidades.cpp`. Depuração: `WARLOCK_DEBUG_ARVORE=<id>,<id>` gasta um ponto em cada passiva, na ordem.
 
-## Próximas etapas
+## Balanceamento (#150)
 
-**Balanceamento (#150).** `tests/test_balanceamento.cpp` já monta a ficha com a classe; falta repetir as lutas para cada raça e classe.
+`tests/test_balanceamento.cpp` repete as lutas da campanha com as 22 combinações de raça e classe: arma e kit da classe, habilidades nas teclas, 8 tentativas por luta e metade das curas que a história e o kit dão. A medida principal é o **dano sofrido**, em barras de vida: 1,5 quer dizer que a luta custou uma vida e meia, e a diferença saiu de curas e regeneração. Contra o Chamador, na média dos dois lados do Ato II:
+
+| | Antes | Depois |
+|---|---|---|
+| Menor dano sofrido | 0,67 (orc hacker) | 0,93 (orc hacker) |
+| Maior dano sofrido | 2,43 (IA generalista) | 2,18 (IA generalista) |
+| Combinação com menos vitórias | 8 de 8 | 7 de 8 (o chefe ficou mais difícil) |
+| Vitórias parado nos círculos e sem cura | 55 de 176 | 10 de 176 |
+
+O que mudou:
+
+- **Chamador:** golpes avisados no chão 60% mais fortes e intervalos 25% menores. Quem desvia sente um pouco mais; quem fica parado e sem cura quase sempre perde, inclusive o robô.
+- **Mais fortes:** Arqueiro (o arco e a besta causam menos dano por segundo que a pistola), Guerreiro, Generalista e Especialista.
+- **Mais fracas:** Hacker, Infiltrador, Blindado e Artilheiro. O Mago bate menos com o cajado e mais com a Chama Rúnica.
+- **Orc:** Sangue Quente dá +5% de dano, e não +10%.
+
+As passivas da árvore foram medidas nos dois ramos e nos níveis 7, 12 e 20: ajudam, mas nenhuma decide a luta. Os testes exigem, para cada combinação:
+
+- toda luta comum da história vencida sem cura (6 de 8);
+- o Chamador vencido em 6 de 8, gastando ao menos uma cura, com dano sofrido e tempo perto da mediana de todas;
+- parado e sem cura, ninguém vence sempre, e a média geral fica em até 1 de 8;
+- qualquer ramo da árvore continua vencendo, sem reduzir o dano sofrido em mais de 40%.
+
+As lutas são simuladas, sem ninguém no controle: servem para comparar combinações, não para dizer se a luta é divertida. Depois de mexer em classes, armas, habilidades ou chefe, veja a tabela com `warlock_tests -ns -tc="Balanceamento: relatório das classes"`.

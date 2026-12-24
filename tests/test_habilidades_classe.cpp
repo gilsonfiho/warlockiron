@@ -221,8 +221,8 @@ TEST_CASE("Texto da habilidade mostra dano no nível, efeitos e duração") {
         const auto l = abilityLines(*d.habilidades.find(id), d.habilidades.regras(), d.combate, nivel);
         return std::find(l.begin(), l.end(), linha) != l.end();
     };
-    CHECK(tem("chama_runica", 1, "Dano arcano: 18"));
-    CHECK(tem("chama_runica", 11, "Dano arcano: 27"));
+    CHECK(tem("chama_runica", 1, "Dano arcano: 21"));
+    CHECK(tem("chama_runica", 11, "Dano arcano: 32"));
     CHECK(tem("chama_runica", 1, "Efeito: Queimadura"));
     CHECK(tem("corte_giratorio", 1, "Atinge todos em 2,8 m"));
     CHECK(tem("estabilizadores", 1, "-25% de velocidade por 7 s"));
