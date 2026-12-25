@@ -33,17 +33,21 @@ float CombatSystem::rawDamage(const World& world, const Entity& atacante, const 
 
     float dano = w.dano + std::max(0.0f, atacante.combate.bonusDano);  // [armas] bônus do equipamento
     if (ra) {
-        dano *= 1.0f + static_cast<float>(ra->atributos.forca - 5) * g.bonusForca;
+        const ClassTraits classe = classTraits(d->classes, atacante);  // [classes]
+        const int forca = std::max(0, ra->atributos.forca + classe.atributos.forca);
+        dano *= 1.0f + static_cast<float>(forca - 5) * g.bonusForca;
         dano *= ra->combate.dano;
+        if (classe.def) dano *= classe.def->dano;
     }
     dano *= atacante.combate.multDano;  // [mobs] nível do mob
     if (golpe) dano *= golpe->multDano;  // [golpes]
-    if (atacante.combate.critico > 0.0f) {  // [inventario] crítico do equipamento
+    const float critico = atacante.combate.critico + atacante.combate.criticoHabil;
+    if (critico > 0.0f) {  // [inventario] crítico do equipamento e da árvore de habilidades
         sorteio_ ^= sorteio_ << 13;
         sorteio_ ^= sorteio_ >> 17;
         sorteio_ ^= sorteio_ << 5;
         const float sorte = static_cast<float>(sorteio_ & 0xFFFFu) / 65536.0f;
-        if (sorte < clampf(atacante.combate.critico, 0.0f, 1.0f)) dano *= g.criticoMult;
+        if (sorte < clampf(critico, 0.0f, 1.0f)) dano *= g.criticoMult;
     }
     return dano;
 }
@@ -58,7 +62,8 @@ float CombatSystem::finishDamage(const World& world, const Entity& atacante, con
     dano *= 1.0f + std::max(0.0f, alvo.combate.marca);
     dano *= 1.0f - clampf(alvo.combate.reducaoDano, 0.0f, 0.95f);
     {  // resistência da raça + a do equipamento (item soma, o teto vale para o total)
-        const float base = rb ? rb->combate.resistencia(tipo) : 0.0f;
+        float base = rb ? rb->combate.resistencia(tipo) : 0.0f;
+        if (const ClassDef* c = d ? d->classes.findFor(alvo.racaId, alvo.classeId) : nullptr) base += c->resistencia(tipo);  // [classes]
         const float res = clampf(base + alvo.combate.resistenciaExtra(tipo), g.fraquezaMax, g.resistenciaMax);
         dano *= 1.0f - res;
     }
@@ -262,7 +267,9 @@ float CombatSystem::resistFactor(const World& world, const Entity& alvo, const s
     const GameData* d = world.data();
     const RaceDef* rb = d ? d->racas.find(alvo.racaId) : nullptr;
     if (!rb) return 1.0f;
-    return 1.0f - clampf(rb->combate.resistencia(tipo), g.fraquezaMax, g.resistenciaMax);
+    float res = rb->combate.resistencia(tipo);
+    if (const ClassDef* c = d->classes.findFor(alvo.racaId, alvo.classeId)) res += c->resistencia(tipo);  // [classes]
+    return 1.0f - clampf(res, g.fraquezaMax, g.resistenciaMax);
 }
 
 int CombatSystem::applyWeaponEffects(World& world, Entity& atacante, Entity& alvo, const WeaponDef& arma,

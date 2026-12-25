@@ -15,7 +15,9 @@ EquipContext Game::equipContext() const {
     EquipContext ctx;
     if (const Entity* p = world_.player()) {
         ctx.racaId = p->racaId;
-        if (const RaceDef* r = data_.racas.find(p->racaId)) ctx.atributos = effectiveAttributes(*r, p->progresso);
+        if (const RaceDef* r = data_.racas.find(p->racaId)) {
+            ctx.atributos = effectiveAttributes(*r, classTraits(data_.classes, *p), p->progresso);
+        }
         ctx.nivel = p->progresso.nivel;
     }
     return ctx;
@@ -25,7 +27,8 @@ void Game::newInventory(const std::string& raca) {
     // [#94] WARLOCK_DEBUG_ARMA: mochila maior e sem limite de peso, para caber todas as armas nos prints
     negociando_ = false;
     inventario_ = std::getenv("WARLOCK_DEBUG_ARMA") ? Inventory(&data_.itens, 42, 999.0f) : Inventory(&data_.itens);
-    inventario_.giveStarterKit(raca);
+    const Entity* jogador = world_.player();
+    inventario_.giveStarterKit(raca, jogador ? data_.classes.find(jogador->classeId) : nullptr);
     // Começa vestindo o que o kit trouxe.
     const EquipContext ctx = equipContext();
     for (int i = 0; i < inventario_.capacidade(); ++i) {
@@ -89,7 +92,7 @@ void Game::applyEquipment(bool encher) {
     Entity* p = world_.player();
     const RaceDef* r = p ? data_.racas.find(p->racaId) : nullptr;
     if (!r) return;
-    const DerivedStats base = computeStats(*r, p->progresso, data_.progressao);  // raça + nível
+    const DerivedStats base = computeStats(*r, classTraits(data_, *p), p->progresso, data_.progressao);  // raça + classe + nível
     const ItemBonus b = inventario_.bonus();
     p->stats.vidaMax = std::max(1.0f, base.vidaMax + b.vida);
     p->stats.energiaMax = std::max(0.0f, base.energiaMax + b.energia);

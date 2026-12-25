@@ -79,11 +79,16 @@ void Game::initInterface() {
     if (debugScreen_ == "criacao") {
         flow_.handle(FlowEvent::NovoJogo);
         enterCreation();
+        if (!debugClasse_.empty()) {  // [classes] abre direto no passo da classe
+            creation_.enter(data_, characters_, kNomePadrao, ultimaRaca_, debugClasse_,
+                            ui::CharacterCreation::Modo::Novo);
+            creation_.avancar(data_);
+        }
     } else if (debugScreen_ == "jogo" || debugScreen_ == "pausa" || debugScreen_ == "inventario" ||
                debugScreen_ == "glossario" || debugScreen_ == "diario" || debugScreen_ == "bau" || debugScreen_ == "loja") {
-        startNewGame(kNomePadrao, debugRace_.empty() ? "humano" : debugRace_);
+        startNewGame(kNomePadrao, debugRace_.empty() ? "humano" : debugRace_, debugClasse_);
     } else if (debugScreen_ == "continuar") {  // abre o save existente (testa o Continuar)
-        continueGame();
+        continuarOuEscolherClasse();
     } else if (debugScreen_ == "opcoes") {
         flow_.handle(FlowEvent::AbrirOpcoes);
         options_.enter(settings_);
@@ -149,7 +154,7 @@ void Game::enterCreation() {
     creation_.enter(data_, characters_, kNomePadrao, ultimaRaca_);
 }
 
-void Game::startNewGame(const std::string& nome, const std::string& raca) {
+void Game::startNewGame(const std::string& nome, const std::string& raca, const std::string& classe) {
     characters_.setShader(env_.litShader());
     montariasFx_.setShader(env_.litShader());  // [montarias]
     resetRealms();  // [eldoria] jogo novo sempre começa no Nexo
@@ -167,7 +172,7 @@ void Game::startNewGame(const std::string& nome, const std::string& raca) {
             yaw = yawFromDirection(alvo - spawn);
         }
     }
-    spawnPlayer(nome, raca, spawn, yaw);
+    spawnPlayer(nome, raca, classe, spawn, yaw);
     glossario_.clear();  // [glossario] antes do kit: os itens iniciais já entram
     newInventory(raca);  // [inventario]
     resetChest(Json());  // [comercio]
@@ -192,6 +197,30 @@ void Game::startNewGame(const std::string& nome, const std::string& raca) {
     }
     // Começar já é um bom ponto de save: o Continuar passa a funcionar.
     if (debugShot_.empty()) saveGame(nullptr);
+}
+
+// [classes] #146: antes de abrir um save que ainda não escolheu a classe, oferece a escolha.
+void Game::continuarOuEscolherClasse() {
+    auto s = readSave(savePath_);
+    if (s) normalizeSave(*s, data_);
+    if (!s || !precisaEscolherClasse(*s, data_)) {
+        continueGame();
+        return;
+    }
+    flow_.handle(FlowEvent::NovoJogo);
+    creation_.enter(data_, characters_, s->nomeJogador, s->racaId, s->classeId, ui::CharacterCreation::Modo::SoClasse,
+                    s->progresso);
+}
+
+void Game::confirmarClasse() {
+    std::string err;
+    auto s = readSave(savePath_, &err);
+    if (s) normalizeSave(*s, data_);
+    if (!s || !escolherClasse(*s, data_, creation_.classeId()) || !writeSave(savePath_, *s, &err)) {
+        TraceLog(LOG_WARNING, "save: classe não gravada: %s", err.c_str());
+    }
+    flow_.handle(FlowEvent::Voltar);
+    continueGame();
 }
 
 bool Game::continueGame() {
@@ -317,6 +346,10 @@ void Game::handleEscape() {
         if (flow_.current() == Screen::MenuPrincipal) enterMainMenu();
         break;
     case Screen::CriacaoPersonagem:
+        if (creation_.voltarPasso()) {  // [classes] do passo da classe para o da raça
+            sons_.back();
+            break;
+        }
         characters_.setShader(env_.litShader());
         montariasFx_.setShader(env_.litShader());  // [montarias]
         flow_.handle(FlowEvent::Voltar);
@@ -356,7 +389,7 @@ void Game::updateInterface(float dt) {
             enterCreation();
             break;
         case ui::MainMenu::Action::Continuar:
-            continueGame();
+            continuarOuEscolherClasse();
             break;
         case ui::MainMenu::Action::Opcoes:
             flow_.handle(FlowEvent::AbrirOpcoes);
@@ -376,7 +409,8 @@ void Game::updateInterface(float dt) {
             handleEscape();
             break;
         case ui::CharacterCreation::Action::Comecar:
-            startNewGame(creation_.nome(), creation_.racaId());
+            if (creation_.modo() == ui::CharacterCreation::Modo::SoClasse) confirmarClasse();
+            else startNewGame(creation_.nome(), creation_.racaId(), creation_.classeId());
             break;
         case ui::CharacterCreation::Action::Nenhuma:
             break;
@@ -434,8 +468,8 @@ void Game::updateInterface(float dt) {
         updateProgressao(dt);  // [progressao]
         updateMissoes(dt);  // [missoes]
         updateCampanha(dt);  // [campanha]
-        if (IsKeyPressed(KEY_J) && !conversa_.active() && !inspecting_ && !ficha_.isOpen()) openDiario();  // [missoes]
-        if (IsKeyPressed(KEY_I) && !conversa_.active() && !inspecting_ && !ficha_.isOpen()) openInventory();  // [inventario]
+        if (IsKeyPressed(KEY_J) && !conversa_.active() && !inspecting_ && !telaPersonagemAberta()) openDiario();  // [missoes]
+        if (IsKeyPressed(KEY_I) && !conversa_.active() && !inspecting_ && !telaPersonagemAberta()) openInventory();  // [inventario]
         break;
     case Screen::Inventario:  // [inventario]
         if (diarioAberto_) updateDiario(dt);  // [missoes]
@@ -661,24 +695,24 @@ ui::Hud::Info Game::hudInfo() const {
     }
     // [habilidades] barra (teclas 1 a 4) e passiva
     for (const AbilityDef* a : data_.habilidades.forRace(p->racaId)) {
-        const Color c{a->cor[0], a->cor[1], a->cor[2], 255};
-        if (a->tipo == AbilityKind::Passiva) {
-            if (a->nivel <= p->progresso.nivel) {
-                in.passiva += (in.passiva.empty() ? "" : ", ") + a->nome;
-                in.corPassiva = c;
-            }
-            continue;
-        }
-        if (static_cast<int>(in.habilidades.size()) >= data_.habilidades.regras().teclas) continue;
+        if (a->tipo != AbilityKind::Passiva || a->nivel > p->progresso.nivel) continue;
+        in.passiva += (in.passiva.empty() ? "" : ", ") + a->nome;
+        in.corPassiva = Color{a->cor[0], a->cor[1], a->cor[2], 255};
+    }
+    for (const AbilityDef* a : AbilitySystem::loadout(world_, *p)) {
         ui::Hud::Info::Habilidade h;
-        h.nome = a->nome;
-        h.cor = c;
-        h.nivel = a->nivel;
-        h.bloqueada = p->progresso.nivel < a->nivel;
-        h.recarga = AbilitySystem::cooldown(*p, a->id);
-        h.recargaTotal = a->recarga;
-        h.semEnergia = p->stats.energia < a->custo;
-        if (a->efeito.duracao > 0.0f) h.ativa = AbilitySystem::buffLeft(*p, a->id) / a->efeito.duracao;
+        h.vazia = a == nullptr;
+        if (a) {
+            h.nome = a->nome;
+            h.cor = Color{a->cor[0], a->cor[1], a->cor[2], 255};
+            h.icone = abilityIcon(*a);
+            h.nivel = a->nivel;
+            h.bloqueada = p->progresso.nivel < a->nivel;
+            h.recarga = AbilitySystem::cooldown(*p, a->id);
+            h.recargaTotal = AbilitySystem::recharge(world_, *p, *a);
+            h.semEnergia = p->stats.energia < AbilitySystem::cost(world_, *p, *a);
+            if (a->efeito.duracao > 0.0f) h.ativa = AbilitySystem::buffLeft(*p, a->id) / a->efeito.duracao;
+        }
         in.habilidades.push_back(std::move(h));
     }
     in.mostrarFps = settings_.mostrarFps;
@@ -744,7 +778,7 @@ void Game::drawInterface() {
         pause_.draw(fonts_, blur_, atual == Screen::Pausa);
     } else {
         drawCityScene();
-        const bool hudVisivel = !conversa_.active() && !ficha_.isOpen() && atual != Screen::Inventario && !historiaNaTela();
+        const bool hudVisivel = !conversa_.active() && !telaPersonagemAberta() && atual != Screen::Inventario && !historiaNaTela();
         if (hudVisivel) hud_.draw(fonts_, hudInfo());  // [progressao] ficha esconde o HUD
         if (hudVisivel) riftHud_.draw(fonts_, riftHudInfo(), static_cast<float>(elapsed_));  // [fendas]
         if (hudVisivel) xpHud_.draw(fonts_, xpHudInfo());  // [progressao]
@@ -754,6 +788,7 @@ void Game::drawInterface() {
         drawNpcUi();
         drawPortalMenu();  // [portais]
         ficha_.draw(fonts_, fichaInfo());  // [progressao]
+        if (habilidadesUi_.isOpen()) habilidadesUi_.draw(fonts_, habilidadesInfo());  // [habilidades]
         if (atual == Screen::Inventario) {  // [inventario]
             if (diarioAberto_) diario_.draw(fonts_, diarioContext());  // [missoes]
             else if (glossarioAberto_) glossarioUi_.draw(fonts_, {&glossario_, &data_});  // [glossario]
@@ -772,6 +807,13 @@ void Game::drawInterface() {
 
 void Game::debugScreenshot() {
     if (debugShot_.empty() || elapsed_ <= debugShotTime_) return;
+    // [habilidades] WARLOCK_DEBUG_SHOT_HAB=1 espera a próxima habilidade usada, para o print pegar o efeito
+    if (std::getenv("WARLOCK_DEBUG_SHOT_HAB")) {
+        static const uint32_t antes = world_.player() ? world_.player()->habilidades.usos : 0;
+        static float uso = -1.0f;
+        if (uso < 0.0f && world_.player() && world_.player()->habilidades.usos != antes) uso = elapsed_;
+        if (uso < 0.0f || elapsed_ - uso < 0.2f) return;
+    }
     // TakeScreenshot da raylib 5.5 erra o tamanho com escala de DPI no Windows.
     const int w = GetRenderWidth();
     const int h = GetRenderHeight();

@@ -3,13 +3,13 @@
 #include <algorithm>
 #include <cmath>
 
+#include "ability/SkillTree.hpp"
 #include "entity/Entity.hpp"
+#include "world/GameData.hpp"
 
 namespace warlock {
 
 namespace {
-
-const std::vector<std::string> kAtributos = {"forca", "agilidade", "intelecto", "vigor", "tecnologia", "magia"};
 
 Json attributesToJson(const Attributes& a) {
     return Json{{"forca", a.forca},       {"agilidade", a.agilidade},   {"intelecto", a.intelecto},
@@ -19,7 +19,7 @@ Json attributesToJson(const Attributes& a) {
 Attributes attributesFromJson(const Json& j) {
     Attributes a{0, 0, 0, 0, 0, 0};
     if (!j.is_object()) return a;
-    for (const std::string& n : kAtributos) *attributeByName(a, n) = std::max(0, j.value(n, 0));
+    for (const std::string& n : attributeNames()) *attributeByName(a, n) = std::max(0, j.value(n, 0));
     return a;
 }
 
@@ -61,7 +61,7 @@ bool ProgressionDef::loadFromJson(const Json& root, std::string* err) {
                     std::vector<std::string> ciclo;
                     for (const Json& a : it.value()) {
                         const std::string nome = a.get<std::string>();
-                        if (std::find(kAtributos.begin(), kAtributos.end(), nome) == kAtributos.end()) {
+                        if (std::find(attributeNames().begin(), attributeNames().end(), nome) == attributeNames().end()) {
                             if (err) *err = "progressao.json: atributo inválido no ciclo de " + it.key() + ": " + nome;
                             return false;
                         }
@@ -219,44 +219,53 @@ bool spendAttributePoint(Progress& p, const std::string& atributo) {
     return true;
 }
 
-int* attributeByName(Attributes& a, const std::string& nome) {
-    if (nome == "forca") return &a.forca;
-    if (nome == "agilidade") return &a.agilidade;
-    if (nome == "intelecto") return &a.intelecto;
-    if (nome == "vigor") return &a.vigor;
-    if (nome == "tecnologia") return &a.tecnologia;
-    if (nome == "magia") return &a.magia;
-    return nullptr;
+ClassTraits classTraits(const ClassRegistry& classes, const std::string& racaId, const std::string& classeId, int nivel) {
+    ClassTraits t;
+    t.def = classes.findFor(racaId, classeId);
+    t.atributos = classes.attributesAt(t.def, nivel);
+    return t;
 }
 
-int attributeValue(const Attributes& a, const std::string& nome) {
-    Attributes c = a;
-    const int* v = attributeByName(c, nome);
-    return v ? *v : 0;
+ClassTraits classTraits(const ClassRegistry& classes, const Entity& e) {
+    return classTraits(classes, e.racaId, e.classeId, e.progresso.nivel);
 }
 
-const std::vector<std::string>& attributeNames() { return kAtributos; }
+ClassTraits classTraits(const GameData& data, const Entity& e) {
+    ClassTraits t = classTraits(data.classes, e);
+    const AbilityMods m = SkillTree::mods(data, e);
+    t.vida = m.vidaMax;
+    t.energia = m.energiaMax;
+    return t;
+}
 
-Attributes effectiveAttributes(const RaceDef& race, const Progress& p) {
+Attributes effectiveAttributes(const RaceDef& race, const ClassTraits& classe, const Progress& p) {
     Attributes a = race.atributos;
-    for (const std::string& n : kAtributos) {
-        *attributeByName(a, n) += attributeValue(p.racial, n) + attributeValue(p.gastos, n);
+    for (const std::string& n : attributeNames()) {
+        int& v = *attributeByName(a, n);
+        v = std::max(0, v + attributeValue(classe.atributos, n) + attributeValue(p.racial, n) + attributeValue(p.gastos, n));
     }
     return a;
 }
 
-DerivedStats computeStats(const RaceDef& race, const Progress& p, const ProgressionDef& def) {
+DerivedStats computeStats(const RaceDef& race, const ClassTraits& classe, const Progress& p, const ProgressionDef& def) {
     RaceDef r = race;
-    r.atributos = effectiveAttributes(race, p);
+    r.atributos = effectiveAttributes(race, classe, p);
     DerivedStats s = computeStats(r);
     const float niveis = static_cast<float>(std::max(0, p.nivel - 1));
     s.vidaMax += def.vidaPorNivel() * niveis;
     s.energiaMax += def.energiaPorNivel() * niveis;
+    s.vidaMax += classe.vida;
+    s.energiaMax += classe.energia;
+    if (classe.def) {
+        s.vidaMax = std::max(1.0f, s.vidaMax + classe.def->vida);
+        s.energiaMax = std::max(0.0f, s.energiaMax + classe.def->energia);
+        s.velocidade *= classe.def->velocidade;
+    }
     return s;
 }
 
-void applyProgressionStats(Entity& e, const RaceDef& race, const ProgressionDef& def, bool restaurar) {
-    const DerivedStats s = computeStats(race, e.progresso, def);
+void applyProgressionStats(Entity& e, const RaceDef& race, const ClassTraits& classe, const ProgressionDef& def, bool restaurar) {
+    const DerivedStats s = computeStats(race, classe, e.progresso, def);
     const float fv = e.stats.vidaMax > 0.0f ? e.stats.vida / e.stats.vidaMax : 1.0f;
     const float fe = e.stats.energiaMax > 0.0f ? e.stats.energia / e.stats.energiaMax : 1.0f;
     e.stats.vidaMax = s.vidaMax;
@@ -268,11 +277,14 @@ void applyProgressionStats(Entity& e, const RaceDef& race, const ProgressionDef&
 }
 
 Json progressToJson(const Progress& p) {
-    return Json{{"nivel", p.nivel},
-                {"xp", p.xp},
-                {"pontos_livres", p.pontosLivres},
-                {"gastos", attributesToJson(p.gastos)},
-                {"racial", attributesToJson(p.racial)}};
+    Json j{{"nivel", p.nivel},
+           {"xp", p.xp},
+           {"pontos_livres", p.pontosLivres},
+           {"gastos", attributesToJson(p.gastos)},
+           {"racial", attributesToJson(p.racial)}};
+    if (!p.habilidadesEquipadas.empty()) j["habilidades"]["equipadas"] = p.habilidadesEquipadas;
+    if (!p.grausHabilidades.empty()) j["habilidades"]["graus"] = p.grausHabilidades;
+    return j;
 }
 
 Progress progressFromJson(const Json& j) {
@@ -283,6 +295,16 @@ Progress progressFromJson(const Json& j) {
     p.pontosLivres = std::max(0, j.value("pontos_livres", 0));
     p.gastos = attributesFromJson(j.value("gastos", Json::object()));
     p.racial = attributesFromJson(j.value("racial", Json::object()));
+    // [habilidades] sem a lista (saves anteriores à #148) valem as teclas padrão
+    const Json h = j.value("habilidades", Json::object());
+    if (h.is_object() && h.contains("equipadas") && h["equipadas"].is_array()) {
+        for (const Json& id : h["equipadas"]) p.habilidadesEquipadas.push_back(id.is_string() ? id.get<std::string>() : std::string());
+    }
+    if (h.is_object() && h.contains("graus") && h["graus"].is_object()) {  // [arvore]
+        for (auto it = h["graus"].begin(); it != h["graus"].end(); ++it) {
+            if (it->is_number_integer() && it->get<int>() > 0) p.grausHabilidades[it.key()] = it->get<int>();
+        }
+    }
     return p;
 }
 

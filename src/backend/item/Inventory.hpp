@@ -144,8 +144,8 @@ public:
     void earn(int creditos);
     bool spend(int creditos);  // false (e nada muda) se não houver saldo
 
-    // Kit inicial e créditos de itens.json.
-    void giveStarterKit(const std::string& racaId);
+    // Créditos de itens.json e o kit inicial da classe (#147); sem classe ou sem kit nela, o da raça em itens.json.
+    void giveStarterKit(const std::string& racaId, const ClassDef* classe = nullptr);
 
     Json toJson() const;
     // Lê o bloco do save. Itens que não existem mais em itens.json são ignorados.

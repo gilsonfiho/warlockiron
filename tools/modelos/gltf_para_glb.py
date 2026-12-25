@@ -28,6 +28,18 @@ def carregar_glb(caminho):
     return j, bytearray(resto[8:8 + tam])
 
 
+def gravar_glb(caminho, j, bin_):
+    """Grava o .glb e devolve o tamanho em bytes."""
+    js = json.dumps(j, separators=(",", ":")).encode()
+    js += b" " * ((4 - len(js) % 4) % 4)
+    total = 12 + 8 + len(js) + 8 + len(bin_)
+    with open(caminho, "wb") as f:
+        f.write(struct.pack("<III", 0x46546C67, 2, total))
+        f.write(struct.pack("<II", len(js), 0x4E4F534A) + js)
+        f.write(struct.pack("<II", len(bin_), 0x004E4942) + bytes(bin_))
+    return total
+
+
 def carregar(caminho):
     if caminho.endswith(".glb"):
         return carregar_glb(caminho)
@@ -238,6 +250,10 @@ def main():
             if "mesh" in n:
                 n["mesh"] = novo_idx[n["mesh"]]
         print(f"  removidos {tirados} nós", file=sys.stderr)
+    from prender_pecas import prender
+    presas = prender(j, bin_)
+    if presas:
+        print(f"  presas ao osso: {', '.join(presas)}", file=sys.stderr)
     if a.manter:
         ficam = set(a.manter.split(","))
         j["animations"] = [x for x in j["animations"] if x["name"] in ficam]
@@ -295,13 +311,7 @@ def main():
     while len(novo) % 4:
         novo.append(0)
     j["buffers"] = [{"byteLength": len(novo)}]
-    js = json.dumps(j, separators=(",", ":")).encode()
-    js += b" " * ((4 - len(js) % 4) % 4)
-    total = 12 + 8 + len(js) + 8 + len(novo)
-    with open(a.saida, "wb") as f:
-        f.write(struct.pack("<III", 0x46546C67, 2, total))
-        f.write(struct.pack("<II", len(js), 0x4E4F534A) + js)
-        f.write(struct.pack("<II", len(novo), 0x004E4942) + bytes(novo))
+    total = gravar_glb(a.saida, j, novo)
     print(f"{a.saida}: {total/1024:.0f} KB, {len(j['animations'])} clipes", file=sys.stderr)
 
 

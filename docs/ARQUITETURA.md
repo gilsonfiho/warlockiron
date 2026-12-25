@@ -42,6 +42,8 @@ Todo conteúdo fica em `assets/data/*.json` e é carregado pelo backend. Modelos
 | `core/` | `Vec3`, `AABB`, utilidades de ângulo, `Random` determinístico, `Controls.hpp` (direção relativa à câmera, suavização exponencial) |
 | `data/` | leitura e escrita de JSON (UTF-8, escrita atômica) |
 | `race/` | `RaceDef` (atributos, proporções do corpo, `RaceVisual` com modelo, tinta e nomes de animação), `RaceRegistry`, `computeStats` |
+| `charclass/` | `ClassDef` e `ClassRegistry` (lê e valida `classes.json`: classes de cada raça e classe padrão); ver [classes.md](classes.md) |
+| `ability/` | `AbilityDatabase` (`habilidades.json`), `AbilitySystem` (uso, teclas e bônus) e `SkillTree` (`arvores.json`: passivas da classe evoluídas com pontos); ver [classes.md](classes.md) |
 | `faction/` | `FactionSystem`: relações simétricas -100..100 e atitude (hostil, neutro, amigável); `Reputation`: reputação do jogador com cada facção, em faixas (`reputacao.json`) |
 | `entity/` | `Entity` e `MoveInput` (o mesmo comando serve para jogador e NPC) |
 | `world/` | `World` (entidades, física, colisão círculo x caixa, raycast), `GameData` |
@@ -53,7 +55,7 @@ Todo conteúdo fica em `assets/data/*.json` e é carregado pelo backend. Modelos
 | `core/Utf8` | codificar, decodificar e contar codepoints UTF-8 |
 | `city/` | `CityDefs` (distritos, catálogo de modelos e mundo lidos do JSON), `CityGenerator` (cidade determinística por seed) e `CityLayout` (instâncias, letreiros, luzes, ruas, colliders, `districtAt`, `spawnPoint`, `randomWalkablePoint`, `applyTo(World&)`) |
 | `npc/` | `NpcDatabase` (lê `npcs.json`), `NpcSystem` (IA: parado, vagando, patrulha, olhar para o jogador, desvio de colisão, falas curtas por atitude), `NpcSpawner` (posiciona com uma função `escolherPonto` injetada), `InteractionSystem` (NPC mais próximo à frente do jogador) e `Conversation` (liga a sessão de diálogo ao NPC) |
-| `progression/` | `ProgressionDef` (lê `progressao.json`: curva, fontes de XP, ganho por nível, ciclos raciais, desbloqueios, ritmo de viabilidade), `Progress` (nível, XP do nível, pontos), `addXp` (subida múltipla e trava no máximo), `spendAttributePoint`, `computeStats(raça, progresso, regras)` e `applyProgressionStats` |
+| `progression/` | `ProgressionDef` (lê `progressao.json`: curva, fontes de XP, ganho por nível, ciclos raciais, desbloqueios, ritmo de viabilidade), `Progress` (nível, XP do nível, pontos), `addXp` (subida múltipla e trava no máximo), `spendAttributePoint`, `classTraits`, `computeStats(raça, classe, progresso, regras)` e `applyProgressionStats` |
 | `dialogue/` | `DialogueRegistry` (lê e valida `dialogos/*.json`), condições, ações e `DialogueSession` |
 
 ## Módulos do frontend

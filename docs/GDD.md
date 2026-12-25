@@ -42,6 +42,8 @@ Campos `misterio` do `lore.json` são notas para quem escreve a campanha e nunca
 
 Valores exatos em `assets/data/racas.json`.
 
+Cada raça tem também a sua lista de classes, em `assets/data/classes.json`: ver [classes.md](classes.md).
+
 ## Distritos (MVP)
 
 A cidade é gerada por seed (`assets/data/mundo.json`): uma grade de 7x7 quarteirões de 48 m separados por ruas de asfalto de 12 m (pista central, faixa de estacionamento e calçada de 4 m). Os distritos ocupam faixas de oeste para leste com bordas irregulares; nos quarteirões da divisa a calçada mistura os props do vizinho (árvores do bosque invadem o centro, por exemplo). Além dos limites, um anel de arranha-céus forma o horizonte que some na neblina. Noite eterna, chuva constante, asfalto molhado refletindo o neon.
@@ -70,7 +72,8 @@ Nomes, descrições, cores, modelos, densidades, alturas e os textos dos letreir
 | Zoom | roda do mouse | |
 | Soltar o cursor | Alt (segurar) | |
 | Interagir | E | |
-| Habilidades da raça | 1 a 4 | |
+| Habilidades equipadas | 1 a 4 | |
+| Árvore de habilidades | K | |
 | Pausa | Esc | |
 | Mostrar FPS | F3 | |
 
@@ -169,9 +172,26 @@ Multiplicador do abate pela diferença (mob − jogador): +10% por nível acima 
 
 **Save.** O save passa para a versão 2 com `progressao` (nível, XP, pontos livres, pontos distribuídos e ganho racial) e `descobertas`. Saves da versão 1 carregam no nível 1, sem perder nada.
 
-## Habilidades por raça
+## Habilidades por raça e classe
 
 Cada raça joga diferente: uma passiva sempre ligada e três ativas nas teclas 1 a 4, liberadas nos níveis 1, 3 e 6. Custo de energia, recarga, dano (que cresce 5% por nível), atordoamento, impulso, cura, bônus temporários (dano, redução de dano, velocidade, invulnerabilidade) e marca no alvo ficam em `assets/data/habilidades.json`. Destaques: elfo com Rajada Rúnica, anão com Armadura Reforçada, orc com Investida, androide com Análise de Alvo (alvo leva +30%), robô com Blindagem, IA holográfica com Fase de Luz (invulnerável por 2 s) e humano com Adaptação (+15% de XP).
+
+Cada classe soma quatro ativas próprias, liberadas nos níveis 1, 4, 8 e 12. Na tela de habilidades (tecla **K**) o jogador escolhe quais quatro, entre as da raça e as da classe, ficam nas teclas. Trocar é livre e não zera a recarga.
+
+A mesma tela é a árvore de habilidades: cada nível dá 1 ponto para evoluir as passivas da classe, em dois ramos de quatro (dano, crítico, vida, energia, defesa, custo, recarga...). No nível 30 são 29 pontos para 36 graus, então cada personagem escolhe onde se especializar; os pontos podem ser devolvidos a qualquer momento. Detalhes em [classes.md](classes.md).
+
+| Classe | Nível 1 | Nível 4 | Nível 8 | Nível 12 |
+|--------|---------|---------|---------|----------|
+| Guerreiro | Corte Giratório | Postura de Ferro | Quebra-Guarda | Golpe Decisivo |
+| Mago | Chama Rúnica | Véu de Mana | Nova Arcana | Chuva de Estrelas |
+| Arqueiro | Tiro Perfurante | Salto do Caçador | Olho do Falcão | Saraivada |
+| Hacker | Curto-Circuito | Sifão de Dados | Travar Sistemas | Overclock |
+| Soldado | Rajada de Supressão | Protocolo de Combate | Granada de Fragmentação | Ataque Coordenado |
+| Infiltrador | Lâmina Oculta | Camuflagem Óptica | Ponto Vital | Golpe Fantasma |
+| Blindado | Impacto de Carcaça | Muralha de Aço | Campo Magnético | Colapso de Titânio |
+| Artilheiro | Míssil de Ombro | Estabilizadores | Barragem | Canhão de Plasma |
+| Generalista | Inferência Rápida | Autocorreção | Ajuste Dinâmico | Rede Distribuída |
+| Especialista | Feixe Focado | Hiperfoco | Ataque Adversarial | Singularidade |
 
 ## Veículos
 

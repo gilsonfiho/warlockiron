@@ -97,6 +97,8 @@ void Game::update(float dt) {
             dialogueUi_.reset();
         } else if (ficha_.isOpen()) {  // [progressao] Esc fecha a ficha
             ficha_.close();
+        } else if (habilidadesUi_.isOpen()) {  // [habilidades]
+            habilidadesUi_.close();
         } else if (flow_.current() == Screen::Inventario && !glossarioAberto_ && !diarioAberto_ && !negociando_ && inventarioUi_.escape()) {
             // [inventario] Esc fechou a confirmação, o divisor de pilha ou a busca
         } else {
@@ -124,15 +126,22 @@ void Game::update(float dt) {
         if (inspecting_) inspectCam_.update(dt, inspectView_);
         // [progressao] C abre/fecha a tela de personagem
         if (IsKeyPressed(KEY_C) && !conversa_.active()) {
+            habilidadesUi_.close();
             if (ficha_.isOpen()) ficha_.close();
             else ficha_.open();
+        }
+        // [habilidades] K abre/fecha a tela de habilidades
+        if (IsKeyPressed(KEY_K) && !conversa_.active()) {
+            ficha_.close();
+            if (habilidadesUi_.isOpen()) habilidadesUi_.close();
+            else habilidadesUi_.open();
         }
     }
 
     // [jogabilidade] input -> MoveInput (antes do passo fixo), câmera e animação.
     // [interface] menus, pausa e diálogo bloqueiam o movimento e soltam o cursor.
-    const bool controla = jogando && !conversa_.active() && !inspecting_ && !ficha_.isOpen() && !realm_.traveling() && !portalMenu_;
-    camera_.setCursorLocked(jogando && !inspecting_ && !conversa_.active() && !ficha_.isOpen() && !portalMenu_);
+    const bool controla = jogando && !conversa_.active() && !inspecting_ && !telaPersonagemAberta() && !realm_.traveling() && !portalMenu_;
+    camera_.setCursorLocked(jogando && !inspecting_ && !conversa_.active() && !telaPersonagemAberta() && !portalMenu_);
     camera_.setEnabled(controla);
     if (jogando) updateDriving(dt, controla);  // [pilotar] F entra/sai; dirigindo, guia e segue o veículo
     if (Entity* p = world_.player(); p && flow_.inGame() && !conduzindo_.active()) {
@@ -202,8 +211,7 @@ void Game::fixedUpdate(float dt) {
             if (r == AbilityResult::Ok) audioSwing(p->id);  // [audio]
             else if (r == AbilityResult::SemEnergia) combatFx_.pushNotice(p->pos, "Sem energia", {});
             else if (r == AbilityResult::Bloqueada) {
-                const auto ativas = data_.habilidades.actives(p->racaId);
-                const auto* a = ativas[static_cast<size_t>(habilidadePedida_)];
+                const auto* a = AbilitySystem::loadout(world_, *p)[static_cast<size_t>(habilidadePedida_)];
                 combatFx_.pushNotice(p->pos, a->nome, {"Libera no nível " + std::to_string(a->nivel)});
             }
         }
@@ -254,6 +262,7 @@ void Game::readDebugEnv() {
         if (std::sscanf(res, "%dx%d", &w, &h) == 2 && w > 320 && h > 240) SetWindowSize(w, h);
     }
     if (const char* raca = std::getenv("WARLOCK_DEBUG_RACE")) debugRace_ = raca;
+    if (const char* classe = std::getenv("WARLOCK_DEBUG_CLASSE")) debugClasse_ = classe;  // [classes]
     if (const char* shot = std::getenv("WARLOCK_DEBUG_SHOT")) debugShot_ = shot;
     if (const char* t = std::getenv("WARLOCK_DEBUG_SHOT_TIME")) debugShotTime_ = static_cast<float>(std::atof(t));
     if (const char* walk = std::getenv("WARLOCK_DEBUG_WALK")) {
@@ -295,12 +304,12 @@ void Game::loadContent() {
 
 // Recebe cópias de propósito: quem chama pode passar campos do jogador antigo,
 // que deixam de existir assim que ele sai do mundo (era o bug do Continuar).
-void Game::spawnPlayer(std::string nome, std::string raca, Vec3 pos, float yaw) {
+void Game::spawnPlayer(std::string nome, std::string raca, std::string classe, Vec3 pos, float yaw) {
     if (const Entity* old = world_.player()) {
         characters_.forget(old->id);
         world_.remove(old->id);
     }
-    world_.spawnCharacter(nome, raca, EntityKind::Player, pos, yaw);
+    world_.spawnCharacter(nome, raca, EntityKind::Player, pos, yaw, "", classe);
     setupPlayerCamera();
 }
 
@@ -394,6 +403,7 @@ void Game::drawCityScene() {
     env_.drawSky(cam);
     BeginMode3D(cam);
     arcano_.pushLights(env_, cam, elapsed_);  // [arcano] luzes de cristais e portais
+    trafficFx_.pushLights(env_, cam, traffic_);  // [farol]
     env_.beginFrame(cam, elapsed_);
     renderer().draw(cam, env_, elapsed_);
     arcano_.drawSolid(cam, env_, elapsed_);   // [arcano]

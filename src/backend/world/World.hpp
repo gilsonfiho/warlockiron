@@ -46,10 +46,11 @@ public:
 
     // Entidades -----------------------------------------------------------
     EntityId spawn(Entity e);
-    // Cria um personagem a partir da raça (ficha, tamanho e facção padrão).
+    // Cria um personagem a partir da raça (ficha, tamanho e facção padrão). [classes] O jogador
+    // recebe classeId; vazia ou de outra raça, fica a classe padrão e classeEscolhida = false.
     EntityId spawnCharacter(const std::string& nome, const std::string& racaId,
                             EntityKind kind, const Vec3& pos, float yaw = 0.0f,
-                            const std::string& faccaoId = "");
+                            const std::string& faccaoId = "", const std::string& classeId = "");
     bool remove(EntityId id);
     Entity* get(EntityId id);
     const Entity* get(EntityId id) const;

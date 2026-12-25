@@ -19,7 +19,7 @@ void Game::startEndingIfDecided() {
     const char* debug = std::getenv("WARLOCK_DEBUG_EPILOGO");
     if ((!campanha_.finished() && !debug) || flags_.count(db.flagVisto()) || !flags_.count(db.flagDecisao())) return;
     const Entity* p = world_.player();
-    if (!p || conversa_.active() || ficha_.isOpen() || realm_.traveling() || !p->combate.vivo) return;
+    if (!p || conversa_.active() || telaPersonagemAberta() || realm_.traveling() || !p->combate.vivo) return;
     const EndingDef* fim = db.choose(flags_, reputacao_);
     if (!fim) return;
     campanha_.unlockEnding(fim->id);

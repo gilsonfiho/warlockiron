@@ -4,6 +4,27 @@
 
 namespace warlock {
 
+int* attributeByName(Attributes& a, const std::string& nome) {
+    if (nome == "forca") return &a.forca;
+    if (nome == "agilidade") return &a.agilidade;
+    if (nome == "intelecto") return &a.intelecto;
+    if (nome == "vigor") return &a.vigor;
+    if (nome == "tecnologia") return &a.tecnologia;
+    if (nome == "magia") return &a.magia;
+    return nullptr;
+}
+
+int attributeValue(const Attributes& a, const std::string& nome) {
+    Attributes c = a;
+    const int* v = attributeByName(c, nome);
+    return v ? *v : 0;
+}
+
+const std::vector<std::string>& attributeNames() {
+    static const std::vector<std::string> nomes = {"forca", "agilidade", "intelecto", "vigor", "tecnologia", "magia"};
+    return nomes;
+}
+
 float RaceCombat::resistencia(const std::string& tipo) const {
     const auto it = resistencias.find(tipo);
     return it == resistencias.end() ? 0.0f : it->second;

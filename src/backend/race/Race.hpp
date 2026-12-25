@@ -21,6 +21,11 @@ struct Attributes {
     int total() const { return forca + agilidade + intelecto + vigor + tecnologia + magia; }
 };
 
+// Acesso a um atributo pelo nome ("forca", "agilidade", ...). nullptr se inválido.
+int* attributeByName(Attributes& a, const std::string& nome);
+int attributeValue(const Attributes& a, const std::string& nome);
+const std::vector<std::string>& attributeNames();
+
 // Proporções relativas ao corpo humano padrão (1.0). altura em metros.
 struct BodyProportions {
     float altura = 1.80f;

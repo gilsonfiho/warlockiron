@@ -2,6 +2,26 @@
 
 ## [Não lançado]
 
+## [0.2.5] - 2026-12-24
+
+Classes por raça, com kit inicial, habilidades próprias e árvore de passivas, faróis novos e correções nos modelos das criaturas.
+
+### Adicionado
+- Itens iniciais por classe (#147): cada raça e classe começa com o seu kit (`kit_inicial` em `assets/data/classes.json`), já vestido e com a arma na mão. Magos começam com o Cajado das Sete Luas, que passa a exigir magia 5 (antes 6) para o anão mago poder usá-lo.
+- Base de classes (#143): cada raça tem a sua lista de classes em `assets/data/classes.json`, com ajustes de atributos, vida, energia, velocidade, dano, resistências e crescimento por nível aplicados na ficha e no combate. O save (versão 7) guarda raça e classe, e saves antigos abrem com a classe padrão da raça, sem perder progresso. Formato em `docs/classes.md`.
+- Classes das máquinas (#145): Soldado e Infiltrador (androide), Blindado e Artilheiro (robô), Generalista e Especialista (IA holográfica) ganharam números próprios na ficha e no combate.
+- Classes dos humanoides (#144): Guerreiro, Mago, Arqueiro e Hacker ganharam números próprios na ficha e no combate para humano, elfo, anão e orc. A resistência da classe também vale contra os efeitos de arma.
+- Escolha de classe (#146): a criação de personagem passa a ter dois passos, raça e depois classe, mostrando só as classes da raça com descrição e ficha. Quem continua um save que ainda está na classe padrão escolhe a classe uma vez antes de entrar no jogo.
+- Habilidades por classe (#148): cada uma das 10 classes ganhou quatro habilidades ativas, liberadas nos níveis 1, 4, 8 e 12 (`assets/data/habilidades.json`). A tela de habilidades (tecla K) mostra as da classe e as da raça e equipa qualquer uma nas teclas 1 a 4; a escolha vai no save. As habilidades agora podem deixar os efeitos de combate nos alvos (sangramento, queimadura, choque...), têm símbolo próprio na barra e efeitos visuais novos: onda de luz nas áreas e raio nos tiros.
+- Árvore de habilidades (#149): a tecla K abre a árvore da classe, com as ativas para equipar e dois ramos de passivas que evoluem com 1 ponto por nível (80 passivas novas, em `assets/data/habilidades.json` e `assets/data/arvores.json`). Elas aumentam dano, crítico, vida, energia, defesa, velocidade e regeneração, e baixam custo e recarga das habilidades. Os pontos podem ser devolvidos sem custo, e saves antigos recebem os dos níveis que já têm.
+
+### Alterado
+- Balanceamento de raças e classes (#150): as 22 combinações foram simuladas na campanha inteira e contra O Chamador. Arqueiro, Guerreiro, Generalista e Especialista ficaram mais fortes; Hacker, Infiltrador, Blindado e Artilheiro, um pouco mais fracos; o Mago causa mais dano com a Chama Rúnica e menos com o cajado; Sangue Quente (orc) passa de +10% para +5% de dano. Os golpes do Chamador avisados no chão ficaram mais fortes e frequentes, então ficar parado nos círculos deixa de funcionar. Testes automáticos conferem cada combinação.
+
+### Corrigido
+- A galhada do cervo de luz não fica mais flutuando depois da morte ou de uma pose de ataque: o modelo `cervo.glb` prende a malha da galhada ao osso da cabeça, que antes ficava parada no lugar.
+- O elmo do esqueleto, o chapéu e a capa do capitão orc e do mago, a capa do bandido e os olhos da gárgula também passam a acompanhar o corpo (#82). Um teste automático barra modelo novo com peça solta.
+
 ## [0.2.4] - 2026-12-24
 
 Campanha completa em três atos com finais, criação de itens, baú e vendedor, pular e pousar, tiro com arco, galope das montarias e motoristas nos veículos.

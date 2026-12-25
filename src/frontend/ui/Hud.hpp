@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 
+#include "ability/AbilityView.hpp"
 #include "raylib.h"
 #include "ui/Minimap.hpp"
 #include "ui/UiKit.hpp"
@@ -27,7 +28,7 @@ public:
         bool mostrarFps = false;
         std::string golpeLeve = "murro";   // [armas] nome dos golpes da arma na mão
         std::string golpeForte = "chute";
-        // [habilidades] barra de habilidades (teclas 1 a 4) e passiva da raça
+        // [habilidades] uma posição por tecla (1 a 4) e passiva da raça
         struct Habilidade {
             std::string nome;
             Color cor{150, 200, 255, 255};
@@ -37,6 +38,8 @@ public:
             int nivel = 1;              // nível que libera
             bool bloqueada = false;
             bool semEnergia = false;
+            bool vazia = false;         // nada equipado nesta tecla
+            AbilityIcon icone = AbilityIcon::Golpe;
         };
         std::vector<Habilidade> habilidades;
         std::string passiva;

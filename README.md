@@ -14,12 +14,13 @@ RPG de ação em terceira pessoa numa metrópole onde um mundo cyberpunk e um re
 
 Humanos, elfos, anões e orcs dividem as calçadas com androides, robôs e IAs feitas de luz. Os letreiros piscam em neon, os portais de vórtice ainda giram no meio das avenidas e chove sem parar. Você chega ao Nexo na noite em que os portais voltam a pulsar pela primeira vez em 42 anos.
 
-O jogo roda 100% offline e já pode ser jogado do começo ao fim do conteúdo atual. A simulação é separada da renderização para, no futuro, virar um servidor multiplayer sem reescrever a lógica.
+O jogo roda 100% offline e pode ser jogado do começo ao fim: a campanha tem três atos, um chefe final e quatro finais. A simulação é separada da renderização para, no futuro, virar um servidor multiplayer sem reescrever a lógica.
 
 ## Sumário
 
+- [Novidades](#novidades)
 - [A história](#a-história)
-- [Raças](#raças)
+- [Raças e classes](#raças-e-classes)
 - [Facções](#facções)
 - [Distritos do Nexo](#distritos-do-nexo)
 - [O que dá para fazer](#o-que-dá-para-fazer)
@@ -29,6 +30,17 @@ O jogo roda 100% offline e já pode ser jogado do começo ao fim do conteúdo at
 - [Estrutura do repositório](#estrutura-do-repositório)
 - [Roadmap](#roadmap)
 - [Licenças e créditos](#licenças-e-créditos)
+
+## Novidades
+
+O detalhe de cada versão está no [Changelog](CHANGELOG.md).
+
+| Versão | O que entrou |
+|--------|--------------|
+| **0.2.5** | Classes por raça, escolhidas na criação do personagem, cada uma com kit inicial, quatro habilidades ativas e árvore de passivas; balanceamento das 22 combinações de raça e classe |
+| **0.2.4** | Campanha em três atos com finais, chefe em fases e reputação; criação e desmonte de itens; baú e vendedor; pular e ficar em cima de objetos; tiro com arco; marchas das montarias; motoristas nos veículos; luvas, botas e capas com prévia 3D no inventário |
+| **0.2.3** | Eldoria, com portais, viagem rápida e fendas; missões e diário; mobs, NPCs e fauna do mundo arcano; 26 armas; conjuntos de armadura; saque por raridade e inventário novo |
+| **0.2.2** | Modelos 3D de roupas e armaduras, novo Dragão Rubro, golpes mais rápidos e versão para macOS (Apple Silicon) |
 
 ## A história
 
@@ -68,9 +80,9 @@ A cidade que nasceu da fusão é o **Nexo**: uma metrópole vertical onde o sol 
 
 O cânone completo fica em [`assets/data/lore.json`](assets/data/lore.json) e aparece no jogo na aba **Crônicas** do glossário.
 
-## Raças
+## Raças e classes
 
-Sete raças jogáveis, cada uma com atributos, resistências e quatro habilidades próprias.
+Sete raças jogáveis, cada uma com atributos, resistências e quatro habilidades próprias. Depois da raça você escolhe a classe.
 
 | Raça | Origem | No Nexo |
 |------|--------|---------|
@@ -83,6 +95,17 @@ Sete raças jogáveis, cada uma com atributos, resistências e quatro habilidade
 | IA Holográfica | os dois mundos | Luz sólida feita de cristal e magia élfica: só existem graças aos dois mundos |
 
 ![As sete raças lado a lado, já vestidas e armadas com o kit inicial: humano, elfo, anão, orc, androide, robô e IA holográfica](docs/images/racas.jpg)
+
+### Classes
+
+| Raças | Classes |
+|-------|---------|
+| Humano, elfo, anão e orc | Guerreiro, Mago, Arqueiro e Hacker |
+| Androide | Soldado e Infiltrador |
+| Robô | Blindado e Artilheiro |
+| IA Holográfica | Generalista e Especialista |
+
+Cada classe muda atributos, vida, energia, dano e resistências, começa já vestida e com a própria arma (o mago com o Cajado das Sete Luas, o arqueiro com arco ou besta) e tem habilidades e árvore só dela. Os números estão em [docs/classes.md](docs/classes.md).
 
 | Criação de personagem | Equipado para a primeira noite |
 |---|---|
@@ -114,41 +137,63 @@ As relações entre facções decidem quem conversa com você e quem parte para 
 
 ### Combate com combos
 
-Murro no clique esquerdo, chute no direito e voadora pulando. Emende golpes dentro da janela de tempo para soltar o direto, o gancho que atordoa, o chute giratório que pega todo mundo em volta ou o chute duplo. Dano, resistência e fraqueza dependem da arma, da raça e do tipo de dano (físico, energia ou arcano).
+Murro no clique esquerdo, chute no direito e voadora pulando. Emende golpes dentro da janela de tempo para soltar o direto, o gancho que atordoa, o chute giratório que pega todo mundo em volta ou o chute duplo. Dano, resistência e fraqueza dependem da arma, da raça, da classe e do tipo de dano (físico, energia ou arcano).
+
+São 26 armas em dez categorias (espada, adaga, lança, pesada, pistola, fuzil, escopeta, arco, cajado e punho), cada uma com animação e golpes próprios, e algumas com efeitos como queimadura, sangramento, choque ou explosão. No arco, a flecha voa de verdade: pode ser barrada por uma parede ou por quem entra na frente.
 
 | Chute | Golpe com arma |
 |---|---|
 | ![Chute contra um androide desertor](docs/images/combate_chute.jpg) | ![Anão derruba um mutante da ferrugem com o martelo e sobe de nível](docs/images/combate_golpe.jpg) |
 
-### Habilidades por raça
+### Habilidades por raça e classe
 
 Cada raça libera quatro habilidades conforme sobe de nível, nas teclas 1 a 4: Rajada Rúnica e Passo Feérico dos elfos, Martelo Sísmico do anão, Investida e Brado de Guerra do orc, Pulso EMP do robô, Lança de Fótons da IA holográfica e muitas outras.
+
+Cada classe tem mais quatro, como a Chama Rúnica do mago, o Sifão de Dados do hacker e o Canhão de Plasma do artilheiro. Na tela de habilidades (tecla K) você escolhe quais ficam nas teclas.
+
+A cada nível você ganha um ponto para a árvore de habilidades, na mesma tela: cada classe tem dois ramos de passivas, como a Fúria e o Baluarte do guerreiro, e os pontos não bastam para completar os dois. Dá para devolver tudo e escolher de novo quando quiser.
+
+![Árvore de habilidades do mago, com os ramos Destruição e Fonte](docs/images/arvore_habilidades.jpg)
 
 ![IA holográfica em combate contra um drone vigia, com a barra de habilidades no HUD](docs/images/habilidades.jpg)
 
 ### XP, níveis e ficha
 
-Derrotar mobs e inimigos dá XP ajustado pela diferença de nível. A cada nível você ganha pontos para distribuir na ficha do personagem (tecla C).
+Derrotar mobs e inimigos dá XP ajustado pela diferença de nível. A cada nível (até o 30) você ganha pontos para distribuir na ficha do personagem (tecla C).
 
 ![Ficha do personagem com nível, atributos e habilidades](docs/images/ficha.jpg)
 
 ### Mobs, saque e inventário
 
-Nove mobs (criaturas mágicas, drones, robôs e mutantes) espalhados pelos três distritos, do nível 2 ao 8. Cada um tem sua tabela de saque, e os itens vão direto para o inventário (tecla I), onde você equipa armas e usa consumíveis.
+Mais de 40 mobs entre o Nexo e Eldoria (criaturas mágicas, feras, humanoides, drones, robôs e mutantes), do nível 1 ao 14, com variações mais fortes e guardiões de fenda. O saque cai no chão com brilho pela raridade: **E** pega um item e **R** pega tudo ao alcance.
 
-Todo item serve para algo: na aba Receitas os materiais viram armas, armaduras, implantes, consumíveis e tinturas, e uma peça simples pode ser melhorada em outra. C mostra as receitas do item escolhido e Z desmonta um equipamento em materiais.
+O inventário (tecla I) tem miniaturas 3D, abas, busca, ordenação, favoritos, arrastar e soltar, comparação com o item equipado e o personagem vestido em 3D, que prova a peça ou a tintura antes de equipar. Os conjuntos de armadura dão bônus quando você veste várias peças.
 
 ![Inventário com arma, visor e jaqueta equipados](docs/images/inventario.jpg)
 
+### Criação, baú e vendedor
+
+Todo material serve para algo: na aba Receitas, 93 receitas fazem armas, armaduras, implantes, consumíveis e tinturas, e uma peça simples pode ser melhorada em outra. C mostra as receitas do item escolhido e Z desmonta um equipamento em materiais.
+
+Perto do ponto de partida do Nexo há um baú com 48 espaços, sem limite de peso, e o vendedor Nadir Troca-Tudo, que compra o que está na mochila e vende o básico.
+
+![Loja de Nadir Troca-Tudo, com a mochila de um lado e os itens à venda do outro](docs/images/loja.jpg)
+
 ### Veículos e trânsito
 
-As ruas têm tráfego com semáforos. Chegue perto de um carro, parado ou estacionado, aperte F e saia dirigindo, com freio de mão, buzina e colisão.
+As ruas têm tráfego com semáforos. Chegue perto de um carro, parado ou estacionado, aperte F e saia dirigindo, com freio de mão, buzina e colisão. Os veículos em movimento mostram quem está ao volante e têm interior visível. Só humanos, elfos, anões e orcs dirigem carros.
+
+Dá para pular e ficar em cima de caixas, caçambas, barreiras, pedras e carros.
 
 ![Dirigindo uma viatura pelo Centro Neon, com o trânsito em volta](docs/images/dirigir.jpg)
 
 ### Montarias
 
-Cavalo Baio Biônico, Raptor de Sela, Corcel Cibernético, Hipogrifo Dourado e Dragão Rubro, este de uma linhagem menor nascida de ovos achados nos escombros. As voadoras sobem com Espaço e descem com Ctrl. H monta e desmonta, N troca de montaria.
+Cavalo Baio Biônico, Raptor de Sela, Corcel Cibernético, Hipogrifo Dourado e Dragão Rubro, este de uma linhagem menor nascida de ovos achados nos escombros. As voadoras sobem com Espaço e descem com Ctrl, e o dragão pousa em cima dos prédios. O Unicórnio Lunar só se ganha domando um na fauna de Eldoria. H monta e desmonta, N troca de montaria. O robô não monta nas montarias equinas.
+
+No chão, cada marcha tem movimento próprio: passo, trote, meio galope e galope.
+
+![Cavalo, raptor, hipogrifo e corcel em galope pelo Centro Neon](docs/images/galope_montarias.jpg)
 
 | Hipogrifo | Corcel neon |
 |---|---|
@@ -156,7 +201,7 @@ Cavalo Baio Biônico, Raptor de Sela, Corcel Cibernético, Hipogrifo Dourado e D
 
 ### Eldoria, o mundo arcano
 
-Os portais de vórtice do Nexo agora levam a algum lugar. Chegue perto do anel de um portal e aperte **E** (a dica "Atravessar portal" aparece no HUD): o vórtice te engole, uma tela de carregamento conta uma frase do mundo e você chega a **Eldoria**, um mapa próprio de céu noturno com as sete luas, estrelas e cenário medieval: a Clareira do Portal onde você chega, a Floresta Ancestral, a Fortaleza de Pedrafunda (vila anã em terraços), a Estepe do Clã Garra Rubra e as Ruínas Élficas. Lá vivem lobos espectrais, goblins saqueadores, esqueletos rúnicos e filhotes de dragão, e dezessete NPCs com diálogos próprios, pelo menos dois em cada região: guia e mercador na clareira, guardião das raízes, herbalista e um androide ermitão na floresta, arquivista, acendedor de runas e um saqueador arrependido nas ruínas, ferreira, mineradora e taverneiro em Pedrafunda, domador, caçador e xamã na estepe, além de Ilmaré, Durgan e Grushna. As conversas mudam com a sua raça e com a atitude da facção, e seis missões de exemplo ligam as regiões. O portal da clareira leva de volta ao mesmo ponto do Nexo.
+Os portais de vórtice do Nexo agora levam a algum lugar. Chegue perto do anel de um portal e aperte **E** (a dica "Atravessar portal" aparece no HUD): o vórtice te engole, uma tela de carregamento conta uma frase do mundo e você chega a **Eldoria**, um mapa próprio de céu noturno com as sete luas, estrelas e cenário medieval: a Clareira do Portal onde você chega, a Floresta Ancestral, a Fortaleza de Pedrafunda (vila anã em terraços), a Serra de Pedrafunda, a Estepe do Clã Garra Rubra e as Ruínas Élficas. Lá vivem lobos espectrais, goblins saqueadores, esqueletos rúnicos e filhotes de dragão, e dezessete NPCs com diálogos próprios, pelo menos dois em cada região: guia e mercador na clareira, guardião das raízes, herbalista e um androide ermitão na floresta, arquivista, acendedor de runas e um saqueador arrependido nas ruínas, ferreira, mineradora e taverneiro em Pedrafunda, domador, caçador e xamã na estepe, além de Ilmaré, Durgan e Grushna. As conversas mudam com a sua raça e com a atitude da facção, e seis missões de exemplo ligam as regiões. O portal da clareira leva de volta ao mesmo ponto do Nexo.
 
 Você leva nível, inventário, habilidades e a montaria; veículos ficam para trás (você desce e segue a pé). Morrer em Eldoria renasce no portal da clareira. O jogo salva em qual mundo você está, e saves antigos abrem no Nexo. A aba Crônicas do glossário marca Eldoria como visitada.
 
@@ -168,17 +213,33 @@ Você leva nível, inventário, habilidades e a montaria; veículos ficam para t
 |---|---|
 | ![Durgan Pedrafunda conversando em Eldoria](docs/images/eldoria_durgan.jpg) | ![Tela de carregamento ao atravessar o portal](docs/images/eldoria_travessia.jpg) |
 
+Oito espécies de fauna vivem em Eldoria: umas pastam e fogem, outras revidam ou defendem o território, e a lua em vigília muda quem aparece.
+
+### Portais e fendas
+
+Chegar perto de um portal o descobre, e de um portal estável dá para viajar na hora para os que você já conhece, gastando energia. Os instáveis só atravessam para o outro mundo, e os selados não atravessam.
+
+De tempos em tempos um portal abre uma **fenda**: uma onda de criaturas do outro mundo atravessa. Derrote a onda ou o guardião antes do tempo acabar e ganhe XP e saque exclusivo.
+
 ### Glossário e Crônicas
 
 Tudo o que você encontra (raças, facções, mobs, itens) fica registrado no glossário. A aba **Crônicas** conta a história da Convergência e a linha do tempo do Nexo.
 
 ![Aba Crônicas do glossário aberta em A Convergência](docs/images/cronicas.jpg)
 
-### Missões e diário
+### Campanha, missões e diário
 
-Os NPCs oferecem missões nas conversas: matar mobs, coletar e entregar itens, falar com alguém ou chegar a um lugar. O **diário** (J) lista o que está em andamento e o histórico, e a missão acompanhada aparece num marcador abaixo do minimapa. O progresso entra no save. A campanha começa sozinha num jogo novo: depois do prólogo, o **Ato I** encadeia seis missões pelos três distritos, com o objetivo atual marcado por um losango dourado no minimapa. No **Ato II** você ouve o Conselho Neon e o Círculo Élfico e escolhe um lado: cada um tem as próprias missões, diálogos e uma área que só abre para os seus. No **Ato III** o lado escolhido abre o subsolo do Centro Neon, e a história termina num chefe em fases. A sua **reputação** com cada facção aparece numa aba do diário. O Nexo também tem missões secundárias (Circuitos sem Origem e O Compressor de Brokk), e Eldoria tem seis (Fios do Portal, Febre de Mana, Os Anais Partidos, Runas para Quem Ficou, O Peso na Bagagem e Aço de Pedrafunda). O formato e como criar novas está em [docs/missoes.md](docs/missoes.md).
+A campanha começa sozinha num jogo novo, depois de um prólogo que muda conforme a raça:
 
-![Diário de missões](docs/images/diario_missoes.jpg)
+- **Ato I, O Pulso**: seis missões pelos três distritos e as primeiras pistas da Convergência.
+- **Ato II, Duas Versões**: você ouve o Conselho Neon e o Círculo Élfico e escolhe um lado, cada um com missões, diálogos e uma área que só abre para os seus.
+- **Ato III, A Última Noite**: o lado escolhido abre o subsolo do Centro Neon, e a história termina num chefe em três fases, seguido de um de quatro finais, epílogo e créditos.
+
+Os NPCs também oferecem missões secundárias no Nexo e em Eldoria: matar mobs, coletar e entregar itens, falar com alguém ou chegar a um lugar. O **diário** (J) lista o que está em andamento, o histórico e a sua **reputação** com cada facção, e a missão acompanhada aparece marcada no minimapa. Como criar novas está em [docs/missoes.md](docs/missoes.md) e [docs/campanha.md](docs/campanha.md).
+
+| Diário de missões | O chefe final |
+|---|---|
+| ![Diário de missões](docs/images/diario_missoes.jpg) | ![Luta contra O Chamador na Câmara do Limiar](docs/images/chefe_chamador.jpg) |
 
 ### Cidade viva e áudio
 
@@ -195,11 +256,14 @@ NPCs com rotinas (parados, vagando ou patrulhando), diálogos ramificados com es
 | Murro / chute | botão esquerdo / botão direito | X / Y |
 | Voadora | pular + botão direito | |
 | Habilidades | 1, 2, 3, 4 | |
+| Árvore de habilidades (equipar e evoluir) | K | |
+| Pegar item do chão / pegar tudo | E / R | |
 | Girar a câmera / zoom | mouse / roda do mouse | analógico direito |
 | Soltar o cursor | segurar Alt | |
 | Falar com NPC / atravessar portal / abrir o baú | E | |
 | Escolher opção do diálogo | 1-9, setas + Enter ou mouse | |
 | Inventário | I | |
+| No inventário: receitas do item / desmontar / favoritar | C / Z / F | |
 | No baú e na loja: passar o item / a pilha | clique ou Enter / com Shift (Tab troca de lado) | |
 | Glossário (dentro do inventário) | G | |
 | Diário de missões | J | |
@@ -226,7 +290,7 @@ As teclas ficam centralizadas em `KeyBindings` (`src/frontend/input/PlayerInput.
    - No macOS o app não é assinado nem notarizado, então o Gatekeeper bloqueia a primeira abertura. Clique com o botão direito em `WarlockIron.app`, escolha **Abrir** e confirme. Ou remova a quarentena no Terminal: `xattr -d com.apple.quarantine WarlockIron.app`. Requer Mac com Apple Silicon (M1 ou mais novo) e macOS 12+.
    - No Linux o jogo usa X11, OpenGL e ALSA do sistema. Se faltar alguma, instale (Debian/Ubuntu): `sudo apt install libx11-6 libxrandr2 libxinerama1 libxcursor1 libxi6 libgl1 libasound2`.
 
-O jogo abre no menu principal: **Novo jogo** leva à criação de personagem (nome e raça, com prévia 3D girável). O progresso fica em `%APPDATA%\WarlockIron\save.json` no Windows e em `~/.local/share/warlockiron` no Linux e `~/Library/Application Support/WarlockIron` no macOS.
+O jogo abre no menu principal: **Novo jogo** leva à criação de personagem (nome e raça, depois classe, com prévia 3D girável). Saves antigos continuam abrindo. O progresso fica em `%APPDATA%\WarlockIron\save.json` no Windows e em `~/.local/share/warlockiron` no Linux e `~/Library/Application Support/WarlockIron` no macOS.
 
 ![Menu principal com a cidade ao fundo e a versão no canto](docs/images/menu.jpg)
 
@@ -278,20 +342,16 @@ tests/       testes do backend (doctest + CTest)
 tools/       scripts de setup e build
 ```
 
-Documentação: [GDD](docs/GDD.md), [Missões](docs/missoes.md), [Campanha](docs/campanha.md), [Arquitetura](docs/ARQUITETURA.md), [Gitflow](docs/GITFLOW.md), [Assets](docs/ASSETS.md), [Guia técnico](docs/MODDING.md) e [Changelog](CHANGELOG.md).
+Documentação: [GDD](docs/GDD.md), [Missões](docs/missoes.md), [Campanha](docs/campanha.md), [Classes](docs/classes.md), [Arquitetura](docs/ARQUITETURA.md), [Gitflow](docs/GITFLOW.md), [Assets](docs/ASSETS.md), [Guia técnico](docs/MODDING.md) e [Changelog](CHANGELOG.md).
 
 ## Roadmap
 
-Próximos passos, todos ligados ao mistério dos portais:
+A campanha, os portais e as fendas já estão no jogo. Os próximos passos:
 
-- [#46](https://github.com/gilsonfiho/warlockiron/issues/46) Portais como mecânica do mundo: mais destinos e descoberta (a travessia Nexo e Eldoria já existe, #78)
-- [#47](https://github.com/gilsonfiho/warlockiron/issues/47) Fendas: eventos de abertura de portais e mobs que atravessam
 - [#48](https://github.com/gilsonfiho/warlockiron/issues/48) Distritos e ambientação da fusão dos mundos
 - [#49](https://github.com/gilsonfiho/warlockiron/issues/49) Facções e NPCs ligados aos portais
-- [#50](https://github.com/gilsonfiho/warlockiron/issues/50) Missões principais: arco da Convergência
 - [#51](https://github.com/gilsonfiho/warlockiron/issues/51) Tecnomagia: itens híbridos e fragmentos de portal
 - [#52](https://github.com/gilsonfiho/warlockiron/issues/52) Bestiário e códice da lore
-- [#12](https://github.com/gilsonfiho/warlockiron/issues/12) Campanha principal com final (o sistema de missões, #9, já existe)
 - [#10](https://github.com/gilsonfiho/warlockiron/issues/10) Servidor headless e multiplayer (futuro)
 
 ## Licenças e créditos

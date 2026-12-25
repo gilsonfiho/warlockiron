@@ -66,13 +66,29 @@ void main() {
 
 const char* kAtributos[6] = {"Força", "Agilidade", "Intelecto", "Vigor", "Tecnologia", "Magia"};
 
-int attr(const RaceDef& r, int i) {
-    const Attributes& a = r.atributos;
+int attr(const Attributes& a, int i) {
     const int v[6] = {a.forca, a.agilidade, a.intelecto, a.vigor, a.tecnologia, a.magia};
     return v[i];
 }
 
 Color raceColor(const RaceDef& r) { return Color{r.cor[0], r.cor[1], r.cor[2], 255}; }
+
+// Ajustes da classe que não aparecem nas barras nem nos blocos (vazio se não houver).
+std::string ajustes(const ClassDef& c) {
+    std::string out;
+    char buf[64];
+    const auto add = [&](const char* nome, float fracao) {
+        if (std::fabs(fracao) < 0.005f) return;
+        std::snprintf(buf, sizeof(buf), "%s %+.0f%%", nome, static_cast<double>(fracao * 100.0f));
+        if (!out.empty()) out += "  ·  ";
+        out += buf;
+    };
+    add("Dano", c.dano - 1.0f);
+    add("Resist. física", c.resistencia("fisico"));
+    add("Resist. energia", c.resistencia("energia"));
+    add("Resist. arcana", c.resistencia("arcano"));
+    return out;
+}
 
 } // namespace
 
@@ -91,7 +107,8 @@ void CharacterCreation::unload() {
 }
 
 void CharacterCreation::enter(const GameData& data, CharacterRenderer& personagens, const std::string& nomeInicial,
-                              const std::string& racaInicial) {
+                              const std::string& racaInicial, const std::string& classeInicial, Modo modo,
+                              const Progress& progresso) {
     load();
     personagens.setShader(shader_);
     nome_.reset(nomeInicial.empty() ? std::string(kNomePadrao) : nomeInicial);
@@ -108,6 +125,12 @@ void CharacterCreation::enter(const GameData& data, CharacterRenderer& personage
     }
     racaId_ = racas.empty() ? std::string() : racas[static_cast<size_t>(raca_)].id;
     trocaRaca_ = 0.0f;
+    modo_ = modo;
+    passo_ = 1;
+    progresso_ = progresso;
+    classeId_ = classeInicial;
+    hoverClasse_.clear();
+    if (modo_ == Modo::SoClasse) abrirClasses(data);
     for (float& b : barras_) b = 0.0f;
     for (float& f : ficha_) f = 0.0f;
     if (const RaceDef* r = data.racas.find(racaId_)) alturaCam_ = r->corpo.altura;
@@ -117,7 +140,47 @@ void CharacterCreation::enter(const GameData& data, CharacterRenderer& personage
 
 std::string CharacterCreation::nome() const { return normalizeName(nome_.value()); }
 
-CharacterCreation::Layout CharacterCreation::layout(size_t nRacas) const {
+bool CharacterCreation::voltarPasso() {
+    if (passo_ != 2 || modo_ != Modo::Novo) return false;
+    passo_ = 1;
+    trocaRaca_ = 0.0f;
+    return true;
+}
+
+void CharacterCreation::abrirClasses(const GameData& data) {
+    const auto classes = data.classes.forRace(racaId_);
+    if (classes.empty()) return;
+    if (!data.classes.findFor(racaId_, classeId_)) {
+        const ClassDef* padrao = data.classes.defaultFor(racaId_);
+        classeId_ = padrao ? padrao->id : classes.front()->id;
+    }
+    hoverClasse_.assign(classes.size(), 0.0f);
+    passo_ = 2;
+    trocaRaca_ = 0.0f;
+}
+
+void CharacterCreation::selectClass(const GameData& data, int i, const UiSounds* sons) {
+    const auto classes = data.classes.forRace(racaId_);
+    if (classes.empty()) return;
+    const int n = static_cast<int>(classes.size());
+    const std::string& id = classes[static_cast<size_t>((i % n + n) % n)]->id;
+    if (id == classeId_) return;
+    classeId_ = id;
+    trocaRaca_ = 0.0f;
+    if (sons) sons->hover();
+}
+
+Attributes CharacterCreation::atributos(const GameData& data, const RaceDef& r) const {
+    if (passo_ != 2) return r.atributos;
+    return effectiveAttributes(r, classTraits(data.classes, r.id, classeId_, progresso_.nivel), progresso_);
+}
+
+DerivedStats CharacterCreation::ficha(const GameData& data, const RaceDef& r) const {
+    if (passo_ != 2) return computeStats(r);
+    return computeStats(r, classTraits(data.classes, r.id, classeId_, progresso_.nivel), progresso_, data.progressao);
+}
+
+CharacterCreation::Layout CharacterCreation::layout(size_t nRacas, size_t nClasses) const {
     const float s = uiScale();
     const float W = screenW();
     const float H = screenH();
@@ -133,6 +196,12 @@ CharacterCreation::Layout CharacterCreation::layout(size_t nRacas) const {
     for (size_t i = 0; i < nRacas; ++i) {
         l.racas.push_back(Rectangle{l.esquerda.x + 28 * s, y0 + passo * static_cast<float>(i),
                                     l.esquerda.width - 56 * s, passo - 8 * s});
+    }
+    // Passo 2: nome e raça viram um resumo e as classes ocupam o resto.
+    const float passoClasse = std::min(78.0f * s, (disponivel + 40.0f * s) / static_cast<float>(std::max<size_t>(nClasses, 1)));
+    for (size_t i = 0; i < nClasses; ++i) {
+        l.classes.push_back(Rectangle{l.esquerda.x + 28 * s, y0 - 40 * s + passoClasse * static_cast<float>(i),
+                                      l.esquerda.width - 56 * s, passoClasse - 10 * s});
     }
     l.voltar = Rectangle{56 * s, H - 92 * s, 220 * s, 58 * s};
     l.comecar = Rectangle{W - 56 * s - 300 * s, H - 92 * s, 300 * s, 58 * s};
@@ -157,25 +226,44 @@ CharacterCreation::Action CharacterCreation::update(float dt, const GameData& da
     trocaRaca_ = std::min(1.0f, trocaRaca_ + dt / 0.55f);
     erroPulso_ = approach(erroPulso_, 0.0f, 6.0f, dt);
     const auto& racas = data.racas.all();
-    const Layout l = layout(racas.size());
+    const auto classes = data.classes.forRace(racaId_);
+    const Layout l = layout(racas.size(), classes.size());
 
-    nome_.update(dt, sons);
-    const NameCheck check = validateName(nome());
+    if (passo_ == 1) nome_.update(dt, sons);
+    const bool nomeOk = passo_ == 2 || validateName(nome()).ok;
 
+    int passoSelecao = 0;
     if (IsKeyPressed(KEY_DOWN) || IsKeyPressedRepeat(KEY_DOWN) || IsKeyPressed(KEY_RIGHT) || IsKeyPressedRepeat(KEY_RIGHT)) {
-        selectRace(data, raca_ + 1, sons);
+        passoSelecao = 1;
     }
     if (IsKeyPressed(KEY_UP) || IsKeyPressedRepeat(KEY_UP) || IsKeyPressed(KEY_LEFT) || IsKeyPressedRepeat(KEY_LEFT)) {
-        selectRace(data, raca_ - 1, sons);
+        passoSelecao = -1;
+    }
+    int classeAtual = 0;
+    for (size_t i = 0; i < classes.size(); ++i) {
+        if (classes[i]->id == classeId_) classeAtual = static_cast<int>(i);
+    }
+    if (passoSelecao != 0) {
+        if (passo_ == 1) selectRace(data, raca_ + passoSelecao, sons);
+        else selectClass(data, classeAtual + passoSelecao, sons);
     }
 
     const Vector2 m = GetMousePosition();
     const bool clique = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
-    for (size_t i = 0; i < l.racas.size(); ++i) {
-        const bool sobre = CheckCollisionPointRec(m, l.racas[i]);
-        if (sobre && clique) selectRace(data, static_cast<int>(i), sons);
-        const float alvo = static_cast<int>(i) == raca_ ? 1.0f : (sobre ? 0.45f : 0.0f);
-        hoverRaca_[i] = approach(hoverRaca_[i], alvo, 14.0f, dt);
+    if (passo_ == 1) {
+        for (size_t i = 0; i < l.racas.size(); ++i) {
+            const bool sobre = CheckCollisionPointRec(m, l.racas[i]);
+            if (sobre && clique) selectRace(data, static_cast<int>(i), sons);
+            const float alvo = static_cast<int>(i) == raca_ ? 1.0f : (sobre ? 0.45f : 0.0f);
+            hoverRaca_[i] = approach(hoverRaca_[i], alvo, 14.0f, dt);
+        }
+    } else {
+        for (size_t i = 0; i < l.classes.size() && i < hoverClasse_.size(); ++i) {
+            const bool sobre = CheckCollisionPointRec(m, l.classes[i]);
+            if (sobre && clique) selectClass(data, static_cast<int>(i), sons);
+            const float alvo = classes[i]->id == classeId_ ? 1.0f : (sobre ? 0.45f : 0.0f);
+            hoverClasse_[i] = approach(hoverClasse_[i], alvo, 14.0f, dt);
+        }
     }
 
     // Arrastar no palco gira o personagem.
@@ -192,8 +280,9 @@ CharacterCreation::Action CharacterCreation::update(float dt, const GameData& da
 
     if (const RaceDef* r = data.racas.find(racaId_)) {
         alturaCam_ = approach(alturaCam_, r->corpo.altura, 6.0f, dt);
-        for (int i = 0; i < 6; ++i) barras_[i] = approach(barras_[i], static_cast<float>(attr(*r, i)), 9.0f, dt);
-        const DerivedStats st = computeStats(*r);
+        const Attributes at = atributos(data, *r);
+        for (int i = 0; i < 6; ++i) barras_[i] = approach(barras_[i], static_cast<float>(attr(at, i)), 9.0f, dt);
+        const DerivedStats st = ficha(data, *r);
         const float alvo[4] = {st.vidaMax, st.energiaMax, st.velocidade, st.forcaPulo};
         for (int i = 0; i < 4; ++i) ficha_[i] = approach(ficha_[i], alvo[i], 9.0f, dt);
     }
@@ -201,16 +290,20 @@ CharacterCreation::Action CharacterCreation::update(float dt, const GameData& da
     const bool sobreVoltar = CheckCollisionPointRec(m, l.voltar);
     const bool sobreComecar = CheckCollisionPointRec(m, l.comecar);
     hoverVoltar_ = approach(hoverVoltar_, sobreVoltar ? 1.0f : 0.0f, 14.0f, dt);
-    hoverComecar_ = approach(hoverComecar_, (sobreComecar || check.ok) ? (sobreComecar ? 1.0f : 0.55f) : 0.0f, 14.0f, dt);
+    hoverComecar_ = approach(hoverComecar_, (sobreComecar || nomeOk) ? (sobreComecar ? 1.0f : 0.55f) : 0.0f, 14.0f, dt);
 
     if (clique && sobreVoltar) {
         if (sons) sons->back();
-        return Action::Voltar;
+        return voltarPasso() ? Action::Nenhuma : Action::Voltar;
     }
     const bool pedirComecar = (clique && sobreComecar) || IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER);
     if (pedirComecar) {
-        if (check.ok) {
+        if (nomeOk) {
             if (sons) sons->confirm();
+            if (passo_ == 1 && !data.classes.forRace(racaId_).empty()) {
+                abrirClasses(data);
+                return Action::Nenhuma;
+            }
             return Action::Comecar;
         }
         erroPulso_ = 1.0f;
@@ -292,10 +385,12 @@ void CharacterCreation::drawRaceInfo(const Fonts& fonts, const GameData& data, c
     const float w = p.width - 60 * s;
     const float aparece = easeOutCubic(trocaRaca_ * 1.6f);
 
-    glowText(fonts.titulo, r->nome, Vector2{x + (1.0f - aparece) * 16 * s, y}, 38 * s, withAlpha(cor::Ciano, aparece), 0.9f);
+    const ClassDef* c = passo_ == 2 ? data.classes.findFor(racaId_, classeId_) : nullptr;
+    glowText(fonts.titulo, c ? c->nome : r->nome, Vector2{x + (1.0f - aparece) * 16 * s, y}, 38 * s,
+             withAlpha(cor::Ciano, aparece), 0.9f);
     y += 54 * s;
     // Etiquetas: tipo e facção padrão.
-    const std::string tipo = r->sintetico ? "SINTÉTICO" : "ORGÂNICO";
+    const std::string tipo = c ? r->nome : (r->sintetico ? "SINTÉTICO" : "ORGÂNICO");
     const Color ct = r->sintetico ? cor::Magenta : cor::Ok;
     const Vector2 mt = measure(fonts.negrito, tipo, 17 * s);
     const Rectangle tag{x, y, mt.x + 20 * s, 28 * s};
@@ -306,9 +401,18 @@ void CharacterCreation::drawRaceInfo(const Fonts& fonts, const GameData& data, c
         text(fonts.texto, "Facção: " + f->nome, Vector2{tag.x + tag.width + 14 * s, y + 4 * s}, 20 * s, cor::TextoFraco);
     }
     y += 46 * s;
-    for (const std::string& linha : wrap(fonts.texto, r->descricao, 22 * s, w)) {
+    for (const std::string& linha : wrap(fonts.texto, c ? c->descricao : r->descricao, 22 * s, w)) {
         text(fonts.texto, linha, Vector2{x, y}, 22 * s, withAlpha(cor::Texto, 0.92f));
         y += 26 * s;
+    }
+    if (c) {
+        const std::string extra = ajustes(*c);
+        if (!extra.empty()) {
+            for (const std::string& linha : wrap(fonts.negrito, extra, 19 * s, w)) {
+                text(fonts.negrito, linha, Vector2{x, y + 4 * s}, 19 * s, cor::Magenta);
+                y += 24 * s;
+            }
+        }
     }
     y += 16 * s;
 
@@ -317,11 +421,12 @@ void CharacterCreation::drawRaceInfo(const Fonts& fonts, const GameData& data, c
     y += 32 * s;
     char buf[32];
     const float linhaAttr = std::min(34.0f * s, (p.y + p.height - 190 * s - y) / 6.0f);
+    const Attributes at = atributos(data, *r);
     for (int i = 0; i < 6; ++i) {
         text(fonts.texto, kAtributos[i], Vector2{x, y}, 21 * s, cor::Texto);
         segmentedBar(Rectangle{x + 130 * s, y + 5 * s, w - 180 * s, 13 * s}, barras_[i], 10.0f, 10,
                      i == 5 ? cor::Magenta : cor::Ciano);
-        std::snprintf(buf, sizeof(buf), "%d", attr(*r, i));
+        std::snprintf(buf, sizeof(buf), "%d", attr(at, i));
         const Vector2 mv = measure(fonts.negrito, buf, 21 * s);
         text(fonts.negrito, buf, Vector2{x + w - mv.x, y}, 21 * s, cor::Texto);
         y += linhaAttr;
@@ -347,26 +452,10 @@ void CharacterCreation::drawRaceInfo(const Fonts& fonts, const GameData& data, c
     }
 }
 
-void CharacterCreation::draw(const Fonts& fonts, const GameData& data, const CharacterRenderer& personagens) const {
+void CharacterCreation::drawRaceList(const Fonts& fonts, const GameData& data, const Layout& l) const {
     const float s = uiScale();
-    const float W = screenW();
-    const float H = screenH();
     const auto& racas = data.racas.all();
-    const Layout l = layout(racas.size());
-    const float entrada = easeOutCubic(tempo_ / 0.5f);
-
-    drawStage(data, personagens);
-    drawScanlines(Rectangle{0, 0, W, H}, 0.35f);
-
-    // Cabeçalho.
-    text(fonts.negrito, "NOVO PERSONAGEM  //  PASSO 1 DE 1", Vector2{56 * s, 40 * s}, 18 * s, withAlpha(cor::Magenta, entrada));
-    glowText(fonts.titulo, "CRIAÇÃO DE PERSONAGEM", Vector2{56 * s, 62 * s}, 42 * s, withAlpha(cor::Ciano, entrada), 0.9f);
-
-    // Painel esquerdo: nome e raças.
-    Rectangle esq = l.esquerda;
-    esq.x -= (1.0f - entrada) * 40 * s;
-    drawPanel(esq, cor::Ciano, entrada);
-    text(fonts.negrito, "NOME", Vector2{l.campoNome.x, esq.y + 26 * s}, 20 * s, cor::Ciano);
+    text(fonts.negrito, "NOME", Vector2{l.campoNome.x, l.esquerda.y + 26 * s}, 20 * s, cor::Ciano);
     const NameCheck check = validateName(nome());
     nome_.draw(fonts, l.campoNome, check.ok);
     const float my = l.campoNome.y + l.campoNome.height + 10 * s;
@@ -398,6 +487,55 @@ void CharacterCreation::draw(const Fonts& fonts, const GameData& data, const Cha
         text(fonts.texto, tipo, Vector2{b.x + b.width - mt.x - 14 * s, b.y + (b.height - 18 * s) * 0.5f}, 18 * s,
              r.sintetico ? withAlpha(cor::Magenta, 0.85f) : cor::TextoFraco);
     }
+}
+
+void CharacterCreation::drawClassList(const Fonts& fonts, const GameData& data, const Layout& l) const {
+    const float s = uiScale();
+    const RaceDef* r = data.racas.find(racaId_);
+    const float x = l.campoNome.x;
+    text(fonts.negrito, nome(), Vector2{x, l.esquerda.y + 26 * s}, 30 * s, cor::Texto);
+    if (r) text(fonts.texto, r->nome, Vector2{x, l.esquerda.y + 62 * s}, 22 * s, raceColor(*r));
+    if (l.classes.empty()) return;
+    text(fonts.negrito, "CLASSE", Vector2{x, l.classes.front().y - 34 * s}, 20 * s, cor::Ciano);
+
+    const auto classes = data.classes.forRace(racaId_);
+    for (size_t i = 0; i < classes.size() && i < l.classes.size(); ++i) {
+        const Rectangle b = l.classes[i];
+        const float h = i < hoverClasse_.size() ? hoverClasse_[i] : 0.0f;
+        const bool sel = classes[i]->id == classeId_;
+        fillChamfer(b, 8 * s, withAlpha(sel ? cor::Ciano : cor::Painel, sel ? 0.16f : 0.5f));
+        if (h > 0.01f) strokeChamfer(b, 8 * s, std::max(1.0f, 1.3f * s), withAlpha(cor::Ciano, h));
+        const float tam = std::min(28.0f * s, b.height * 0.55f);
+        text(fonts.negrito, classes[i]->nome, Vector2{b.x + 22 * s + 6 * s * h, b.y + (b.height - tam) * 0.5f}, tam,
+             lerpColor(cor::Texto, brighten(cor::Ciano, 0.6f), h));
+    }
+}
+
+void CharacterCreation::draw(const Fonts& fonts, const GameData& data, const CharacterRenderer& personagens) const {
+    const float s = uiScale();
+    const float W = screenW();
+    const float H = screenH();
+    const auto& racas = data.racas.all();
+    const Layout l = layout(racas.size(), data.classes.forRace(racaId_).size());
+    const float entrada = easeOutCubic(tempo_ / 0.5f);
+
+    drawStage(data, personagens);
+    drawScanlines(Rectangle{0, 0, W, H}, 0.35f);
+
+    // Cabeçalho.
+    const bool soClasse = modo_ == Modo::SoClasse;
+    const std::string olho = soClasse ? "SEU PERSONAGEM AINDA NÃO TEM CLASSE"
+                                      : "NOVO PERSONAGEM  //  PASSO " + std::to_string(passo_) + " DE 2";
+    text(fonts.negrito, olho, Vector2{56 * s, 40 * s}, 18 * s, withAlpha(cor::Magenta, entrada));
+    glowText(fonts.titulo, soClasse ? "ESCOLHA A CLASSE" : "CRIAÇÃO DE PERSONAGEM", Vector2{56 * s, 62 * s}, 42 * s,
+             withAlpha(cor::Ciano, entrada), 0.9f);
+
+    // Painel esquerdo: nome e raças (passo 1) ou classes (passo 2).
+    Rectangle esq = l.esquerda;
+    esq.x -= (1.0f - entrada) * 40 * s;
+    drawPanel(esq, cor::Ciano, entrada);
+    if (passo_ == 1) drawRaceList(fonts, data, l);
+    else drawClassList(fonts, data, l);
 
     // Painel direito: descrição, atributos e ficha.
     Rectangle dir = l.direita;
@@ -413,11 +551,13 @@ void CharacterCreation::draw(const Fonts& fonts, const GameData& data, const Cha
     drawButton(fonts, l.voltar, "Voltar", hoverVoltar_, true, cor::Ciano, entrada);
     Rectangle comecar = l.comecar;
     comecar.x += std::sin(tempo_ * 60.0f) * 6.0f * s * erroPulso_;
-    drawButton(fonts, comecar, "Começar", hoverComecar_, check.ok, cor::Magenta, entrada);
+    const char* acao = passo_ == 1 ? "Avançar" : (soClasse ? "Confirmar" : "Começar");
+    const bool podeSeguir = passo_ == 2 || validateName(nome()).ok;
+    drawButton(fonts, comecar, acao, hoverComecar_, podeSeguir, cor::Magenta, entrada);
     float x = l.voltar.x + l.voltar.width + 40 * s;
     const float fy = H - 72 * s;
-    x += keyHint(fonts.texto, "Setas", "trocar raça", Vector2{x, fy}, 19 * s) + 26 * s;
-    x += keyHint(fonts.texto, "Enter", "começar", Vector2{x, fy}, 19 * s) + 26 * s;
+    x += keyHint(fonts.texto, "Setas", passo_ == 1 ? "trocar raça" : "trocar classe", Vector2{x, fy}, 19 * s) + 26 * s;
+    x += keyHint(fonts.texto, "Enter", passo_ == 1 ? "avançar" : (soClasse ? "confirmar" : "começar"), Vector2{x, fy}, 19 * s) + 26 * s;
     keyHint(fonts.texto, "Esc", "voltar", Vector2{x, fy}, 19 * s);
 }
 
