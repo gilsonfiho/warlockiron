@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+## [0.2.5] - 2026-12-24
+
+Classes por raça, com kit inicial, habilidades próprias e árvore de passivas, faróis novos e correções nos modelos das criaturas.
+
 ### Adicionado
 - Itens iniciais por classe (#147): cada raça e classe começa com o seu kit (`kit_inicial` em `assets/data/classes.json`), já vestido e com a arma na mão. Magos começam com o Cajado das Sete Luas, que passa a exigir magia 5 (antes 6) para o anão mago poder usá-lo.
 - Base de classes (#143): cada raça tem a sua lista de classes em `assets/data/classes.json`, com ajustes de atributos, vida, energia, velocidade, dano, resistências e crescimento por nível aplicados na ficha e no combate. O save (versão 7) guarda raça e classe, e saves antigos abrem com a classe padrão da raça, sem perder progresso. Formato em `docs/classes.md`.
