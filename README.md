@@ -37,7 +37,7 @@ O detalhe de cada versão está no [Changelog](CHANGELOG.md).
 
 | Versão | O que entrou |
 |--------|--------------|
-| **0.2.5** (na `develop`, ainda sem release) | Classes por raça, escolhidas na criação do personagem, cada uma com kit inicial, quatro habilidades ativas e árvore de passivas; balanceamento das 22 combinações de raça e classe |
+| **0.2.5** | Classes por raça, escolhidas na criação do personagem, cada uma com kit inicial, quatro habilidades ativas e árvore de passivas; balanceamento das 22 combinações de raça e classe |
 | **0.2.4** | Campanha em três atos com finais, chefe em fases e reputação; criação e desmonte de itens; baú e vendedor; pular e ficar em cima de objetos; tiro com arco; marchas das montarias; motoristas nos veículos; luvas, botas e capas com prévia 3D no inventário |
 | **0.2.3** | Eldoria, com portais, viagem rápida e fendas; missões e diário; mobs, NPCs e fauna do mundo arcano; 26 armas; conjuntos de armadura; saque por raridade e inventário novo |
 | **0.2.2** | Modelos 3D de roupas e armaduras, novo Dragão Rubro, golpes mais rápidos e versão para macOS (Apple Silicon) |
