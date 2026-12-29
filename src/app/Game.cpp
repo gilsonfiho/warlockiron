@@ -168,6 +168,8 @@ void Game::update(float dt) {
             if (debugJump_) in.pular = in.pular || std::fmod(elapsed_, 1.9f) < dt;
             camera_.setYawPitch(camera_.yaw() + dt * 0.25f, camera_.pitch());
         }
+        static const bool debugAgacha = std::getenv("WARLOCK_DEBUG_AGACHAR") != nullptr;  // [#168] prints
+        if (debugAgacha && jogando) in.descer = true;
         world_.setInput(p->id, in);
         if (!flow_.simulationPaused()) camera_.update(dt, *p, world_);
     }

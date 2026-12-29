@@ -286,6 +286,15 @@ void CharacterRenderer::resolveClips(RaceVisualState& r, const RaceAnimNames& n)
             }
         }
     }
+    // [#168] clipes de agachar do esqueleto UAL; sem eles (androide, robô), applyCrouch dobra as pernas
+    for (const auto& [clip, nome] : {std::pair{Clip::Agachado, "Crouch_Idle_Loop"}, std::pair{Clip::AgachadoAndar, "Crouch_Fwd_Loop"}}) {
+        for (int i = 0; i < a.animCount; ++i) {
+            if (std::string(a.anims[i].name) == nome && a.anims[i].boneCount == a.model.boneCount && a.anims[i].frameCount > 0) {
+                r.clips[static_cast<int>(clip)] = i;
+                break;
+            }
+        }
+    }
     // [fauna] cabeça baixa pastando (mobs/fauna com "anim.pastar")
     if (!n.pastar.empty()) {
         for (int i = 0; i < a.animCount; ++i) {
@@ -490,6 +499,12 @@ int CharacterRenderer::resolveClip(const RaceVisualState& r, Clip c) const {
     case Clip::Pular:
         if (idx(Clip::Pular) >= 0) return idx(Clip::Pular);
         return idx(Clip::Parado);
+    case Clip::Agachado:  // [#168] sem os clipes: o de pé (applyCrouch agacha por cima)
+        if (idx(c) >= 0) return idx(c);
+        return idx(Clip::Parado);
+    case Clip::AgachadoAndar:
+        if (idx(c) >= 0) return idx(c);
+        return idx(Clip::Andar) >= 0 ? idx(Clip::Andar) : idx(Clip::Parado);
     case Clip::Atacar2:
     case Clip::ArmaGolpe:  // [armas] sem o clipe da arma: o soco da raça
         if (idx(Clip::Atacar2) >= 0) return idx(Clip::Atacar2);
@@ -715,18 +730,20 @@ void CharacterRenderer::update(const Entity& e, float dt) {
     } else {
         const float v = e.velocidadeAtual;
         const float limiteCorrida = e.velocidade * (s.clip == Clip::Correr ? 1.05f : 1.15f);
-        if (v < kParadoLimite) alvo = (e.pastando && tem(Clip::Pastar)) ? Clip::Pastar : Clip::Parado;  // [fauna]
+        if (e.agachado) alvo = v < kParadoLimite ? Clip::Agachado : Clip::AgachadoAndar;  // [#168]
+        else if (v < kParadoLimite) alvo = (e.pastando && tem(Clip::Pastar)) ? Clip::Pastar : Clip::Parado;  // [fauna]
         else if (e.correndo && v > limiteCorrida) alvo = Clip::Correr;
         else alvo = Clip::Andar;
         if (s.noAr) fade = kFadeAterrissar;
     }
     s.noAr = !e.noChao;
+    s.agacha = clampf(s.agacha + (e.agachado ? dt : -dt) / kFadeChao, 0.0f, 1.0f);  // [#168]
 
     if (alvo != s.clip || reiniciar) {
         // Andar <-> correr mantém a fase do passo para não trocar de pé.
         float novoTempo = 0.0f;
-        const bool locomocao = (s.clip == Clip::Andar || s.clip == Clip::Correr) &&
-                               (alvo == Clip::Andar || alvo == Clip::Correr);
+        auto passada = [](Clip c) { return c == Clip::Andar || c == Clip::Correr || c == Clip::AgachadoAndar; };
+        const bool locomocao = passada(s.clip) && passada(alvo);
         if (locomocao) {
             const float fase = std::fmod(s.time / clipDuration(*r, s.clip), 1.0f);
             novoTempo = fase * clipDuration(*r, alvo);
@@ -746,6 +763,8 @@ void CharacterRenderer::update(const Entity& e, float dt) {
         case Clip::Andar: return clampf(v / std::max(0.1f, e.velocidade), 0.45f, 1.6f);
         case Clip::Correr:
             return clampf(v / std::max(0.1f, e.velocidade * e.multCorrida), 0.6f, 1.4f);
+        case Clip::AgachadoAndar:  // [#168] agachado anda à metade da velocidade
+            return clampf(v / std::max(0.1f, e.velocidade * 0.5f), 0.45f, 1.6f);
         case Clip::Atacar:
         case Clip::Atacar2: return s.ritmoGolpe;  // [#60]
         case Clip::Dano: return kRitmoAcao;
@@ -785,6 +804,15 @@ CharacterRenderer::PoseRequest CharacterRenderer::makePose(const RaceVisualState
     if (s.clip == Clip::Montado) p.montado = s.blend;  // [montarias]
     else if (s.prevClip == Clip::Montado) p.montado = 1.0f - s.blend;
     p.chuteT = s.chuteT;
+    // [#168] o quanto os clipes já agacham; o resto (golpe, dano, androide, robô) vem de applyCrouch
+    {
+        auto baixo = [&](Clip c) {
+            return (c == Clip::Agachado || c == Clip::AgachadoAndar) && r.clips[static_cast<int>(c)] >= 0;
+        };
+        const float doClipe = (baixo(s.clip) ? s.blend : 0.0f) + (baixo(s.prevClip) ? 1.0f - s.blend : 0.0f);
+        const bool dePe = s.chute || s.clip == Clip::Morrer || s.clip == Clip::Montado;
+        p.agacha = dePe ? 0.0f : clampf(s.agacha - doClipe, 0.0f, 1.0f);
+    }
     if (s.chute && s.clip == Clip::Atacar) p.timeA = 0.0f;  // guarda parada durante o chute
     if (s.blend < 1.0f) {
         p.animB = clipIndex(r, s, s.prevClip);
@@ -986,6 +1014,7 @@ void CharacterRenderer::applyPose(const ModelAsset& a, const PoseRequest& p) con
     }
 
     if (p.chute) applyKick(a, p);  // [golpes]
+    if (p.agacha > 0.0f) applyCrouch(a, p.agacha);  // [#168]
     if (p.montado > 0.0f) applyStraddle(a, p.montado);  // [montarias]
     if (p.piloto) applyRider(a, *p.piloto);  // [pilotar]
     if (p.postura >= 0 && p.posturaPeso > 0.0f) applyPosture(a, p);  // [armas]

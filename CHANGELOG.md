@@ -4,6 +4,7 @@
 
 ### Adicionado
 
+- Agachar segurando Ctrl (#168), para todas as raças: anda à metade da velocidade, não corre e a câmera baixa junto. Pular levanta. Nas montarias voadoras o Ctrl continua descendo.
 - Mapa do mundo na tecla M, com distritos, jogador, pessoas e mobs, baú, portais e objetivo (#169).
 
 ### Alterado

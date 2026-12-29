@@ -201,6 +201,7 @@ void World::stepEntity(Entity& e, float dt) {
         e.vel = Vec3{};
         e.velocidadeAtual = 0.0f;
         e.noChao = true;
+        e.agachado = false;
         return;
     }
     // [montarias] montado: movimento da montaria; morto cai da sela
@@ -209,6 +210,7 @@ void World::stepEntity(Entity& e, float dt) {
         if (!m || !e.combate.vivo) {
             dismount(*this, e, true);
         } else {
+            e.agachado = false;
             stepMounted(e, *m, dt);
             return;
         }
@@ -229,16 +231,20 @@ void World::stepEntity(Entity& e, float dt) {
     }
     const bool querMover = mag > 0.05f;
 
+    // [#168] Ctrl no chão agacha: anda devagar e não corre. Pular levanta.
+    e.agachado = e.input.descer && e.noChao && !e.input.pular && e.combate.vivo;
+
     // Corrida gasta energia; sem energia, volta a andar.
     const bool podeCorrer = e.stats.energia > p.energiaMinimaCorrida;
-    e.correndo = e.input.correr && querMover && podeCorrer && e.combate.faltaSoltar <= 0.0f;  // [#124] mirando, só anda
+    e.correndo = e.input.correr && querMover && podeCorrer && !e.agachado && e.combate.faltaSoltar <= 0.0f;  // [#124] mirando, só anda
     if (e.correndo) {
         e.stats.energia = std::max(0.0f, e.stats.energia - p.custoEnergiaCorrida * dt);
     } else {
         e.stats.energia = std::min(e.stats.energiaMax, e.stats.energia + p.regenEnergia * dt);
     }
 
-    const float vMax = e.velocidade * (e.correndo ? e.multCorrida : 1.0f) * e.combate.multVelocidade;  // [habilidades]
+    const float vMax = e.velocidade * (e.correndo ? e.multCorrida : e.agachado ? p.fatorAgachado : 1.0f) *
+                       e.combate.multVelocidade;  // [habilidades]
     const Vec3 alvo = dir * vMax;
     Vec3 horiz{e.vel.x, 0.0f, e.vel.z};
     // No chão, frear (alvo mais lento que a velocidade atual) usa a desaceleração.

@@ -252,6 +252,7 @@ NPCs com rotinas (parados, vagando ou patrulhando), diálogos ramificados com es
 |------|-----------------|---------|
 | Mover | W A S D ou setas | analógico esquerdo |
 | Correr (gasta energia) | Shift | clicar o analógico esquerdo ou LB |
+| Agachar (segurar) | Ctrl | B / círculo |
 | Pular | Espaço | A |
 | Murro / chute | botão esquerdo / botão direito | X / Y |
 | Voadora | pular + botão direito | |
