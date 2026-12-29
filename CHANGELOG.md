@@ -4,6 +4,8 @@
 
 ### Alterado
 - Criação de personagem: o personagem do pedestal aparece vestido e armado como vai começar o jogo, conforme a raça e a classe escolhidas, e a diferença de altura entre as raças fica visível. O robô agora cabe inteiro entre os painéis.
+### Corrigido
+- Novo jogo não grava mais por cima do personagem salvo (#165): cada personagem tem o seu arquivo (`save.json`, `save-2.json`...) e, com mais de um, Continuar mostra a lista para escolher.
 
 ## [0.2.5] - 2026-12-24
 
