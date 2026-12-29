@@ -4,6 +4,9 @@
 #include <cmath>
 #include <cstdio>
 
+#include <limits>
+
+#include "item/Inventory.hpp"
 #include "player/PlayerName.hpp"
 #include "race/Race.hpp"
 #include "raymath.h"
@@ -11,6 +14,11 @@
 
 namespace warlock::fe::ui {
 namespace {
+
+// Fora da faixa dos ids do mundo: o estado de animação da prévia não colide com o jogo.
+constexpr EntityId kIdPrevia = std::numeric_limits<EntityId>::max();
+// A câmera enquadra sempre o mais alto (orc e robô): a diferença de altura entre as raças aparece.
+constexpr float kAlturaQuadro = 2.1f;
 
 // Iluminação de estúdio: luz principal quente, preenchimento frio e duas
 // luzes de recorte (ciano e magenta) que desenham a silhueta.
@@ -133,9 +141,37 @@ void CharacterCreation::enter(const GameData& data, CharacterRenderer& personage
     if (modo_ == Modo::SoClasse) abrirClasses(data);
     for (float& b : barras_) b = 0.0f;
     for (float& f : ficha_) f = 0.0f;
-    if (const RaceDef* r = data.racas.find(racaId_)) alturaCam_ = r->corpo.altura;
+    personagens_ = &personagens;
+    previaChave_.clear();
+    atualizarPrevia(data);
     while (GetCharPressed() > 0) {
     }  // descarta teclas digitadas antes de abrir a tela
+}
+
+void CharacterCreation::atualizarPrevia(const GameData& data) {
+    // Passo 1 mostra a classe padrão da raça; passo 2, a escolhida. Quem só escolhe a classe de um
+    // personagem antigo não recebe kit, então a prévia dele segue sem roupa nem arma.
+    const ClassDef* c = nullptr;
+    if (modo_ == Modo::Novo) {
+        c = passo_ == 2 ? data.classes.findFor(racaId_, classeId_) : data.classes.defaultFor(racaId_);
+    }
+    const std::string chave = racaId_ + "|" + (c ? c->id : std::string());
+    if (chave == previaChave_) return;
+    previaChave_ = chave;
+    previa_ = Entity{};
+    previa_.id = kIdPrevia;
+    previa_.racaId = racaId_;
+    if (personagens_) personagens_->forget(kIdPrevia);
+    const RaceDef* r = data.racas.find(racaId_);
+    if (!r || !c) return;
+    // O mesmo kit e a mesma regra de equipar do jogo novo (Game::newInventory).
+    Inventory inv(&data.itens);
+    inv.giveStarterKit(racaId_, c);
+    Progress novo;
+    inv.equiparVazios(EquipContext{racaId_, effectiveAttributes(*r, classTraits(data.classes, racaId_, c->id, 1), novo), 1});
+    previa_.vestes = inv.outfit();
+    const ItemStack& arma = inv.equipped(EquipSlot::Arma);
+    if (const ItemDef* d = arma.empty() ? nullptr : data.itens.find(arma.id)) previa_.empunhada = d->visual;
 }
 
 std::string CharacterCreation::nome() const { return normalizeName(nome_.value()); }
@@ -278,8 +314,13 @@ CharacterCreation::Action CharacterCreation::update(float dt, const GameData& da
         yaw_ += dt * 0.45f;
     }
 
+    atualizarPrevia(data);
+    if (personagens_) {
+        previa_.yaw = yaw_;
+        personagens_->update(previa_, dt);
+    }
+
     if (const RaceDef* r = data.racas.find(racaId_)) {
-        alturaCam_ = approach(alturaCam_, r->corpo.altura, 6.0f, dt);
         const Attributes at = atributos(data, *r);
         for (int i = 0; i < 6; ++i) barras_[i] = approach(barras_[i], static_cast<float>(attr(at, i)), 9.0f, dt);
         const DerivedStats st = ficha(data, *r);
@@ -323,14 +364,17 @@ void CharacterCreation::drawStage(const GameData& data, const CharacterRenderer&
     DrawCircleGradient(static_cast<int>(W * 0.5f), static_cast<int>(H * 0.52f), H * 0.55f,
                        withAlpha(lerpColor(cor::Violeta, rc, 0.25f), 0.22f), withAlpha(cor::Fundo, 0.0f));
 
-    const float alt = alturaCam_;
     Camera3D cam{};
     cam.fovy = 36.0f;
     cam.projection = CAMERA_PERSPECTIVE;
     cam.up = Vector3{0, 1, 0};
-    cam.target = Vector3{0.0f, alt * 0.50f, 0.0f};
-    const float dist = std::max(3.4f, alt * 2.25f + 0.6f);
-    cam.position = Vector3{0.0f, alt * 0.62f + 0.35f, dist};
+    cam.target = Vector3{0.0f, kAlturaQuadro * 0.50f, 0.0f};
+    // Corpo largo (robô): afasta até caber no palco, entre os dois painéis.
+    const Layout l = layout(data.racas.all().size(), 0);
+    const float meiaLargura = personagens.previewHalfWidth(racaId_);
+    const float porMetro = std::tan(cam.fovy * 0.5f * DEG2RAD) * l.palco.width / H;  // meia largura do palco a 1 m
+    const float dist = std::max(kAlturaQuadro * 2.25f + 0.6f, meiaLargura / porMetro);
+    cam.position = Vector3{0.0f, kAlturaQuadro * 0.62f + 0.35f, dist};
 
     BeginMode3D(cam);
     // Piso: grade neon que some com a distância.
@@ -353,7 +397,7 @@ void CharacterCreation::drawStage(const GameData& data, const CharacterRenderer&
                      withAlpha(cor::Ciano, 0.35f * (1.0f - raio)));
     }
 
-    if (!racaId_.empty()) personagens.drawPreview(racaId_, Vector3{0, 0, 0}, yaw_, tempo_);
+    if (!racaId_.empty()) personagens.draw(previa_);
 
     // Transparências sem gravar profundidade (não escondem o personagem nem a grade).
     rlDrawRenderBatchActive();

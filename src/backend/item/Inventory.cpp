@@ -503,6 +503,14 @@ void Inventory::giveStarterKit(const std::string& racaId, const ClassDef* classe
     earn(cfg.moedaInicial);
 }
 
+void Inventory::equiparVazios(const EquipContext& ctx) {
+    for (int i = 0; i < capacidade(); ++i) {
+        const ItemStack& st = slot(i);
+        const ItemDef* d = st.empty() ? nullptr : def(st.id);
+        if (d && d->equipavel() && equipped(d->slot).empty()) equip(i, ctx);
+    }
+}
+
 Json Inventory::toJson() const {
     Json mochila = Json::array();
     for (size_t i = 0; i < espacos_.size(); ++i) {

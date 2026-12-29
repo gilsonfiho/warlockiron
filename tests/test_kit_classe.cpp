@@ -47,10 +47,7 @@ TEST_CASE("Cada raça e classe começa com o seu kit, todo utilizável no nível
                 if (primeiraArma.empty() && it->slot == EquipSlot::Arma) primeiraArma = k.id;
             }
             CHECK_FALSE(primeiraArma.empty());
-            for (int i = 0; i < inv.capacidade(); ++i) {
-                const ItemDef* it = inv.slot(i).empty() ? nullptr : d.itens.find(inv.slot(i).id);
-                if (it && it->equipavel() && inv.equipped(it->slot).empty()) inv.equip(i, ctx);
-            }
+            inv.equiparVazios(ctx);
             CHECK(inv.equipped(EquipSlot::Arma).id == primeiraArma);
             CHECK_FALSE((inv.equipped(EquipSlot::Torso).empty() && inv.equipped(EquipSlot::Implante).empty()));
         }

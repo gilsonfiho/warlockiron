@@ -146,6 +146,8 @@ public:
 
     // Créditos de itens.json e o kit inicial da classe (#147); sem classe ou sem kit nela, o da raça em itens.json.
     void giveStarterKit(const std::string& racaId, const ClassDef* classe = nullptr);
+    // Veste o que está na mochila nos slots vazios (personagem novo e prévia da criação).
+    void equiparVazios(const EquipContext& ctx);
 
     Json toJson() const;
     // Lê o bloco do save. Itens que não existem mais em itens.json são ignorados.
