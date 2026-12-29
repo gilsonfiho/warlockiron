@@ -1,7 +1,9 @@
 #include "save/SavePaths.hpp"
 
+#include <algorithm>
 #include <cstdlib>
 #include <filesystem>
+#include <utility>
 
 namespace warlock {
 namespace fs = std::filesystem;
@@ -59,6 +61,31 @@ std::string resolveDataDir(const std::string& preferida, const std::string& fall
     if (ensureDirectory(preferida)) return preferida;
     ensureDirectory(fallback);
     return fallback;
+}
+
+std::vector<std::string> listarSaves(const std::string& dir) {
+    std::vector<std::pair<fs::file_time_type, std::string>> achados;
+    std::error_code ec;
+    for (fs::directory_iterator it(toPath(dir), ec), fim; !ec && it != fim; it.increment(ec)) {
+        const std::string nome = toUtf8(it->path().filename());
+        const bool numerado = nome.size() > 10 && nome.compare(0, 5, "save-") == 0 &&
+                              nome.compare(nome.size() - 5, 5, ".json") == 0 &&
+                              nome.find_first_not_of("0123456789", 5) == nome.size() - 5;
+        if (nome != "save.json" && !numerado) continue;
+        std::error_code erroData;
+        achados.emplace_back(it->last_write_time(erroData), dir + "/" + nome);
+    }
+    std::sort(achados.begin(), achados.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+    std::vector<std::string> saves;
+    for (auto& a : achados) saves.push_back(std::move(a.second));
+    return saves;
+}
+
+std::string novoSavePath(const std::string& dir) {
+    std::string path = savePathIn(dir);
+    std::error_code ec;
+    for (int n = 2; fs::exists(toPath(path), ec); ++n) path = dir + "/save-" + std::to_string(n) + ".json";
+    return path;
 }
 
 } // namespace warlock

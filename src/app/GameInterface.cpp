@@ -123,30 +123,39 @@ void Game::storeSettings() {
 }
 
 // --- Navegação ---------------------------------------------------------------------
-std::string Game::saveSummary(bool* existe) const {
-    *existe = saveExists(savePath_);
-    if (!*existe) return {};
-    auto s = readSave(savePath_);
-    if (!s) {
-        *existe = false;
-        return "Save corrompido";
+std::set<std::string> Game::finaisVistos() const {
+    std::set<std::string> vistos;
+    for (const std::string& path : listarSaves(dataDir_)) {
+        if (const auto s = readSave(path)) {
+            const std::set<std::string> doSave = endingsInSave(s->extra);
+            vistos.insert(doSave.begin(), doSave.end());
+        }
     }
-    normalizeSave(*s, data_);
-    const RaceDef* r = data_.racas.find(s->racaId);
-    std::string info = s->nomeJogador + "  ·  " + (r ? r->nome : s->racaId);
-    const District* d = data_.cidade.findDistrict(s->distritoAtual);
-    if (!d) d = data_.eldoria.cidade.findDistrict(s->distritoAtual);  // [eldoria] save feito no outro mundo
-    if (d) info += "  ·  " + d->nome;
-    if (!s->dataHora.empty()) info += "  ·  " + dataCurta(s->dataHora);
-    return info;
+    return vistos;
 }
 
 void Game::enterMainMenu() {
-    bool existe = false;
-    const std::string info = saveSummary(&existe);
-    std::set<std::string> vistos;  // [finais]
-    if (const auto s = existe ? readSave(savePath_) : std::nullopt) vistos = endingsInSave(s->extra);
-    mainMenu_.enter(existe, info, endingList(vistos), data_.finais.texts());
+    std::vector<ui::PersonagemSalvo> personagens;
+    bool corrompido = false;
+    saves_.clear();
+    for (const std::string& path : listarSaves(dataDir_)) {
+        auto s = readSave(path);
+        if (!s) {
+            corrompido = true;  // o arquivo fica na pasta, o jogo novo não grava por cima
+            continue;
+        }
+        normalizeSave(*s, data_);
+        const RaceDef* r = data_.racas.find(s->racaId);
+        const District* d = data_.cidade.findDistrict(s->distritoAtual);
+        if (!d) d = data_.eldoria.cidade.findDistrict(s->distritoAtual);  // [eldoria] save feito no outro mundo
+        std::string detalhe = d ? d->nome + "  ·  " : std::string();
+        detalhe += "Nível " + std::to_string(s->progresso.nivel);
+        if (!s->dataHora.empty()) detalhe += "  ·  " + dataCurta(s->dataHora);
+        personagens.push_back({s->nomeJogador + "  ·  " + (r ? r->nome : s->racaId), detalhe});
+        saves_.push_back(path);
+    }
+    savePath_ = saves_.empty() ? savePathIn(dataDir_) : saves_.front();
+    mainMenu_.enter(std::move(personagens), corrompido, endingList(finaisVistos()), data_.finais.texts());
     camera_.setCursorLocked(false);
 }
 
@@ -181,12 +190,12 @@ void Game::startNewGame(const std::string& nome, const std::string& raca, const 
     hud_.reset();
     resetMissoes(Json());  // [missoes]
     reputacao_.reset(world_.player()->faccaoId);  // [reputacao]
-    // [finais] o jogo novo não apaga os finais já vistos no save anterior
+    // [finais] o jogo novo não apaga os finais já vistos pelos outros personagens
     Json campanhaNova;
-    if (const auto s = saveExists(savePath_) ? readSave(savePath_) : std::nullopt) {
-        const std::set<std::string> vistos = endingsInSave(s->extra);
-        if (!vistos.empty()) campanhaNova = Json{{"finais", std::vector<std::string>(vistos.begin(), vistos.end())}};
+    if (const std::set<std::string> vistos = finaisVistos(); !vistos.empty()) {
+        campanhaNova = Json{{"finais", std::vector<std::string>(vistos.begin(), vistos.end())}};
     }
+    savePath_ = novoSavePath(dataDir_);  // personagem novo, save novo: os anteriores ficam
     resetCampanha(campanhaNova);  // [campanha]
     resetProgressao({});  // [progressao]
     dropPity_.clear();  // [#95]
@@ -389,6 +398,7 @@ void Game::updateInterface(float dt) {
             enterCreation();
             break;
         case ui::MainMenu::Action::Continuar:
+            if (mainMenu_.saveEscolhido() < saves_.size()) savePath_ = saves_[mainMenu_.saveEscolhido()];
             continuarOuEscolherClasse();
             break;
         case ui::MainMenu::Action::Opcoes:
