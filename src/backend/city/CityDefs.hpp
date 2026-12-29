@@ -40,6 +40,12 @@ struct ModelDef {
     float frenteYaw = 0.0f;   // radianos: gira o modelo para a fachada olhar para +Z
     std::vector<Vec3> luzes;  // pontos de luz (unidades do arquivo)
     std::vector<int> vidro;   // [motorista] malhas do .glb que são vidro (translúcidas com gente dentro)
+    // [farol] Onde ficam as luzes do veículo: malhas do .glb que são farol e lanterna ou,
+    // num modelo de malha única (moto), o ponto de cada uma (unidades do arquivo).
+    std::vector<int> farois;
+    std::vector<int> lanternas;
+    std::vector<Vec3> farolPonto;     // vazio ou um ponto
+    std::vector<Vec3> lanternaPonto;
 
     Vec3 tamanho(float escalaExtra = 1.0f) const { return (max - min) * (escala * escalaExtra); }
 };
