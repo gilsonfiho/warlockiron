@@ -184,6 +184,16 @@ bool CityDefs::loadModelsJson(const Json& root, std::string* err) {
             if (j.contains("lanternas")) m.lanternas = j["lanternas"].get<std::vector<int>>();
             if (j.contains("farol_ponto")) m.farolPonto.push_back(readVec3(j["farol_ponto"]));
             if (j.contains("lanterna_ponto")) m.lanternaPonto.push_back(readVec3(j["lanterna_ponto"]));
+            if (j.contains("rodas")) {
+                for (const Json& r : j["rodas"]) {
+                    WheelDef w;
+                    w.centro = readVec3(r.at("centro"));
+                    w.raio = r.value("raio", w.raio);
+                    w.malhas = r.at("malhas").get<std::vector<int>>();
+                    w.esterca = r.value("esterca", false);
+                    m.rodas.push_back(std::move(w));
+                }
+            }
             if (j.contains("luzes")) {
                 for (const Json& l : j["luzes"]) m.luzes.push_back(readVec3(l));
             }

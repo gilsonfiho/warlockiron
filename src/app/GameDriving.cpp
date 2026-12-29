@@ -100,7 +100,8 @@ void Game::updateDriving(float dt, bool controla) {
     }
     static const bool debug = std::getenv("WARLOCK_DEBUG_DIRIGIR") != nullptr;
     if (debug) {
-        c.acelerar = std::getenv("WARLOCK_DEBUG_DIRIGIR_CAM") ? 0.0f : 1.0f;
+        static const bool anda = std::getenv("WARLOCK_DEBUG_DIRIGIR_ANDA") != nullptr;
+        c.acelerar = std::getenv("WARLOCK_DEBUG_DIRIGIR_CAM") && !anda ? 0.0f : 1.0f;
         c.virar = std::fmod(elapsed_, 6.0f) > 4.5f ? 0.6f : 0.0f;
     }
     if (!p->combate.vivo) c = RideControl{};
@@ -112,7 +113,16 @@ void Game::updateDriving(float dt, bool controla) {
         Entity alvo = *p;
         alvo.pos = v->pos;
         alvo.altura = 1.6f + v->meiaLargura * 0.6f;
-        if (std::fabs(v->vel) > 2.0f) {
+        static const char* camPresa = std::getenv("WARLOCK_DEBUG_DIRIGIR_ANDA") ? std::getenv("WARLOCK_DEBUG_DIRIGIR_CAM") : nullptr;
+        if (camPresa) {
+            const Vec3 d = directionFromYaw(v->yaw + static_cast<float>(std::atof(camPresa)));
+            const Vec3 alvoCam = v->pos + directionFromYaw(v->yaw) * (v->vel * dt);  // onde ele estará no desenho
+            const Vec3 olho = alvoCam - d * 4.2f;
+            inspecting_ = true;
+            inspectView_.fovy = 60.0f;
+            inspectView_.projection = CAMERA_PERSPECTIVE;
+            inspectCam_.fix(inspectView_, {olho.x, v->pos.y + 0.9f, olho.z}, {alvoCam.x, v->pos.y + 0.55f, alvoCam.z});
+        } else if (std::fabs(v->vel) > 2.0f) {
             const float k = smoothFactor(1.8f, dt);
             camera_.setYawPitch(lerpAngle(camera_.yaw(), v->yaw, k), camera_.pitch() + (0.2f - camera_.pitch()) * k * 0.5f);
         }
@@ -182,7 +192,8 @@ void Game::updateDrivingAudio() {
 // e acelera sozinho (para prints junto com WARLOCK_DEBUG_SHOT). Prefere um
 // carro estacionado no meio-fio, que também tem que dar para dirigir. Com o id
 // de um tipo de veiculos.json (moto_sintetica), entra no mais perto desse tipo.
-// WARLOCK_DEBUG_DIRIGIR_CAM=<rad> deixa o veículo parado e gira a câmera em volta dele.
+// WARLOCK_DEBUG_DIRIGIR_CAM=<rad> deixa o veículo parado e gira a câmera em volta dele;
+// com WARLOCK_DEBUG_DIRIGIR_ANDA=1 ele anda e a câmera de inspeção acompanha de perto nesse ângulo, sem HUD.
 void Game::debugDriving() {
     static const char* tipo = std::getenv("WARLOCK_DEBUG_DIRIGIR");
     static const bool ligado = tipo != nullptr;

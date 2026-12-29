@@ -242,6 +242,27 @@ void TrafficSystem::place(Vehicle& v) const {
     }
 }
 
+void TrafficSystem::rolarRodas(Vehicle& v, float yawAntes, float virar, float dt) {
+    if (dt <= 0.0f) return;
+    constexpr float kRaio = 0.31f;        // m, o das rodas dos modelos
+    constexpr float kEntreEixos = 2.7f;   // m
+    constexpr float kEstercoMax = 0.55f;  // rad
+    // Acima disso os raios parecem parar ou girar ao contrário na tela.
+    constexpr float kGiroMax = 20.0f;     // rad/s
+    constexpr float kDoisPi = 6.2831853f;
+    v.giroRodas = std::fmod(v.giroRodas + clampf(v.vel / kRaio, -kGiroMax, kGiroMax) * dt, kDoisPi);
+
+    float alvo = v.esterco;
+    if (std::fabs(v.vel) > 0.5f) {
+        const float dyaw = std::remainder(v.yaw - yawAntes, kDoisPi);
+        alvo = std::atan(kEntreEixos * dyaw / dt / v.vel);  // de ré o sinal se inverte sozinho
+    } else if (v.controle == VehicleControl::Jogador) {
+        alvo = -virar * kEstercoMax;
+    }
+    alvo = clampf(alvo, -kEstercoMax, kEstercoMax);
+    v.esterco += (alvo - v.esterco) * std::min(1.0f, 10.0f * dt);
+}
+
 namespace {
 const VehicleType* typeForModel(const TrafficDefs& defs, const std::string& modelo) {
     for (const VehicleType& t : defs.tipos()) {
@@ -414,6 +435,7 @@ void TrafficSystem::update(float dt, World* world) {
             v.vel = std::min(alvo, v.vel + r.aceleracao * dt);
         }
         v.freando = alvo < v.vel + 0.5f && v.vel < type(v).velocidade * 0.8f;
+        const float yawAntes = v.yaw;
         v.s += v.vel * dt;
         while (v.s >= v.comprimento) {
             const float sobra = v.s - v.comprimento;
@@ -422,6 +444,7 @@ void TrafficSystem::update(float dt, World* world) {
             v.s = sobra;
         }
         place(v);
+        rolarRodas(v, yawAntes, 0.0f, dt);
     }
     // Quem encosta num veículo é empurrado para fora da caixa dele.
     if (!world) return;
@@ -535,9 +558,11 @@ float TrafficSystem::drive(uint32_t id, const RideControl& c, float dt, const Wo
         }
     }
     v->freando = (c.acelerar < -0.05f && b.vel > 0.2f) || (c.acelerar > 0.05f && b.vel < -0.2f) || c.freioMao;
+    const float yawAntes = v->yaw;
     v->pos = b.pos;
     v->yaw = b.yaw;
     v->vel = b.vel;
+    rolarRodas(*v, yawAntes, c.virar, dt);
     return perda;
 }
 

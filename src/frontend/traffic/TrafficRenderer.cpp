@@ -283,8 +283,10 @@ void TrafficRenderer::draw(const Camera3D& cam, const TrafficSystem& traffic, Ci
     // Modelos (iluminados pela cena).
     for (const Vehicle* v : perto) {
         const VehicleType& t = traffic.type(*v);
+        const bool noChao = t.levitacao <= 0.0f;  // [#167] quem flutua não rola as rodas
         city.drawModel(t.modelo, Vector3{v->pos.x, v->pos.y + flutua(*v, t, tempo), v->pos.z}, v->yaw, env,
-                       t.levitacao > 0.0f ? 0.05f : 0.0f, temMotorista(*v, t));
+                       t.levitacao > 0.0f ? 0.05f : 0.0f, temMotorista(*v, t),
+                       noChao ? v->giroRodas : 0.0f, noChao ? v->esterco : 0.0f);
         if (temMotorista(*v, t) && !t.piloto.aroNoModelo && t.piloto.volante > 0.0f) {
             desenharInterior(city, env, t, Vector3{v->pos.x, v->pos.y + flutua(*v, t, tempo), v->pos.z}, v->yaw);
         }
