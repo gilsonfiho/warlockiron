@@ -30,6 +30,7 @@ public:
     void clear() { formas_.clear(); }
     void addShape(const Shape& s) { formas_.push_back(s); }
     bool empty() const { return formas_.empty(); }
+    const std::vector<Shape>& formas() const { return formas_; }  // o mapa grande (M) usa as mesmas
 
     // cameraYaw: para onde a câmera olha; playerYaw: para onde o jogador olha.
     void draw(const Fonts& fonts, Rectangle area, float px, float pz, float playerYaw, float cameraYaw,

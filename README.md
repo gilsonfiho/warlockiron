@@ -263,6 +263,7 @@ NPCs com rotinas (parados, vagando ou patrulhando), diálogos ramificados com es
 | Falar com NPC / atravessar portal / abrir o baú | E | |
 | Escolher opção do diálogo | 1-9, setas + Enter ou mouse | |
 | Inventário | I | |
+| Mapa (M ou Esc fecha) | M | |
 | No inventário: receitas do item / desmontar / favoritar | C / Z / F | |
 | No baú e na loja: passar o item / a pilha | clique ou Enter / com Shift (Tab troca de lado) | |
 | Glossário (dentro do inventário) | G | |

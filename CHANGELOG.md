@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Adicionado
+
+- Mapa do mundo na tecla M, com distritos, jogador, pessoas e mobs, baú, portais e objetivo (#169).
+
 ## [0.2.5] - 2026-12-24
 
 Classes por raça, com kit inicial, habilidades próprias e árvore de passivas, faróis novos e correções nos modelos das criaturas.

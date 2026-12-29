@@ -74,6 +74,7 @@ Nomes, descrições, cores, modelos, densidades, alturas e os textos dos letreir
 | Interagir | E | |
 | Habilidades equipadas | 1 a 4 | |
 | Árvore de habilidades | K | |
+| Mapa | M | |
 | Pausa | Esc | |
 | Mostrar FPS | F3 | |
 
@@ -85,6 +86,7 @@ Fluxo: Menu principal → Criação de personagem → Jogo ↔ Pausa; Menu → C
 - **Opções**: volume geral, sensibilidade do mouse, tela cheia e FPS; valem na hora e ficam em `config.json`.
 - **Criação de personagem**: nome (2 a 16 letras, acentos aceitos, padrão "Viajante"), lista das 7 raças, prévia 3D iluminada num pedestal (arrastar gira), descrição, facção, barras dos 6 atributos e ficha derivada (vida, energia, velocidade, impulso do pulo).
 - **HUD**: nome e raça, barras de vida e energia com valores, minimapa que gira com a câmera (quarteirões na cor do distrito, ruas, NPCs, seta do jogador), nome do distrito e faixa "Entrando em <distrito>" ao mudar, prompt "E Falar com <NPC>" e dicas de teclas que somem depois de alguns segundos.
+- **Mapa**: M abre o mapa do mundo atual inteiro (norte para cima), com nomes dos distritos, jogador, pessoas e mobs, baú, portais descobertos, fendas e objetivo da missão; o jogo fica parado. M ou Esc fecha.
 - **Pausa**: jogo desfocado e escurecido, Continuar, Salvar jogo (confirma com "Jogo salvo às HH:MM"), Opções, Menu principal e Sair.
 - **Save**: um slot, em `%APPDATA%/WarlockIron/save.json`; salva ao pedir, ao voltar ao menu e ao fechar. Continuar regenera a cidade com a seed do save.
 

@@ -85,7 +85,8 @@ void Game::initInterface() {
             creation_.avancar(data_);
         }
     } else if (debugScreen_ == "jogo" || debugScreen_ == "pausa" || debugScreen_ == "inventario" ||
-               debugScreen_ == "glossario" || debugScreen_ == "diario" || debugScreen_ == "bau" || debugScreen_ == "loja") {
+               debugScreen_ == "glossario" || debugScreen_ == "diario" || debugScreen_ == "bau" || debugScreen_ == "loja" ||
+               debugScreen_ == "mapa") {
         startNewGame(kNomePadrao, debugRace_.empty() ? "humano" : debugRace_, debugClasse_);
     } else if (debugScreen_ == "continuar") {  // abre o save existente (testa o Continuar)
         continuarOuEscolherClasse();
@@ -367,6 +368,10 @@ void Game::handleEscape() {
         flow_.handle(FlowEvent::Voltar);
         sons_.back();
         break;
+    case Screen::Mapa:  // [mapa]
+        flow_.handle(FlowEvent::Voltar);
+        sons_.back();
+        break;
     case Screen::MenuPrincipal:
         break;
     }
@@ -470,6 +475,13 @@ void Game::updateInterface(float dt) {
         updateCampanha(dt);  // [campanha]
         if (IsKeyPressed(KEY_J) && !conversa_.active() && !inspecting_ && !telaPersonagemAberta()) openDiario();  // [missoes]
         if (IsKeyPressed(KEY_I) && !conversa_.active() && !inspecting_ && !telaPersonagemAberta()) openInventory();  // [inventario]
+        if (IsKeyPressed(KEY_M) && !conversa_.active() && !inspecting_ && !telaPersonagemAberta()) openMap();  // [mapa]
+        break;
+    case Screen::Mapa:  // [mapa]
+        if (IsKeyPressed(KEY_M)) {
+            flow_.handle(FlowEvent::Mapa);
+            sons_.back();
+        }
         break;
     case Screen::Inventario:  // [inventario]
         if (diarioAberto_) updateDiario(dt);  // [missoes]
@@ -558,6 +570,12 @@ void Game::updateInterface(float dt) {
         // [reputacao] WARLOCK_DEBUG_DIARIO=2 abre na aba da reputação (0 = em andamento, 1 = histórico)
         if (const char* aba = std::getenv("WARLOCK_DEBUG_DIARIO")) diario_.selectTab(std::atoi(aba));
     }
+    // [mapa] WARLOCK_DEBUG_SCREEN=mapa abre o mapa (prints).
+    if (!debugScreenDone_ && debugScreen_ == "mapa" && elapsed_ > debugShotTime_ * 0.4f &&
+        flow_.current() == Screen::Jogo) {
+        debugScreenDone_ = true;
+        openMap();
+    }
     // Depuração: WARLOCK_DEBUG_SCREEN=pausa abre a pausa depois de um tempo.
     if (!debugScreenDone_ && debugScreen_ == "pausa" && elapsed_ > debugShotTime_ * 0.6f &&
         flow_.current() == Screen::Jogo) {
@@ -617,6 +635,38 @@ void Game::rebuildMinimap() {
         const Color c = d ? districtColor(*d) : ui::cor::Ciano;
         m.addShape({a.min.x, a.min.z, a.max.x, a.max.z, ui::lerpColor(Color{40, 44, 78, 255}, c, 0.35f)});
     }
+}
+
+// [mapa] Sem mapa na câmara do chefe, durante a travessia ou com o menu de portais.
+void Game::openMap() {
+    if (arena_ || realm_.traveling() || portalMenu_ || hud_.minimap().empty()) return;
+    if (flow_.handle(FlowEvent::Mapa)) sons_.confirm();
+}
+
+ui::MapScreen::Info Game::mapaInfo() const {
+    ui::MapScreen::Info in;
+    const Entity* p = world_.player();
+    if (!p) return in;
+    in.mapa = &hud_.minimap();
+    in.pontos = hudInfo().pontos;  // os mesmos marcadores do minimapa
+    in.titulo = emEldoria() ? "Eldoria" : "Nexo";
+    in.px = p->pos.x;
+    in.pz = p->pos.z;
+    in.playerYaw = p->yaw;
+    // Nome de cada distrito no centro dos seus quarteirões.
+    const auto& distritos = layout().distritos;
+    for (size_t i = 0; i < distritos.size(); ++i) {
+        float x = 0.0f, z = 0.0f;
+        int n = 0;
+        for (const Block& b : layout().quarteiroes) {
+            if (b.distrito != static_cast<int>(i)) continue;
+            x += (b.calcada.x0 + b.calcada.x1) * 0.5f;
+            z += (b.calcada.z0 + b.calcada.z1) * 0.5f;
+            ++n;
+        }
+        if (n > 0) in.distritos.push_back({distritos[i].nome, x / n, z / n, districtColor(distritos[i])});
+    }
+    return in;
 }
 
 ui::Hud::Info Game::hudInfo() const {
@@ -769,7 +819,7 @@ void Game::drawInterface() {
             ui::drawGameTitle(fonts_, Vector2{120 * ui::uiScale(), ui::screenH() * 0.5f - 250 * ui::uiScale()},
                               104 * ui::uiScale(), elapsed_, 0.35f);
         }
-    } else if (flow_.simulationPaused() && atual != Screen::Inventario) {
+    } else if (flow_.simulationPaused() && atual != Screen::Inventario && atual != Screen::Mapa) {
         if (!blur_.hasCapture()) {
             blur_.beginCapture();
             drawCityScene();
@@ -778,7 +828,7 @@ void Game::drawInterface() {
         pause_.draw(fonts_, blur_, atual == Screen::Pausa);
     } else {
         drawCityScene();
-        const bool hudVisivel = !conversa_.active() && !telaPersonagemAberta() && atual != Screen::Inventario && !historiaNaTela();
+        const bool hudVisivel = !conversa_.active() && !telaPersonagemAberta() && atual != Screen::Inventario && atual != Screen::Mapa && !historiaNaTela();
         if (hudVisivel) hud_.draw(fonts_, hudInfo());  // [progressao] ficha esconde o HUD
         if (hudVisivel) riftHud_.draw(fonts_, riftHudInfo(), static_cast<float>(elapsed_));  // [fendas]
         if (hudVisivel) xpHud_.draw(fonts_, xpHudInfo());  // [progressao]
@@ -796,6 +846,7 @@ void Game::drawInterface() {
             else inventarioUi_.draw(fonts_, inventoryContext());
         }
         combatFx_.draw(uiFont_, camera_.camera(), world_, npcs_, data_.combate.regras);  // [combate]
+        if (atual == Screen::Mapa) mapaUi_.draw(fonts_, mapaInfo(), static_cast<float>(elapsed_));  // [mapa] por cima de tudo
     }
     if (atual == Screen::Jogo) { prologo_.draw(fonts_); epilogo_.draw(fonts_); }  // [campanha] [finais]
     if (atual == Screen::Opcoes) options_.draw(fonts_);

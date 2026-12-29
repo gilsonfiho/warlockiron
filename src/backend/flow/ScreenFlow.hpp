@@ -12,7 +12,8 @@ namespace warlock {
 //   MenuPrincipal -> (Continuar) -> Jogo
 //   Opcoes abre por cima do menu ou da pausa.
 //   Jogo <-> Inventario (tecla I; Esc ou I fecha).
-enum class Screen { MenuPrincipal, CriacaoPersonagem, Jogo, Pausa, Opcoes, Inventario };
+//   Jogo <-> Mapa (tecla M; Esc ou M fecha).
+enum class Screen { MenuPrincipal, CriacaoPersonagem, Jogo, Pausa, Opcoes, Inventario, Mapa };
 
 enum class FlowEvent {
     NovoJogo,       // menu -> criação
@@ -23,6 +24,7 @@ enum class FlowEvent {
     MenuPrincipal,  // pausa -> menu
     Sair,           // fecha o jogo
     Inventario,     // jogo -> inventário; no inventário, fecha
+    Mapa,           // jogo -> mapa; no mapa, fecha
 };
 
 class ScreenFlow {

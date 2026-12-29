@@ -177,7 +177,7 @@ void Hud::draw(const Fonts& fonts, const Info& in) const {
                                withAlpha(cor::Fundo, 0.6f * ajudaA), withAlpha(cor::Fundo, 0.0f));
         const char* pares[][2] = {{"WASD", "mover"}, {"Shift", "correr"}, {"Espaço", "pular"},
                                   {"Clique", in.golpeLeve.c_str()}, {"Direito", in.golpeForte.c_str()}, {"1-4 / K", "habilidades"},
-                                  {"E", "interagir"}, {"H", "montaria"}, {"I", "inventário"}, {"J", "missões"}, {"C", "personagem"}, {"Alt", "cursor"},
+                                  {"E", "interagir"}, {"H", "montaria"}, {"I", "inventário"}, {"M", "mapa"}, {"J", "missões"}, {"C", "personagem"}, {"Alt", "cursor"},
                                   {"Esc", "pausa"}, {"F3", "FPS"}};
         // Em janelas pequenas o texto não encolhe abaixo do mínimo legível:
         // aperta o espaço entre as dicas para a barra caber.
