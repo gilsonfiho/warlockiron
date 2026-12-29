@@ -31,11 +31,7 @@ void Game::newInventory(const std::string& raca) {
     inventario_.giveStarterKit(raca, jogador ? data_.classes.find(jogador->classeId) : nullptr);
     // Começa vestindo o que o kit trouxe.
     const EquipContext ctx = equipContext();
-    for (int i = 0; i < inventario_.capacidade(); ++i) {
-        const ItemStack& st = inventario_.slot(i);
-        const ItemDef* d = st.empty() ? nullptr : data_.itens.find(st.id);
-        if (d && d->equipavel() && inventario_.equipped(d->slot).empty()) inventario_.equip(i, ctx);
-    }
+    inventario_.equiparVazios(ctx);
     // [#94] Depuração (prints): WARLOCK_DEBUG_ARMA=id1,id2 põe as armas na mochila e equipa a primeira;
     // =todas põe todas as armas (equipa a primeira).
     if (const char* dbg = std::getenv("WARLOCK_DEBUG_ARMA")) {

@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "character/CharacterRenderer.hpp"
+#include "entity/Entity.hpp"
 #include "progression/Progression.hpp"
 #include "raylib.h"
 #include "ui/NameField.hpp"
@@ -53,6 +54,7 @@ private:
         Rectangle esquerda{}, direita{}, campoNome{}, voltar{}, comecar{}, palco{};
         std::vector<Rectangle> racas, classes;
     };
+    void atualizarPrevia(const GameData& data);
     Layout layout(size_t nRacas, size_t nClasses) const;
     void selectRace(const GameData& data, int i, const UiSounds* sons);
     void selectClass(const GameData& data, int i, const UiSounds* sons);
@@ -80,7 +82,9 @@ private:
     float yaw_ = 0.4f;
     float giroManual_ = 0.0f; // segundos sem giro automático após arrastar
     bool arrastando_ = false;
-    float alturaCam_ = 1.8f;  // suavizada entre raças
+    CharacterRenderer* personagens_ = nullptr;
+    Entity previa_;            // personagem do pedestal, vestido como vai começar
+    std::string previaChave_;  // "raça|classe" montada em previa_
     std::vector<float> hoverRaca_;
     float hoverVoltar_ = 0.0f;
     float hoverComecar_ = 0.0f;
