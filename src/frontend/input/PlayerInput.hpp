@@ -18,7 +18,7 @@ struct KeyBindings {
     int correr = KEY_LEFT_SHIFT;
     int correrAlt = KEY_RIGHT_SHIFT;
     int pular = KEY_SPACE;
-    int descer = KEY_LEFT_CONTROL;       // [montarias] voadora desce
+    int descer = KEY_LEFT_CONTROL;       // agacha; [montarias] voadora desce
     int descerAlt = KEY_RIGHT_CONTROL;
     int montar = KEY_H;                  // [montarias] monta/desmonta
     int trocarMontaria = KEY_N;          // [montarias] próxima montaria liberada

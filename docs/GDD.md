@@ -67,6 +67,7 @@ Nomes, descrições, cores, modelos, densidades, alturas e os textos dos letreir
 |------|-------|---------|
 | Mover | W A S D (relativo à câmera) | analógico esquerdo |
 | Correr | Shift | analógico esquerdo (clique) ou LB |
+| Agachar (segurar) | Ctrl | B / círculo |
 | Pular | Espaço | A |
 | Câmera | mouse | analógico direito |
 | Zoom | roda do mouse | |

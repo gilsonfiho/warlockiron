@@ -15,7 +15,7 @@ ThirdPersonCamera::ThirdPersonCamera() {
 }
 
 Vector3 ThirdPersonCamera::focusPoint(const Entity& alvo) const {
-    return Vector3{alvo.pos.x, alvo.pos.y + alvo.altura * settings_.alturaOmbro + extraAltura_, alvo.pos.z};
+    return Vector3{alvo.pos.x, alvo.pos.y + alvo.altura * settings_.alturaOmbro * (alvo.agachado ? 0.75f : 1.0f) + extraAltura_, alvo.pos.z};
 }
 
 void ThirdPersonCamera::setYawPitch(float yaw, float pitch) {
