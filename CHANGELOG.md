@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Adicionado
+
+- Mapa do mundo na tecla M, com distritos, jogador, pessoas e mobs, baú, portais e objetivo (#169).
+
 ### Alterado
 - Criação de personagem: o personagem do pedestal aparece vestido e armado como vai começar o jogo, conforme a raça e a classe escolhidas, e a diferença de altura entre as raças fica visível. O robô agora cabe inteiro entre os painéis.
 ### Corrigido

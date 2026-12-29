@@ -138,6 +138,21 @@ TEST_CASE("Save guarda o distrito atual e recria o jogador no mesmo seed") {
     fs::remove(path);
 }
 
+TEST_CASE("Fluxo de telas: mapa abre do jogo e fecha com M ou Esc") {
+    ScreenFlow f;
+    CHECK_FALSE(f.handle(FlowEvent::Mapa));  // não abre no menu
+    CHECK(f.handle(FlowEvent::Continuar));
+    CHECK(f.handle(FlowEvent::Mapa));
+    CHECK(f.current() == Screen::Mapa);
+    CHECK(f.inGame());
+    CHECK(f.simulationPaused());
+    CHECK(f.handle(FlowEvent::Mapa));
+    CHECK(f.current() == Screen::Jogo);
+    CHECK(f.handle(FlowEvent::Mapa));
+    CHECK(f.handle(FlowEvent::Voltar));
+    CHECK(f.current() == Screen::Jogo);
+}
+
 TEST_CASE("Fluxo de telas: menu, criação, jogo, pausa e opções") {
     ScreenFlow f;
     CHECK(f.current() == Screen::MenuPrincipal);
