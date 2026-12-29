@@ -180,6 +180,10 @@ bool CityDefs::loadModelsJson(const Json& root, std::string* err) {
             }
             m.frenteYaw = j.value("frente_yaw", 0.0f) * kPi / 180.0f;
             if (j.contains("vidro")) m.vidro = j["vidro"].get<std::vector<int>>();
+            if (j.contains("farois")) m.farois = j["farois"].get<std::vector<int>>();
+            if (j.contains("lanternas")) m.lanternas = j["lanternas"].get<std::vector<int>>();
+            if (j.contains("farol_ponto")) m.farolPonto.push_back(readVec3(j["farol_ponto"]));
+            if (j.contains("lanterna_ponto")) m.lanternaPonto.push_back(readVec3(j["lanterna_ponto"]));
             if (j.contains("luzes")) {
                 for (const Json& l : j["luzes"]) m.luzes.push_back(readVec3(l));
             }

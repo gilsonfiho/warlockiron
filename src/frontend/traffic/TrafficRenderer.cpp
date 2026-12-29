@@ -115,39 +115,119 @@ void desenharFachoNoChao(const Vehicle& v, const VehicleType& t, float forca) {
     }
 }
 
-// Cone de luz no ar (aparece na chuva e na névoa): leque fraco que sai da
-// lente e desce até o chão.
-void desenharCone(Vec3 lente, Vec3 f, Vec3 r, float chaoY, float forca) {
-    constexpr int kLados = 10;
-    constexpr float kComp = 5.5f;
-    const Vec3 fim = lente + f * kComp;
-    const float alturaFim = std::max(chaoY + 0.45f, lente.y - 0.25f);
-    rlCheckRenderBatchLimit(kLados * 3);
+// Facho de luz no ar (aparece na chuva e na névoa): faixa macia que sai da lente
+// e desce até perto do chão, girada em volta do próprio eixo para olhar a câmera.
+void desenharCone(Vec3 lente, Vec3 f, const Camera3D& cam, const Texture2D& facho, float chaoY, float forca) {
+    constexpr float kComp = 5.5f, kIni = 0.09f, kFim = 0.95f;
+    const Vector3 a{lente.x, lente.y, lente.z};
+    const Vector3 b{lente.x + f.x * kComp, std::max(chaoY + 0.45f, lente.y - 0.25f), lente.z + f.z * kComp};
+    const Vector3 eixo = Vector3Normalize(Vector3Subtract(b, a));
+    const Vector3 ateCam = Vector3Normalize(Vector3Subtract(cam.position, a));
+    Vector3 lado = Vector3CrossProduct(eixo, ateCam);
+    const float perfil = Vector3Length(lado);  // de frente para a câmera a faixa fica de quina: some
+    if (perfil < 0.05f) return;
+    lado = Vector3Scale(lado, 1.0f / perfil);
+    rlCheckRenderBatchLimit(4);
+    rlSetTexture(facho.id);
+    rlBegin(RL_QUADS);
+    rlColor4ub(kFarol.r, kFarol.g, kFarol.b,
+               static_cast<unsigned char>(std::clamp(forca * std::min(1.0f, perfil * 2.0f), 0.0f, 1.0f) * 255.0f));
+    auto canto = [&](const Vector3& p, float larg, float u, float v) {
+        rlTexCoord2f(u, v);
+        rlVertex3f(p.x + lado.x * larg, p.y + lado.y * larg, p.z + lado.z * larg);
+    };
+    canto(a, -kIni, 0.0f, 0.0f);
+    canto(b, -kFim, 0.0f, 1.0f);
+    canto(b, kFim, 1.0f, 1.0f);
+    canto(a, kIni, 1.0f, 0.0f);
+    rlEnd();
+    rlSetTexture(0);
+}
+
+// Do espaço do veículo (frente em +Z) para o mundo.
+Vector3 noMundo(Vector3 p, Vector3 pos, float yaw) {
+    const float s = std::sin(yaw), c = std::cos(yaw);
+    return Vector3{pos.x + p.x * c + p.z * s, pos.y + p.y, pos.z - p.x * s + p.z * c};
+}
+
+// Acende a lente que já existe no modelo: os mesmos triângulos, um fio para fora
+// da lataria, na cor da luz.
+void desenharLente(const CityRenderer::Lamps& l, Vector3 pos, float yaw, bool frente, Color cor) {
+    rlSetTexture(0);
+    rlCheckRenderBatchLimit(static_cast<int>(l.triangulos.size()));
     rlBegin(RL_TRIANGLES);
-    for (int k = 0; k < kLados; ++k) {
-        auto ponta = [&](int n) {
-            const float a = static_cast<float>(n) / kLados * 2.0f * PI;
-            const Vec3 p = fim + r * (std::cos(a) * 0.85f);
-            rlColor4ub(kFarol.r, kFarol.g, kFarol.b, 0);
-            rlVertex3f(p.x, std::max(chaoY, alturaFim + std::sin(a) * 0.5f), p.z);
-        };
-        rlColor4ub(kFarol.r, kFarol.g, kFarol.b, static_cast<unsigned char>(std::clamp(forca, 0.0f, 1.0f) * 255.0f));
-        rlVertex3f(lente.x, lente.y, lente.z);
-        ponta(k);
-        ponta(k + 1);
+    rlColor4ub(cor.r, cor.g, cor.b, cor.a);
+    for (Vector3 p : l.triangulos) {
+        p.z += frente ? 0.012f : -0.012f;
+        p.x += p.x > 0.0f ? 0.006f : -0.006f;
+        p = noMundo(p, pos, yaw);
+        rlVertex3f(p.x, p.y, p.z);
     }
     rlEnd();
 }
 
-// Lente acesa: barra clara com um halo em camadas.
-void desenharLente(Vec3 p, float yaw, float largura, float forca) {
-    rlPushMatrix();
-    rlTranslatef(p.x, p.y, p.z);
-    rlRotatef(yaw * RAD2DEG, 0.0f, 1.0f, 0.0f);
-    DrawCube(Vector3{0, 0, 0}, largura, 0.11f, 0.06f, Color{255, 250, 232, static_cast<unsigned char>(255.0f * forca)});
-    rlPopMatrix();
-    DrawSphereEx(Vector3{p.x, p.y, p.z}, 0.15f, 8, 12, cor(Rgb{kFarol.r, kFarol.g, kFarol.b}, 0.28f * forca));
-    DrawSphereEx(Vector3{p.x, p.y, p.z}, 0.28f, 8, 12, cor(Rgb{kFarol.r, kFarol.g, kFarol.b}, 0.10f * forca));
+// Halo macio de cada lâmpada, virado para a câmera. Some de lado e por trás,
+// quando a lente não está à vista.
+void desenharHalos(const CityRenderer::Lamps& l, const Texture2D& halo, const Camera3D& cam, Vector3 pos, float yaw,
+                   bool frente, float raio, Color cor) {
+    const Vec3 f = directionFromYaw(yaw);
+    const Vector3 fora = frente ? Vector3{f.x, 0, f.z} : Vector3{-f.x, 0, -f.z};
+    const Vector3 olhar = Vector3Normalize(Vector3Subtract(cam.target, cam.position));
+    const Vector3 dir = Vector3Normalize(Vector3CrossProduct(olhar, cam.up));
+    const Vector3 cima = Vector3CrossProduct(dir, olhar);
+    rlCheckRenderBatchLimit(static_cast<int>(l.centros.size()) * 4);
+    rlSetTexture(halo.id);
+    rlBegin(RL_QUADS);
+    for (const Vector3& centro : l.centros) {
+        Vector3 p = noMundo(centro, pos, yaw);
+        const Vector3 ateCam = Vector3Normalize(Vector3Subtract(cam.position, p));
+        const float vista = std::clamp((Vector3DotProduct(ateCam, fora) + 0.05f) / 0.45f, 0.0f, 1.0f);
+        if (vista <= 0.0f) continue;
+        p = Vector3Add(p, Vector3Scale(ateCam, 0.25f));  // à frente da lataria, para não ser cortado por ela
+        rlColor4ub(cor.r, cor.g, cor.b, static_cast<unsigned char>(static_cast<float>(cor.a) * vista));
+        const float lado[4][2] = {{-1, 1}, {-1, -1}, {1, -1}, {1, 1}};
+        for (const auto& c : lado) {
+            const Vector3 v = Vector3Add(p, Vector3Add(Vector3Scale(dir, c[0] * raio), Vector3Scale(cima, c[1] * raio)));
+            rlTexCoord2f(c[0] * 0.5f + 0.5f, 0.5f - c[1] * 0.5f);
+            rlVertex3f(v.x, v.y, v.z);
+        }
+    }
+    rlEnd();
+    rlSetTexture(0);
+}
+
+// Neon sob o chassi: a luz acompanha a sombra do veículo e morre aos poucos em
+// volta dela, com os cantos arredondados.
+void desenharNeon(Vector3 pos, float yaw, float meiaLargura, float meioComprimento, float sobra, Color cor) {
+    constexpr int kAneis = 6, kVoltas = 32;
+    const float raioCanto = meiaLargura * 0.7f;
+    auto vertice = [&](int anel, int volta) {
+        // Contorno de retângulo arredondado que cresce do miolo até `sobra` para fora.
+        const float u = static_cast<float>(anel) / kAneis;
+        const float a = (static_cast<float>(volta % kVoltas) + 0.5f) / kVoltas * 2.0f * PI;
+        const float sx = std::cos(a) < 0.0f ? -1.0f : 1.0f, sz = std::sin(a) < 0.0f ? -1.0f : 1.0f;
+        const float r = (raioCanto + sobra) * u;
+        const Vector3 p = noMundo(Vector3{sx * (meiaLargura - raioCanto) + std::cos(a) * r, 0.0f,
+                                          sz * (meioComprimento - raioCanto) + std::sin(a) * r}, pos, yaw);
+        const float k = 1.0f - u;
+        rlColor4ub(cor.r, cor.g, cor.b, static_cast<unsigned char>(static_cast<float>(cor.a) * k * k * (3.0f - 2.0f * k)));
+        rlVertex3f(p.x, p.y, p.z);
+    };
+    rlSetTexture(0);
+    rlCheckRenderBatchLimit((kAneis * 6 + 3) * kVoltas);
+    rlBegin(RL_TRIANGLES);
+    const auto miolo = [&] {
+        rlColor4ub(cor.r, cor.g, cor.b, cor.a);
+        rlVertex3f(pos.x, pos.y, pos.z);
+    };
+    for (int v = 0; v < kVoltas; ++v) {
+        miolo(); vertice(0, v); vertice(0, v + 1);
+        for (int n = 0; n < kAneis; ++n) {
+            vertice(n, v); vertice(n + 1, v); vertice(n + 1, v + 1);
+            vertice(n, v); vertice(n + 1, v + 1); vertice(n, v + 1);
+        }
+    }
+    rlEnd();
 }
 } // namespace
 
@@ -218,35 +298,28 @@ void TrafficRenderer::draw(const Camera3D& cam, const TrafficSystem& traffic, Ci
         const VehicleType& t = traffic.type(*v);
         const float h = flutua(*v, t, tempo);
         const Vec3 f = directionFromYaw(v->yaw);
-        const Vec3 r{-f.z, 0.0f, f.x};
-        // Neon sob o chassi.
-        rlPushMatrix();
-        rlTranslatef(v->pos.x, v->pos.y + 0.03f + h * 0.15f, v->pos.z);
-        rlRotatef(v->yaw * RAD2DEG, 0.0f, 1.0f, 0.0f);
-        DrawCube(Vector3{0, 0, 0}, v->meiaLargura * 2.1f, 0.01f, v->meioComprimento * 2.0f,
-                 cor(t.neon, t.levitacao > 0.0f ? 0.45f : 0.3f));
-        DrawCube(Vector3{0, 0, 0}, v->meiaLargura * 1.3f, 0.012f, v->meioComprimento * 1.5f, cor(t.neon, 0.35f));
-        rlPopMatrix();
-        // Faróis e lanternas.
-        const float yl = v->pos.y + h + 0.6f;
-        for (int lado = -1; lado <= 1; lado += 2) {
-            const float x = v->meiaLargura * 0.65f * static_cast<float>(lado);
-            const Vec3 tras = v->pos - f * (v->meioComprimento * 0.98f) + r * x;
-            DrawSphere(Vector3{tras.x, yl, tras.z}, v->freando ? 0.1f : 0.07f, Color{255, 30, 40, static_cast<unsigned char>(v->freando ? 255 : 150)});
-        }
-        if (faroisAcesos(*v)) {
-            // Some aos poucos com a distância, para não acender de repente.
-            const float dist = std::hypot(v->pos.x - cam.position.x, v->pos.z - cam.position.z);
-            const float longe = 1.0f - std::clamp((dist - 90.0f) / (kDistMax - 90.0f), 0.0f, 1.0f);
+        const Vector3 base{v->pos.x, v->pos.y + h, v->pos.z};
+        // Some aos poucos com a distância, para não acender de repente.
+        const float dist = std::hypot(v->pos.x - cam.position.x, v->pos.z - cam.position.z);
+        const float longe = 1.0f - std::clamp((dist - 90.0f) / (kDistMax - 90.0f), 0.0f, 1.0f);
+        desenharNeon(Vector3{v->pos.x, v->pos.y + 0.03f, v->pos.z}, v->yaw, v->meiaLargura, v->meioComprimento,
+                     0.55f + h * 0.6f, cor(t.neon, (t.levitacao > 0.0f ? 0.6f : 0.5f) * longe));
+        // [farol] As lentes e lanternas são as do próprio modelo.
+        const CityRenderer::VehicleLamps& luz = city.vehicleLamps(t.modelo, env);
+        const bool acesos = faroisAcesos(*v);
+        const Rgb vermelho{255, 28, 36};
+        desenharLente(luz.lanternas, base, v->yaw, false,
+                      cor(vermelho, (v->freando && acesos ? 1.0f : (acesos ? 0.6f : 0.25f)) * longe));
+        if (acesos) {
+            desenharHalos(luz.lanternas, city.haloTexture(), cam, base, v->yaw, false, v->freando ? 0.55f : 0.38f,
+                          cor(vermelho, (v->freando ? 0.85f : 0.45f) * longe));
             desenharFachoNoChao(*v, t, 0.62f * longe);
-            const bool unico = farolUnico(t);
-            for (int lado = -1; lado <= 1; lado += 2) {
-                const float x = unico ? 0.0f : v->meiaLargura * 0.65f * static_cast<float>(lado);
-                Vec3 lente = v->pos + f * (v->meioComprimento * 0.99f) + r * x;
-                lente.y = yl;
-                desenharLente(lente, v->yaw, unico ? 0.18f : 0.3f, longe);
-                desenharCone(lente, f, r, v->pos.y + 0.04f, 0.13f * longe);
-                if (unico) break;
+            const Rgb claro{kFarol.r, kFarol.g, kFarol.b};
+            desenharLente(luz.farois, base, v->yaw, true, cor(claro, longe));
+            desenharHalos(luz.farois, city.haloTexture(), cam, base, v->yaw, true, 0.6f, cor(claro, 0.8f * longe));
+            for (const Vector3& c : luz.farois.centros) {
+                const Vector3 p = noMundo(c, base, v->yaw);
+                desenharCone(Vec3{p.x, p.y, p.z}, f, cam, city.beamTexture(), v->pos.y + 0.04f, 0.22f * longe);
             }
         }
         // Núcleo rúnico: anéis girando sob o veículo.

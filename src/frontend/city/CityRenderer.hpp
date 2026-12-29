@@ -49,6 +49,21 @@ public:
     // [motorista] Caixa dos vidros de um modelo, em metros e no espaço do veículo
     // (é o tamanho da cabine). Falso se o modelo não tem vidro separado.
     bool glassBounds(const std::string& id, Environment& env, BoundingBox& caixa);
+    // [farol] Luzes de um veículo tiradas da malha do próprio modelo, em metros e no
+    // espaço do veículo: os triângulos da lente (para acender) e o centro de cada lâmpada
+    // (para o halo e o facho). Modelo sem malha de luz tem só o centro.
+    struct Lamps {
+        std::vector<Vector3> triangulos;
+        std::vector<Vector3> centros;
+    };
+    struct VehicleLamps {
+        Lamps farois, lanternas;
+    };
+    const VehicleLamps& vehicleLamps(const std::string& id, Environment& env);
+    // [farol] Mancha radial macia, para brilhos aditivos.
+    const Texture2D& haloTexture() const { return haloTex_; }
+    // Facho macio: forte em v = 0, some no fim e nas laterais.
+    const Texture2D& beamTexture() const { return beamTex_; }
     // [motorista] Bloco iluminado pela cena (peças do interior dos carros).
     void drawBox(const Matrix& transform, Color cor, Environment& env);
 
@@ -102,6 +117,7 @@ private:
     std::string assetsDir_;
     const CityDefs* defs_ = nullptr;  // [veiculos]
     std::map<std::string, ModelEntry> models_;
+    std::map<std::string, VehicleLamps> lamps_;  // [farol]
     Mesh cubo_{};  // [motorista] cubo unitário das peças do interior
     Material matCubo_{};
     std::map<std::string, Texture2D> textures_;

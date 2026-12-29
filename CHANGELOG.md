@@ -2,6 +2,9 @@
 
 ## [Não lançado]
 
+### Corrigido
+- Luzes dos veículos (#166): faróis e lanternas acendem nas lentes do próprio modelo, com brilho suave, no lugar das bolas soltas fora da lataria; a luz sob o carro perdeu as bordas retas e some aos poucos no asfalto; e as linhas azuis que flutuavam em volta do Levitador Rúnico saíram do modelo. Vale para todos os veículos.
+
 ## [0.2.5] - 2026-12-24
 
 Classes por raça, com kit inicial, habilidades próprias e árvore de passivas, faróis novos e correções nos modelos das criaturas.
