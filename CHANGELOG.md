@@ -2,17 +2,20 @@
 
 ## [Não lançado]
 
-### Adicionado
+## [0.2.6] - 2026-12-29
 
+Mapa do mundo, agachar, personagens salvos em separado, visual por raça e classe e melhorias nos veículos.
+
+### Adicionado
 - Agachar segurando Ctrl (#168), para todas as raças: anda à metade da velocidade, não corre e a câmera baixa junto. Pular levanta. Nas montarias voadoras o Ctrl continua descendo.
 - Mapa do mundo na tecla M, com distritos, jogador, pessoas e mobs, baú, portais e objetivo (#169).
 - Rodas dos veículos em movimento (#167): giram conforme a velocidade e o sentido, e as da frente esterçam nas curvas, no veículo do jogador e no trânsito. Quem flutua não rola as rodas.
 
 ### Alterado
 - Criação de personagem: o personagem do pedestal aparece vestido e armado como vai começar o jogo, conforme a raça e a classe escolhidas, e a diferença de altura entre as raças fica visível. O robô agora cabe inteiro entre os painéis.
+
 ### Corrigido
 - Novo jogo não grava mais por cima do personagem salvo (#165): cada personagem tem o seu arquivo (`save.json`, `save-2.json`...) e, com mais de um, Continuar mostra a lista para escolher.
-### Corrigido
 - Luzes dos veículos (#166): faróis e lanternas acendem nas lentes do próprio modelo, com brilho suave, no lugar das bolas soltas fora da lataria; a luz sob o carro perdeu as bordas retas e some aos poucos no asfalto; e as linhas azuis que flutuavam em volta do Levitador Rúnico saíram do modelo. Vale para todos os veículos.
 
 ## [0.2.5] - 2026-12-24
