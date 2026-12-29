@@ -290,7 +290,7 @@ As teclas ficam centralizadas em `KeyBindings` (`src/frontend/input/PlayerInput.
    - No macOS o app não é assinado nem notarizado, então o Gatekeeper bloqueia a primeira abertura. Clique com o botão direito em `WarlockIron.app`, escolha **Abrir** e confirme. Ou remova a quarentena no Terminal: `xattr -d com.apple.quarantine WarlockIron.app`. Requer Mac com Apple Silicon (M1 ou mais novo) e macOS 12+.
    - No Linux o jogo usa X11, OpenGL e ALSA do sistema. Se faltar alguma, instale (Debian/Ubuntu): `sudo apt install libx11-6 libxrandr2 libxinerama1 libxcursor1 libxi6 libgl1 libasound2`.
 
-O jogo abre no menu principal: **Novo jogo** leva à criação de personagem (nome e raça, depois classe, com prévia 3D girável). Saves antigos continuam abrindo. O progresso fica em `%APPDATA%\WarlockIron\save.json` no Windows e em `~/.local/share/warlockiron` no Linux e `~/Library/Application Support/WarlockIron` no macOS.
+O jogo abre no menu principal: **Novo jogo** leva à criação de personagem (nome e raça, depois classe, com prévia 3D girável). Saves antigos continuam abrindo. O progresso fica em `%APPDATA%\WarlockIron` (um arquivo por personagem: `save.json`, `save-2.json`...) no Windows e em `~/.local/share/warlockiron` no Linux e `~/Library/Application Support/WarlockIron` no macOS.
 
 ![Menu principal com a cidade ao fundo e a versão no canto](docs/images/menu.jpg)
 

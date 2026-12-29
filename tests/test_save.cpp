@@ -1,13 +1,39 @@
 #include <doctest/doctest.h>
 
+#include <chrono>
 #include <filesystem>
+#include <fstream>
 
 #include "item/Inventory.hpp"
 #include "save/SaveGame.hpp"
+#include "save/SavePaths.hpp"
 #include "world/GameData.hpp"
 #include "world/World.hpp"
 
 using namespace warlock;
+
+TEST_CASE("Cada personagem novo ganha um save próprio") {
+    namespace fs = std::filesystem;
+    const fs::path pasta = fs::temp_directory_path() / "warlock_test_saves";
+    fs::remove_all(pasta);
+    fs::create_directories(pasta);
+    const std::string dir = pasta.string();
+
+    CHECK(listarSaves(dir).empty());
+    CHECK(novoSavePath(dir) == savePathIn(dir));
+
+    std::ofstream(savePathIn(dir)) << "{}";
+    CHECK(novoSavePath(dir) == dir + "/save-2.json");
+
+    std::ofstream(dir + "/save-2.json") << "{}";
+    std::ofstream(dir + "/config.json") << "{}";
+    std::ofstream(dir + "/save-2.json.tmp") << "{}";
+    std::ofstream(dir + "/save-copia.json") << "{}";
+    fs::last_write_time(savePathIn(dir), fs::file_time_type::clock::now() - std::chrono::hours(1));
+    CHECK(listarSaves(dir) == std::vector<std::string>{dir + "/save-2.json", savePathIn(dir)});
+    CHECK(novoSavePath(dir) == dir + "/save-3.json");
+    fs::remove_all(pasta);
+}
 
 TEST_CASE("Save ida e volta preserva o jogador e as facções") {
     GameData data;

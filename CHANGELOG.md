@@ -2,6 +2,9 @@
 
 ## [Não lançado]
 
+### Corrigido
+- Novo jogo não grava mais por cima do personagem salvo (#165): cada personagem tem o seu arquivo (`save.json`, `save-2.json`...) e, com mais de um, Continuar mostra a lista para escolher.
+
 ## [0.2.5] - 2026-12-24
 
 Classes por raça, com kit inicial, habilidades próprias e árvore de passivas, faróis novos e correções nos modelos das criaturas.

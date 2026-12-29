@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <vector>
 
 namespace warlock {
 
@@ -19,6 +20,10 @@ std::string resolveDataDir(const std::string& preferida, const std::string& fall
 bool ensureDirectory(const std::string& utf8Path);
 
 inline std::string savePathIn(const std::string& dir) { return dir + "/save.json"; }
+
+// Um arquivo por personagem: save.json, save-2.json, save-3.json...
+std::vector<std::string> listarSaves(const std::string& dir);  // do gravado por último ao mais antigo
+std::string novoSavePath(const std::string& dir);              // primeiro nome ainda livre
 inline std::string configPathIn(const std::string& dir) { return dir + "/config.json"; }
 
 } // namespace warlock
