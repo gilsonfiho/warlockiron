@@ -838,6 +838,8 @@ void Game::drawInterface() {
         pause_.draw(fonts_, blur_, atual == Screen::Pausa);
     } else {
         drawCityScene();
+        static const bool soCena = std::getenv("WARLOCK_DEBUG_DIRIGIR_ANDA") != nullptr;  // prints das rodas
+        if (soCena) return;
         const bool hudVisivel = !conversa_.active() && !telaPersonagemAberta() && atual != Screen::Inventario && atual != Screen::Mapa && !historiaNaTela();
         if (hudVisivel) hud_.draw(fonts_, hudInfo());  // [progressao] ficha esconde o HUD
         if (hudVisivel) riftHud_.draw(fonts_, riftHudInfo(), static_cast<float>(elapsed_));  // [fendas]

@@ -5,6 +5,7 @@
 ### Adicionado
 
 - Mapa do mundo na tecla M, com distritos, jogador, pessoas e mobs, baú, portais e objetivo (#169).
+- Rodas dos veículos em movimento (#167): giram conforme a velocidade e o sentido, e as da frente esterçam nas curvas, no veículo do jogador e no trânsito. Quem flutua não rola as rodas.
 
 ### Alterado
 - Criação de personagem: o personagem do pedestal aparece vestido e armado como vai começar o jogo, conforme a raça e a classe escolhidas, e a diferença de altura entre as raças fica visível. O robô agora cabe inteiro entre os painéis.

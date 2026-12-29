@@ -528,7 +528,7 @@ bool ehVidro(const ModelDef& def, int malha) {
 } // namespace
 
 void CityRenderer::drawModel(const std::string& id, Vector3 pos, float yaw, Environment& env, float emissivo,
-                             bool semVidro) {
+                             bool semVidro, float giroRodas, float esterco) {
     if (!loaded_ || !defs_) return;
     const ModelDef* def = defs_->findModel(id);
     Model* m = def ? getModel(id, *defs_, env) : nullptr;
@@ -537,7 +537,17 @@ void CityRenderer::drawModel(const std::string& id, Vector3 pos, float yaw, Envi
     const Matrix final = transformacaoModelo(*m, *def, pos, yaw);
     for (int i = 0; i < m->meshCount; ++i) {
         if (semVidro && ehVidro(*def, i)) continue;
-        DrawMesh(m->meshes[i], m->materials[m->meshMaterial[i]], final);
+        Matrix t = final;
+        for (const WheelDef& r : def->rodas) {
+            if (std::find(r.malhas.begin(), r.malhas.end(), i) == r.malhas.end()) continue;
+            // Em volta do centro da roda: primeiro rola no eixo, depois esterça.
+            const Matrix giro = MatrixMultiply(MatrixRotateX(giroRodas), MatrixRotateY(r.esterca ? esterco : 0.0f));
+            t = MatrixMultiply(MatrixMultiply(MatrixMultiply(MatrixTranslate(-r.centro.x, -r.centro.y, -r.centro.z), giro),
+                                              MatrixTranslate(r.centro.x, r.centro.y, r.centro.z)),
+                               final);
+            break;
+        }
+        DrawMesh(m->meshes[i], m->materials[m->meshMaterial[i]], t);
     }
     env.setEmissive(0.0f);
 }
