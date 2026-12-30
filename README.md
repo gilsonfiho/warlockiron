@@ -191,7 +191,7 @@ Dá para pular e ficar em cima de caixas, caçambas, barreiras, pedras e carros.
 
 Cavalo Baio Biônico, Raptor de Sela, Corcel Cibernético, Hipogrifo Dourado e Dragão Rubro, este de uma linhagem menor nascida de ovos achados nos escombros. As voadoras sobem com Espaço e descem com Ctrl, e o dragão pousa em cima dos prédios. O Unicórnio Lunar só se ganha domando um na fauna de Eldoria. H monta e desmonta, N troca de montaria. O robô não monta nas montarias equinas.
 
-No nível 7 o Dragão Rubro aprende a cuspir fogo: montado nele, no chão ou no ar, o clique esquerdo solta um jato na direção da câmera que fere e queima os inimigos na frente. A recarga aparece no HUD, e os números ficam no bloco `sopro` de `assets/data/montarias.json`.
+No nível 7 o Dragão Rubro aprende a cuspir fogo: montado nele, no chão ou no ar, o clique esquerdo solta um jato na direção da câmera que fere e queima os inimigos na frente. Cada sopro gasta 50 de energia e recarrega em 30 s. A recarga aparece no HUD, e os números ficam no bloco `sopro` de `assets/data/montarias.json`.
 
 ![Dragão Rubro cuspindo fogo do alto em mutantes no Centro Neon](docs/images/dragao_fogo.jpg)
 

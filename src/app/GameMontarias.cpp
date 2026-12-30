@@ -72,7 +72,7 @@ void Game::updateMontarias(float dt, bool controla, MoveInput* in) {
                     std::vector<std::string> dicas{m->voa ? "Espaço sobe, Ctrl desce" : "Shift galopa"};
                     if (m->sopro.ativo()) {  // [sopro]
                         dicas.push_back(MountBreath::unlocked(*p, m->sopro)
-                                            ? "Clique esquerdo: " + m->sopro.nome
+                                            ? "Clique esquerdo: " + m->sopro.nome + " (" + std::to_string(static_cast<int>(m->sopro.energia)) + " de energia)"
                                             : m->sopro.nome + " libera no nível " + std::to_string(m->sopro.nivel));
                     }
                     combatFx_.pushNotice(p->pos, m->nome, dicas);

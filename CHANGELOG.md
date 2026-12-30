@@ -4,7 +4,7 @@
 
 ### Adicionado
 
-- Sopro de fogo do Dragão Rubro (#178): a partir do nível 7, montado nele, o clique esquerdo solta um jato de fogo que fere e queima os inimigos na frente, no chão ou voando. O dragão recua o pescoço, abre as asas e a boca, e o chão atingido fica em chamas. O HUD mostra a tecla e a recarga, e um aviso aparece ao liberar. Números no bloco `sopro` de `assets/data/montarias.json`.
+- Sopro de fogo do Dragão Rubro (#178): a partir do nível 7, montado nele, o clique esquerdo solta um jato de fogo que fere e queima os inimigos na frente, no chão ou voando. O dragão recua o pescoço, abre as asas e a boca, e o chão atingido fica em chamas. Cada sopro gasta 50 de energia e recarrega em 30 s. O HUD mostra a tecla e a recarga, e um aviso aparece ao liberar. Números no bloco `sopro` de `assets/data/montarias.json`.
 - Agachar segurando Ctrl (#168), para todas as raças: anda à metade da velocidade, não corre e a câmera baixa junto. Pular levanta. Nas montarias voadoras o Ctrl continua descendo.
 - Mapa do mundo na tecla M, com distritos, jogador, pessoas e mobs, baú, portais e objetivo (#169).
 - Rodas dos veículos em movimento (#167): giram conforme a velocidade e o sentido, e as da frente esterçam nas curvas, no veículo do jogador e no trânsito. Quem flutua não rola as rodas.

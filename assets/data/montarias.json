@@ -208,7 +208,7 @@
       "sopro": {
         "nome": "Sopro de Fogo", "nivel": 7,
         "dano": 6, "tipo_dano": "arcano", "intervalo": 0.25,
-        "preparo": 0.55, "duracao": 2.0, "recarga": 10.0,
+        "energia": 50, "preparo": 0.55, "duracao": 2.0, "recarga": 30.0,
         "alcance": 16.0, "angulo": 22, "velocidade": 24.0, "raio_impacto": 2.6,
         "efeito": "queimadura", "potencia": 4.0,
         "boca": [0.0, 2.3, 2.4], "cor": [255, 120, 30]

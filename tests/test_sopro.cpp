@@ -97,7 +97,24 @@ TEST_CASE("sopro: o dano só vem depois do preparo, e a recarga segura o próxim
     CHECK(c.cospe() == BreathResult::Recarga);
     c.passos(b.recarga);
     CHECK(c.perdeu(m) == um);
+    c.p().stats.energia = c.p().stats.energiaMax;
     CHECK(c.cospe() == BreathResult::Ok);
+}
+
+TEST_CASE("sopro: gasta 50 de energia, recarrega em 30 s e não sai sem energia") {
+    Cena c;
+    const BreathDef& b = dados().montarias.find("dragao_rubro")->sopro;
+    CHECK(b.energia == 50.0f);
+    CHECK(b.recarga == 30.0f);
+    c.p().stats.energia = 49.0f;
+    CHECK(c.cospe() == BreathResult::SemEnergia);
+    CHECK(c.p().stats.energia == 49.0f);
+    CHECK(c.p().montaria.sopro.recarga == 0.0f);
+    c.p().stats.energia = 60.0f;
+    CHECK(c.cospe() == BreathResult::Ok);
+    CHECK(c.p().stats.energia == doctest::Approx(10.0f));
+    CHECK(c.cospe() == BreathResult::Ocupado);
+    CHECK(c.p().stats.energia == doctest::Approx(10.0f));
 }
 
 TEST_CASE("sopro: parede segura o fogo") {

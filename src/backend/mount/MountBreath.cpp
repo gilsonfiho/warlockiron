@@ -117,6 +117,8 @@ BreathResult MountBreath::start(World& world, const CombatSystem& combat, Entity
     BreathState& s = e.montaria.sopro;
     if (s.fase != BreathPhase::Nenhuma) return BreathResult::Ocupado;
     if (s.recarga > 0.0f) return BreathResult::Recarga;
+    if (e.stats.energia < b->energia) return BreathResult::SemEnergia;
+    e.stats.energia -= b->energia;
     s.fase = BreathPhase::Preparo;
     s.tempo = 0.0f;
     s.proximo = 0.0f;

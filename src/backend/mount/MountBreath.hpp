@@ -10,7 +10,7 @@ namespace warlock {
 // [sopro] Sopro de fogo da montaria (issue #178): bloco "sopro" de montarias.json. O dragão
 // recua a cabeça (preparo), cospe o jato por alguns instantes e descansa (recarga). O jato é um
 // cone em 3D que sai da boca, avança até o alcance, para em parede ou chão e ali se espalha.
-enum class BreathResult { Ok, SemSopro, Bloqueado, Recarga, Ocupado, Morto };
+enum class BreathResult { Ok, SemSopro, Bloqueado, Recarga, SemEnergia, Ocupado, Morto };
 
 class MountBreath {
 public:

@@ -94,6 +94,7 @@ bool MountDatabase::loadFromJson(const Json& root, std::string* err) {
                 b.intervalo = s.value("intervalo", b.intervalo);
                 b.preparo = s.value("preparo", b.preparo);
                 b.duracao = s.value("duracao", b.duracao);
+                b.energia = s.value("energia", b.energia);
                 b.recarga = s.value("recarga", b.recarga);
                 b.alcance = s.value("alcance", b.alcance);
                 b.angulo = s.value("angulo", b.angulo);
@@ -103,7 +104,7 @@ bool MountDatabase::loadFromJson(const Json& root, std::string* err) {
                 b.potencia = s.value("potencia", b.potencia);
                 if (s.contains("boca")) b.boca = Vec3{s["boca"].at(0).get<float>(), s["boca"].at(1).get<float>(), s["boca"].at(2).get<float>()};
                 if (s.contains("cor")) b.cor = rgb(s["cor"], b.cor);
-                if (b.dano <= 0.0f || b.intervalo <= 0.0f || b.duracao <= 0.0f || b.alcance <= 0.0f ||
+                if (b.dano <= 0.0f || b.intervalo <= 0.0f || b.duracao <= 0.0f || b.alcance <= 0.0f || b.energia < 0.0f ||
                     b.recarga < b.preparo + b.duracao) {
                     if (err) *err = "montarias.json: sopro inválido em " + m.id;
                     return false;

@@ -785,6 +785,7 @@ ui::Hud::Info Game::hudInfo() const {
         h.bloqueada = !MountBreath::unlocked(*p, *b);
         h.recarga = p->montaria.sopro.recarga;
         h.recargaTotal = b->recarga;
+        h.semEnergia = p->stats.energia < b->energia;
         h.ativa = p->montaria.sopro.fase == BreathPhase::Nenhuma ? 0.0f : 1.0f;
         in.habilidades.push_back(std::move(h));
     }

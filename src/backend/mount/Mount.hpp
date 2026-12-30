@@ -51,6 +51,7 @@ struct BreathDef {
     float intervalo = 0.25f;    // s entre acertos no mesmo alvo
     float preparo = 0.5f;       // s com a cabeça recuada antes do jato
     float duracao = 2.0f;       // s de jato
+    float energia = 0.0f;       // gasta a cada sopro, no início
     float recarga = 10.0f;      // s entre sopros, contados do início
     float alcance = 16.0f;      // m
     float angulo = 22.0f;       // graus de abertura do cone

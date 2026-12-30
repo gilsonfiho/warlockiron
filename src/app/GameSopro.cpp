@@ -51,6 +51,8 @@ void Game::fixedSopro(float dt) {
             audio_.playAt("sopro_fogo", fe::toRl(p->pos));
         } else if (const BreathDef* b = MountBreath::defFor(world_, *p); b && r == BreathResult::Bloqueado) {
             combatFx_.pushNotice(p->pos, b->nome, {"Libera no nível " + std::to_string(b->nivel)});
+        } else if (r == BreathResult::SemEnergia) {
+            combatFx_.pushNotice(p->pos, "Sem energia", {b->nome + " gasta " + std::to_string(static_cast<int>(b->energia))});
         }
     }
     MountBreath::update(world_, combat_, p->id, mira, dt);
