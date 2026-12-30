@@ -203,8 +203,9 @@ ui::RiftHud::Info Game::riftHudInfo() const {
     if (boss && boss->combate.vivo) in.guardiao = tx.hudGuardiao;
     in.tempo = tempoTexto(a.restante);
     in.fracaoTempo = a.restante / std::max(1.0f, data_.eventos.regras().duracao);
-    const float dx = a.site.pos.x - p->pos.x;
-    const float dz = a.site.pos.z - p->pos.z;
+    const Vec3 aqui = posNoMapa(p->pos);  // [interiores]
+    const float dx = a.site.pos.x - aqui.x;
+    const float dz = a.site.pos.z - aqui.z;
     in.distancia = std::sqrt(dx * dx + dz * dz);
     in.anguloRel = std::atan2(dx, dz) - camera_.yaw();
     return in;
