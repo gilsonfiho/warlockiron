@@ -407,6 +407,7 @@ void Game::buildWorld(uint64_t seed) {
     chao_.reseed(world_.seed() ^ 0x43484Fu);
     alvoChao_ = 0;
     coletaveisProntos_ = false;  // [coletaveis] recolocados quando o jogador estiver no mundo
+    resetRota();  // [rota] mapa novo, grade nova
 }
 
 const Camera3D& Game::activeCamera() const {

@@ -279,6 +279,7 @@ NPCs com rotinas (parados, vagando ou patrulhando), diálogos ramificados com es
 | Escolher opção do diálogo | 1-9, setas + Enter ou mouse | |
 | Inventário | I | |
 | Mapa (M ou Esc fecha) | M | |
+| No mapa: marcar destino e rota | Clique (botão direito apaga) | |
 | No inventário: receitas do item / desmontar / favoritar | C / Z / F | |
 | No baú e na loja: passar o item / a pilha | clique ou Enter / com Shift (Tab troca de lado) | |
 | No balcão de trocas: marcar a arma que sai, escolher a outra e confirmar | clique ou Enter (duas vezes na arma desejada) | |
