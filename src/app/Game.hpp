@@ -1,9 +1,11 @@
 #pragma once
 
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
 
+#include "route/Route.hpp"
 #include "raylib.h"
 
 // [jogabilidade]
@@ -168,6 +170,14 @@ private:
     void rebuildMinimap();
     void openMap();  // [mapa] tecla M
     fe::ui::MapScreen::Info mapaInfo() const;
+    // [rota] destino marcado no mapa (um por mundo) e o caminho até ele
+    void resetRota();
+    void setDestino(const Vec3& pos);
+    void clearDestino();
+    const Vec3* destino() const;
+    void updateRota();
+    void updateMapaClique();
+    void debugRota();
     fe::ui::Hud::Info hudInfo() const;
     std::set<std::string> finaisVistos() const;  // [finais] de todos os personagens salvos
     void debugScreenshot();
@@ -554,6 +564,11 @@ private:
     fe::ui::PauseMenu pause_;
     fe::ui::Hud hud_;
     fe::ui::MapScreen mapaUi_;  // [mapa]
+    std::map<std::string, Vec3> destinos_;  // [rota] por mundo (vai no save em extra["destinos"])
+    RouteGrid grade_;                       // [rota] montada no primeiro uso em cada mundo
+    std::vector<Vec3> rota_;
+    Vec3 rotaDe_;
+    double rotaEm_ = 0.0;
     fe::ui::ScreenBlur blur_;
     Camera3D menuCam_{};
     float menuOrbit_ = 0.0f;

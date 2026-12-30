@@ -202,6 +202,7 @@ void Game::startNewGame(const std::string& nome, const std::string& raca, const 
     resetProgressao({});  // [progressao]
     dropPity_.clear();  // [#95]
     coletados_.clear();  // [coletaveis]
+    destinos_.clear();   // [rota]
     distritoAtual_.clear();
     if (flow_.current() != Screen::Jogo) {
         if (flow_.current() == Screen::MenuPrincipal) flow_.handle(FlowEvent::Continuar);
@@ -268,6 +269,13 @@ bool Game::continueGame() {
         glossario_.fromJson(s->extra.value("glossario", Json::object()));  // [glossario]
         dropPity_.fromJson(s->extra.value("drops", Json::object()));  // [#95] save antigo: começa em zero
         coletados_ = collectedFromJson(s->extra.value("coletaveis", Json()));  // [coletaveis]
+        destinos_.clear();  // [rota]
+        const Json marcados = s->extra.value("destinos", Json::object());
+        for (const auto& [mundo, v] : marcados.items()) {
+            if (v.is_array() && v.size() == 2 && v[0].is_number() && v[1].is_number()) {
+                destinos_[mundo] = Vec3{v[0].get<float>(), 0.0f, v[1].get<float>()};
+            }
+        }
         resetChest(s->extra.value("bau", Json()));  // [comercio] save antigo: baú vazio
         loadInventory(s->inventario);  // [inventario] antes da vida: o equipamento muda a vida máxima
         if (s->vida > 0.0f) p->stats.vida = std::min(s->vida, p->stats.vidaMax);
@@ -321,6 +329,9 @@ bool Game::saveGame(std::string* mensagem) {
     s.extra["fendas"] = Json{{"fechadas", rift_.fechadas()}};  // [fendas]
     s.extra["drops"] = dropPity_.toJson();  // [#95] pity: abates sem raro
     s.extra["coletaveis"] = collectedToJson(coletados_);  // [coletaveis]
+    Json marcados = Json::object();  // [rota]
+    for (const auto& [mundo, v] : destinos_) marcados[mundo] = {v.x, v.z};
+    s.extra["destinos"] = marcados;
     s.descobertas.assign(descobertas_.begin(), descobertas_.end());  // [progressao]
     std::string err;
     const bool ok = writeSave(savePath_, s, &err);
@@ -494,6 +505,8 @@ void Game::updateInterface(float dt) {
             updateEpilogue(dt);
             break;
         }
+        debugRota();   // [rota]
+        updateRota();  // [rota]
         updateDistrict();
         hud_.update(dt, hudInfo());
         updateProgressao(dt);  // [progressao]
@@ -507,6 +520,8 @@ void Game::updateInterface(float dt) {
         if (IsKeyPressed(KEY_M)) {
             flow_.handle(FlowEvent::Mapa);
             sons_.back();
+        } else {
+            updateMapaClique();  // [rota]
         }
         break;
     case Screen::Inventario:  // [inventario]
@@ -689,6 +704,7 @@ ui::MapScreen::Info Game::mapaInfo() const {
     in.px = aqui.x;
     in.pz = aqui.z;
     in.playerYaw = p->yaw;
+    if (destino()) in.distancia = routeLength(rota_);  // [rota]
     for (const InteriorSite& s : predios_) in.lugares.push_back({s.def->letreiro, s.porta.x, s.porta.z, rgb(s.def->cor)});
     // Nome de cada distrito no centro dos seus quarteirões.
     const auto& distritos = layout().distritos;
@@ -864,6 +880,11 @@ ui::Hud::Info Game::hudInfo() const {
     if (Vec3 alvo; objectivePoint(alvo)) {  // [missoes] objetivo atual, preso à borda quando está longe
         ui::Minimap::Dot d{alvo.x, alvo.z, ui::cor::Ambar, 1.5f};
         d.objetivo = true;
+        in.pontos.push_back(d);
+    }
+    if (const Vec3* alvo = destino()) {  // [rota] por cima de tudo, presa à borda quando está longe
+        ui::Minimap::Dot d{alvo->x, alvo->z, ui::cor::Rota, 1.5f};
+        d.destino = true;
         in.pontos.push_back(d);
     }
     return in;
