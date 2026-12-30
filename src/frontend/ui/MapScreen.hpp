@@ -11,6 +11,7 @@ namespace warlock::fe::ui {
 
 // Mapa grande do mundo atual (tecla M): o mundo inteiro visto de cima, com o
 // norte para cima. Usa as mesmas formas e marcadores do minimapa.
+// Os lugares aparecem pela sigla; o nome inteiro, com o mouse em cima.
 class MapScreen {
 public:
     struct Rotulo {
@@ -22,7 +23,7 @@ public:
         const Minimap* mapa = nullptr;
         std::vector<Minimap::Dot> pontos;
         std::vector<Rotulo> distritos;
-        std::vector<Rotulo> lugares;  // [interiores] prédios com porta, pelo nome
+        std::vector<Rotulo> lugares;  // [interiores] prédios com porta
         std::string titulo;
         float px = 0.0f, pz = 0.0f, playerYaw = 0.0f;
     };

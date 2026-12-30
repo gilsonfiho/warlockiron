@@ -9,6 +9,7 @@
 
 #include "arcano/ArcanoLayout.hpp"
 #include "city/CityGenerator.hpp"
+#include "core/Utf8.hpp"
 #include "interior/Interior.hpp"
 #include "item/Shop.hpp"
 #include "npc/NpcSystem.hpp"
@@ -280,4 +281,21 @@ TEST_CASE("interiores: salvar lá dentro volta para o mesmo lugar, e save ruim c
     float yaw = 0.0f;
     CHECK(interiorFromJson(Json(), c.predios, dados().cidade, pos, yaw) == -1);
     CHECK(interiorFromJson(Json{{"id", "demolido"}}, c.predios, dados().cidade, pos, yaw) == -1);
+}
+
+TEST_CASE("interiores: siglas do mapa não se repetem dentro de um mundo") {
+    CHECK(initials("Shopping Vértice") == "SV");
+    CHECK(initials("Ruínas de Ael'Thirien") == "RA");
+    CHECK(initials("Nexo") == "Nex");
+    CHECK(initials("Águas Élficas") == "ÁÉ");
+    CHECK(initials("").empty());
+    const GameData& d = dados();
+    std::set<std::string> nexo;
+    size_t total = 0;
+    for (const District& x : generateCity(d.cidade.mundo.seed, d.cidade).distritos) nexo.insert(initials(x.nome)), ++total;
+    for (const InteriorDef& x : d.interiores.all()) nexo.insert(initials(x.letreiro)), ++total;
+    CHECK(nexo.size() == total);
+    std::set<std::string> eldoria;
+    for (const auto& x : d.eldoria.cidade.distritos) eldoria.insert(initials(x.nome));
+    CHECK(eldoria.size() == d.eldoria.cidade.distritos.size());
 }

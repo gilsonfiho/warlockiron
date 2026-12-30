@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 
+#include "core/Utf8.hpp"
+
 namespace warlock::fe::ui {
 namespace {
 
@@ -67,14 +69,27 @@ void MapScreen::draw(const Fonts& fonts, const Info& in, float tempo) const {
     }
     strokeChamfer(area, 14 * s, std::max(1.0f, 1.6f * s), withAlpha(cor::Ciano, 0.75f));
 
+    // Só a sigla fica no mapa; o nome inteiro aparece com o mouse em cima dela (ou do ícone).
+    const Vector2 mouse = GetMousePosition();
+    const Rotulo* alvo = nullptr;
+    Rectangle caixaAlvo{};
+    auto sigla = [&](const Rotulo& r, float cx, float y, float t) {
+        const std::string curto = initials(r.nome);
+        const Vector2 m = measure(fonts.negrito, curto.c_str(), t);
+        const Rectangle tag{cx - m.x * 0.5f - 6 * s, y, m.x + 12 * s, t + 6 * s};
+        const bool sobre = CheckCollisionPointRec(mouse, tag);
+        fillChamfer(tag, 4 * s, withAlpha(cor::Painel, sobre ? 1.0f : 0.82f));
+        text(fonts.negrito, curto, Vector2{tag.x + 6 * s, tag.y + 3 * s}, t, r.cor);
+        if (sobre) {
+            alvo = &r;
+            caixaAlvo = tag;
+        }
+        return tag;
+    };
+    // O centro do distrito costuma ter portal ou jogador: a sigla fica um pouco acima.
     for (const Rotulo& r : in.distritos) {
-        Vector2 p = toScreen(r.x, r.z);
-        p.y -= 40 * s;  // o centro costuma ter portal ou jogador
-        const float t = 20 * s;
-        const Vector2 m = measure(fonts.negrito, r.nome, t);
-        const Rectangle tag{p.x - m.x * 0.5f - 8 * s, p.y - t * 0.5f - 4 * s, m.x + 16 * s, t + 8 * s};
-        fillChamfer(tag, 5 * s, withAlpha(cor::Painel, 0.78f));
-        text(fonts.negrito, r.nome, Vector2{tag.x + 8 * s, tag.y + 4 * s}, t, r.cor);
+        const Vector2 p = toScreen(r.x, r.z);
+        sigla(r, p.x, p.y - 54 * s, 20 * s);
     }
 
     const float e = 1.5f * s;
@@ -93,13 +108,13 @@ void MapScreen::draw(const Fonts& fonts, const Info& in, float tempo) const {
         }
     }
 
-    for (const Rotulo& r : in.lugares) {  // [interiores] nome logo abaixo do ícone
+    for (const Rotulo& r : in.lugares) {  // [interiores] sigla em cima do ícone
         const Vector2 p = toScreen(r.x, r.z);
-        const float t = 17 * s;
-        const Vector2 m = measure(fonts.negrito, r.nome, t);
-        const Rectangle tag{p.x - m.x * 0.5f - 6 * s, p.y + 10 * s, m.x + 12 * s, t + 6 * s};
-        fillChamfer(tag, 4 * s, withAlpha(cor::Painel, 0.85f));
-        text(fonts.negrito, r.nome, Vector2{tag.x + 6 * s, tag.y + 3 * s}, t, r.cor);
+        const Rectangle tag = sigla(r, p.x, p.y - 32 * s, 16 * s);
+        if (CheckCollisionPointCircle(mouse, p, 10 * s)) {
+            alvo = &r;
+            caixaAlvo = tag;
+        }
     }
 
     // Jogador: halo pulsante e seta.
@@ -143,7 +158,19 @@ void MapScreen::draw(const Fonts& fonts, const Info& in, float tempo) const {
         text(fonts.texto, nomes[i], Vector2{x + icone, y}, t, cor::TextoFraco);
         x += icone + measure(fonts.texto, nomes[i], t).x + vao;
     }
-    textCentered(fonts.texto, "M ou Esc para fechar", W * 0.5f, H - 40 * s, 18 * s, cor::TextoFraco);
+    textCentered(fonts.texto, "Passe o mouse numa sigla para ver o nome  ·  M ou Esc para fechar", W * 0.5f, H - 40 * s, 18 * s,
+                 cor::TextoFraco);
+
+    if (alvo) {  // por cima de tudo, sem sair da tela
+        const float tn = 22 * s;
+        const Vector2 m = measure(fonts.negrito, alvo->nome, tn);
+        Rectangle dica{caixaAlvo.x + (caixaAlvo.width - m.x) * 0.5f - 12 * s, caixaAlvo.y + caixaAlvo.height + 6 * s,
+                       m.x + 24 * s, tn + 14 * s};
+        dica.x = std::clamp(dica.x, 4 * s, std::max(4 * s, W - dica.width - 4 * s));
+        fillChamfer(dica, 6 * s, withAlpha(cor::Painel, 0.98f));
+        strokeChamfer(dica, 6 * s, std::max(1.0f, 1.4f * s), alvo->cor);
+        text(fonts.negrito, alvo->nome, Vector2{dica.x + 12 * s, dica.y + 7 * s}, tn, cor::Texto);
+    }
 }
 
 } // namespace warlock::fe::ui
