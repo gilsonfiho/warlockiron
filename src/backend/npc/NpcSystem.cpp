@@ -310,7 +310,8 @@ void NpcSystem::advanceWaypoint(NpcState& s) {
 std::vector<EntityId> NpcSpawner::spawnAll(const NpcDatabase& db, World& world, NpcSystem& npcs,
                                            const DistrictPointFn& escolherPonto, Random& rng,
                                            std::vector<std::string>* avisos, const std::string& mundo,
-                                           const AnchorPointFn& pertoDeEstrutura) {
+                                           const AnchorPointFn& pertoDeEstrutura,
+                                           const InteriorPointFn& noInterior) {
     std::vector<EntityId> ids;
     const GameData* data = world.data();
     for (const NpcDef& def : db.all()) {
@@ -320,6 +321,12 @@ std::vector<EntityId> NpcSpawner::spawnAll(const NpcDatabase& db, World& world, 
             continue;
         }
         Vec3 pos;
+        if (!def.interior.empty()) {  // [interiores] sem o prédio, o NPC não nasce na rua
+            NpcDef colocado = def;
+            if (noInterior && noInterior(colocado, pos)) ids.push_back(npcs.spawn(world, colocado, pos));
+            else if (avisos) avisos->push_back("NPC '" + def.id + "': interior '" + def.interior + "' sem o ponto '" + def.ponto + "'");
+            continue;
+        }
         if (def.temPosicao) {
             pos = def.posicao;
         } else if (!def.pertoDe.empty() && pertoDeEstrutura && pertoDeEstrutura(def, rng, pos)) {

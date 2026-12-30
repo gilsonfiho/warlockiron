@@ -22,6 +22,7 @@ public:
         Color cor;
         float raio = 1.0f;  // multiplicador
         bool portal = false;  // [portais] anel em vez de ponto
+        bool porta = false;   // [interiores] quadrado: prédio em que dá para entrar
         bool objetivo = false;  // [missoes] losango que fica na borda quando o alvo está longe
     };
 

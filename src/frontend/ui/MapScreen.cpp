@@ -22,6 +22,13 @@ void ponto(Vector2 p, float e, Color c) {
     DrawCircleV(p, 2.4f * e, c);
 }
 
+void porta(Vector2 p, float e, Color c) {  // [interiores]
+    const float r = 4.0f * e;
+    DrawRectangleRec(Rectangle{p.x - r - e, p.y - r - e, 2 * (r + e), 2 * (r + e)}, withAlpha(BLACK, 0.7f));
+    DrawRectangleRec(Rectangle{p.x - r, p.y - r, 2 * r, 2 * r}, c);
+    DrawRectangleRec(Rectangle{p.x - r * 0.35f, p.y - r * 0.3f, r * 0.7f, r * 1.3f}, withAlpha(BLACK, 0.8f));
+}
+
 } // namespace
 
 void MapScreen::draw(const Fonts& fonts, const Info& in, float tempo) const {
@@ -79,9 +86,20 @@ void MapScreen::draw(const Fonts& fonts, const Info& in, float tempo) const {
             losango(p, r, d.cor);
         } else if (d.portal) {
             anelPortal(p, e * d.raio, d.cor);
+        } else if (d.porta) {
+            porta(p, e * d.raio, d.cor);
         } else {
             ponto(p, e * d.raio, d.cor);
         }
+    }
+
+    for (const Rotulo& r : in.lugares) {  // [interiores] nome logo abaixo do ícone
+        const Vector2 p = toScreen(r.x, r.z);
+        const float t = 17 * s;
+        const Vector2 m = measure(fonts.negrito, r.nome, t);
+        const Rectangle tag{p.x - m.x * 0.5f - 6 * s, p.y + 10 * s, m.x + 12 * s, t + 6 * s};
+        fillChamfer(tag, 4 * s, withAlpha(cor::Painel, 0.85f));
+        text(fonts.negrito, r.nome, Vector2{tag.x + 6 * s, tag.y + 3 * s}, t, r.cor);
     }
 
     // Jogador: halo pulsante e seta.
@@ -106,7 +124,7 @@ void MapScreen::draw(const Fonts& fonts, const Info& in, float tempo) const {
     if (!in.titulo.empty()) textCentered(fonts.titulo, in.titulo.c_str(), W * 0.5f, 26 * s, 46 * s, cor::Texto);
 
     // Legenda e dica de fechar.
-    const char* nomes[] = {"Você", "Pessoas e mobs", "Portal", "Baú", "Objetivo"};
+    const char* nomes[] = {"Você", "Pessoas e mobs", "Portal", "Baú", "Objetivo", "Porta"};
     const float t = 19 * s;
     const float icone = 26 * s;
     const float vao = 30 * s;
@@ -114,12 +132,13 @@ void MapScreen::draw(const Fonts& fonts, const Info& in, float tempo) const {
     for (const char* nome : nomes) total += icone + measure(fonts.texto, nome, t).x + vao;
     float x = (W - total + vao) * 0.5f;
     const float y = H - 72 * s;
-    for (int i = 0; i < 5; ++i) {
+    for (int i = 0; i < 6; ++i) {
         const Vector2 p{x + 8 * s, y + t * 0.5f};
         if (i == 0) drawTri(Vector2{p.x, p.y - 9 * s}, Vector2{p.x - 7 * s, p.y + 7 * s}, Vector2{p.x + 7 * s, p.y + 7 * s}, WHITE);
         else if (i == 1) ponto(p, e, cor::Magenta);
         else if (i == 2) anelPortal(p, e, Color{155, 107, 255, 255});
         else if (i == 3) ponto(p, e * 1.3f, cor::Ambar);
+        else if (i == 5) porta(p, e, cor::Ciano);
         else losango(p, 8 * s, cor::Ambar);
         text(fonts.texto, nomes[i], Vector2{x + icone, y}, t, cor::TextoFraco);
         x += icone + measure(fonts.texto, nomes[i], t).x + vao;

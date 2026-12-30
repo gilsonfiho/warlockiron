@@ -72,7 +72,8 @@ void Game::initInterface() {
     if (const char* tela = std::getenv("WARLOCK_DEBUG_SCREEN")) debugScreen_ = tela;
     if (!debugRace_.empty()) ultimaRaca_ = debugRace_;
     const bool depuracaoDeJogo = std::getenv("WARLOCK_DEBUG_NPC") || std::getenv("WARLOCK_DEBUG_WALK") ||
-                                 std::getenv("WARLOCK_CAM") || std::getenv("WARLOCK_DEBUG_RACE");
+                                 std::getenv("WARLOCK_CAM") || std::getenv("WARLOCK_DEBUG_RACE") ||
+                                 std::getenv("WARLOCK_DEBUG_INTERIOR");
     if (debugScreen_.empty() && depuracaoDeJogo) debugScreen_ = "jogo";
 
     enterMainMenu();
@@ -270,6 +271,12 @@ bool Game::continueGame() {
         if (s->vida > 0.0f) p->stats.vida = std::min(s->vida, p->stats.vidaMax);
         p->stats.energia = std::min(s->energia, p->stats.energiaMax);
     }
+    {  // [interiores] salvou dentro de um prédio: volta para lá; se ele não existe mais, fica na calçada
+        Vec3 pos;
+        float yaw = 0.0f;
+        const int i = interiorFromJson(s->extra.value("interior", Json()), predios_, catalogoAtual(), pos, yaw);
+        if (i >= 0) enterInterior(i, pos, yaw);
+    }
     flags_.clear();
     if (s->extra.contains("flags") && s->extra["flags"].is_array()) {
         for (const auto& f : s->extra["flags"]) {
@@ -295,6 +302,11 @@ bool Game::saveGame(std::string* mensagem) {
     updateDistrict();
     s.distritoAtual = distritoAtual_;
     if (arena_) s.posicao = voltaPos_;  // [chefe] o save nunca fica dentro da câmara
+    if (const InteriorSite* sala = interiorAtual()) {  // [interiores] a posição do save é a calçada em frente à porta
+        s.extra["interior"] = interiorToJson(*sala, s.posicao, s.yaw);
+        s.posicao = sala->degrau;
+        s.yaw = yawFromDirection(sala->normal);
+    }
     s.seedMundo = city_.seed;  // [eldoria] a semente é sempre a da cidade; o mundo vai em extra["mundos"]
     s.extra["mundos"] = realm_.toJson();
     s.extra["flags"] = Json(std::vector<std::string>(flags_.begin(), flags_.end()));
@@ -318,6 +330,7 @@ void Game::returnToMainMenu() {
     resetDriving();  // [pilotar] (antes do autosave: o jogador desce do veículo)
     if (world_.player()) {
         saveGame(nullptr);  // autosave ao sair para o menu
+        setInterior(-1);    // [interiores] o menu mostra a rua
         leaveArena();       // [chefe] o menu mostra a mesma cidade: tira chefe e Sentinela
         characters_.forget(world_.playerId());
         world_.remove(world_.playerId());
@@ -611,7 +624,7 @@ void Game::updateMenuCamera(float dt) {
 
 void Game::updateDistrict() {
     const Entity* p = world_.player();
-    if (!p || arena_) return;  // [chefe] a câmara não é distrito (nem rende XP de descoberta)
+    if (!p || arena_ || interior_ >= 0) return;  // [chefe] a câmara não é distrito (nem rende XP de descoberta)
     if (const District* d = layout().districtAt(p->pos)) distritoAtual_ = d->id;
 }
 
@@ -660,9 +673,11 @@ ui::MapScreen::Info Game::mapaInfo() const {
     in.mapa = &hud_.minimap();
     in.pontos = hudInfo().pontos;  // os mesmos marcadores do minimapa
     in.titulo = emEldoria() ? "Eldoria" : "Nexo";
-    in.px = p->pos.x;
-    in.pz = p->pos.z;
+    const Vec3 aqui = posNoMapa(p->pos);  // [interiores] dentro de um prédio, a porta dele
+    in.px = aqui.x;
+    in.pz = aqui.z;
     in.playerYaw = p->yaw;
+    for (const InteriorSite& s : predios_) in.lugares.push_back({s.def->letreiro, s.porta.x, s.porta.z, rgb(s.def->cor)});
     // Nome de cada distrito no centro dos seus quarteirões.
     const auto& distritos = layout().distritos;
     for (size_t i = 0; i < distritos.size(); ++i) {
@@ -712,6 +727,9 @@ ui::Hud::Info Game::hudInfo() const {
     in.energiaMax = p->stats.energiaMax;
     if (arena_) {  // [chefe]
         in.distritoNome = arena_->titulo;
+    } else if (const InteriorSite* s = interiorAtual()) {  // [interiores]
+        in.distritoNome = s->def->nome;
+        in.corDistrito = rgb(s->def->cor);
     } else if (const District* d = layout().districtAt(p->pos)) {
         in.distritoId = d->id;
         in.distritoNome = d->nome;
@@ -750,6 +768,8 @@ ui::Hud::Info Game::hudInfo() const {
                     std::to_string(pct) + "%";
     } else if (bauAoAlcance_) {  // [comercio]
         in.prompt = "Abrir baú";
+    } else if (alvoPorta_) {  // [interiores]
+        in.prompt = interiorAtual() ? data_.interiores.texts().sair : predios_[static_cast<size_t>(portaAlvo_)].def->promptEntrar;
     } else if (alvoDoma_ != kInvalidEntity) {
         if (const Entity* n = world_.get(alvoDoma_)) in.prompt = "Domar " + n->nome;
     }
@@ -776,19 +796,24 @@ ui::Hud::Info Game::hudInfo() const {
         in.habilidades.push_back(std::move(h));
     }
     in.mostrarFps = settings_.mostrarFps;
-    in.minimapa = !arena_ && !hud_.minimap().empty();  // [chefe] sem mapa lá embaixo
+    in.minimapa = !arena_ && interior_ < 0 && !hud_.minimap().empty();  // [chefe] sem mapa lá embaixo
     in.px = p->pos.x;
     in.pz = p->pos.z;
     in.playerYaw = p->yaw;
     in.cameraYaw = camera_.yaw();
     for (const NpcState& s : npcs_.npcs()) {
         const Entity* e = world_.get(s.entity);
-        if (!e) continue;
+        if (!e || interiorAt(predios_, e->pos) >= 0) continue;  // [interiores] quem está num prédio não aparece
         const bool alvo = s.entity == alvoInteracao_;
         in.pontos.push_back({e->pos.x, e->pos.z, alvo ? Color{255, 255, 255, 255} : ui::cor::Magenta, alvo ? 1.6f : 1.0f});
     }
     if (temComercio_) {  // [comercio] baú no minimapa (o vendedor já aparece como NPC)
         in.pontos.push_back({comercio_.bau.x, comercio_.bau.z, ui::cor::Ambar, 1.3f});
+    }
+    for (const InteriorSite& s : predios_) {  // [interiores] portas
+        ui::Minimap::Dot d{s.porta.x, s.porta.z, rgb(s.def->cor), 1.2f};
+        d.porta = true;
+        in.pontos.push_back(d);
     }
     for (const ActiveRift& r : rift_.ativas()) {  // [fendas] ícone pulsante do portal instável no minimapa
         in.pontos.push_back({r.site.pos.x, r.site.pos.z, Color{r.def->cor[0], r.def->cor[1], r.def->cor[2], 255},

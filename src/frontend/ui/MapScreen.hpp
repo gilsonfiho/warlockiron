@@ -22,6 +22,7 @@ public:
         const Minimap* mapa = nullptr;
         std::vector<Minimap::Dot> pontos;
         std::vector<Rotulo> distritos;
+        std::vector<Rotulo> lugares;  // [interiores] prédios com porta, pelo nome
         std::string titulo;
         float px = 0.0f, pz = 0.0f, playerYaw = 0.0f;
     };

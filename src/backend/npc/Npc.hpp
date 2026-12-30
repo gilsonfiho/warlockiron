@@ -48,6 +48,9 @@ struct NpcDef {
     int pertoIndice = 0;
     float pertoMin = 1.5f;
     float pertoMax = 4.0f;
+    // [interiores] Dentro de um prédio (interiores.json): atrás do balcão ou no ponto com este id.
+    std::string interior;
+    std::string ponto;
 
     // Comportamentos
     float raioVagar = 6.0f;              // vagando: distância máxima da origem
