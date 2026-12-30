@@ -8,8 +8,8 @@
 namespace warlock {
 
 // [rota] Caminho a pé até um ponto do mapa (#190): grade sobre o CityLayout,
-// com os obstáculos bloqueados e as ruas mais baratas que o resto, e A*.
-// Onde não há ruas (Eldoria), vale o caminho mais curto desviando de tudo.
+// com os obstáculos bloqueados e o meio das ruas mais barato que o resto, e A*.
+// Só vira em ângulo reto. Onde não há ruas (Eldoria), desvia de tudo do mesmo jeito.
 class RouteGrid {
 public:
     void build(const CityLayout& layout, float celula = 2.0f, float folga = 0.6f);
@@ -27,7 +27,6 @@ private:
     bool inside(int x, int z) const { return x >= 0 && z >= 0 && x < nx_ && z < nz_; }
     Vec3 center(int i) const;
     int nearestFree(const Vec3& p) const;
-    float lineCost(const Vec3& a, const Vec3& b) const;  // < 0: bate em obstáculo
 
     std::vector<float> custo_;  // custo por metro; 0 = bloqueado
     float celula_ = 2.0f;

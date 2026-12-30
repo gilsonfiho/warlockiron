@@ -53,13 +53,20 @@ void Game::updateRota() {
     if (rota_.empty() || (distanceXZ(aqui, rotaDe_) > kRefazer && agora - rotaEm_ >= kIntervalo)) {
         if (grade_.empty()) grade_.build(layout());
         rota_ = grade_.find(aqui, *alvo);
-        if (rota_.empty()) rota_ = {aqui, *alvo};  // sem caminho: pelo menos a direção
+        if (rota_.empty()) rota_ = {aqui, Vec3{alvo->x, 0.0f, aqui.z}, *alvo};  // sem caminho: pelo menos a direção
         rotaDe_ = aqui;
         rotaEm_ = agora;
     }
-    // O começo do traço acompanha o jogador entre um cálculo e outro.
-    for (const Vec3& v : rota_) tracado.push_back({v.x, v.z});
-    tracado.front() = {aqui.x, aqui.z};
+    // O começo do traço acompanha o jogador entre um cálculo e outro, ainda em ângulo reto:
+    // do jogador até a linha do primeiro trecho, e dali em diante o caminho calculado.
+    tracado.push_back({aqui.x, aqui.z});
+    size_t k = 1;
+    while (k + 1 < rota_.size() && distanceXZ(rota_[k], rota_[0]) < 0.05f) ++k;  // trechos nulos
+    if (k < rota_.size()) {
+        const bool aoLongoDeX = std::abs(rota_[k].z - rota_[0].z) < 1e-3f;
+        tracado.push_back(aoLongoDeX ? Vector2{aqui.x, rota_[0].z} : Vector2{rota_[0].x, aqui.z});
+    }
+    for (; k < rota_.size(); ++k) tracado.push_back({rota_[k].x, rota_[k].z});
 }
 
 // Clique no mapa: esquerdo marca (num lugar com sigla, a porta dele), direito apaga.

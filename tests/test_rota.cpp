@@ -34,6 +34,14 @@ bool livre(const RouteGrid& g, const std::vector<Vec3>& r) {
     return true;
 }
 
+// Todo trecho anda só em X ou só em Z: as curvas são de 90 graus.
+bool reto(const std::vector<Vec3>& r) {
+    for (size_t i = 1; i < r.size(); ++i) {
+        if (std::abs(r[i].x - r[i - 1].x) > 1e-3f && std::abs(r[i].z - r[i - 1].z) > 1e-3f) return false;
+    }
+    return true;
+}
+
 } // namespace
 
 TEST_CASE("rota: desvia do obstáculo e termina no destino") {
@@ -45,16 +53,18 @@ TEST_CASE("rota: desvia do obstáculo e termina no destino") {
     CHECK(r.front().x == doctest::Approx(de.x));
     CHECK(r.back().x == doctest::Approx(ate.x));
     CHECK(livre(g, r));
+    CHECK(reto(r));
     CHECK(routeLength(r) > 80.0f);
-    CHECK(routeLength(r) < 110.0f);
+    CHECK(routeLength(r) < 150.0f);
 }
 
-TEST_CASE("rota: em campo aberto é uma reta") {
+TEST_CASE("rota: em campo aberto é um L") {
     RouteGrid g;
     g.build(comParede());
     const auto r = g.find({10, 0, -40}, {40, 0, -10});
     REQUIRE(r.size() >= 2);
-    CHECK(routeLength(r) == doctest::Approx(std::hypot(30.0f, 30.0f)).epsilon(0.01));
+    CHECK(reto(r));
+    CHECK(routeLength(r) == doctest::Approx(60.0f).epsilon(0.02));
 }
 
 TEST_CASE("rota: destino dentro do obstáculo para na beirada livre") {
@@ -93,7 +103,8 @@ TEST_CASE("rota: atravessa o Nexo de verdade sem cruzar parede") {
         const auto r = g.find(de, ate);
         REQUIRE(r.size() >= 2);
         CHECK(livre(g, r));
+        CHECK(reto(r));
         CHECK(distanceXZ(r.back(), ate) < 30.0f);
-        CHECK(routeLength(r) < 3.0f * distanceXZ(de, ate) + 50.0f);
+        CHECK(routeLength(r) < 2.0f * distanceXZ(de, ate) + 50.0f);
     }
 }
