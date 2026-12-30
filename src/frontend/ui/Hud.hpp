@@ -31,6 +31,7 @@ public:
         // [habilidades] uma posição por tecla (1 a 4) e passiva da raça
         struct Habilidade {
             std::string nome;
+            std::string tecla;          // vazio = o número da posição
             Color cor{150, 200, 255, 255};
             float recarga = 0.0f;       // s restantes
             float recargaTotal = 1.0f;

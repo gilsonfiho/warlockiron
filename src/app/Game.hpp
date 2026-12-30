@@ -53,6 +53,8 @@
 #include "ability/AbilityFx.hpp"
 #include "traffic/Traffic.hpp"
 #include "traffic/TrafficRenderer.hpp"
+#include "mount/BreathFx.hpp"
+#include "mount/MountBreath.hpp"
 #include "mount/MountRenderer.hpp"
 #include "ability/AbilitySystem.hpp"
 #include "combat/CombatSystem.hpp"
@@ -169,6 +171,7 @@ private:
     fe::ui::Hud::Info hudInfo() const;
     std::set<std::string> finaisVistos() const;  // [finais] de todos os personagens salvos
     void debugScreenshot();
+    void debugFrames();  // WARLOCK_DEBUG_QUADROS=N: grava N quadros a 30 por segundo de jogo (GIFs)
     // [npcs]
     void initNpcs();
     void updateNpcs(float dt);
@@ -226,6 +229,13 @@ private:
     void updateMontarias(float dt, bool controla, MoveInput* in);
     void drawMounted(const Entity& e);
     void drawMountLineup();
+    // [sopro] (GameSopro.cpp) fogo do dragão no clique esquerdo
+    void updateSopro(bool controla);
+    void fixedSopro(float dt);
+    void updateSoproFx(float dt);
+    Vec3 miraSopro() const;         // da boca para onde a câmera aponta
+    void debugSopro();              // WARLOCK_DEBUG_SOPRO=1: cospe sozinho (prints)
+    // [sopro] fim
     // [montarias] fim
     // [inventario] (GameInventory.cpp)
     void newInventory(const std::string& raca);   // kit inicial, já equipado
@@ -334,6 +344,8 @@ private:
     std::string debugRace_;    // WARLOCK_DEBUG_RACE
     std::string debugClasse_;  // WARLOCK_DEBUG_CLASSE
     std::string debugShot_;    // WARLOCK_DEBUG_SHOT: salva um print e fecha
+    int quadros_ = 0;               // WARLOCK_DEBUG_QUADROS (com WARLOCK_DEBUG_SHOT=prefixo)
+    int quadro_ = 0;
     float debugShotTime_ = 4.0f;  // WARLOCK_DEBUG_SHOT_TIME (s)
     bool debugWalk_ = false;   // WARLOCK_DEBUG_WALK: anda sozinho (para prints)
     bool debugJump_ = false;
@@ -415,6 +427,8 @@ private:
     float debugVoo_ = 0.0f;          // WARLOCK_DEBUG_VOO: altura inicial (m) da voadora
     bool debugMontariaFeita_ = false;
     bool debugLineup_ = false;       // WARLOCK_DEBUG_MONTARIAS: todas lado a lado (prints)
+    fe::BreathFx soproFx_;           // [sopro]
+    bool soproPedido_ = false;       // clique lido no frame, aplicado no passo fixo
     bool dicaMontaria_ = false;      // já mostrou a dica de teclas
     // [montarias] fim
     // [mobs]

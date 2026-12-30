@@ -795,6 +795,20 @@ ui::Hud::Info Game::hudInfo() const {
         }
         in.habilidades.push_back(std::move(h));
     }
+    if (const BreathDef* b = MountBreath::defFor(world_, *p)) {  // [sopro] só montado em quem cospe fogo
+        ui::Hud::Info::Habilidade h;
+        h.nome = b->nome;
+        h.tecla = "Clique";
+        h.cor = Color{b->cor[0], b->cor[1], b->cor[2], 255};
+        h.icone = AbilityIcon::Fogo;
+        h.nivel = b->nivel;
+        h.bloqueada = !MountBreath::unlocked(*p, *b);
+        h.recarga = p->montaria.sopro.recarga;
+        h.recargaTotal = b->recarga;
+        h.semEnergia = p->stats.energia < b->energia;
+        h.ativa = p->montaria.sopro.fase == BreathPhase::Nenhuma ? 0.0f : 1.0f;
+        in.habilidades.push_back(std::move(h));
+    }
     in.mostrarFps = settings_.mostrarFps;
     in.minimapa = !arena_ && interior_ < 0 && !hud_.minimap().empty();  // [chefe] sem mapa lá embaixo
     in.px = p->pos.x;
@@ -893,8 +907,19 @@ void Game::drawInterface() {
     }
 }
 
+// Quadros em sequência com o tempo do jogo fixo em 1/30 s por quadro, para GIFs em máquina lenta:
+// WARLOCK_DEBUG_SHOT=<prefixo> WARLOCK_DEBUG_SHOT_TIME=<início> WARLOCK_DEBUG_QUADROS=<N> grava <prefixo>0000.png...
+void Game::debugFrames() {
+    if (quadros_ <= 0 || debugShot_.empty() || elapsed_ <= debugShotTime_) return;
+    const int w = GetRenderWidth(), h = GetRenderHeight();
+    Image img{rlReadScreenPixels(w, h), w, h, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
+    ExportImage(img, TextFormat("%s%04d.png", debugShot_.c_str(), quadro_));
+    UnloadImage(img);
+    if (++quadro_ >= quadros_) quit_ = true;
+}
+
 void Game::debugScreenshot() {
-    if (debugShot_.empty() || elapsed_ <= debugShotTime_) return;
+    if (debugShot_.empty() || quadros_ > 0 || elapsed_ <= debugShotTime_) return;
     // [habilidades] WARLOCK_DEBUG_SHOT_HAB=1 espera a próxima habilidade usada, para o print pegar o efeito
     if (std::getenv("WARLOCK_DEBUG_SHOT_HAB")) {
         static const uint32_t antes = world_.player() ? world_.player()->habilidades.usos : 0;

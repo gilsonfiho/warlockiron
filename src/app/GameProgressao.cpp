@@ -43,6 +43,10 @@ void Game::grantXp(int64_t xp, const std::string& motivo) {
     if (data_.arvores.find(p->classeId)) {  // [arvore] pontos para evoluir passivas
         l.pontosHabilidade = data_.arvores.pontosGanhos(g.nivelNovo) - data_.arvores.pontosGanhos(g.nivelAnterior);
     }
+    for (const MountDef& m : data_.montarias.all()) {  // [sopro] fogo do dragão
+        if (!m.sopro.ativo() || m.sopro.nivel <= g.nivelAnterior || m.sopro.nivel > g.nivelNovo) continue;
+        l.desbloqueios.push_back(m.nome + ": " + m.sopro.nome + "  ·  clique esquerdo montado");
+    }
     for (const LevelUnlock& u : g.desbloqueios) l.desbloqueios.push_back(u.nome);
     xpHud_.notifyLevelUp(l);
     audio_.play("nivel");  // [audio]

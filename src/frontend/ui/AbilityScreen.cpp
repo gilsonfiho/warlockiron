@@ -65,6 +65,12 @@ void drawAbilityIcon(AbilityIcon icone, Vector2 c, float r, Color col) {
         DrawRectangleRec(Rectangle{c.x - r * 0.22f, c.y - r * 0.8f, r * 0.44f, r * 1.6f}, col);
         DrawRectangleRec(Rectangle{c.x - r * 0.8f, c.y - r * 0.22f, r * 1.6f, r * 0.44f}, col);
         break;
+    case AbilityIcon::Fogo: {  // labareda
+        const Vector2 f[8] = {p(0.1f, -1.0f), p(0.62f, -0.2f), p(0.66f, 0.42f), p(0.3f, 0.86f), p(-0.3f, 0.86f), p(-0.66f, 0.42f), p(-0.55f, -0.12f), p(-0.2f, 0.05f)};
+        for (int i = 0; i < 8; ++i) linha(f[i], f[(i + 1) % 8]);
+        DrawCircleV(p(0, 0.45f), r * 0.24f, col);
+        break;
+    }
     case AbilityIcon::Marca:  // mira
         DrawRing(c, r * 0.55f, r * 0.55f + e, 0, 360, 32, col);
         DrawCircleV(c, e * 0.8f, col);
