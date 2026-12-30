@@ -7,12 +7,14 @@
 - Shopping Vértice com gente (#181): Drusa Calibre compra e vende armas, Téo Balança compra de tudo e vende consumíveis, roupas e tinturas, e Vex-9 troca armas: a sua abate três quartos do valor e você paga a diferença. Três armas épicas só saem na troca. Dois clientes também conversam, e a loja passou a mostrar dano, DPS e requisitos que faltam. Cada NPC tem o seu estoque em `assets/data/loja.json`.
 - Sopro de fogo do Dragão Rubro (#178): a partir do nível 7, montado nele, o clique esquerdo solta um jato de fogo que fere e queima os inimigos na frente, no chão ou voando. O dragão recua o pescoço, abre as asas e a boca, e o chão atingido fica em chamas. Cada sopro gasta 50 de energia e recarrega em 30 s. O HUD mostra a tecla e a recarga, e um aviso aparece ao liberar. Números no bloco `sopro` de `assets/data/montarias.json`.
 - Agachar segurando Ctrl (#168), para todas as raças: anda à metade da velocidade, não corre e a câmera baixa junto. Pular levanta. Nas montarias voadoras o Ctrl continua descendo.
+- Itens escondidos pelo mapa (#179): 7 no Nexo e 5 em Eldoria, quase todos armas e armaduras, em cima de prédios (com montaria voadora) ou de objetos baixos da rua (pulando). Uma coluna de luz denuncia cada um, que também aparece no minimapa e no mapa a menos de 45 m. Cada personagem pega cada item uma vez só. Lugares e itens em `assets/data/coletaveis.json`.
 - Mapa do mundo na tecla M, com distritos, jogador, pessoas e mobs, baú, portais e objetivo (#169).
 - Rodas dos veículos em movimento (#167): giram conforme a velocidade e o sentido, e as da frente esterçam nas curvas, no veículo do jogador e no trânsito. Quem flutua não rola as rodas.
 
 ### Alterado
 - Criação de personagem: o personagem do pedestal aparece vestido e armado como vai começar o jogo, conforme a raça e a classe escolhidas, e a diferença de altura entre as raças fica visível. O robô agora cabe inteiro entre os painéis.
 ### Corrigido
+- O aviso de item pego do chão dizia "Item coletado derrotado"; agora diz só "Item coletado".
 - Novo jogo não grava mais por cima do personagem salvo (#165): cada personagem tem o seu arquivo (`save.json`, `save-2.json`...) e, com mais de um, Continuar mostra a lista para escolher.
 ### Corrigido
 - Luzes dos veículos (#166): faróis e lanternas acendem nas lentes do próprio modelo, com brilho suave, no lugar das bolas soltas fora da lataria; a luz sob o carro perdeu as bordas retas e some aos poucos no asfalto; e as linhas azuis que flutuavam em volta do Levitador Rúnico saíram do modelo. Vale para todos os veículos.

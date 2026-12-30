@@ -20,6 +20,7 @@ struct GroundItem {
     float duracaoMult = 1.0f;          // [#95] x duração padrão: item raro fica mais tempo
     EntityId dono = kInvalidEntity;    // [#95] quem matou: só ele pega durante a prioridade
     float prioridade = 0.0f;           // [#95] s em que só o dono pega (0 = de todos)
+    std::string ponto;                 // [coletaveis] id em coletaveis.json: não some com o tempo (vazio = saque)
 };
 
 // Itens no chão: espalha o saque em volta do corpo, some depois de um tempo e
@@ -33,7 +34,9 @@ public:
     // `prioridade` s, só `dono` pode pegar (dono inválido = de todos).
     uint32_t drop(const std::string& item, int qtd, const Vec3& centro, float espalhar = 0.8f,
                   float duracaoMult = 1.0f, EntityId dono = kInvalidEntity, float prioridade = 0.0f);
-    // Envelhece os itens; os que passam de `duracao` s somem (0 = nunca).
+    // [coletaveis] Põe um item escondido exatamente em `pos`, de todos e sem prazo. Devolve o id.
+    uint32_t place(const std::string& item, const Vec3& pos, const std::string& ponto);
+    // Envelhece os itens; os que passam de `duracao` s somem (0 = nunca). Coletáveis ficam.
     void update(float dt, float duracao);
     // O mais perto de `pos` dentro de `raio` (no plano), ou nullptr.
     // `quem` ([#95]): ignora o que ainda está na prioridade de outro dono (inválido = sem filtro).

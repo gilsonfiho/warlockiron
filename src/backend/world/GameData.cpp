@@ -324,6 +324,21 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
     } else if (!arvores.validate(classes, habilidades, errors)) {
         ok = false;
     }
+    // [coletaveis] itens escondidos pelo mapa: depois dos itens e dos mundos
+    err.clear();
+    Json coletaveisRoot;
+    if (!loadJsonFile(dataPath("coletaveis.json"), coletaveisRoot, &err) || !coletaveis.loadFromJson(coletaveisRoot, itens, &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
+    for (const CollectibleDef& c : coletaveis.all()) {
+        const RealmDef* m = mundos.find(c.mundo);
+        const CityDefs& catalogo = m && m->gerador == "eldoria" ? eldoria.cidade : cidade;
+        if (!m || !catalogo.findDistrict(c.distrito)) {
+            ok = false;
+            if (errors) errors->push_back("coletaveis.json: '" + c.id + "' em lugar inexistente: " + c.mundo + "/" + c.distrito);
+        }
+    }
     // [comercio] loja e baú: depois dos itens
     err.clear();
     Json lojaRoot;

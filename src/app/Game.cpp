@@ -248,6 +248,7 @@ void Game::fixedUpdate(float dt) {
     alvoInteracao_ = conversa_.active() ? kInvalidEntity : interacao_.findTarget(world_, npcs_);  // [npcs]
     // [chao] itens caídos envelhecem e o mais perto do jogador vira alvo do E
     const InventoryConfig& inv = data_.itens.config();
+    placeColetaveis();  // [coletaveis]
     chao_.update(dt, inv.duracaoChao);
     const Entity* jogador = world_.player();
     const GroundItem* g = jogador && jogador->combate.vivo && !conversa_.active()
@@ -405,6 +406,7 @@ void Game::buildWorld(uint64_t seed) {
     chao_.clear();  // [chao]
     chao_.reseed(world_.seed() ^ 0x43484Fu);
     alvoChao_ = 0;
+    coletaveisProntos_ = false;  // [coletaveis] recolocados quando o jogador estiver no mundo
 }
 
 const Camera3D& Game::activeCamera() const {

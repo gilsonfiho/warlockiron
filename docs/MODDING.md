@@ -12,7 +12,7 @@ As teclas ficam centralizadas em `KeyBindings` (`src/frontend/input/PlayerInput.
 
 ## Variáveis de depuração
 
-Úteis para gerar prints sem interação: `WARLOCK_DEBUG_SHOT=arquivo.png` salva um print e fecha (`WARLOCK_DEBUG_SHOT_TIME` em segundos, padrão 4), `WARLOCK_DEBUG_RACE=<id>` escolhe a raça inicial e `WARLOCK_DEBUG_CLASSE=<id>` a classe, `WARLOCK_DEBUG_WALK=1` anda e corre sozinho (`2` também pula), `WARLOCK_DEBUG_AGACHAR=1` mantém o jogador agachado, `WARLOCK_DEBUG_YAW` e `WARLOCK_DEBUG_DIST` posicionam a câmera, `WARLOCK_DEBUG_NPC=<id>` põe o jogador diante de um NPC e `WARLOCK_DEBUG_DIALOGO=1` já abre a conversa com ele, `WARLOCK_DEBUG_COMBATE=1` leva o jogador ao NPC hostil mais próximo e golpeia sozinho, `WARLOCK_DEBUG_MOB=<id>` faz o mesmo com um mob (`1` = qualquer mob) e `WARLOCK_DEBUG_HABILIDADE=N` usa a habilidade da tecla N a cada 2 s. `WARLOCK_DEBUG_EQUIPAR=<id>,<id>` equipa habilidades a partir da tecla 1, `WARLOCK_DEBUG_ARVORE=<id>,<id>` gasta um ponto em cada passiva da árvore, na ordem, `WARLOCK_DEBUG_TELA_HAB=N` abre a árvore de habilidades com a N-ésima escolhida e `WARLOCK_DEBUG_SHOT_HAB=1` faz o print esperar a próxima habilidade usada. `WARLOCK_CAM=px,py,pz,tx,ty,tz` fixa uma câmera de inspeção (posição e alvo) para prints da cidade. `WARLOCK_DEBUG_INTERIOR=<id>` entra num prédio, `<id>:porta` para em frente à porta e `WARLOCK_DEBUG_INTERIOR_POS=x,z,graus` escolhe o ponto da sala. `WARLOCK_DEBUG_SCREEN=menu|criacao|jogo|pausa|opcoes` abre direto numa tela (o padrão é o menu; as variáveis de jogador acima levam ao jogo) e `WARLOCK_SAVE_DIR=<pasta>` troca a pasta de save e configurações.
+Úteis para gerar prints sem interação: `WARLOCK_DEBUG_SHOT=arquivo.png` salva um print e fecha (`WARLOCK_DEBUG_SHOT_TIME` em segundos, padrão 4), `WARLOCK_DEBUG_RACE=<id>` escolhe a raça inicial e `WARLOCK_DEBUG_CLASSE=<id>` a classe, `WARLOCK_DEBUG_WALK=1` anda e corre sozinho (`2` também pula), `WARLOCK_DEBUG_AGACHAR=1` mantém o jogador agachado, `WARLOCK_DEBUG_YAW` e `WARLOCK_DEBUG_DIST` posicionam a câmera, `WARLOCK_DEBUG_NPC=<id>` põe o jogador diante de um NPC e `WARLOCK_DEBUG_DIALOGO=1` já abre a conversa com ele, `WARLOCK_DEBUG_COMBATE=1` leva o jogador ao NPC hostil mais próximo e golpeia sozinho, `WARLOCK_DEBUG_MOB=<id>` faz o mesmo com um mob (`1` = qualquer mob) e `WARLOCK_DEBUG_HABILIDADE=N` usa a habilidade da tecla N a cada 2 s. `WARLOCK_DEBUG_EQUIPAR=<id>,<id>` equipa habilidades a partir da tecla 1, `WARLOCK_DEBUG_ARVORE=<id>,<id>` gasta um ponto em cada passiva da árvore, na ordem, `WARLOCK_DEBUG_TELA_HAB=N` abre a árvore de habilidades com a N-ésima escolhida e `WARLOCK_DEBUG_SHOT_HAB=1` faz o print esperar a próxima habilidade usada. `WARLOCK_CAM=px,py,pz,tx,ty,tz` fixa uma câmera de inspeção (posição e alvo) para prints da cidade. `WARLOCK_DEBUG_INTERIOR=<id>` entra num prédio, `<id>:porta` para em frente à porta e `WARLOCK_DEBUG_INTERIOR_POS=x,z,graus` escolhe o ponto da sala. `WARLOCK_DEBUG_COLETAVEL=<id>` leva o jogador para junto de um item escondido. `WARLOCK_DEBUG_SCREEN=menu|criacao|jogo|pausa|opcoes` abre direto numa tela (o padrão é o menu; as variáveis de jogador acima levam ao jogo) e `WARLOCK_SAVE_DIR=<pasta>` troca a pasta de save e configurações.
 
 ## Editar a cidade
 
@@ -206,6 +206,23 @@ As posições são locais: origem no meio do piso, +Z para o fundo e a porta no 
 Para pôr alguém atendendo, crie o NPC com `"interior": {"id": "ferraria", "ponto": "forja"}` e um diálogo que abra a tela por `definir_flag`, como faz o vendedor da #126.
 
 O save guarda a calçada em frente à porta como posição e a posição da sala em `extra["interior"]`. Se o prédio sumir dos dados, o jogo continua na calçada.
+
+## Itens escondidos pelo mapa (#179)
+
+`assets/data/coletaveis.json` lista os pontos. Cada um dá um item uma única vez por personagem. O lugar sai de uma regra, não de uma coordenada: o jogo procura no distrito um topo plano e livre, o mais longe possível do ponto de partida e dos outros pontos.
+
+| Campo | Significado |
+|-------|-------------|
+| `feixe`, `revelar` | altura da coluna de luz e distância (m) em que o item aparece no minimapa e no mapa |
+| `id` | vai no save: não mudar depois de publicado |
+| `mundo`, `distrito` | `nexo` (padrão) ou `eldoria`, e o distrito |
+| `onde` | `telhado` (prédio, com montaria voadora) ou `objeto` (até 1,3 m do chão, pulando) |
+| `modelos` | opcional: só em cima destes modelos do catálogo |
+| `altura` | opcional: `[mínima, máxima]` do topo, em metros |
+| `distancia_max` | opcional: metros até o ponto de partida |
+| `itens` | ganha o primeiro que a raça do jogador pode usar |
+
+Os testes (`tests/test_coletaveis.cpp`) voam ou pulam até cada ponto em várias cidades. Os pontos já pegos vão no save em `extra["coletaveis"]`.
 
 ## Roupas, conjuntos e tinturas (#96)
 
