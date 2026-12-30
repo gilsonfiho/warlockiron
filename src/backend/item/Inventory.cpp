@@ -42,6 +42,8 @@ const char* describe(CraftResult r) {
     case CraftResult::NivelInsuficiente: return "Nível insuficiente para esta receita";
     case CraftResult::Favorito: return "Item favorito: tire a marca antes";
     case CraftResult::NaoDesmonta: return "Só equipamento pode ser desmontado";
+    case CraftResult::SoNoFerreiro: return "Só o ferreiro faz esta peça";
+    case CraftResult::SemCreditos: return "Créditos insuficientes para a mão de obra";
     }
     return "";
 }
@@ -441,19 +443,24 @@ void Inventory::organize() {
 }
 
 // --- Criação ---------------------------------------------------------------------------
-CraftResult Inventory::checkCraft(const ItemRecipe& r, int nivel) const {
+CraftResult Inventory::checkCraft(const ItemRecipe& r, int nivel, bool forja) const {
+    if (r.ferreiro && !forja) return CraftResult::SoNoFerreiro;
     if (nivel < r.nivel) return CraftResult::NivelInsuficiente;
-    if (craftableTimes(r) < 1) return CraftResult::SemMateriais;
+    if (r.entradas.empty()) return CraftResult::SemMateriais;
+    for (const ItemQuantity& q : r.entradas) {
+        if (!has(q.id, q.qtd)) return CraftResult::SemMateriais;
+    }
     for (const ItemQuantity& q : r.entradas) {
         const ItemDef* d = def(q.id);
         if (d && d->equipavel() && isFavorite(q.id)) return CraftResult::Favorito;
     }
-    return CraftResult::Ok;
+    return r.creditos > moeda_ ? CraftResult::SemCreditos : CraftResult::Ok;
 }
 
 int Inventory::craftableTimes(const ItemRecipe& r) const {
     int vezes = r.entradas.empty() ? 0 : count(r.entradas.front().id) / r.entradas.front().qtd;
     for (const ItemQuantity& q : r.entradas) vezes = std::min(vezes, count(q.id) / q.qtd);
+    if (r.creditos > 0) vezes = std::min(vezes, moeda_ / r.creditos);
     return vezes;
 }
 
@@ -477,11 +484,12 @@ CraftResult Inventory::salvage(int slot) {
     return CraftResult::Ok;
 }
 
-CraftResult Inventory::craft(const ItemRecipe& r, int nivel) {
-    if (const CraftResult c = checkCraft(r, nivel); c != CraftResult::Ok) return c;
+CraftResult Inventory::craft(const ItemRecipe& r, int nivel, bool forja) {
+    if (const CraftResult c = checkCraft(r, nivel, forja); c != CraftResult::Ok) return c;
     Inventory teste = *this;  // ensaia: só vale se a saída couber depois de gastar as entradas
     for (const ItemQuantity& q : r.entradas) teste.remove(q.id, q.qtd);
     if (teste.add(r.saida.id, r.saida.qtd) < r.saida.qtd) return CraftResult::SemEspaco;
+    teste.spend(r.creditos);
     *this = std::move(teste);
     return CraftResult::Ok;
 }

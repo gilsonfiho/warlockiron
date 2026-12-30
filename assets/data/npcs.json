@@ -738,6 +738,50 @@
         "neutro": "Bonita, né?",
         "hostil": "Sai da frente da vitrine."
       }
+    },
+    {
+      "id": "haldor_brasa_funda",
+      "nome": "Haldor Brasa Funda",
+      "raca": "anao",
+      "faccao": "cidadaos",
+      "distrito": "zona_industrial",
+      "interior": {
+        "id": "ferraria",
+        "ponto": "bigorna"
+      },
+      "comportamento": "parado",
+      "descricao": "Mestre da Ferraria Brasa Funda. Forja no carvão, à moda antiga, no meio de um distrito inteiro a plasma.",
+      "parametros": {
+        "distancia_olhar": 6
+      },
+      "dialogo": "haldor_brasa_funda",
+      "falas": {
+        "amigavel": "A brasa está no ponto, {jogador}!",
+        "neutro": "Traz o material que eu trago o fogo.",
+        "hostil": "Martelo na mão e paciência curta. Escolhe bem a próxima palavra."
+      }
+    },
+    {
+      "id": "murga_fole_quente",
+      "nome": "Murga Fole-Quente",
+      "raca": "orc",
+      "faccao": "cidadaos",
+      "distrito": "zona_industrial",
+      "interior": {
+        "id": "ferraria",
+        "ponto": "forja"
+      },
+      "comportamento": "parado",
+      "descricao": "Aprendiz de Haldor. Cuida do balcão, do fole e das contas da ferraria.",
+      "parametros": {
+        "distancia_olhar": 6
+      },
+      "dialogo": "murga_fole_quente",
+      "falas": {
+        "amigavel": "Chegou na hora certa, {jogador}!",
+        "neutro": "Encomenda é no balcão.",
+        "hostil": "A forja está cheia. Para você, sempre."
+      }
     }
   ]
 }

@@ -1,0 +1,37 @@
+{
+  "id": "haldor_brasa_funda",
+  "inicio": "abertura",
+  "nos": {
+    "abertura": {
+      "texto": "Fala alto, que a bigorna não para. Trouxe material? Então eu trago fogo. Sai daqui vestindo a peça, ou não sai.",
+      "opcoes": [
+        {"texto": "Quero forjar uma peça.", "acoes": [{"definir_flag": "abrir_forja"}], "proximo": "fim"},
+        {"texto": "O que você faz que eu não faço sozinho?", "proximo": "oficio"},
+        {"texto": "Você conhece o Brokk?", "proximo": "brokk"},
+        {"texto": "Depois eu volto.", "proximo": "fim"}
+      ]
+    },
+    "oficio": {
+      "texto": "Remendo você faz na calçada. Armadura no molde do seu povo, clava de rei da montanha, peça da Convergência: isso só com fogo de verdade. Você traz o material, eu cobro o braço.",
+      "opcoes": [
+        {"texto": "Então acende essa forja.", "acoes": [{"definir_flag": "abrir_forja"}], "proximo": "fim"},
+        {"texto": "Onde acho o material?", "proximo": "material"},
+        {"texto": "Vou juntar o que falta.", "proximo": "fim"}
+      ]
+    },
+    "material": {
+      "texto": "Mob derrubado larga metade. A outra metade sai de peça velha: desmonta o que você não usa, na mochila mesmo. Metal não morre, só muda de forma.",
+      "opcoes": [
+        {"texto": "Deixa eu ver o que já dá.", "acoes": [{"definir_flag": "abrir_forja"}], "proximo": "fim"},
+        {"texto": "Entendido.", "proximo": "fim"}
+      ]
+    },
+    "brokk": {
+      "texto": "O do plasma? Aprendeu a bater martelo nesta bigorna. Depois achou que carvão era coisa de velho. Bom ferreiro. Não conta pra ele que eu disse.",
+      "opcoes": [
+        {"texto": "Segredo guardado. Vamos forjar.", "acoes": [{"definir_flag": "abrir_forja"}], "proximo": "fim"},
+        {"texto": "Pode deixar.", "proximo": "fim"}
+      ]
+    }
+  }
+}

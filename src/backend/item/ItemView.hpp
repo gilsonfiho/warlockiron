@@ -73,8 +73,11 @@ struct RecipeQuery {
     Categoria categoria = Categoria::Tudo;
     std::string busca;
     bool soPossiveis = false;  // só as que dá para criar agora
+    bool forja = false;        // [forja] no ferreiro (#182): as receitas dele vêm primeiro
+    std::string raca;          // [forja] peças que esta raça não veste vão para o fim
 };
-// Índices de ItemRegistry::receitas() que passam na consulta, na ordem dos dados.
+// Índices de ItemRegistry::receitas() que passam na consulta, na ordem dos dados (na forja: as do ferreiro que o
+// jogador pode vestir, as comuns e, por fim, as de outras raças).
 std::vector<int> filterRecipes(const Inventory& inv, const RecipeQuery& q, int nivel);
 
 // Estado da barra de peso ou de espaços: 0 normal, 1 aviso (> 80%), 2 crítico (> 95%).

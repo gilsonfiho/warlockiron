@@ -38,9 +38,20 @@ void Game::updateComercio() {
         openShop(vendedor_);
         return;
     }
+    if (flags_.erase("abrir_forja")) {  // [forja] pedido ao ferreiro
+        openForge();
+        return;
+    }
     bauAoAlcance_ = temComercio_ && alvoChao_ == 0 && alvoInteracao_ == kInvalidEntity && !p->montaria.ativa() &&
                     distanceXZ(p->pos, comercio_.bau) <= kAlcanceBau;
     if (bauAoAlcance_ && IsKeyPressed(KEY_E)) openTrade(fe::ui::TradeScreen::Modo::Bau);
+}
+
+void Game::openForge() {
+    openInventory();
+    if (flow_.current() != Screen::Inventario) return;
+    forjando_ = true;
+    inventarioUi_.enterForge(equipContext().racaId);
 }
 
 // NPC sem loja própria abre a primeira de loja.json.
