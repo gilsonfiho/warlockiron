@@ -4,6 +4,7 @@
 
 ### Adicionado
 
+- Shopping Vértice com gente (#181): Drusa Calibre compra e vende armas, Téo Balança compra de tudo e vende consumíveis, roupas e tinturas, e Vex-9 troca armas: a sua abate três quartos do valor e você paga a diferença. Três armas épicas só saem na troca. Dois clientes também conversam, e a loja passou a mostrar dano, DPS e requisitos que faltam. Cada NPC tem o seu estoque em `assets/data/loja.json`.
 - Agachar segurando Ctrl (#168), para todas as raças: anda à metade da velocidade, não corre e a câmera baixa junto. Pular levanta. Nas montarias voadoras o Ctrl continua descendo.
 - Mapa do mundo na tecla M, com distritos, jogador, pessoas e mobs, baú, portais e objetivo (#169).
 - Rodas dos veículos em movimento (#167): giram conforme a velocidade e o sentido, e as da frente esterçam nas curvas, no veículo do jogador e no trânsito. Quem flutua não rola as rodas.
