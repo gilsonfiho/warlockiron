@@ -11,6 +11,11 @@
 
 namespace warlock::fe::ui {
 
+float weaponDps(const CombatDefs& cd, const ItemDef& d) {
+    const WeaponDef* w = cd.find(d.armaCombate);
+    return w && w->recarga > 0.0f ? (w->dano + d.bonus.dano) / w->recarga : 0.0f;
+}
+
 namespace {
 Color rgb(const std::array<uint8_t, 3>& c) { return Color{c[0], c[1], c[2], 255}; }
 
@@ -80,11 +85,6 @@ struct Linha {
 std::string cap(std::string t) {
     if (!t.empty()) t[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(t[0])));
     return t;
-}
-
-float weaponDps(const CombatDefs& cd, const ItemDef& d) {
-    const WeaponDef* w = cd.find(d.armaCombate);
-    return w && w->recarga > 0.0f ? (w->dano + d.bonus.dano) / w->recarga : 0.0f;
 }
 
 void weaponLines(const Fonts& fonts, const CombatDefs& cd, const ItemDef& d, const ItemDef* equipada, float s, float largura,

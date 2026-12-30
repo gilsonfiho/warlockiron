@@ -181,6 +181,10 @@ Há 12 itens escondidos nos dois mundos, quase todos armas e armaduras, em cima 
 
 ![Loja de Nadir Troca-Tudo, com a mochila de um lado e os itens à venda do outro](docs/images/loja.jpg)
 
+No Shopping Vértice, no Centro Neon, dá para entrar e negociar armas em três balcões: Drusa Calibre compra e vende armas, Téo Balança compra de tudo e vende consumíveis e roupas, e Vex-9 troca a sua arma por outra, cobrando só a diferença. As armas épicas do shopping só saem na troca.
+
+![Balcão de trocas do Shopping Vértice, com a arma entregue de um lado e as disponíveis do outro](docs/images/shopping_troca.jpg)
+
 ### Veículos e trânsito
 
 As ruas têm tráfego com semáforos. Chegue perto de um carro, parado ou estacionado, aperte F e saia dirigindo, com freio de mão, buzina e colisão. Os veículos em movimento mostram quem está ao volante e têm interior visível. Só humanos, elfos, anões e orcs dirigem carros.
@@ -273,6 +277,7 @@ NPCs com rotinas (parados, vagando ou patrulhando), diálogos ramificados com es
 | Mapa (M ou Esc fecha) | M | |
 | No inventário: receitas do item / desmontar / favoritar | C / Z / F | |
 | No baú e na loja: passar o item / a pilha | clique ou Enter / com Shift (Tab troca de lado) | |
+| No balcão de trocas: marcar a arma que sai, escolher a outra e confirmar | clique ou Enter (duas vezes na arma desejada) | |
 | Glossário (dentro do inventário) | G | |
 | Diário de missões | J | |
 | Ficha do personagem | C | |

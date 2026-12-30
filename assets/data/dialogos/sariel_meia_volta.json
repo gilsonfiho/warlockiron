@@ -1,0 +1,19 @@
+{
+  "id": "sariel_meia_volta",
+  "inicio": "abertura",
+  "nos": {
+    "abertura": {
+      "texto": "Quarenta e dois anos de Convergência e o melhor que os dois mundos fizeram juntos foi um sofá. Senta.",
+      "opcoes": [
+        {"texto": "Vale a pena comprar aqui?", "proximo": "dica"},
+        {"texto": "Aproveite o descanso.", "proximo": "fim"}
+      ]
+    },
+    "dica": {
+      "texto": "Drusa vende arma boa por preço cheio. Téo compra qualquer coisa pela metade. O androide troca arma por arma e é o que melhor avalia a sua. Eu? Só venho pelo ar-condicionado.",
+      "opcoes": [
+        {"texto": "Obrigado pela dica.", "proximo": "fim"}
+      ]
+    }
+  }
+}

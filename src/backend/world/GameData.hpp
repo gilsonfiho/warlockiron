@@ -46,8 +46,8 @@ struct GameData {
     CityDefs cidade;  // distritos.json, modelos_cidade.json e mundo.json
     InteriorDatabase interiores;  // [interiores] interiores.json: prédios em que dá para entrar (#180)
     ItemRegistry itens;  // itens.json (itens e configuração do inventário)
-    ShopDef loja;  // [comercio] loja.json: vendedor, estoque e baú
     CollectibleDatabase coletaveis;  // [coletaveis] coletaveis.json: itens escondidos pelo mapa (#179)
+    ShopDatabase lojas;  // [comercio] loja.json: lojas de NPC e baú
     CombatDefs combate;  // combate.json: armas, regras e IA hostil
     MobDatabase mobs;    // mobs.json: mobs, níveis e áreas de spawn
     DropDatabase drops;  // drops.json: tabelas de saque

@@ -1,0 +1,29 @@
+{
+  "id": "drusa_calibre",
+  "inicio": "abertura",
+  "nos": {
+    "abertura": {
+      "texto": "Tudo nesta parede já atirou, cortou ou esmagou na minha mão. Se falhar com você, a culpa não é da arma.",
+      "opcoes": [
+        {"texto": "Quero ver as armas.", "acoes": [{"definir_flag": "abrir_loja"}], "proximo": "fim"},
+        {"texto": "Qual combina comigo?", "proximo": "conselho"},
+        {"texto": "Você não tem nada mais raro?", "proximo": "raras"},
+        {"texto": "Até mais.", "proximo": "fim"}
+      ]
+    },
+    "conselho": {
+      "texto": "Braço forte pede martelo ou machado. Mão leve, adaga ou arco. Se a runa te obedece, cajado. A ficha da peça diz o que ela exige: leia antes de pagar.",
+      "opcoes": [
+        {"texto": "Então deixa eu ver.", "acoes": [{"definir_flag": "abrir_loja"}], "proximo": "fim"},
+        {"texto": "Vou pensar.", "proximo": "fim"}
+      ]
+    },
+    "raras": {
+      "texto": "Peça grande não fica na parede, some na primeira noite. O Vex-9, no balcão de trocas, guarda três. Ele não vende: só entrega por outra arma e a diferença.",
+      "opcoes": [
+        {"texto": "Enquanto isso, me mostra as suas.", "acoes": [{"definir_flag": "abrir_loja"}], "proximo": "fim"},
+        {"texto": "Vou falar com ele.", "proximo": "fim"}
+      ]
+    }
+  }
+}

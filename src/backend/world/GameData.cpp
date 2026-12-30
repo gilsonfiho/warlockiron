@@ -342,7 +342,7 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
     // [comercio] loja e baú: depois dos itens
     err.clear();
     Json lojaRoot;
-    if (!loadJsonFile(dataPath("loja.json"), lojaRoot, &err) || !loja.load(lojaRoot, itens, &err)) {
+    if (!loadJsonFile(dataPath("loja.json"), lojaRoot, &err) || !lojas.load(lojaRoot, itens, &err)) {
         ok = false;
         if (errors) errors->push_back(err);
     }

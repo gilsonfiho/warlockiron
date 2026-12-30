@@ -258,6 +258,7 @@ private:
     void updateComercio();              // alvo do baú, E e pedido vindo do diálogo
     void openTrade(fe::ui::TradeScreen::Modo modo);
     void updateTrade(float dt);
+    void openShop(const std::string& vendedor);
     fe::ui::TradeScreen::Context tradeContext() const;
     void resetChest(const Json& salvo);  // novo jogo (nulo) ou save carregado
     // [interiores] prédios com porta (GameInteriores.cpp, #180)
@@ -482,6 +483,8 @@ private:
     bool temComercio_ = false;   // o mundo atual tem baú e vendedor
     bool bauAoAlcance_ = false;
     bool negociando_ = false;    // tela do baú ou da loja aberta
+    const ShopDef* loja_ = nullptr;  // a loja aberta (aponta para data_.lojas)
+    std::string vendedor_;           // com quem foi a última conversa
     fe::ui::TradeScreen tradeUi_;
     fe::ChestRenderer bauFx_;
     // [interiores]
