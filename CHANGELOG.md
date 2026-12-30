@@ -7,6 +7,7 @@
 Prédios em que dá para entrar, shopping, ferreiro, sopro de fogo do dragão, itens escondidos, rota no mapa e correção da mochila tática.
 
 ### Adicionado
+- Prédios em que dá para entrar (#180): o Shopping Vértice e a Ferraria Brasa Funda têm porta (tecla E), sala própria com móveis, luz, colisão e câmera que não atravessa parede, e aparecem no mapa. Salvar lá dentro volta para o mesmo lugar.
 - Destino no mapa (#190): no mapa (M), um clique marca o ponto e o jogo traça a rota até ele pelo meio das ruas, com curvas em ângulo reto, desviando de prédios e objetos, no mapa e no minimapa, com a distância em metros. Clicar num lugar com sigla leva à porta dele, o botão direito apaga e a marca some ao chegar. Cada mundo guarda o seu destino no save.
 - A Mochila Tática vestida dá +8 espaços no inventário (#189). Para tirá-la, o conteúdo precisa caber sem ela. O campo `espacos` do item vale para qualquer mochila nova nos dados.
 - Ferreiro na Ferraria Brasa Funda (#182): Haldor, na bigorna, e Murga, no balcão, forjam armas, armaduras e itens com os materiais do jogador. São 37 receitas só deles, com mão de obra em créditos: as armaduras próprias de cada raça, o conjunto da Convergência, a Espada de Sucata, a Clava Quebra-Montes e lotes de explosivos. As 93 receitas de sempre também funcionam lá, sem custo. A lista abre pelas peças que a sua raça veste, e o inventário e o glossário mostram quais só o ferreiro faz.
