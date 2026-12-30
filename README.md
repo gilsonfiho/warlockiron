@@ -174,11 +174,21 @@ O inventário (tecla I) tem miniaturas 3D, abas, busca, ordenação, favoritos, 
 
 ### Criação, baú e vendedor
 
-Todo material serve para algo: na aba Receitas, 93 receitas fazem armas, armaduras, implantes, consumíveis e tinturas, e uma peça simples pode ser melhorada em outra. C mostra as receitas do item escolhido e Z desmonta um equipamento em materiais.
+Todo material serve para algo: na aba Receitas, 93 receitas fazem armas, armaduras, implantes, consumíveis e tinturas em qualquer lugar, e uma peça simples pode ser melhorada em outra. C mostra as receitas do item escolhido e Z desmonta um equipamento em materiais.
 
 Perto do ponto de partida do Nexo há um baú com 48 espaços, sem limite de peso, e o vendedor Nadir Troca-Tudo, que compra o que está na mochila e vende o básico.
 
+Há 12 itens escondidos nos dois mundos, quase todos armas e armaduras, em cima de prédios e de objetos da rua. Uma coluna de luz mostra onde estão, e cada personagem pega cada um uma vez só.
+
 ![Loja de Nadir Troca-Tudo, com a mochila de um lado e os itens à venda do outro](docs/images/loja.jpg)
+
+No Shopping Vértice, no Centro Neon, dá para entrar e negociar armas em três balcões: Drusa Calibre compra e vende armas, Téo Balança compra de tudo e vende consumíveis e roupas, e Vex-9 troca a sua arma por outra, cobrando só a diferença. As armas épicas do shopping só saem na troca.
+
+![Balcão de trocas do Shopping Vértice, com a arma entregue de um lado e as disponíveis do outro](docs/images/shopping_troca.jpg)
+
+Na Ferraria Brasa Funda, na Zona Industrial, Haldor e a aprendiz Murga forjam o que não se faz sozinho: as armaduras próprias de cada raça, o conjunto lendário da Convergência, a Clava Quebra-Montes e lotes de explosivos. Você leva os materiais e paga a mão de obra. As outras receitas também podem ser feitas lá, sem custo.
+
+![Forja da Ferraria Brasa Funda, com a peça escolhida vestida na prévia, os ingredientes e a mão de obra](docs/images/forja.jpg)
 
 ### Veículos e trânsito
 
@@ -191,6 +201,10 @@ Dá para pular e ficar em cima de caixas, caçambas, barreiras, pedras e carros.
 ### Montarias
 
 Cavalo Baio Biônico, Raptor de Sela, Corcel Cibernético, Hipogrifo Dourado e Dragão Rubro, este de uma linhagem menor nascida de ovos achados nos escombros. As voadoras sobem com Espaço e descem com Ctrl, e o dragão pousa em cima dos prédios. O Unicórnio Lunar só se ganha domando um na fauna de Eldoria. H monta e desmonta, N troca de montaria. O robô não monta nas montarias equinas.
+
+No nível 7 o Dragão Rubro aprende a cuspir fogo: montado nele, no chão ou no ar, o clique esquerdo solta um jato na direção da câmera que fere e queima os inimigos na frente. Cada sopro gasta 50 de energia e recarrega em 30 s. A recarga aparece no HUD, e os números ficam no bloco `sopro` de `assets/data/montarias.json`.
+
+![Dragão Rubro cuspindo fogo do alto em mutantes no Centro Neon](docs/images/dragao_fogo.jpg)
 
 No chão, cada marcha tem movimento próprio: passo, trote, meio galope e galope.
 
@@ -266,8 +280,10 @@ NPCs com rotinas (parados, vagando ou patrulhando), diálogos ramificados com es
 | Escolher opção do diálogo | 1-9, setas + Enter ou mouse | |
 | Inventário | I | |
 | Mapa (M ou Esc fecha) | M | |
+| No mapa: marcar destino e rota | Clique (botão direito apaga) | |
 | No inventário: receitas do item / desmontar / favoritar | C / Z / F | |
 | No baú e na loja: passar o item / a pilha | clique ou Enter / com Shift (Tab troca de lado) | |
+| No balcão de trocas: marcar a arma que sai, escolher a outra e confirmar | clique ou Enter (duas vezes na arma desejada) | |
 | Glossário (dentro do inventário) | G | |
 | Diário de missões | J | |
 | Ficha do personagem | C | |
@@ -277,6 +293,7 @@ NPCs com rotinas (parados, vagando ou patrulhando), diálogos ramificados com es
 | Montar / desmontar | H | |
 | Trocar de montaria | N | |
 | Voar: subir / descer | Espaço / Ctrl | |
+| Dragão Rubro: cuspir fogo (nível 7) | clique esquerdo | ataque |
 | Pausa e menus | Esc | |
 | Mostrar FPS | F3 | |
 

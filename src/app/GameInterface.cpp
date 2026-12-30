@@ -72,7 +72,8 @@ void Game::initInterface() {
     if (const char* tela = std::getenv("WARLOCK_DEBUG_SCREEN")) debugScreen_ = tela;
     if (!debugRace_.empty()) ultimaRaca_ = debugRace_;
     const bool depuracaoDeJogo = std::getenv("WARLOCK_DEBUG_NPC") || std::getenv("WARLOCK_DEBUG_WALK") ||
-                                 std::getenv("WARLOCK_CAM") || std::getenv("WARLOCK_DEBUG_RACE");
+                                 std::getenv("WARLOCK_CAM") || std::getenv("WARLOCK_DEBUG_RACE") ||
+                                 std::getenv("WARLOCK_DEBUG_INTERIOR");
     if (debugScreen_.empty() && depuracaoDeJogo) debugScreen_ = "jogo";
 
     enterMainMenu();
@@ -85,7 +86,7 @@ void Game::initInterface() {
             creation_.avancar(data_);
         }
     } else if (debugScreen_ == "jogo" || debugScreen_ == "pausa" || debugScreen_ == "inventario" ||
-               debugScreen_ == "glossario" || debugScreen_ == "diario" || debugScreen_ == "bau" || debugScreen_ == "loja" ||
+               debugScreen_ == "glossario" || debugScreen_ == "diario" || debugScreen_ == "bau" || debugScreen_ == "loja" || debugScreen_ == "forja" ||
                debugScreen_ == "mapa") {
         startNewGame(kNomePadrao, debugRace_.empty() ? "humano" : debugRace_, debugClasse_);
     } else if (debugScreen_ == "continuar") {  // abre o save existente (testa o Continuar)
@@ -200,6 +201,8 @@ void Game::startNewGame(const std::string& nome, const std::string& raca, const 
     resetCampanha(campanhaNova);  // [campanha]
     resetProgressao({});  // [progressao]
     dropPity_.clear();  // [#95]
+    coletados_.clear();  // [coletaveis]
+    destinos_.clear();   // [rota]
     distritoAtual_.clear();
     if (flow_.current() != Screen::Jogo) {
         if (flow_.current() == Screen::MenuPrincipal) flow_.handle(FlowEvent::Continuar);
@@ -265,10 +268,24 @@ bool Game::continueGame() {
         restoreProgress(*p, s->progresso, &data_);  // [progressao]
         glossario_.fromJson(s->extra.value("glossario", Json::object()));  // [glossario]
         dropPity_.fromJson(s->extra.value("drops", Json::object()));  // [#95] save antigo: começa em zero
+        coletados_ = collectedFromJson(s->extra.value("coletaveis", Json()));  // [coletaveis]
+        destinos_.clear();  // [rota]
+        const Json marcados = s->extra.value("destinos", Json::object());
+        for (const auto& [mundo, v] : marcados.items()) {
+            if (v.is_array() && v.size() == 2 && v[0].is_number() && v[1].is_number()) {
+                destinos_[mundo] = Vec3{v[0].get<float>(), 0.0f, v[1].get<float>()};
+            }
+        }
         resetChest(s->extra.value("bau", Json()));  // [comercio] save antigo: baú vazio
         loadInventory(s->inventario);  // [inventario] antes da vida: o equipamento muda a vida máxima
         if (s->vida > 0.0f) p->stats.vida = std::min(s->vida, p->stats.vidaMax);
         p->stats.energia = std::min(s->energia, p->stats.energiaMax);
+    }
+    {  // [interiores] salvou dentro de um prédio: volta para lá; se ele não existe mais, fica na calçada
+        Vec3 pos;
+        float yaw = 0.0f;
+        const int i = interiorFromJson(s->extra.value("interior", Json()), predios_, catalogoAtual(), pos, yaw);
+        if (i >= 0) enterInterior(i, pos, yaw);
     }
     flags_.clear();
     if (s->extra.contains("flags") && s->extra["flags"].is_array()) {
@@ -295,6 +312,11 @@ bool Game::saveGame(std::string* mensagem) {
     updateDistrict();
     s.distritoAtual = distritoAtual_;
     if (arena_) s.posicao = voltaPos_;  // [chefe] o save nunca fica dentro da câmara
+    if (const InteriorSite* sala = interiorAtual()) {  // [interiores] a posição do save é a calçada em frente à porta
+        s.extra["interior"] = interiorToJson(*sala, s.posicao, s.yaw);
+        s.posicao = sala->degrau;
+        s.yaw = yawFromDirection(sala->normal);
+    }
     s.seedMundo = city_.seed;  // [eldoria] a semente é sempre a da cidade; o mundo vai em extra["mundos"]
     s.extra["mundos"] = realm_.toJson();
     s.extra["flags"] = Json(std::vector<std::string>(flags_.begin(), flags_.end()));
@@ -306,6 +328,10 @@ bool Game::saveGame(std::string* mensagem) {
     s.extra["glossario"] = glossario_.toJson();  // [glossario]
     s.extra["fendas"] = Json{{"fechadas", rift_.fechadas()}};  // [fendas]
     s.extra["drops"] = dropPity_.toJson();  // [#95] pity: abates sem raro
+    s.extra["coletaveis"] = collectedToJson(coletados_);  // [coletaveis]
+    Json marcados = Json::object();  // [rota]
+    for (const auto& [mundo, v] : destinos_) marcados[mundo] = {v.x, v.z};
+    s.extra["destinos"] = marcados;
     s.descobertas.assign(descobertas_.begin(), descobertas_.end());  // [progressao]
     std::string err;
     const bool ok = writeSave(savePath_, s, &err);
@@ -318,6 +344,7 @@ void Game::returnToMainMenu() {
     resetDriving();  // [pilotar] (antes do autosave: o jogador desce do veículo)
     if (world_.player()) {
         saveGame(nullptr);  // autosave ao sair para o menu
+        setInterior(-1);    // [interiores] o menu mostra a rua
         leaveArena();       // [chefe] o menu mostra a mesma cidade: tira chefe e Sentinela
         characters_.forget(world_.playerId());
         world_.remove(world_.playerId());
@@ -478,6 +505,8 @@ void Game::updateInterface(float dt) {
             updateEpilogue(dt);
             break;
         }
+        debugRota();   // [rota]
+        updateRota();  // [rota]
         updateDistrict();
         hud_.update(dt, hudInfo());
         updateProgressao(dt);  // [progressao]
@@ -491,6 +520,8 @@ void Game::updateInterface(float dt) {
         if (IsKeyPressed(KEY_M)) {
             flow_.handle(FlowEvent::Mapa);
             sons_.back();
+        } else {
+            updateMapaClique();  // [rota]
         }
         break;
     case Screen::Inventario:  // [inventario]
@@ -507,7 +538,8 @@ void Game::updateInterface(float dt) {
     }
 
     // [inventario] WARLOCK_DEBUG_SCREEN=inventario abre o inventário depois de um tempo.
-    if (!debugScreenDone_ && debugScreen_ == "inventario" && elapsed_ > debugShotTime_ * 0.4f &&
+    // =forja abre a tela do ferreiro (#182), com os mesmos itens de amostra.
+    if (!debugScreenDone_ && (debugScreen_ == "inventario" || debugScreen_ == "forja") && elapsed_ > debugShotTime_ * 0.4f &&
         flow_.current() == Screen::Jogo) {
         debugScreenDone_ = true;
         // [inventario] prints: WARLOCK_DEBUG_ITENS=amostra (ou id,id,...) enche a mochila; WARLOCK_DEBUG_INVENTARIO=aba[,busca]
@@ -540,16 +572,24 @@ void Game::updateInterface(float dt) {
             inventarioUi_.setTab(std::atoi(spec.substr(0, vg).c_str()));
             if (vg != std::string::npos) inventarioUi_.setSearch(spec.substr(vg + 1));
         }
-        openInventory();
+        if (debugScreen_ == "forja") {
+            inventario_.earn(2000);
+            openForge();
+        } else {
+            openInventory();
+        }
     }
-    // [comercio] WARLOCK_DEBUG_SCREEN=bau|loja abre a tela com itens de amostra (prints).
+    // [comercio] WARLOCK_DEBUG_SCREEN=bau|loja abre a tela com itens de amostra (prints);
+    // WARLOCK_DEBUG_LOJA=<npc> escolhe a loja.
     if (!debugScreenDone_ && (debugScreen_ == "bau" || debugScreen_ == "loja") && elapsed_ > debugShotTime_ * 0.4f &&
         flow_.current() == Screen::Jogo) {
         debugScreenDone_ = true;
         for (const char* id : {"sucata_cromo", "fio_cobre", "nanomedkit", "lamina_eclipse", "visor_hud"}) inventario_.add(id, 3);
         for (const char* id : {"cristal_arcano", "circuito_queimado", "sabre_runico", "celula_energia"}) bau_.add(id, 4);
         inventario_.earn(900);
-        openTrade(debugScreen_ == "loja" ? ui::TradeScreen::Modo::Loja : ui::TradeScreen::Modo::Bau);
+        const char* npc = std::getenv("WARLOCK_DEBUG_LOJA");
+        if (debugScreen_ == "loja") openShop(npc ? npc : "");
+        else openTrade(ui::TradeScreen::Modo::Bau);
     }
     // [glossario] WARLOCK_DEBUG_SCREEN=glossario abre o glossário; WARLOCK_DEBUG_GLOSSARIO=id,id
     // marca mobs/itens como descobertos antes (para prints).
@@ -611,7 +651,7 @@ void Game::updateMenuCamera(float dt) {
 
 void Game::updateDistrict() {
     const Entity* p = world_.player();
-    if (!p || arena_) return;  // [chefe] a câmara não é distrito (nem rende XP de descoberta)
+    if (!p || arena_ || interior_ >= 0) return;  // [chefe] a câmara não é distrito (nem rende XP de descoberta)
     if (const District* d = layout().districtAt(p->pos)) distritoAtual_ = d->id;
 }
 
@@ -660,9 +700,12 @@ ui::MapScreen::Info Game::mapaInfo() const {
     in.mapa = &hud_.minimap();
     in.pontos = hudInfo().pontos;  // os mesmos marcadores do minimapa
     in.titulo = emEldoria() ? "Eldoria" : "Nexo";
-    in.px = p->pos.x;
-    in.pz = p->pos.z;
+    const Vec3 aqui = posNoMapa(p->pos);  // [interiores] dentro de um prédio, a porta dele
+    in.px = aqui.x;
+    in.pz = aqui.z;
     in.playerYaw = p->yaw;
+    if (destino()) in.distancia = routeLength(rota_);  // [rota]
+    for (const InteriorSite& s : predios_) in.lugares.push_back({s.def->letreiro, s.porta.x, s.porta.z, rgb(s.def->cor)});
     // Nome de cada distrito no centro dos seus quarteirões.
     const auto& distritos = layout().distritos;
     for (size_t i = 0; i < distritos.size(); ++i) {
@@ -712,6 +755,9 @@ ui::Hud::Info Game::hudInfo() const {
     in.energiaMax = p->stats.energiaMax;
     if (arena_) {  // [chefe]
         in.distritoNome = arena_->titulo;
+    } else if (const InteriorSite* s = interiorAtual()) {  // [interiores]
+        in.distritoNome = s->def->nome;
+        in.corDistrito = rgb(s->def->cor);
     } else if (const District* d = layout().districtAt(p->pos)) {
         in.distritoId = d->id;
         in.distritoNome = d->nome;
@@ -750,6 +796,8 @@ ui::Hud::Info Game::hudInfo() const {
                     std::to_string(pct) + "%";
     } else if (bauAoAlcance_) {  // [comercio]
         in.prompt = "Abrir baú";
+    } else if (alvoPorta_) {  // [interiores]
+        in.prompt = interiorAtual() ? data_.interiores.texts().sair : predios_[static_cast<size_t>(portaAlvo_)].def->promptEntrar;
     } else if (alvoDoma_ != kInvalidEntity) {
         if (const Entity* n = world_.get(alvoDoma_)) in.prompt = "Domar " + n->nome;
     }
@@ -775,20 +823,45 @@ ui::Hud::Info Game::hudInfo() const {
         }
         in.habilidades.push_back(std::move(h));
     }
+    if (const BreathDef* b = MountBreath::defFor(world_, *p)) {  // [sopro] só montado em quem cospe fogo
+        ui::Hud::Info::Habilidade h;
+        h.nome = b->nome;
+        h.tecla = "Clique";
+        h.cor = Color{b->cor[0], b->cor[1], b->cor[2], 255};
+        h.icone = AbilityIcon::Fogo;
+        h.nivel = b->nivel;
+        h.bloqueada = !MountBreath::unlocked(*p, *b);
+        h.recarga = p->montaria.sopro.recarga;
+        h.recargaTotal = b->recarga;
+        h.semEnergia = p->stats.energia < b->energia;
+        h.ativa = p->montaria.sopro.fase == BreathPhase::Nenhuma ? 0.0f : 1.0f;
+        in.habilidades.push_back(std::move(h));
+    }
     in.mostrarFps = settings_.mostrarFps;
-    in.minimapa = !arena_ && !hud_.minimap().empty();  // [chefe] sem mapa lá embaixo
+    in.minimapa = !arena_ && interior_ < 0 && !hud_.minimap().empty();  // [chefe] sem mapa lá embaixo
     in.px = p->pos.x;
     in.pz = p->pos.z;
     in.playerYaw = p->yaw;
     in.cameraYaw = camera_.yaw();
     for (const NpcState& s : npcs_.npcs()) {
         const Entity* e = world_.get(s.entity);
-        if (!e) continue;
+        if (!e || interiorAt(predios_, e->pos) >= 0) continue;  // [interiores] quem está num prédio não aparece
         const bool alvo = s.entity == alvoInteracao_;
         in.pontos.push_back({e->pos.x, e->pos.z, alvo ? Color{255, 255, 255, 255} : ui::cor::Magenta, alvo ? 1.6f : 1.0f});
     }
     if (temComercio_) {  // [comercio] baú no minimapa (o vendedor já aparece como NPC)
         in.pontos.push_back({comercio_.bau.x, comercio_.bau.z, ui::cor::Ambar, 1.3f});
+    }
+    for (const InteriorSite& s : predios_) {  // [interiores] portas
+        ui::Minimap::Dot d{s.porta.x, s.porta.z, rgb(s.def->cor), 1.2f};
+        d.porta = true;
+        in.pontos.push_back(d);
+    }
+    for (const GroundItem& g : chao_.all()) {  // [coletaveis] só de perto: descobrir faz parte
+        const ItemDef* d = g.ponto.empty() ? nullptr : data_.itens.find(g.item);
+        if (d && distanceXZ(g.pos, p->pos) <= data_.coletaveis.revelar()) {
+            in.pontos.push_back({g.pos.x, g.pos.z, ui::rarityColor(d->raridade), 1.4f});
+        }
     }
     for (const ActiveRift& r : rift_.ativas()) {  // [fendas] ícone pulsante do portal instável no minimapa
         in.pontos.push_back({r.site.pos.x, r.site.pos.z, Color{r.def->cor[0], r.def->cor[1], r.def->cor[2], 255},
@@ -807,6 +880,11 @@ ui::Hud::Info Game::hudInfo() const {
     if (Vec3 alvo; objectivePoint(alvo)) {  // [missoes] objetivo atual, preso à borda quando está longe
         ui::Minimap::Dot d{alvo.x, alvo.z, ui::cor::Ambar, 1.5f};
         d.objetivo = true;
+        in.pontos.push_back(d);
+    }
+    if (const Vec3* alvo = destino()) {  // [rota] por cima de tudo, presa à borda quando está longe
+        ui::Minimap::Dot d{alvo->x, alvo->z, ui::cor::Rota, 1.5f};
+        d.destino = true;
         in.pontos.push_back(d);
     }
     return in;
@@ -868,8 +946,19 @@ void Game::drawInterface() {
     }
 }
 
+// Quadros em sequência com o tempo do jogo fixo em 1/30 s por quadro, para GIFs em máquina lenta:
+// WARLOCK_DEBUG_SHOT=<prefixo> WARLOCK_DEBUG_SHOT_TIME=<início> WARLOCK_DEBUG_QUADROS=<N> grava <prefixo>0000.png...
+void Game::debugFrames() {
+    if (quadros_ <= 0 || debugShot_.empty() || elapsed_ <= debugShotTime_) return;
+    const int w = GetRenderWidth(), h = GetRenderHeight();
+    Image img{rlReadScreenPixels(w, h), w, h, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
+    ExportImage(img, TextFormat("%s%04d.png", debugShot_.c_str(), quadro_));
+    UnloadImage(img);
+    if (++quadro_ >= quadros_) quit_ = true;
+}
+
 void Game::debugScreenshot() {
-    if (debugShot_.empty() || elapsed_ <= debugShotTime_) return;
+    if (debugShot_.empty() || quadros_ > 0 || elapsed_ <= debugShotTime_) return;
     // [habilidades] WARLOCK_DEBUG_SHOT_HAB=1 espera a próxima habilidade usada, para o print pegar o efeito
     if (std::getenv("WARLOCK_DEBUG_SHOT_HAB")) {
         static const uint32_t antes = world_.player() ? world_.player()->habilidades.usos : 0;

@@ -124,6 +124,7 @@ void Game::applyEquipment(bool encher) {
 void Game::openInventory() {
     if (flow_.handle(FlowEvent::Inventario)) {
         glossarioAberto_ = false;  // [glossario]
+        forjando_ = false;
         syncGlossaryInventory();
         inventarioUi_.enter();
         missoes_.onOpen("inventario");  // [missoes]
@@ -155,7 +156,7 @@ void Game::updateInventory(float dt) {
         const auto g = glossarioUi_.update(dt, {&glossario_, &data_}, &sons_);
         if (g.tipo == TipoG::Inventario) {
             glossarioAberto_ = false;
-            inventarioUi_.enter();
+            forjando_ ? inventarioUi_.enterForge(equipContext().racaId) : inventarioUi_.enter();
             sons_.confirm();
         } else if (g.tipo == TipoG::Fechar) {
             glossarioAberto_ = false;
@@ -200,7 +201,11 @@ void Game::updateInventory(float dt) {
     case Tipo::Desequipar: {
         const std::string id = inventario_.equipped(acao.slot).id;
         const bool ok = inventario_.unequip(acao.slot, acao.destino);
-        inventarioUi_.notify(ok ? nome(id) + " guardado na mochila" : describe(EquipResult::SemEspaco), ok);
+        const ItemDef* peca = data_.itens.find(id);  // [#189]
+        const bool presa = !ok && peca && peca->espacos > 0;
+        inventarioUi_.notify(ok ? nome(id) + " guardado na mochila"
+                             : presa ? "Libere espaços no inventário antes de tirar " + nome(id)
+                                     : describe(EquipResult::SemEspaco), ok);
         if (ok) applyEquipment();
         ok ? sons_.confirm() : sons_.back();
         break;
@@ -276,12 +281,12 @@ void Game::updateInventory(float dt) {
         if (!r) break;
         const int nivel = equipContext().nivel;
         const int pedidas = acao.qtd > 0 ? acao.qtd : inventario_.craftableTimes(*r);
-        CraftResult res = inventario_.craft(*r, nivel);  // a primeira diz por que não deu
+        CraftResult res = inventario_.craft(*r, nivel, forjando_);  // a primeira diz por que não deu
         const bool ok = res == CraftResult::Ok;
         int feitas = ok ? 1 : 0;
-        while (feitas > 0 && feitas < pedidas && inventario_.craft(*r, nivel) == CraftResult::Ok) ++feitas;
+        while (feitas > 0 && feitas < pedidas && inventario_.craft(*r, nivel, forjando_) == CraftResult::Ok) ++feitas;
         const int total = feitas * r->saida.qtd;
-        inventarioUi_.notify(ok ? "Criado: " + (total > 1 ? std::to_string(total) + "x " : std::string()) + nome(r->saida.id) : describe(res), ok);
+        inventarioUi_.notify(ok ? (forjando_ ? "Forjado: " : "Criado: ") + (total > 1 ? std::to_string(total) + "x " : std::string()) + nome(r->saida.id) : describe(res), ok);
         if (ok) {
             glossario_.discoverItem(r->saida.id);  // [glossario]
             audio_.play("saque");
@@ -416,6 +421,7 @@ int Game::coletarDoChao(uint32_t id, std::vector<fe::LinhaSaque>& linhas) {
     const std::string nome = d ? d->nome : g->item;
     const int qtd = g->qtd;
     const std::string itemId = g->item;
+    const std::string ponto = g->ponto;
     const int coube = inventario_.add(itemId, qtd);
     if (coube <= 0) return 0;
     chao_.take(id, coube);
@@ -424,6 +430,11 @@ int Game::coletarDoChao(uint32_t id, std::vector<fe::LinhaSaque>& linhas) {
     if (glossario_.discoverItem(itemId)) linha += " · novo no glossário";  // [glossario]
     const bool destaque = d && d->raridade >= Rarity::Raro;
     linhas.push_back({linha, d ? fe::ui::rarityColor(d->raridade) : Color{150, 235, 255, 255}, destaque});
+    if (!ponto.empty()) {  // [coletaveis] este não volta mais para o personagem
+        coletados_.insert(ponto);
+        linhas.push_back({"Achado escondido: " + std::to_string(coletados_.size()) + " de " +
+                              std::to_string(data_.coletaveis.all().size()), fe::ui::cor::Ambar, false});
+    }
     return coube;
 }
 
@@ -439,7 +450,7 @@ void Game::pickUpLoot() {
         sons_.back();
         return;
     }
-    combatFx_.pushReward(pos, "Item coletado", 0, linhas);
+    combatFx_.pushPickup(pos, "Item coletado", linhas);
     audio_.play(d ? data_.drops.regras().feedback[static_cast<size_t>(d->raridade)].som : std::string("saque"));  // [audio]
     alvoChao_ = 0;
 }
@@ -465,7 +476,7 @@ void Game::pickUpAllLoot() {
     std::stable_sort(linhas.begin(), linhas.end(), [](const fe::LinhaSaque& a, const fe::LinhaSaque& b) { return a.destaque && !b.destaque; });
     if (ficou > 0) linhas.push_back({"Mochila cheia: " + std::to_string(ficou) + (ficou > 1 ? " itens ficaram" : " item ficou") + " no chão", Color{255, 170, 80, 255}, false});
     if (linhas.empty()) return;
-    combatFx_.pushReward(p->pos, "Itens coletados", 0, linhas);
+    combatFx_.pushPickup(p->pos, "Itens coletados", linhas);
     if (melhor >= 0) audio_.play(data_.drops.regras().feedback[static_cast<size_t>(melhor)].som);
     else sons_.back();
 }
@@ -477,7 +488,11 @@ void Game::drawGroundLoot() {
         if (!d) continue;
         const Vector3 c = fe::toRl(g.pos);
         const Vector3 cam = activeCamera().position;
-        if ((c.x - cam.x) * (c.x - cam.x) + (c.z - cam.z) * (c.z - cam.z) > distanciaDesenho_ * distanciaDesenho_) continue;
+        if ((c.x - cam.x) * (c.x - cam.x) + (c.z - cam.z) * (c.z - cam.z) > distanciaDesenho_ * distanciaDesenho_) {
+            if (!g.ponto.empty()) drawFeixeColetavel(g, fe::ui::rarityColor(d->raridade));  // só a luz, de longe
+            continue;
+        }
+        if (!g.ponto.empty()) drawFeixeColetavel(g, fe::ui::rarityColor(d->raridade));
         const Color rc = fe::ui::rarityColor(d->raridade);
         const Color ic{d->cor[0], d->cor[1], d->cor[2], 255};
         const float fase = static_cast<float>(g.id) * 1.7f;

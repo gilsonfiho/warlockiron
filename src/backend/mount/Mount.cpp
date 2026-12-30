@@ -84,6 +84,32 @@ bool MountDatabase::loadFromJson(const Json& root, std::string* err) {
                 pc.emissivo = std::clamp(pj.value("emissivo", 0.0f), 0.0f, 1.0f);
                 m.pecas.push_back(std::move(pc));
             }
+            if (j.contains("sopro")) {  // [sopro]
+                const Json& s = j["sopro"];
+                BreathDef& b = m.sopro;
+                b.nome = s.at("nome").get<std::string>();
+                b.nivel = s.value("nivel", b.nivel);
+                b.dano = s.at("dano").get<float>();
+                b.tipoDano = s.value("tipo_dano", b.tipoDano);
+                b.intervalo = s.value("intervalo", b.intervalo);
+                b.preparo = s.value("preparo", b.preparo);
+                b.duracao = s.value("duracao", b.duracao);
+                b.energia = s.value("energia", b.energia);
+                b.recarga = s.value("recarga", b.recarga);
+                b.alcance = s.value("alcance", b.alcance);
+                b.angulo = s.value("angulo", b.angulo);
+                b.velocidade = s.value("velocidade", b.velocidade);
+                b.raioImpacto = s.value("raio_impacto", b.raioImpacto);
+                b.efeito = s.value("efeito", "");
+                b.potencia = s.value("potencia", b.potencia);
+                if (s.contains("boca")) b.boca = Vec3{s["boca"].at(0).get<float>(), s["boca"].at(1).get<float>(), s["boca"].at(2).get<float>()};
+                if (s.contains("cor")) b.cor = rgb(s["cor"], b.cor);
+                if (b.dano <= 0.0f || b.intervalo <= 0.0f || b.duracao <= 0.0f || b.alcance <= 0.0f || b.energia < 0.0f ||
+                    b.recarga < b.preparo + b.duracao) {
+                    if (err) *err = "montarias.json: sopro inválido em " + m.id;
+                    return false;
+                }
+            }
             m.exigeDoma = j.value("exige_doma", m.exigeDoma);
             for (const Json& r : j.value("racas_proibidas", Json::array())) m.racasProibidas.push_back(r.get<std::string>());
             if (std::any_of(out.begin(), out.end(), [&](const MountDef& o) { return o.id == m.id; })) {

@@ -15,6 +15,8 @@
 #include "faction/Faction.hpp"
 #include "faction/Reputation.hpp"
 #include "fauna/Fauna.hpp"
+#include "interior/Interior.hpp"
+#include "item/Collectible.hpp"
 #include "item/Item.hpp"
 #include "item/Shop.hpp"
 #include "lore/Lore.hpp"
@@ -42,8 +44,10 @@ struct GameData {
     AreaDatabase areas;        // [areas] areas.json: áreas restritas da campanha
     ProgressionDef progressao;  // progressao.json: nível e XP
     CityDefs cidade;  // distritos.json, modelos_cidade.json e mundo.json
+    InteriorDatabase interiores;  // [interiores] interiores.json: prédios em que dá para entrar (#180)
     ItemRegistry itens;  // itens.json (itens e configuração do inventário)
-    ShopDef loja;  // [comercio] loja.json: vendedor, estoque e baú
+    CollectibleDatabase coletaveis;  // [coletaveis] coletaveis.json: itens escondidos pelo mapa (#179)
+    ShopDatabase lojas;  // [comercio] loja.json: lojas de NPC e baú
     CombatDefs combate;  // combate.json: armas, regras e IA hostil
     MobDatabase mobs;    // mobs.json: mobs, níveis e áreas de spawn
     DropDatabase drops;  // drops.json: tabelas de saque

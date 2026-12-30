@@ -1,0 +1,21 @@
+{
+  "id": "teo_balanca",
+  "inicio": "abertura",
+  "nos": {
+    "abertura": {
+      "texto": "Pode despejar a mochila aqui. O que você não quer, eu compro. O que você esqueceu, eu vendo.",
+      "opcoes": [
+        {"texto": "Vamos negociar.", "acoes": [{"definir_flag": "abrir_loja"}], "proximo": "fim"},
+        {"texto": "Quanto você paga?", "proximo": "preco"},
+        {"texto": "Até mais.", "proximo": "fim"}
+      ]
+    },
+    "preco": {
+      "texto": "Metade do valor, na hora e sem pergunta. Se for arma, o Vex-9 aí do lado dá mais por ela, mas ele paga em arma, não em crédito.",
+      "opcoes": [
+        {"texto": "Metade serve. Vamos negociar.", "acoes": [{"definir_flag": "abrir_loja"}], "proximo": "fim"},
+        {"texto": "Vou guardar por enquanto.", "proximo": "fim"}
+      ]
+    }
+  }
+}

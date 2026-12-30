@@ -71,11 +71,13 @@ bool Game::objectivePoint(Vec3& out) const {
     const QuestDef* d = data_.missoes.find(missoes_.tracked());
     if (!p || !d || !missoes_.active(d->id)) return false;
     float melhor = 1e9f;
+    const Vec3 aqui = posNoMapa(p->pos);
     auto candidato = [&](const Vec3& v) {
-        const float dist = distanceXZ(v, p->pos);
+        const Vec3 rua = posNoMapa(v);  // [interiores] alvo dentro de um prédio: marca a porta
+        const float dist = distanceXZ(rua, aqui);
         if (dist < melhor) {
             melhor = dist;
-            out = v;
+            out = rua;
         }
     };
     auto npc = [&](const std::string& id) {
@@ -127,7 +129,8 @@ void Game::updateMissoes(float dt) {
     missoesVarredura_ -= dt;
     if (missoesVarredura_ <= 0.0f) {
         missoesVarredura_ = 0.25f;
-        if (p->combate.vivo) missoes_.refresh(distritoAtual_, p->pos.x, p->pos.z);
+        const Vec3 aqui = posNoMapa(p->pos);  // [interiores]
+        if (p->combate.vivo) missoes_.refresh(distritoAtual_, aqui.x, aqui.z);
     }
     auto aviso = [&](ui::QuestHud::Aviso tipo, const QuestDef& d, const std::string& detalhe) {
         missoesHud_.notify(tipo, d.titulo, detalhe);

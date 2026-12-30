@@ -1,0 +1,21 @@
+{
+  "id": "vex_9",
+  "inicio": "abertura",
+  "nos": {
+    "abertura": {
+      "texto": "Procedimento: você entrega uma arma, escolhe outra e paga a diferença. Sem lábia. Lábia não entra na planilha.",
+      "opcoes": [
+        {"texto": "Quero trocar uma arma.", "acoes": [{"definir_flag": "abrir_loja"}], "proximo": "fim"},
+        {"texto": "Como você faz a conta?", "proximo": "conta"},
+        {"texto": "Agora não.", "proximo": "fim"}
+      ]
+    },
+    "conta": {
+      "texto": "Sua arma abate três quartos do valor dela. É mais do que qualquer balcão paga. Em contrapartida, não devolvo troco. Arma que está na sua mão não entra: guarde na mochila primeiro.",
+      "opcoes": [
+        {"texto": "Entendido. Vamos trocar.", "acoes": [{"definir_flag": "abrir_loja"}], "proximo": "fim"},
+        {"texto": "Vou pensar.", "proximo": "fim"}
+      ]
+    }
+  }
+}

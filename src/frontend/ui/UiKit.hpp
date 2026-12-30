@@ -25,6 +25,7 @@ constexpr Color Vida{255, 50, 98, 255};
 constexpr Color Energia{0, 214, 255, 255};
 constexpr Color Erro{255, 90, 90, 255};
 constexpr Color Ok{80, 255, 170, 255};
+constexpr Color Rota{120, 255, 90, 255};  // [rota] destino marcado no mapa
 } // namespace cor
 
 Color withAlpha(Color c, float a);  // multiplica o alfa (0..1)

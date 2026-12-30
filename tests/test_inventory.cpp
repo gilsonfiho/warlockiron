@@ -323,3 +323,53 @@ TEST_CASE("Vestes: cabeça, torso e pernas juntos; trocar a peça troca a cor") 
     CHECK(o.cabeca.cor == reg.find("capacete_neural")->cor);
     CHECK(inv.count("visor_hud") == 1);
 }
+
+TEST_CASE("[#189] mochila vestida dá espaços e só sai se o conteúdo couber") {
+    ItemRegistry reg;
+    REQUIRE(reg.loadFromJson(Json::parse(R"({
+        "inventario": { "capacidade": 4, "peso_max": 100 },
+        "itens": [
+            { "id": "mochila", "tipo": "armadura", "slot": "costas", "peso": 1, "espacos": 2 },
+            { "id": "capa", "tipo": "armadura", "slot": "costas", "peso": 1 },
+            { "id": "pedra", "tipo": "material", "peso": 1 }
+        ]
+    })")));
+    const EquipContext ctx = orc();
+    Inventory inv(&reg);
+    inv.add("mochila");
+    REQUIRE(inv.equip(0, ctx) == EquipResult::Ok);
+    CHECK(inv.capacidade() == 6);
+
+    // o que estiver nos espaços extras desce para os vagos ao tirar a mochila
+    REQUIRE(inv.add("pedra", 3) == 3);
+    REQUIRE(inv.moveSlot(2, 5));
+    REQUIRE(inv.unequip(EquipSlot::Costas));
+    CHECK(inv.capacidade() == 4);
+    CHECK(inv.count("pedra") == 3);
+    CHECK(inv.count("mochila") == 1);
+
+    // conteúdo que não cabe sem a mochila: nada muda (tirar ou trocar)
+    for (int i = 0; i < inv.capacidade(); ++i) {
+        if (inv.slot(i).id == "mochila") REQUIRE(inv.equip(i, ctx) == EquipResult::Ok);
+    }
+    REQUIRE(inv.add("pedra", 2) == 2);
+    REQUIRE(inv.add("capa") == 1);
+    CHECK_FALSE(inv.unequip(EquipSlot::Costas));
+    int capa = -1;
+    for (int i = 0; i < inv.capacidade(); ++i) {
+        if (inv.slot(i).id == "capa") capa = i;
+    }
+    CHECK(inv.equip(capa, ctx) == EquipResult::SemEspaco);
+    CHECK(inv.capacidade() == 6);
+    CHECK(inv.equipped(EquipSlot::Costas).id == "mochila");
+    CHECK(inv.count("pedra") == 5);
+    CHECK(inv.count("capa") == 1);
+
+    // o save devolve os espaços extras no lugar; clear() volta à base
+    Inventory outro(&reg);
+    REQUIRE(outro.fromJson(inv.toJson()));
+    CHECK(outro.capacidade() == 6);
+    for (int i = 0; i < 6; ++i) CHECK(outro.slot(i).id == inv.slot(i).id);
+    outro.clear();
+    CHECK(outro.capacidade() == 4);
+}

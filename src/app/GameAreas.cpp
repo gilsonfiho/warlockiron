@@ -22,6 +22,7 @@ void Game::placeAreas() {
     areaSites_.clear();
     std::vector<AreaAvoid> evitar{{layout().spawnPoint(), 8.0f}};
     for (const PortalInfo& p : portalNet_.realm(realm_.current())) evitar.push_back({p.pos, kFolgaPortal});
+    for (const InteriorSite& s : predios_) evitar.push_back({s.degrau, 3.0f});  // [interiores]
     for (const NpcState& n : npcs_.npcs()) {
         if (n.def.mob) continue;
         evitar.push_back({n.origem, kFolgaNpc + (n.def.comportamento == NpcBehavior::Vagando ? n.def.raioVagar : 0.0f)});

@@ -39,7 +39,7 @@ const char* describe(EquipResult r);
 enum class DiscardResult { Ok, Vazio, Missao, Favorito };
 const char* describe(DiscardResult r);
 
-enum class CraftResult { Ok, SemMateriais, SemEspaco, NivelInsuficiente, Favorito, NaoDesmonta };
+enum class CraftResult { Ok, SemMateriais, SemEspaco, NivelInsuficiente, Favorito, NaoDesmonta, SoNoFerreiro, SemCreditos };
 const char* describe(CraftResult r);
 
 // Verifica só os requisitos do item (sem olhar o inventário).
@@ -102,13 +102,15 @@ public:
     uint32_t acquired(const std::string& id) const;
 
     // Criação: gasta as entradas e entrega a saída (só se couber). Equipamento marcado como favorito não é
-    // gasto. `nivel` é o do personagem, comparado com o mínimo da receita.
+    // gasto. `nivel` é o do personagem, comparado com o mínimo da receita. `forja` = o ferreiro está
+    // fazendo: sem ele, receita de ferreiro é recusada.
+    // A mão de obra (ItemRecipe::creditos) sai junto com os materiais.
     static constexpr int kQualquerNivel = 1 << 20;
-    // Pode criar agora? Olha nível, materiais e favoritos (o espaço só craft() confere).
-    CraftResult checkCraft(const ItemRecipe& r, int nivel = kQualquerNivel) const;
-    bool canCraft(const ItemRecipe& r, int nivel = kQualquerNivel) const { return checkCraft(r, nivel) == CraftResult::Ok; }
-    int craftableTimes(const ItemRecipe& r) const;  // quantas vezes os materiais dão
-    CraftResult craft(const ItemRecipe& r, int nivel = kQualquerNivel);
+    // Pode criar agora? Olha ferreiro, nível, materiais, favoritos e créditos (o espaço só craft() confere).
+    CraftResult checkCraft(const ItemRecipe& r, int nivel = kQualquerNivel, bool forja = false) const;
+    bool canCraft(const ItemRecipe& r, int nivel = kQualquerNivel, bool forja = false) const { return checkCraft(r, nivel, forja) == CraftResult::Ok; }
+    int craftableTimes(const ItemRecipe& r) const;  // quantas vezes os materiais (e os créditos) dão
+    CraftResult craft(const ItemRecipe& r, int nivel = kQualquerNivel, bool forja = false);
     // Desmontar: troca um equipamento da mochila pelos materiais de ItemRegistry::salvage (só se couberem todos).
     // Item favorito e item que não rende nada são recusados.
     CraftResult canSalvage(int slot) const;
@@ -120,7 +122,8 @@ public:
 
     // Equipa o item do espaço `slot`; o que estava equipado volta para a mochila.
     EquipResult equip(int slot, const EquipContext& ctx);
-    // Devolve o item equipado para a mochila (para o espaço `destino`, se vazio). false se não havia item ou não coube.
+    // Devolve o item equipado para a mochila (para o espaço `destino`, se vazio). false se não havia item ou não coube
+    // (tirar uma mochila também exige que o conteúdo caiba sem os espaços dela).
     bool unequip(EquipSlot s, int destino = -1);
     const ItemStack& equipped(EquipSlot s) const { return equipado_[static_cast<size_t>(s)]; }
     ItemBonus bonus() const;  // soma dos bônus de tudo que está equipado + bônus de conjunto
@@ -154,12 +157,16 @@ public:
     bool fromJson(const Json& j, std::string* err = nullptr);
 
 private:
+    // [#189] Capacidade = base + espaços das mochilas vestidas. Ao diminuir, leva o que sobraria fora para
+    // espaços vazios; false (e nada muda) se não couber.
+    bool ajustarCapacidade();
     const ItemDef* def(const std::string& id) const;
     float unitWeight(const std::string& id) const;
     int stackLimit(const std::string& id) const;
 
     const ItemRegistry* itens_ = nullptr;
     std::vector<ItemStack> espacos_;
+    int capacidadeBase_ = 0;  // [#189] sem mochila
     std::array<ItemStack, kEquipSlots> equipado_{};
     std::array<std::pair<bool, std::array<uint8_t, 3>>, kEquipSlots> tinta_{};  // [roupas]
     std::set<std::string> favoritos_;

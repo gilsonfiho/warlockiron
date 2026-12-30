@@ -58,6 +58,7 @@
     "veiculo_levitador": { "arquivos": ["efeitos/veiculo_levitador.ogg"], "volume": 0.35 },
     "porta_veiculo": { "arquivos": ["efeitos/porta_veiculo.ogg"], "volume": 0.6, "variacao_tom": 0.08 },
     "buzina": { "arquivos": ["efeitos/buzina.ogg"], "volume": 0.45 },
+    "sopro_fogo": { "arquivos": ["efeitos/sopro_fogo.ogg"], "volume": 0.75, "variacao_tom": 0.04 },
     "batida_veiculo": { "arquivos": ["efeitos/batida_veiculo.ogg"], "volume": 0.6, "variacao_tom": 0.1 }
   },
   "passos": {

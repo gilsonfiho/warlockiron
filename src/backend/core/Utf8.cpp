@@ -79,4 +79,21 @@ bool utf8PopBack(std::string& s) {
     return true;
 }
 
+std::string initials(const std::string& nome) {
+    auto maiuscula = [](uint32_t c) { return (c >= 'A' && c <= 'Z') || (c >= 0xC0 && c <= 0xDE && c != 0xD7); };
+    const std::vector<uint32_t> letras = utf8Decode(nome);
+    std::string out;
+    int n = 0;
+    for (size_t i = 0; i < letras.size(); ++i) {
+        if ((i == 0 || letras[i - 1] == ' ') && maiuscula(letras[i])) {
+            out += utf8Encode(letras[i]);
+            ++n;
+        }
+    }
+    if (n >= 2) return out;
+    out.clear();
+    for (size_t i = 0; i < letras.size() && i < 3; ++i) out += utf8Encode(letras[i]);
+    return out;
+}
+
 } // namespace warlock

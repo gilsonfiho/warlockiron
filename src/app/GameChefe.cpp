@@ -159,7 +159,7 @@ void Game::updateChefe(float dt) {
                 chao_.drop(sobra.item, sobra.qtd, voltaPos_, 1.2f, 5.0f);
             }
         }
-        if (!linhas.empty()) combatFx_.pushReward(p->pos, "Itens coletados", 0, linhas);
+        if (!linhas.empty()) combatFx_.pushPickup(p->pos, "Itens coletados", linhas);
         saidaEm_ = kEsperaSubida;
         return;
     }

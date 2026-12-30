@@ -72,6 +72,10 @@ NpcDef parseNpc(const Json& j) {
             }
         }
     }
+    if (j.contains("interior")) {  // [interiores] "interior": {"id": "shopping", "ponto": "armas"}
+        d.interior = j["interior"].at("id").get<std::string>();
+        d.ponto = j["interior"].at("ponto").get<std::string>();
+    }
     d.dialogo = j.value("dialogo", "");
     d.dialogoHostil = j.value("dialogo_hostil", "");
 

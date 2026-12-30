@@ -78,6 +78,9 @@ using DistrictPointFn = std::function<Vec3(const std::string& distritoId, Random
 // [eldoria] Ponto em volta de uma estrutura do distrito (NpcDef::pertoDe). false = não achou.
 using AnchorPointFn = std::function<bool(const NpcDef& def, Random&, Vec3& out)>;
 
+// [interiores] Lugar do NPC dentro de um prédio (NpcDef::interior e ponto); acerta também o yaw.
+using InteriorPointFn = std::function<bool(NpcDef& def, Vec3& out)>;
+
 class NpcSpawner {
 public:
     // Cria todos os NPCs do banco. NPC com "posicao" usa a posição fixa; os
@@ -88,7 +91,8 @@ public:
                                           const DistrictPointFn& escolherPonto, Random& rng,
                                           std::vector<std::string>* avisos = nullptr,
                                           const std::string& mundo = "nexo",
-                                          const AnchorPointFn& pertoDeEstrutura = {});
+                                          const AnchorPointFn& pertoDeEstrutura = {},
+                                          const InteriorPointFn& noInterior = {});
 };
 
 } // namespace warlock

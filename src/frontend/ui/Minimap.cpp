@@ -6,6 +6,26 @@
 
 namespace warlock::fe::ui {
 
+void drawRoute(const std::vector<Vector2>& pontos, float espessura) {
+    for (const auto& [largura, c] : {std::pair<float, Color>{espessura * 2.0f, withAlpha(BLACK, 0.75f)}, {espessura, cor::Rota}}) {
+        for (size_t i = 1; i < pontos.size(); ++i) {
+            DrawLineEx(pontos[i - 1], pontos[i], largura, c);
+            DrawCircleV(pontos[i], largura * 0.5f, c);  // fecha as quinas
+        }
+    }
+}
+
+// Gota invertida com a ponta exatamente no lugar marcado.
+void drawPin(Vector2 p, float r, Color c) {
+    const Vector2 topo{p.x, p.y - r * 2.1f};
+    for (const auto& [f, cor] : {std::pair<float, Color>{1.35f, withAlpha(BLACK, 0.75f)}, {1.0f, c}}) {
+        DrawCircleV(topo, r * f, cor);
+        drawTri(Vector2{topo.x - r * f * 0.92f, topo.y + r * f * 0.4f}, Vector2{p.x, p.y + (f - 1.0f) * r},
+                Vector2{topo.x + r * f * 0.92f, topo.y + r * f * 0.4f}, cor);
+    }
+    DrawCircleV(topo, r * 0.4f, withAlpha(BLACK, 0.8f));
+}
+
 void Minimap::draw(const Fonts& fonts, Rectangle area, float px, float pz, float playerYaw, float cameraYaw,
                    const std::vector<Dot>& pontos, const char* rotulo, Color corRotulo, float tempo) const {
     const float s = uiScale();
@@ -30,6 +50,12 @@ void Minimap::draw(const Fonts& fonts, Rectangle area, float px, float pz, float
         if (f.x1 < px - raioVisivel || f.x0 > px + raioVisivel || f.z1 < pz - raioVisivel || f.z0 > pz + raioVisivel) continue;
         const Vector2 q[4] = {toScreen(f.x0, f.z0), toScreen(f.x1, f.z0), toScreen(f.x1, f.z1), toScreen(f.x0, f.z1)};
         fillConvex(q, 4, f.cor);
+    }
+    if (rota.size() > 1) {  // [rota]
+        std::vector<Vector2> tela;
+        tela.reserve(rota.size());
+        for (const Vector2& v : rota) tela.push_back(toScreen(v.x, v.y));
+        drawRoute(tela, 3.0f * s);
     }
     // Anéis de distância e varredura de radar.
     DrawCircleLinesV(c, area.width * 0.25f, withAlpha(cor::Ciano, 0.12f));
@@ -59,10 +85,27 @@ void Minimap::draw(const Fonts& fonts, Rectangle area, float px, float pz, float
             }
             continue;
         }
+        if (d.destino) {  // [rota] preso à borda quando está longe
+            const float limite = area.width * 0.5f - 16.0f * s;
+            const float maior = std::max(std::fabs(p.x - c.x), std::fabs(p.y - c.y));
+            if (maior > limite) {
+                p.x = c.x + (p.x - c.x) * limite / maior;
+                p.y = c.y + (p.y - c.y) * limite / maior;
+            }
+            drawPin(Vector2{p.x, p.y + 6.0f * s}, 4.5f * s * d.raio, d.cor);
+            continue;
+        }
         if (d.portal) {  // [portais] anel colorido com ponto no centro
             DrawCircleV(p, 6.2f * s * d.raio, withAlpha(BLACK, 0.6f));
             DrawRing(p, 3.6f * s * d.raio, 5.2f * s * d.raio, 0.0f, 360.0f, 24, d.cor);
             DrawCircleV(p, 1.6f * s * d.raio, d.cor);
+            continue;
+        }
+        if (d.porta) {  // [interiores]
+            const float r = 4.0f * s * d.raio;
+            DrawRectangleRec(Rectangle{p.x - r - s, p.y - r - s, 2 * (r + s), 2 * (r + s)}, withAlpha(BLACK, 0.7f));
+            DrawRectangleRec(Rectangle{p.x - r, p.y - r, 2 * r, 2 * r}, d.cor);
+            DrawRectangleRec(Rectangle{p.x - r * 0.35f, p.y - r * 0.3f, r * 0.7f, r * 1.3f}, withAlpha(BLACK, 0.8f));
             continue;
         }
         DrawCircleV(p, 3.2f * s * d.raio, withAlpha(BLACK, 0.6f));

@@ -37,6 +37,13 @@ public:
     // Dentro de BeginMode3D, depois de env.beginFrame.
     void draw(const Camera3D& cam, Environment& env, float tempo);
     void drawColliders(const Camera3D& cam) const;
+    // [interiores] Letreiros além dos da cidade (fachadas e salas dos prédios com porta). Troca a
+    // lista anterior e tira os letreiros da cidade que ficariam por cima dos novos.
+    void setExtraSigns(const std::vector<NeonSign>& letreiros);
+    // Só os letreiros, sem a cidade (dentro de uma sala).
+    void drawSignsOnly(const Camera3D& cam, Environment& env, float tempo);
+    // Textura de assets/textures (carregada uma vez).
+    Texture2D texture(const std::string& nome) { return getTexture(nome); }
     // [veiculos] Desenha um modelo do catálogo (carregado uma vez) com a
     // transformação dada (escala e frente_yaw do catálogo já aplicadas aqui).
     // `giroRodas` e `esterco` (rad) movem as rodas que o modelo tiver separadas.
@@ -109,7 +116,8 @@ private:
     Model* getModel(const std::string& id, const CityDefs& defs, Environment& env);
     Texture2D getTexture(const std::string& nome);
     void buildGround(const CityLayout& city, Environment& env);
-    void buildSigns(const CityLayout& city);
+    void buildSigns(const std::vector<NeonSign>& letreiros);
+    void setView(const Camera3D& cam);
     SignTexture& signTexture(const std::string& texto, bool vertical);
     bool visible(const Camera3D& cam, const Vector3& c, float raio, float distMax) const;
     void drawSigns(const Camera3D& cam, Environment& env, float tempo);
@@ -126,6 +134,7 @@ private:
     std::vector<Instance> instances_;
     std::vector<GroundLayer> ground_;
     std::vector<SignInstance> signs_;
+    size_t signsCidade_ = 0;  // os primeiros são da cidade; o resto veio de setExtraSigns
     std::vector<AABB> colliders_;
     const std::vector<CityLight>* lights_ = nullptr;
     Font signFont_{};

@@ -628,6 +628,160 @@
       "parametros": { "distancia_olhar": 5 },
       "dialogo": "otavio_brandt",
       "falas": { "amigavel": "{jogador}. Fale baixo, o arquivo escuta.", "neutro": "Protocolo, assunto e urgência. Nessa ordem.", "hostil": "Sem autorização, sem conversa." }
+    },
+    {
+      "id": "drusa_calibre",
+      "nome": "Drusa Calibre",
+      "raca": "orc",
+      "faccao": "cidadaos",
+      "distrito": "centro_neon",
+      "interior": {
+        "id": "shopping",
+        "ponto": "armas"
+      },
+      "comportamento": "parado",
+      "descricao": "Armeira do Shopping Vértice. Testa cada peça antes de pendurar na parede.",
+      "parametros": {
+        "distancia_olhar": 6
+      },
+      "dialogo": "drusa_calibre",
+      "falas": {
+        "amigavel": "Chegou peça nova, {jogador}!",
+        "neutro": "Arma testada, cano limpo.",
+        "hostil": "Encosta na minha parede e você vira alvo de teste."
+      }
+    },
+    {
+      "id": "teo_balanca",
+      "nome": "Téo Balança",
+      "raca": "humano",
+      "faccao": "cidadaos",
+      "distrito": "centro_neon",
+      "interior": {
+        "id": "shopping",
+        "ponto": "compra_venda"
+      },
+      "comportamento": "parado",
+      "descricao": "Compra de tudo e revende quase tudo. Pesa a mercadoria na mão e acerta no grama.",
+      "parametros": {
+        "distancia_olhar": 6
+      },
+      "dialogo": "teo_balanca",
+      "falas": {
+        "amigavel": "Põe no balcão, {jogador}!",
+        "neutro": "Compro, vendo, dou recibo.",
+        "hostil": "Para você o preço dobrou. Brincadeira. Quase."
+      }
+    },
+    {
+      "id": "vex_9",
+      "nome": "Vex-9",
+      "raca": "androide",
+      "faccao": "cidadaos",
+      "distrito": "centro_neon",
+      "interior": {
+        "id": "shopping",
+        "ponto": "trocas"
+      },
+      "comportamento": "parado",
+      "descricao": "Ex-auditor de estoque do Conselho. Hoje só faz trocas, e todas fecham a conta.",
+      "parametros": {
+        "distancia_olhar": 6
+      },
+      "dialogo": "vex_9",
+      "falas": {
+        "amigavel": "Boa oferta detectada, {jogador}.",
+        "neutro": "Uma arma por outra. A conta fecha.",
+        "hostil": "Sua oferta foi avaliada. Resultado: má-fé."
+      }
+    },
+    {
+      "id": "sariel_meia_volta",
+      "nome": "Sariel Meia-Volta",
+      "raca": "elfo",
+      "faccao": "cidadaos",
+      "distrito": "centro_neon",
+      "interior": {
+        "id": "shopping",
+        "ponto": "descanso"
+      },
+      "comportamento": "parado",
+      "descricao": "Vem ao shopping toda semana, olha tudo e volta para casa sem comprar nada.",
+      "parametros": {
+        "distancia_olhar": 5
+      },
+      "dialogo": "sariel_meia_volta",
+      "falas": {
+        "amigavel": "Senta um pouco, {jogador}.",
+        "neutro": "Só estou olhando.",
+        "hostil": "Este sofá está ocupado."
+      }
+    },
+    {
+      "id": "borin_dois_canos",
+      "nome": "Borin Dois-Canos",
+      "raca": "anao",
+      "faccao": "cidadaos",
+      "distrito": "centro_neon",
+      "interior": {
+        "id": "shopping",
+        "ponto": "vitrine"
+      },
+      "comportamento": "parado",
+      "descricao": "Caçador de recompensas que namora a vitrine das armas grandes.",
+      "parametros": {
+        "distancia_olhar": 5
+      },
+      "dialogo": "borin_dois_canos",
+      "falas": {
+        "amigavel": "{jogador}! Olha o tamanho desse cano.",
+        "neutro": "Bonita, né?",
+        "hostil": "Sai da frente da vitrine."
+      }
+    },
+    {
+      "id": "haldor_brasa_funda",
+      "nome": "Haldor Brasa Funda",
+      "raca": "anao",
+      "faccao": "cidadaos",
+      "distrito": "zona_industrial",
+      "interior": {
+        "id": "ferraria",
+        "ponto": "bigorna"
+      },
+      "comportamento": "parado",
+      "descricao": "Mestre da Ferraria Brasa Funda. Forja no carvão, à moda antiga, no meio de um distrito inteiro a plasma.",
+      "parametros": {
+        "distancia_olhar": 6
+      },
+      "dialogo": "haldor_brasa_funda",
+      "falas": {
+        "amigavel": "A brasa está no ponto, {jogador}!",
+        "neutro": "Traz o material que eu trago o fogo.",
+        "hostil": "Martelo na mão e paciência curta. Escolhe bem a próxima palavra."
+      }
+    },
+    {
+      "id": "murga_fole_quente",
+      "nome": "Murga Fole-Quente",
+      "raca": "orc",
+      "faccao": "cidadaos",
+      "distrito": "zona_industrial",
+      "interior": {
+        "id": "ferraria",
+        "ponto": "forja"
+      },
+      "comportamento": "parado",
+      "descricao": "Aprendiz de Haldor. Cuida do balcão, do fole e das contas da ferraria.",
+      "parametros": {
+        "distancia_olhar": 6
+      },
+      "dialogo": "murga_fole_quente",
+      "falas": {
+        "amigavel": "Chegou na hora certa, {jogador}!",
+        "neutro": "Encomenda é no balcão.",
+        "hostil": "A forja está cheia. Para você, sempre."
+      }
     }
   ]
 }

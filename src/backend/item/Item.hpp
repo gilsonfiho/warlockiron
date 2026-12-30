@@ -81,6 +81,8 @@ struct ItemRecipe {
     std::vector<ItemQuantity> entradas;
     ItemQuantity saida;
     int nivel = 1;  // [criacao] nível mínimo de quem cria
+    bool ferreiro = false;  // [forja] só se faz com o ferreiro, na Ferraria (#182)
+    int creditos = 0;       // [forja] mão de obra cobrada a cada vez
 };
 
 struct ItemRequirements {
@@ -102,6 +104,7 @@ struct ItemDef {
     ItemWorld mundo = ItemWorld::Nenhum;
     ItemRequirements requisitos;
     ItemBonus bonus;
+    int espacos = 0;  // [#189] mochilas: espaços a mais no inventário enquanto vestidas
     ItemEffect efeito;
     std::array<uint8_t, 3> cor{180, 200, 255};  // cor do ícone
     std::string modelo;       // [roupas] pasta em models/outfits com o modelo 3D (vazio = o próprio id)
