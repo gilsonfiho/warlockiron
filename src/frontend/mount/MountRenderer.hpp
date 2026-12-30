@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <map>
 #include <string>
 #include <vector>
@@ -11,6 +12,10 @@
 namespace warlock::fe {
 
 class Environment;
+
+// Interpolação de poses e amostragem de um clipe no tempo (s), para os arquivos do MountRenderer.
+Transform lerpT(const Transform& a, const Transform& b, float t);
+void sample(const ModelAnimation& anim, float time, std::vector<Transform>& out);
 
 // [montarias] Desenha a montaria sob o jogador montado (issue #39): modelo
 // .glb animado com skinning na CPU (igual aos personagens), escalado para o
@@ -27,6 +32,8 @@ public:
     Vector3 seatPosition(const Entity& e) const;
     // Inclinação do cavaleiro (x = para a frente, y = para o lado da curva, em rad).
     Vector2 riderLean(const Entity& e) const;
+    // [sopro] Boca no mundo (com a pose de agora) e para onde o jato vai; false = montaria sem sopro.
+    bool mouth(const Entity& e, Vector3* pos, Vector3* dir) const;
     // Montaria parada no chão para prints/previews (sem entidade).
     void drawStatic(const std::string& id, Vector3 pos, float yaw, float tempo, Environment* env = nullptr) const;
 
@@ -49,6 +56,11 @@ private:
         std::vector<int> marchas;   // clipe de cada marcha de def->marchas
         int corpo = -1;             // osso do tronco que a sela acompanha
         Transform corpoRef{};       // pose dele com a montaria parada
+        // [sopro] ossos da pose do sopro (-1 = não tem) e a boca na pose de repouso
+        std::array<int, 3> pescoco{-1, -1, -1};
+        int cabeca = -1, mandibula = -1;
+        std::vector<int> asas;
+        Vector3 boca{0, 0, 0};
         std::vector<int> peca;      // por malha: índice em def->pecas (-1 = nenhuma)
     };
     struct Anim {
@@ -65,13 +77,26 @@ private:
         float empina = 0.0f;   // corpo acompanha o salto (rad, + = frente para cima)
         float yaw = 0.0f;
         bool temYaw = false;
+        // [sopro] pesos 0..1 da pose do sopro, somada à animação
+        float mira = 0.0f;       // cabeça na direção do jato
+        float recuo = 0.0f;      // pescoço armado para trás (negativo = lançado à frente)
+        float mandibula = 0.0f;
+        float asas = 0.0f;       // asas erguidas (só no chão)
+        float treme = 0.0f;      // s de jato
+        Vector3 dir{0, 0, 1};    // direção do jato no espaço da montaria
     };
 
     int loadAsset(const std::string& path);
     int findClip(const Asset& a, const std::string& nome) const;
-    void pose(const Asset& a, int clip, float t, int clipB, float tB, float peso) const;
+    void pose(const Asset& a, int clip, float t, int clipB, float tB, float peso,
+              const Visual* v = nullptr, const Anim* s = nullptr) const;
     void skin(const Asset& a) const;
     void measure(Visual& v);
+    // [sopro] (MountBreathPose.cpp)
+    void findBreathBones(Visual& v) const;
+    void updateBreath(const Entity& e, const Visual& v, Anim& s, float dt) const;
+    void applyBreath(const Visual& v, const Anim& s) const;  // sobre poseA_
+    void rotateBranch(const Asset& a, int osso, Quaternion q) const;
     // Escolhe a marcha, o ritmo e as inclinações; devolve o clipe alvo.
     int updateGait(const Visual& v, const Entity& e, Anim& s, float dt, float& ritmo) const;
     float clipLength(const Visual& v, int clip) const;
