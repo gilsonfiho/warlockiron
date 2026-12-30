@@ -91,6 +91,10 @@ void CombatOverlay::pushNotice(const Vec3& pos, const std::string& titulo, const
     addReward(pos, titulo, 0, std::move(v));
 }
 
+void CombatOverlay::pushPickup(const Vec3& pos, const std::string& titulo, const std::vector<LinhaSaque>& itens) {
+    addReward(pos, titulo, 0, itens);
+}
+
 void CombatOverlay::update(float dt) {
     tempo_ += dt;
     comboT_ += dt;

@@ -177,6 +177,8 @@ Todo material serve para algo: na aba Receitas, 93 receitas fazem armas, armadur
 
 Perto do ponto de partida do Nexo há um baú com 48 espaços, sem limite de peso, e o vendedor Nadir Troca-Tudo, que compra o que está na mochila e vende o básico.
 
+Há 12 itens escondidos nos dois mundos, quase todos armas e armaduras, em cima de prédios e de objetos da rua. Uma coluna de luz mostra onde estão, e cada personagem pega cada um uma vez só.
+
 ![Loja de Nadir Troca-Tudo, com a mochila de um lado e os itens à venda do outro](docs/images/loja.jpg)
 
 No Shopping Vértice, no Centro Neon, dá para entrar e negociar armas em três balcões: Drusa Calibre compra e vende armas, Téo Balança compra de tudo e vende consumíveis e roupas, e Vex-9 troca a sua arma por outra, cobrando só a diferença. As armas épicas do shopping só saem na troca.
