@@ -1,0 +1,93 @@
+{
+  "_comentario": "Itens escondidos pelo mapa (#179): cada ponto dá um item uma única vez por personagem. onde: 'telhado' (em cima de um prédio, com montaria voadora) ou 'objeto' (em cima de um objeto baixo da rua, pulando). modelos: só em cima destes modelos do catálogo. altura: [mínima, máxima] do topo, em metros. distancia_max: metros até o ponto de partida. itens: ganha o primeiro que a raça do jogador pode usar. O jogo escolhe o lugar pela regra, espalhando os pontos. O id vai no save: não mudar. feixe: altura da coluna de luz. revelar: distância em que o item aparece no mapa. Formato em docs/MODDING.md.",
+  "feixe": 14,
+  "revelar": 45,
+  "pontos": [
+    {
+      "id": "centro_cacamba",
+      "distrito": "centro_neon",
+      "onde": "objeto",
+      "modelos": ["prop_dumpster", "prop_ac_unit"],
+      "distancia_max": 70,
+      "itens": ["pistola_neon"]
+    },
+    {
+      "id": "industrial_caixote",
+      "distrito": "zona_industrial",
+      "onde": "objeto",
+      "modelos": ["prop_dumpster", "prop_barrel"],
+      "itens": ["luva_voltaica"]
+    },
+    {
+      "id": "bosque_pedra",
+      "distrito": "bosque_sintetico",
+      "onde": "objeto",
+      "modelos": ["rock_medium_1", "rock_medium_2"],
+      "itens": ["mochila_tatica"]
+    },
+    {
+      "id": "centro_telhado",
+      "distrito": "centro_neon",
+      "onde": "telhado",
+      "altura": [15, 28],
+      "distancia_max": 90,
+      "itens": ["katana_monofilamento"]
+    },
+    {
+      "id": "industrial_telhado",
+      "distrito": "zona_industrial",
+      "onde": "telhado",
+      "altura": [5, 25],
+      "itens": ["manoplas_titanio"]
+    },
+    {
+      "id": "bosque_telhado",
+      "distrito": "bosque_sintetico",
+      "onde": "telhado",
+      "altura": [4, 25],
+      "itens": ["calca_fibra", "calca_forja", "calca_totem", "grevas_aurora", "grevas_titanio", "placa_nucleo_pernas"]
+    },
+    {
+      "id": "centro_arranha_ceu",
+      "distrito": "centro_neon",
+      "onde": "telhado",
+      "altura": [29, 60],
+      "itens": ["sobretudo_aurora", "couraca_pedra", "placa_nucleo", "jaqueta_fibra", "manto_totem"]
+    },
+    {
+      "id": "floresta_pedra",
+      "mundo": "eldoria",
+      "distrito": "floresta_ancestral",
+      "onde": "objeto",
+      "itens": ["lanca_salgueiro"]
+    },
+    {
+      "id": "fortaleza_telhado",
+      "mundo": "eldoria",
+      "distrito": "vila_ana",
+      "onde": "telhado",
+      "itens": ["elmo_pedra_viva"]
+    },
+    {
+      "id": "estepe_telhado",
+      "mundo": "eldoria",
+      "distrito": "estepe_orc",
+      "onde": "telhado",
+      "itens": ["machado_garra_rubra"]
+    },
+    {
+      "id": "ruinas_telhado",
+      "mundo": "eldoria",
+      "distrito": "ruinas_elficas",
+      "onde": "telhado",
+      "itens": ["capa_lunar"]
+    },
+    {
+      "id": "serra_objeto",
+      "mundo": "eldoria",
+      "distrito": "serra_pedrafunda",
+      "onde": "objeto",
+      "itens": ["manto_seda_lunar"]
+    }
+  ]
+}

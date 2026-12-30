@@ -216,6 +216,8 @@ private:
     SaqueSolto soltarSaque(const std::vector<DropRoll>& itens, const Vec3& pos, EntityId dono);
     int coletarDoChao(uint32_t id, std::vector<fe::LinhaSaque>& linhas);  // quanto coube; 0 = mochila cheia
     void drawGroundLoot();     // [chao] itens no chão (modelo ou cristal, brilho da raridade)
+    void placeColetaveis();  // [coletaveis] GameColetaveis.cpp
+    void drawFeixeColetavel(const GroundItem& g, Color cor) const;
     // [mobs] fim
     // [arcano]
     void initArcano();
@@ -383,6 +385,8 @@ private:
     EntityId alvoInteracao_ = kInvalidEntity;
     GroundLoot chao_;          // [chao] saque caído esperando o E
     DropPity dropPity_;        // [#95] abates sem raro (vai no save em extra["drops"])
+    std::set<std::string> coletados_;  // [coletaveis] pontos já pegos (vai no save em extra["coletaveis"])
+    bool coletaveisProntos_ = false;   // os do mundo atual já estão no chão
     uint32_t alvoChao_ = 0;    // [chao] item ao alcance do jogador (0 = nenhum)
     float distanciaDesenho_ = 45.0f;  // m: personagens além disso não animam nem desenham
     // [npcs] fim

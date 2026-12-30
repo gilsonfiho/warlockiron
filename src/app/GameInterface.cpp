@@ -201,6 +201,7 @@ void Game::startNewGame(const std::string& nome, const std::string& raca, const 
     resetCampanha(campanhaNova);  // [campanha]
     resetProgressao({});  // [progressao]
     dropPity_.clear();  // [#95]
+    coletados_.clear();  // [coletaveis]
     distritoAtual_.clear();
     if (flow_.current() != Screen::Jogo) {
         if (flow_.current() == Screen::MenuPrincipal) flow_.handle(FlowEvent::Continuar);
@@ -266,6 +267,7 @@ bool Game::continueGame() {
         restoreProgress(*p, s->progresso, &data_);  // [progressao]
         glossario_.fromJson(s->extra.value("glossario", Json::object()));  // [glossario]
         dropPity_.fromJson(s->extra.value("drops", Json::object()));  // [#95] save antigo: começa em zero
+        coletados_ = collectedFromJson(s->extra.value("coletaveis", Json()));  // [coletaveis]
         resetChest(s->extra.value("bau", Json()));  // [comercio] save antigo: baú vazio
         loadInventory(s->inventario);  // [inventario] antes da vida: o equipamento muda a vida máxima
         if (s->vida > 0.0f) p->stats.vida = std::min(s->vida, p->stats.vidaMax);
@@ -318,6 +320,7 @@ bool Game::saveGame(std::string* mensagem) {
     s.extra["glossario"] = glossario_.toJson();  // [glossario]
     s.extra["fendas"] = Json{{"fechadas", rift_.fechadas()}};  // [fendas]
     s.extra["drops"] = dropPity_.toJson();  // [#95] pity: abates sem raro
+    s.extra["coletaveis"] = collectedToJson(coletados_);  // [coletaveis]
     s.descobertas.assign(descobertas_.begin(), descobertas_.end());  // [progressao]
     std::string err;
     const bool ok = writeSave(savePath_, s, &err);
@@ -814,6 +817,12 @@ ui::Hud::Info Game::hudInfo() const {
         ui::Minimap::Dot d{s.porta.x, s.porta.z, rgb(s.def->cor), 1.2f};
         d.porta = true;
         in.pontos.push_back(d);
+    }
+    for (const GroundItem& g : chao_.all()) {  // [coletaveis] só de perto: descobrir faz parte
+        const ItemDef* d = g.ponto.empty() ? nullptr : data_.itens.find(g.item);
+        if (d && distanceXZ(g.pos, p->pos) <= data_.coletaveis.revelar()) {
+            in.pontos.push_back({g.pos.x, g.pos.z, ui::rarityColor(d->raridade), 1.4f});
+        }
     }
     for (const ActiveRift& r : rift_.ativas()) {  // [fendas] ícone pulsante do portal instável no minimapa
         in.pontos.push_back({r.site.pos.x, r.site.pos.z, Color{r.def->cor[0], r.def->cor[1], r.def->cor[2], 255},

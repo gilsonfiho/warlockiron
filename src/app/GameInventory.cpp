@@ -416,6 +416,7 @@ int Game::coletarDoChao(uint32_t id, std::vector<fe::LinhaSaque>& linhas) {
     const std::string nome = d ? d->nome : g->item;
     const int qtd = g->qtd;
     const std::string itemId = g->item;
+    const std::string ponto = g->ponto;
     const int coube = inventario_.add(itemId, qtd);
     if (coube <= 0) return 0;
     chao_.take(id, coube);
@@ -424,6 +425,11 @@ int Game::coletarDoChao(uint32_t id, std::vector<fe::LinhaSaque>& linhas) {
     if (glossario_.discoverItem(itemId)) linha += " · novo no glossário";  // [glossario]
     const bool destaque = d && d->raridade >= Rarity::Raro;
     linhas.push_back({linha, d ? fe::ui::rarityColor(d->raridade) : Color{150, 235, 255, 255}, destaque});
+    if (!ponto.empty()) {  // [coletaveis] este não volta mais para o personagem
+        coletados_.insert(ponto);
+        linhas.push_back({"Achado escondido: " + std::to_string(coletados_.size()) + " de " +
+                              std::to_string(data_.coletaveis.all().size()), fe::ui::cor::Ambar, false});
+    }
     return coube;
 }
 
@@ -439,7 +445,7 @@ void Game::pickUpLoot() {
         sons_.back();
         return;
     }
-    combatFx_.pushReward(pos, "Item coletado", 0, linhas);
+    combatFx_.pushPickup(pos, "Item coletado", linhas);
     audio_.play(d ? data_.drops.regras().feedback[static_cast<size_t>(d->raridade)].som : std::string("saque"));  // [audio]
     alvoChao_ = 0;
 }
@@ -465,7 +471,7 @@ void Game::pickUpAllLoot() {
     std::stable_sort(linhas.begin(), linhas.end(), [](const fe::LinhaSaque& a, const fe::LinhaSaque& b) { return a.destaque && !b.destaque; });
     if (ficou > 0) linhas.push_back({"Mochila cheia: " + std::to_string(ficou) + (ficou > 1 ? " itens ficaram" : " item ficou") + " no chão", Color{255, 170, 80, 255}, false});
     if (linhas.empty()) return;
-    combatFx_.pushReward(p->pos, "Itens coletados", 0, linhas);
+    combatFx_.pushPickup(p->pos, "Itens coletados", linhas);
     if (melhor >= 0) audio_.play(data_.drops.regras().feedback[static_cast<size_t>(melhor)].som);
     else sons_.back();
 }
@@ -477,7 +483,11 @@ void Game::drawGroundLoot() {
         if (!d) continue;
         const Vector3 c = fe::toRl(g.pos);
         const Vector3 cam = activeCamera().position;
-        if ((c.x - cam.x) * (c.x - cam.x) + (c.z - cam.z) * (c.z - cam.z) > distanciaDesenho_ * distanciaDesenho_) continue;
+        if ((c.x - cam.x) * (c.x - cam.x) + (c.z - cam.z) * (c.z - cam.z) > distanciaDesenho_ * distanciaDesenho_) {
+            if (!g.ponto.empty()) drawFeixeColetavel(g, fe::ui::rarityColor(d->raridade));  // só a luz, de longe
+            continue;
+        }
+        if (!g.ponto.empty()) drawFeixeColetavel(g, fe::ui::rarityColor(d->raridade));
         const Color rc = fe::ui::rarityColor(d->raridade);
         const Color ic{d->cor[0], d->cor[1], d->cor[2], 255};
         const float fase = static_cast<float>(g.id) * 1.7f;

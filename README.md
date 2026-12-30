@@ -177,6 +177,8 @@ Todo material serve para algo: na aba Receitas, 93 receitas fazem armas, armadur
 
 Perto do ponto de partida do Nexo há um baú com 48 espaços, sem limite de peso, e o vendedor Nadir Troca-Tudo, que compra o que está na mochila e vende o básico.
 
+Há 12 itens escondidos nos dois mundos, quase todos armas e armaduras, em cima de prédios e de objetos da rua. Uma coluna de luz mostra onde estão, e cada personagem pega cada um uma vez só.
+
 ![Loja de Nadir Troca-Tudo, com a mochila de um lado e os itens à venda do outro](docs/images/loja.jpg)
 
 ### Veículos e trânsito
