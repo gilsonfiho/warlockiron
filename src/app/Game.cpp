@@ -546,7 +546,8 @@ void Game::debugNpcs() {
         Entity* n = world_.get(s.entity);
         Entity* p = world_.player();
         if (!n || !p) return;
-        p->pos = n->pos + Vec3{1.3f, 0.0f, -1.6f};
+        setInterior(interiorAt(predios_, n->pos));  // [interiores] atrás do balcão: fala do lado do cliente
+        p->pos = n->pos + (interiorAtual() ? directionFromYaw(n->yaw) * 1.9f : Vec3{1.3f, 0.0f, -1.6f});
         p->yaw = yawFromDirection(n->pos - p->pos);
         camera_.reset(*p);
         camera_.setYawPitch(p->yaw + 0.45f, 0.3f);  // de lado: os dois aparecem
