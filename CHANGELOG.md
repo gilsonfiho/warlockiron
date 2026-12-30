@@ -3,24 +3,31 @@
 ## [Não lançado]
 
 ### Adicionado
-
 - Destino no mapa (#190): no mapa (M), um clique marca o ponto e o jogo traça a rota até ele pelo meio das ruas, com curvas em ângulo reto, desviando de prédios e objetos, no mapa e no minimapa, com a distância em metros. Clicar num lugar com sigla leva à porta dele, o botão direito apaga e a marca some ao chegar. Cada mundo guarda o seu destino no save.
 - A Mochila Tática vestida dá +8 espaços no inventário (#189). Para tirá-la, o conteúdo precisa caber sem ela. O campo `espacos` do item vale para qualquer mochila nova nos dados.
 - Ferreiro na Ferraria Brasa Funda (#182): Haldor, na bigorna, e Murga, no balcão, forjam armas, armaduras e itens com os materiais do jogador. São 37 receitas só deles, com mão de obra em créditos: as armaduras próprias de cada raça, o conjunto da Convergência, a Espada de Sucata, a Clava Quebra-Montes e lotes de explosivos. As 93 receitas de sempre também funcionam lá, sem custo. A lista abre pelas peças que a sua raça veste, e o inventário e o glossário mostram quais só o ferreiro faz.
 - Shopping Vértice com gente (#181): Drusa Calibre compra e vende armas, Téo Balança compra de tudo e vende consumíveis, roupas e tinturas, e Vex-9 troca armas: a sua abate três quartos do valor e você paga a diferença. Três armas épicas só saem na troca. Dois clientes também conversam, e a loja passou a mostrar dano, DPS e requisitos que faltam. Cada NPC tem o seu estoque em `assets/data/loja.json`.
 - Sopro de fogo do Dragão Rubro (#178): a partir do nível 7, montado nele, o clique esquerdo solta um jato de fogo que fere e queima os inimigos na frente, no chão ou voando. O dragão recua o pescoço, abre as asas e a boca, e o chão atingido fica em chamas. Cada sopro gasta 50 de energia e recarrega em 30 s. O HUD mostra a tecla e a recarga, e um aviso aparece ao liberar. Números no bloco `sopro` de `assets/data/montarias.json`.
-- Agachar segurando Ctrl (#168), para todas as raças: anda à metade da velocidade, não corre e a câmera baixa junto. Pular levanta. Nas montarias voadoras o Ctrl continua descendo.
 - Itens escondidos pelo mapa (#179): 7 no Nexo e 5 em Eldoria, quase todos armas e armaduras, em cima de prédios (com montaria voadora) ou de objetos baixos da rua (pulando). Uma coluna de luz denuncia cada um, que também aparece no minimapa e no mapa a menos de 45 m. Cada personagem pega cada item uma vez só. Lugares e itens em `assets/data/coletaveis.json`.
+
+### Corrigido
+- Mochila Tática (#189): as alças passavam na frente do rosto e ficavam soltas; agora assentam nos ombros, no peito e no flanco, a bolsa encosta nas costas e perdeu a grade de riscos.
+- O aviso de item pego do chão dizia "Item coletado derrotado"; agora diz só "Item coletado".
+
+## [0.2.6] - 2026-12-29
+
+Mapa do mundo, agachar, personagens salvos em separado, visual por raça e classe e melhorias nos veículos.
+
+### Adicionado
+- Agachar segurando Ctrl (#168), para todas as raças: anda à metade da velocidade, não corre e a câmera baixa junto. Pular levanta. Nas montarias voadoras o Ctrl continua descendo.
 - Mapa do mundo na tecla M, com distritos, jogador, pessoas e mobs, baú, portais e objetivo (#169).
 - Rodas dos veículos em movimento (#167): giram conforme a velocidade e o sentido, e as da frente esterçam nas curvas, no veículo do jogador e no trânsito. Quem flutua não rola as rodas.
 
 ### Alterado
 - Criação de personagem: o personagem do pedestal aparece vestido e armado como vai começar o jogo, conforme a raça e a classe escolhidas, e a diferença de altura entre as raças fica visível. O robô agora cabe inteiro entre os painéis.
+
 ### Corrigido
-- Mochila Tática (#189): as alças passavam na frente do rosto e ficavam soltas; agora assentam nos ombros, no peito e no flanco, a bolsa encosta nas costas e perdeu a grade de riscos.
-- O aviso de item pego do chão dizia "Item coletado derrotado"; agora diz só "Item coletado".
 - Novo jogo não grava mais por cima do personagem salvo (#165): cada personagem tem o seu arquivo (`save.json`, `save-2.json`...) e, com mais de um, Continuar mostra a lista para escolher.
-### Corrigido
 - Luzes dos veículos (#166): faróis e lanternas acendem nas lentes do próprio modelo, com brilho suave, no lugar das bolas soltas fora da lataria; a luz sob o carro perdeu as bordas retas e some aos poucos no asfalto; e as linhas azuis que flutuavam em volta do Levitador Rúnico saíram do modelo. Vale para todos os veículos.
 
 ## [0.2.5] - 2026-12-24
