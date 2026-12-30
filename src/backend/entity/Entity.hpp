@@ -26,11 +26,25 @@ struct MoveInput {
     bool descer = false; // Ctrl segurado: a pé agacha; [montarias] voadora desce
 };
 
+// [sopro] Sopro de fogo em andamento (issue #178; regras em mount/MountBreath).
+enum class BreathPhase : uint8_t { Nenhuma, Preparo, Jato };
+struct BreathState {
+    BreathPhase fase = BreathPhase::Nenhuma;
+    float tempo = 0.0f;      // s na fase
+    float proximo = 0.0f;    // s até o próximo acerto
+    float recarga = 0.0f;    // s até poder cuspir de novo
+    Vec3 dir{0.0f, 0.0f, 1.0f};  // para onde o jato vai
+    float alcance = 0.0f;    // m que a chama ocupa agora
+    bool espalha = false;    // bateu no chão ou numa parede
+    uint32_t usos = 0;       // sobe a cada sopro
+};
+
 // [montarias] Montaria em uso (id em montarias.json; vazio = a pé).
 struct MountState {
     std::string id;
     bool voando = false;    // fora do chão numa montaria voadora
     float raioAPe = 0.35f;  // raio de colisão para restaurar ao desmontar
+    BreathState sopro;      // [sopro]
     bool ativa() const { return !id.empty(); }
 };
 

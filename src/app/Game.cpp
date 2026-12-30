@@ -55,6 +55,7 @@ Game::~Game() {
     epilogo_.close();        // [finais] imagem na GPU
     shutdownInterface();     // [interface]
     characters_.unload();    // [jogabilidade]
+    soproFx_.unload();       // [sopro]
     montariasFx_.unload();   // [montarias]
     bauFx_.unload();         // [comercio]
     arcano_.unload();        // [arcano]
@@ -69,7 +70,7 @@ Game::~Game() {
 
 int Game::run() {
     while (!WindowShouldClose() && !quit_ && !flow_.quitRequested()) {
-        const float dt = GetFrameTime();
+        const float dt = quadros_ <= 0 ? GetFrameTime() : elapsed_ < debugShotTime_ - 1.0f ? 0.1f : 1.0f / 30.0f;
         update(dt);
 
         accumulator_ += dt;
@@ -80,6 +81,7 @@ int Game::run() {
         }
 
         draw();
+        debugFrames();
     }
     // [interface] autosave ao fechar a janela no meio do jogo
     if (flow_.inGame() && world_.player() && debugShot_.empty()) saveGame(nullptr);
@@ -164,6 +166,7 @@ void Game::update(float dt) {
             }
         }
         if (!arena_ && interior_ < 0) updateMontarias(dt, controla, &in);  // [montarias] H monta/desmonta, N troca; sem golpes montado
+        if (interior_ < 0) updateSopro(controla);  // [sopro]
         if (debugWalk_ && jogando) {
             in.direcao = directionFromYaw(camera_.yaw());
             in.correr = std::fmod(elapsed_, 4.0f) > 1.5f;
@@ -182,6 +185,7 @@ void Game::update(float dt) {
                 montariasFx_.update(e, dt);  // [montarias]
             }
         }
+        updateSoproFx(dt);  // [sopro]
         projeteisFx_.update(dt, combat_.projectiles(), world_);  // [#124] flechas
         combatFx_.update(dt);             // [combate] números de dano e flashes
         habilidadeFx_.update(dt, world_, data_.habilidades);  // [habilidades]
@@ -231,6 +235,7 @@ void Game::fixedUpdate(float dt) {
         habilidadesItem_.clear();
     }
     habilidades_.update(world_, dt);
+    fixedSopro(dt);     // [sopro]
     combat_.update(world_, dt);
     fixedDriving(dt);   // [pilotar] antes da física: o jogador vai junto com o veículo
     world_.update(dt);  // [jogabilidade]
@@ -275,6 +280,7 @@ void Game::readDebugEnv() {
     }
     if (const char* m = std::getenv("WARLOCK_DEBUG_MONTARIA")) debugMontaria_ = m;  // [montarias]
     if (const char* a = std::getenv("WARLOCK_DEBUG_VOO")) debugVoo_ = static_cast<float>(std::atof(a));
+    if (const char* q = std::getenv("WARLOCK_DEBUG_QUADROS")) quadros_ = std::max(0, std::atoi(q));
     debugLineup_ = std::getenv("WARLOCK_DEBUG_MONTARIAS") != nullptr;
 }
 
@@ -294,6 +300,7 @@ void Game::loadContent() {
     env_.load(data_.cidade.mundo.ambiente);
     characters_.setShader(env_.litShader());
     montariasFx_.load(assetsDir_, data_.montarias);  // [montarias]
+    soproFx_.load();  // [sopro]
     bauFx_.load(assetsDir_, env_.litShader());  // [comercio]
     montariasFx_.setShader(env_.litShader());
     rlSetClipPlanes(0.1, 2000.0);
@@ -391,6 +398,8 @@ void Game::buildWorld(uint64_t seed) {
     combat_.setRespawnPoint(c, 0.0f);
     combatFx_.reset();
     habilidadeFx_.reset();  // [habilidades]
+    soproFx_.reset();       // [sopro]
+    soproPedido_ = false;
     habilidadePedida_ = -1;
     golpePedido_ = false;
     chao_.clear();  // [chao]
@@ -413,6 +422,7 @@ void Game::drawCityScene() {
     if (!dentro) {
         arcano_.pushLights(env_, cam, elapsed_);  // [arcano] luzes de cristais e portais
         trafficFx_.pushLights(env_, cam, traffic_);  // [farol]
+        if (flow_.inGame()) soproFx_.pushLights(env_, elapsed_);  // [sopro]
     }
     interioresFx_.pushLights(env_, cam, elapsed_, dentro ? interior_ : -1);
     env_.beginFrame(cam, elapsed_);
@@ -439,6 +449,7 @@ void Game::drawCityScene() {
     drawGroundLoot();  // [chao]
     projeteisFx_.draw(cam, combat_.projectiles());  // [#124] flechas e virotes em voo
     if (flow_.inGame()) habilidadeFx_.draw(world_, data_.habilidades, elapsed_);  // [habilidades]
+    if (flow_.inGame() && !dentro) soproFx_.draw(cam);   // [sopro]
     if (!dentro) arcano_.drawGlow(cam, env_, elapsed_);    // [arcano] runas, glifos, portais, partículas
     if (flow_.inGame() && !dentro) drawAreas();          // [areas]
     if (flow_.inGame()) drawArena();          // [chefe]
@@ -565,7 +576,19 @@ void Game::debugNpcs() {
 // ---------------------------------------------------------------------------
 void Game::handleCombatEvents() {
     for (const CombatEvent& ev : combat_.takeEvents()) {
-        combatFx_.push(ev, world_);
+        if (const Entity* p = world_.player(); p && ev.tipo == CombatEventType::Acerto && ev.atacante == p->id) {
+            const BreathDef* b = MountBreath::defFor(world_, *p);
+            if (b && ev.golpe == b->nome) {  // [sopro] alvo em chamas; o nome não se repete a cada acerto
+                soproFx_.ignite(ev.alvo);
+                CombatEvent semNome = ev;
+                semNome.golpe.clear();
+                combatFx_.push(semNome, world_);
+            } else {
+                combatFx_.push(ev, world_);
+            }
+        } else {
+            combatFx_.push(ev, world_);
+        }
         audioCombatEvent(ev);       // [audio]
         mobs_.onDeath(world_, ev);  // [mobs] XP e saque
         if (ev.tipo == CombatEventType::Renascer && ev.alvo == world_.playerId()) {

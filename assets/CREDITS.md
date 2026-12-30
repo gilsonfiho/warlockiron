@@ -89,4 +89,5 @@ The sound map (which file plays when) lives in `data/audio.json`.
 | RPG Audio | Kenney (kenney.nl) | https://kenney.nl/assets/rpg-audio | CC0 1.0 | audio/efeitos/lamina_corte_*.ogg, golpe_ar_*.ogg, saque_0.ogg, saque_1.ogg, equipar_0.ogg, equipar_lamina.ogg |
 | Sons de saque por raridade | Gerados por script para o projeto (síntese de sinos e pads) | — | CC0 1.0 | audio/efeitos/saque_raro.ogg, saque_epico.ogg, saque_lendario.ogg |
 | Sons de veículo (motores, porta, buzina, batida) | WarlockIron (sintetizados com ffmpeg `aevalsrc`) | este repositório | CC0 1.0 | audio/efeitos/veiculo_*.ogg, porta_veiculo.ogg, buzina.ogg, batida_veiculo.ogg |
+| Sopro de fogo do dragão | WarlockIron (ruído filtrado, gerado por script) | este repositório | CC0 1.0 | audio/efeitos/sopro_fogo.ogg |
 | Interface Sounds | Kenney (kenney.nl) | https://kenney.nl/assets/interface-sounds | CC0 1.0 | audio/efeitos/dialogo_*.ogg, nivel.ogg, renascer.ogg |

@@ -11,7 +11,7 @@ namespace warlock {
 // Apresentação das habilidades sem janela (#148): o frontend só desenha o que sai daqui.
 
 // Desenho que resume o que a habilidade faz. As passivas da árvore mostram o tipo do bônus.
-enum class AbilityIcon { Passiva, Golpe, Tiro, Area, Avanco, Defesa, Bonus, Cura, Marca };
+enum class AbilityIcon { Passiva, Golpe, Tiro, Area, Avanco, Defesa, Bonus, Cura, Marca, Fogo };
 AbilityIcon abilityIcon(const AbilityDef& a);
 
 // Efeito em linhas curtas para o jogador ("Dano arcano: 18", "Alcance: 11 m"...). O dano já vem com a
