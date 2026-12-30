@@ -59,6 +59,7 @@ Game::~Game() {
     montariasFx_.unload();   // [montarias]
     bauFx_.unload();         // [comercio]
     arcano_.unload();        // [arcano]
+    interioresFx_.unload();  // [interiores]
     cityRenderer_.unload();  // [cidade]
     eldoriaRenderer_.unload();  // [eldoria] senão descarrega depois do CloseWindow e quebra ao sair
     env_.unload();           // [cidade]
@@ -117,6 +118,7 @@ void Game::update(float dt) {
         debugLoot();    // [#95]
         updateNpcs(dt);  // diálogo e tecla E (antes do input: pode travar o jogador)
         updateComercio();  // [comercio]
+        updateInteriores();  // [interiores]
 
         // [cidade] depuração: F2 mostra colisões, F4 alterna a câmera de inspeção
         if (IsKeyPressed(KEY_F2)) showColliders_ = !showColliders_;
@@ -163,8 +165,8 @@ void Game::update(float dt) {
                 if (IsKeyPressed(KEY_ONE + k)) habilidadePedida_ = k;
             }
         }
-        if (!arena_) updateMontarias(dt, controla, &in);  // [montarias] H monta/desmonta, N troca; sem golpes montado
-        updateSopro(controla);  // [sopro]
+        if (!arena_ && interior_ < 0) updateMontarias(dt, controla, &in);  // [montarias] H monta/desmonta, N troca; sem golpes montado
+        if (interior_ < 0) updateSopro(controla);  // [sopro]
         if (debugWalk_ && jogando) {
             in.direcao = directionFromYaw(camera_.yaw());
             in.correr = std::fmod(elapsed_, 4.0f) > 1.5f;
@@ -380,6 +382,7 @@ void Game::buildWorld(uint64_t seed) {
     const Vec3 c = layout().spawnPoint();
     inspectCam_.reset({c.x, 0.0f, c.z}, 95.0f);
     mobs_.setRealm(mundoId);  // [eldoria] só nascem os mobs deste mundo
+    placeBuildings();  // [interiores] antes dos NPCs, que podem morar lá dentro
     initNpcs();  // [npcs]
     placeChest();  // [comercio]
     areaSites_.clear();  // [areas] recolocadas quando os portais do mundo estiverem prontos
@@ -411,14 +414,26 @@ const Camera3D& Game::activeCamera() const {
 
 void Game::drawCityScene() {
     const Camera3D& cam = activeCamera();
-    env_.drawSky(cam);
+    // [interiores] dentro de um prédio a cidade inteira fica de fora do desenho
+    const bool dentro = flow_.inGame() && interiorAtual() != nullptr;
+    if (dentro) ClearBackground(BLACK);
+    else env_.drawSky(cam);
     BeginMode3D(cam);
-    arcano_.pushLights(env_, cam, elapsed_);  // [arcano] luzes de cristais e portais
-    trafficFx_.pushLights(env_, cam, traffic_);  // [farol]
-    if (flow_.inGame()) soproFx_.pushLights(env_, elapsed_);  // [sopro]
+    if (!dentro) {
+        arcano_.pushLights(env_, cam, elapsed_);  // [arcano] luzes de cristais e portais
+        trafficFx_.pushLights(env_, cam, traffic_);  // [farol]
+        if (flow_.inGame()) soproFx_.pushLights(env_, elapsed_);  // [sopro]
+    }
+    interioresFx_.pushLights(env_, cam, elapsed_, dentro ? interior_ : -1);
     env_.beginFrame(cam, elapsed_);
-    renderer().draw(cam, env_, elapsed_);
-    arcano_.drawSolid(cam, env_, elapsed_);   // [arcano]
+    if (dentro) {
+        interioresFx_.drawRoom(interior_, renderer(), env_, alvoPorta_, elapsed_);
+        renderer().drawSignsOnly(cam, env_, elapsed_);
+    } else {
+        renderer().draw(cam, env_, elapsed_);
+        interioresFx_.drawDoors(cam, renderer(), env_, alvoPorta_ ? portaAlvo_ : -1, elapsed_);
+        arcano_.drawSolid(cam, env_, elapsed_);   // [arcano]
+    }
     env_.setEmissive(0.0f);
     if (arena_) fe::drawArenaRoom(*arena_, static_cast<float>(elapsed_));  // [chefe] antes dos hologramas (translúcidos)
     for (const Entity& e : world_.entities()) {
@@ -428,18 +443,18 @@ void Game::drawCityScene() {
     }
     if (temComercio_) bauFx_.draw(comercio_.bau, static_cast<float>(elapsed_), bauAoAlcance_);  // [comercio]
     drawMountLineup();  // [montarias] WARLOCK_DEBUG_MONTARIAS (prints)
-    trafficFx_.draw(cam, traffic_, cityRenderer_, env_, elapsed_);  // [veiculos]
+    if (!dentro) trafficFx_.draw(cam, traffic_, cityRenderer_, env_, elapsed_);  // [veiculos]
     drawRiders();  // [pilotar] quem está nos veículos
-    trafficFx_.drawGlass(cam, traffic_, cityRenderer_, env_, elapsed_);  // [motorista] por cima de quem dirige
+    if (!dentro) trafficFx_.drawGlass(cam, traffic_, cityRenderer_, env_, elapsed_);  // [motorista] por cima de quem dirige
     drawGroundLoot();  // [chao]
     projeteisFx_.draw(cam, combat_.projectiles());  // [#124] flechas e virotes em voo
     if (flow_.inGame()) habilidadeFx_.draw(world_, data_.habilidades, elapsed_);  // [habilidades]
-    if (flow_.inGame()) soproFx_.draw(cam);   // [sopro]
-    arcano_.drawGlow(cam, env_, elapsed_);    // [arcano] runas, glifos, portais, partículas
-    if (flow_.inGame()) drawAreas();          // [areas]
+    if (flow_.inGame() && !dentro) soproFx_.draw(cam);   // [sopro]
+    if (!dentro) arcano_.drawGlow(cam, env_, elapsed_);    // [arcano] runas, glifos, portais, partículas
+    if (flow_.inGame() && !dentro) drawAreas();          // [areas]
     if (flow_.inGame()) drawArena();          // [chefe]
     if (showColliders_) renderer().drawColliders(cam);
-    if (!arena_) env_.drawRain(cam);  // [chefe] não chove lá embaixo
+    if (!arena_ && !dentro) env_.drawRain(cam);  // [chefe] não chove lá embaixo
     EndMode3D();
 }
 
@@ -462,6 +477,10 @@ void Game::initNpcs() {
                              }
                              return layout().pointNearModel(def.distrito, def.pertoDe, def.pertoIndice,
                                                             def.pertoMin, def.pertoMax, r, out);
+                         },
+                         [this](NpcDef& def, Vec3& out) {  // [interiores] atrás do balcão ou num ponto da sala
+                             const int i = interiorIndex(predios_, def.interior);
+                             return i >= 0 && interiorSpot(predios_[static_cast<size_t>(i)], def.ponto, out, def.yaw);
                          });
     for (const auto& e : erros) TraceLog(LOG_WARNING, "[npcs] %s", e.c_str());
 }

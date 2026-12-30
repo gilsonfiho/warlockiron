@@ -17,6 +17,8 @@
 #include "city/CityLayout.hpp"
 #include "city/CityRenderer.hpp"
 #include "city/InspectCamera.hpp"
+#include "interior/Interior.hpp"
+#include "interior/InteriorRenderer.hpp"
 #include "realm/EldoriaGenerator.hpp"
 #include "realm/Realm.hpp"
 #include "render/Environment.hpp"
@@ -256,6 +258,17 @@ private:
     void updateTrade(float dt);
     fe::ui::TradeScreen::Context tradeContext() const;
     void resetChest(const Json& salvo);  // novo jogo (nulo) ou save carregado
+    // [interiores] prédios com porta (GameInteriores.cpp, #180)
+    void placeBuildings();
+    const CityDefs& catalogoAtual() const;             // catálogo de modelos do mundo atual
+    const InteriorSite* interiorAtual() const;         // nullptr = na rua
+    void setInterior(int i);
+    void enterInterior(int i, const Vec3& pos, float yaw);
+    void leaveInterior();
+    void movePlayerThroughDoor(const Vec3& pos, float yaw);
+    void updateInteriores();                           // alvo da porta e tecla E
+    Vec3 posNoMapa(const Vec3& pos) const;
+    void debugInteriores();
     // [missoes] diário, marcador e gatilhos (GameMissoes.cpp)
     void initMissoes();                    // liga o QuestLog ao inventário, às flags e ao nível
     void resetMissoes(const Json& salvo);  // novo jogo (nulo) ou save carregado
@@ -467,6 +480,12 @@ private:
     bool negociando_ = false;    // tela do baú ou da loja aberta
     fe::ui::TradeScreen tradeUi_;
     fe::ChestRenderer bauFx_;
+    // [interiores]
+    std::vector<InteriorSite> predios_;  // do mundo atual
+    fe::InteriorRenderer interioresFx_;
+    int interior_ = -1;          // sala onde o jogador está (-1 = na rua)
+    int portaAlvo_ = -1;
+    bool alvoPorta_ = false;     // porta ao alcance do E (de portaAlvo_ ou a de saída)
     // [missoes]
     QuestLog missoes_;
     fe::ui::QuestHud missoesHud_;

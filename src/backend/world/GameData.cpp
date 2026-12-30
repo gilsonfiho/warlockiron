@@ -225,6 +225,19 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
             eldoria.cidade.mundo.ambiente = m.ambiente;  // céu, luas, nevoa e chão do mundo
         }
     }
+    // [interiores] prédios com interior: depois do catálogo de modelos e dos mundos
+    err.clear();
+    Json interioresRoot;
+    if (!loadJsonFile(dataPath("interiores.json"), interioresRoot, &err) || !interiores.loadFromJson(interioresRoot, cidade, &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
+    for (const InteriorDef& i : interiores.all()) {
+        if (!mundos.find(i.mundo)) {
+            ok = false;
+            if (errors) errors->push_back("interiores.json: '" + i.id + "' em mundo inexistente: " + i.mundo);
+        }
+    }
     // [fendas] eventos de fenda: mobs (validados na leitura), mundos e tabelas de saque existentes
     err.clear();
     if (!eventos.loadFromFile(dataPath("eventos.json"), mobs, &err)) {

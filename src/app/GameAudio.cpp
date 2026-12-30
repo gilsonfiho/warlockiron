@@ -28,7 +28,7 @@ void Game::updateAudio(float dt) {
     const bool emJogo = flow_.inGame() && world_.player();
     const AudioDefs& d = audio_.defs();
     audio_.playMusic(emJogo ? d.musicaDoDistrito(distritoAtual_) : d.musicaMenu);
-    audio_.setAmbience(emJogo ? distritoAtual_ : std::string{}, true);
+    audio_.setAmbience(emJogo && interior_ < 0 ? distritoAtual_ : std::string{}, true);
 
     // Diálogo abrindo e fechando.
     if (conversa_.active() != conversaSom_) {

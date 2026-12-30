@@ -65,6 +65,13 @@ void Minimap::draw(const Fonts& fonts, Rectangle area, float px, float pz, float
             DrawCircleV(p, 1.6f * s * d.raio, d.cor);
             continue;
         }
+        if (d.porta) {  // [interiores]
+            const float r = 4.0f * s * d.raio;
+            DrawRectangleRec(Rectangle{p.x - r - s, p.y - r - s, 2 * (r + s), 2 * (r + s)}, withAlpha(BLACK, 0.7f));
+            DrawRectangleRec(Rectangle{p.x - r, p.y - r, 2 * r, 2 * r}, d.cor);
+            DrawRectangleRec(Rectangle{p.x - r * 0.35f, p.y - r * 0.3f, r * 0.7f, r * 1.3f}, withAlpha(BLACK, 0.8f));
+            continue;
+        }
         DrawCircleV(p, 3.2f * s * d.raio, withAlpha(BLACK, 0.6f));
         DrawCircleV(p, 2.4f * s * d.raio, d.cor);
     }
