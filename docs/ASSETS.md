@@ -29,7 +29,7 @@ Os modelos são CC0, exceto `car_van` e `moto_sport` (CC-BY 3.0, com crédito em
 
 Modelos por NPC: `"modelo": "models/characters/<arquivo>.glb"` em `npcs.json` substitui o modelo da raça (carregado sob demanda, animações UAL, altura da raça). Magos: mage_elf_sorceress (Lethariel), druid_elf (Faelan), technomage (Vesper), arcane_warden (Orin).
 
-Carros (`models/vehicles`): car_sedan, car_compact, car_suv, car_police, car_taxi, car_sports, car_sports_future, car_pickup, car_van, moto_sport. Entram em `modelos_cidade.json` (categoria `carro`, escala 1.0) e são sorteados por distrito em `distritos.json`.
+Carros (`models/vehicles`): car_sedan, car_compact, car_suv, car_police, car_taxi, car_sports, car_sports_future, car_pickup, car_van, moto_sport. Entram em `modelos_cidade.json` (categoria `carro`, escala 1.0) e são sorteados por distrito em `distritos.json`. As luzes saem do modelo: `farois` e `lanternas` são os índices das malhas de lente no .glb; modelo de malha única (moto) usa `farol_ponto` e `lanterna_ponto` (x, y, z).
 
 ## Pipeline Blender
 

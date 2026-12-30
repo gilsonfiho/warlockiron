@@ -74,7 +74,7 @@ public:
 private:
     // [golpes] Atacar2: segundo soco do combo (cruzado, ou jab se o atacar já for o cruzado).
     // [armas] ArmaGolpe: clipe de golpe da arma empunhada (Entity::empunhada.golpe).
-    enum class Clip { Parado, Andar, Correr, PularInicio, Pular, Atacar, Dano, Morrer, Atacar2, ArmaGolpe, Montado, Pastar, Count };
+    enum class Clip { Parado, Andar, Correr, PularInicio, Pular, Atacar, Dano, Morrer, Atacar2, ArmaGolpe, Montado, Pastar, Agachado, AgachadoAndar, Count };
 
     // [armas] Ossos de uma mão (pegada da arma) e do braço (postura sobreposta).
     struct HandRig {
@@ -147,7 +147,7 @@ private:
         std::string id;
         RaceDef def;  // cópia: usada para normalizar variantes de modelo
         int asset = -1;  // índice em assets_, -1 = procedural
-        int clips[static_cast<int>(Clip::Count)] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+        int clips[static_cast<int>(Clip::Count)] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
         float escalaY = 1.0f;
         float escalaXZ = 1.0f;
         float offsetY = 0.0f;  // eleva o modelo para os pés ficarem em y = 0
@@ -173,6 +173,7 @@ private:
         float blend = 1.0f;  // 0 = só o clipe anterior, 1 = só o atual
         float fade = 0.18f;  // duração da transição atual, s
         bool noAr = false;
+        float agacha = 0.0f;  // [#168] 0 de pé .. 1 agachado (suavizado)
         // [combate] últimos contadores vistos (Entity::combate): golpe e dano tocam uma vez.
         bool combateIniciado = false;
         uint32_t golpesVistos = 0;
@@ -214,6 +215,7 @@ private:
         int mao = 0;
         float montado = 0.0f;      // [montarias] peso das pernas abertas na sela
         const RiderPose* piloto = nullptr;  // [pilotar] corpo encaixado no veículo
+        float agacha = 0.0f;                // [#168] agachado por cima de um clipe de pé
         BowAim arco;                        // [#124]
     };
 
@@ -251,6 +253,7 @@ private:
     void samplePose(const ModelAnimation& anim, float time, bool loop, std::vector<Transform>& out) const;
     void applyKick(const ModelAsset& a, const PoseRequest& p) const;
     void applyStraddle(const ModelAsset& a, float peso) const;  // [montarias] pernas na sela  // [golpes] perna sobre poseA_
+    void applyCrouch(const ModelAsset& a, float peso) const;     // [#168] CharacterCrouch.cpp
     void applyRider(const ModelAsset& a, const RiderPose& p) const;  // [pilotar] sobre poseA_
     float giroChute(const RaceVisualState& r, const AnimState& s) const;  // [golpes] rad extras de yaw
     // [armas]

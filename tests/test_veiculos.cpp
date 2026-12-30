@@ -1,7 +1,10 @@
 #include <doctest/doctest.h>
 
 #include <cmath>
+#include <cstdint>
+#include <fstream>
 #include <set>
+#include <string>
 
 #include "city/CityGenerator.hpp"
 #include "traffic/Traffic.hpp"
@@ -49,6 +52,35 @@ TEST_CASE("veiculos.json: tipos com lore e tráfego próprio por distrito") {
     std::string err;
     TrafficDefs ruim;
     CHECK_FALSE(ruim.loadFromJson(Json::parse(R"({"tipos":[{"id":"a","modelo":"x"}],"distritos":[{"distrito":"d","tipos":[{"tipo":"b"}]}]})"), &err));
+}
+
+TEST_CASE("[farol] as luzes de todo veículo ficam no próprio modelo, na frente e atrás") {
+    for (const VehicleType& t : dados().veiculos.tipos()) {
+        CAPTURE(t.id);
+        const ModelDef* m = dados().cidade.findModel(t.modelo);
+        REQUIRE(m != nullptr);
+        REQUIRE((!m->farois.empty() || !m->farolPonto.empty()));
+        REQUIRE((!m->lanternas.empty() || !m->lanternaPonto.empty()));
+        for (const Vec3& p : m->farolPonto) CHECK((p.z > m->max.z * 0.5f && p.z <= m->max.z && p.y < m->max.y));
+        for (const Vec3& p : m->lanternaPonto) CHECK((p.z < m->min.z * 0.5f && p.z >= m->min.z && p.y < m->max.y));
+
+        // Cabeçalho do .glb: as malhas apontadas têm que existir e chegar à ponta certa do carro.
+        std::ifstream f(std::string(WARLOCK_TEST_ASSETS) + "/models/" + m->arquivo, std::ios::binary);
+        REQUIRE(f.good());
+        uint32_t cab[5]{};
+        f.read(reinterpret_cast<char*>(cab), sizeof cab);
+        std::string texto(cab[3], '\0');
+        f.read(texto.data(), static_cast<std::streamsize>(texto.size()));
+        const Json glb = Json::parse(texto);
+        const Json& malhas = glb.at("meshes").at(0).at("primitives");
+        auto caixa = [&](int i, const char* qual) {
+            return glb.at("accessors").at(malhas.at(static_cast<size_t>(i)).at("attributes").at("POSITION").get<size_t>())
+                .at(qual).at(2).get<float>();
+        };
+        for (const int i : m->farois) CHECK(caixa(i, "max") > m->max.z * 0.8f);
+        for (const int i : m->lanternas) CHECK(caixa(i, "min") < m->min.z * 0.8f);
+        for (const int i : m->vidro) CHECK(static_cast<size_t>(i) < malhas.size());
+    }
 }
 
 TEST_CASE("Semáforo nunca abre os dois eixos ao mesmo tempo") {

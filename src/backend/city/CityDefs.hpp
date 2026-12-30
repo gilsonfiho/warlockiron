@@ -23,6 +23,15 @@ struct Rgb {
 bool parseHexColor(const std::string& text, Rgb& out);
 
 // Um modelo do catálogo (assets/data/modelos_cidade.json).
+// [#167] Roda de um veículo: malhas próprias do .glb (tools/modelos/separar_rodas.py)
+// que giram em volta do eixo X passando por `centro` (unidades do arquivo).
+struct WheelDef {
+    Vec3 centro;
+    float raio = 0.3f;
+    std::vector<int> malhas;
+    bool esterca = false;  // roda da frente: acompanha o volante
+};
+
 struct ModelDef {
     std::string id;
     std::string arquivo;      // relativo a assets/models
@@ -40,6 +49,13 @@ struct ModelDef {
     float frenteYaw = 0.0f;   // radianos: gira o modelo para a fachada olhar para +Z
     std::vector<Vec3> luzes;  // pontos de luz (unidades do arquivo)
     std::vector<int> vidro;   // [motorista] malhas do .glb que são vidro (translúcidas com gente dentro)
+    // [farol] Onde ficam as luzes do veículo: malhas do .glb que são farol e lanterna ou,
+    // num modelo de malha única (moto), o ponto de cada uma (unidades do arquivo).
+    std::vector<int> farois;
+    std::vector<int> lanternas;
+    std::vector<Vec3> farolPonto;     // vazio ou um ponto
+    std::vector<Vec3> lanternaPonto;
+    std::vector<WheelDef> rodas;      // [#167] vazio = rodas fundidas ou sem rodas
 
     Vec3 tamanho(float escalaExtra = 1.0f) const { return (max - min) * (escala * escalaExtra); }
 };

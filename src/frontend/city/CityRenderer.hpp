@@ -39,16 +39,32 @@ public:
     void drawColliders(const Camera3D& cam) const;
     // [veiculos] Desenha um modelo do catálogo (carregado uma vez) com a
     // transformação dada (escala e frente_yaw do catálogo já aplicadas aqui).
+    // `giroRodas` e `esterco` (rad) movem as rodas que o modelo tiver separadas.
     // Com `semVidro`, as malhas de vidro ficam de fora para drawGlass, depois de
     // quem está dentro.
     void drawModel(const std::string& id, Vector3 pos, float yaw, Environment& env, float emissivo = 0.0f,
-                   bool semVidro = false);
+                   bool semVidro = false, float giroRodas = 0.0f, float esterco = 0.0f);
     // [motorista] Só os vidros, translúcidos (com blend ligado e sem escrever profundidade).
     void drawGlass(const std::string& id, Vector3 pos, float yaw, Environment& env);
 
     // [motorista] Caixa dos vidros de um modelo, em metros e no espaço do veículo
     // (é o tamanho da cabine). Falso se o modelo não tem vidro separado.
     bool glassBounds(const std::string& id, Environment& env, BoundingBox& caixa);
+    // [farol] Luzes de um veículo tiradas da malha do próprio modelo, em metros e no
+    // espaço do veículo: os triângulos da lente (para acender) e o centro de cada lâmpada
+    // (para o halo e o facho). Modelo sem malha de luz tem só o centro.
+    struct Lamps {
+        std::vector<Vector3> triangulos;
+        std::vector<Vector3> centros;
+    };
+    struct VehicleLamps {
+        Lamps farois, lanternas;
+    };
+    const VehicleLamps& vehicleLamps(const std::string& id, Environment& env);
+    // [farol] Mancha radial macia, para brilhos aditivos.
+    const Texture2D& haloTexture() const { return haloTex_; }
+    // Facho macio: forte em v = 0, some no fim e nas laterais.
+    const Texture2D& beamTexture() const { return beamTex_; }
     // [motorista] Bloco iluminado pela cena (peças do interior dos carros).
     void drawBox(const Matrix& transform, Color cor, Environment& env);
 
@@ -102,6 +118,7 @@ private:
     std::string assetsDir_;
     const CityDefs* defs_ = nullptr;  // [veiculos]
     std::map<std::string, ModelEntry> models_;
+    std::map<std::string, VehicleLamps> lamps_;  // [farol]
     Mesh cubo_{};  // [motorista] cubo unitário das peças do interior
     Material matCubo_{};
     std::map<std::string, Texture2D> textures_;

@@ -198,3 +198,70 @@ TEST_CASE("[motorista] carro só tem humanoide ao volante; a moto aceita qualque
     }
     CHECK_FALSE(d.veiculos.find("moto_sintetica")->carro());
 }
+
+TEST_CASE("[#167] rodas giram com o movimento e as da frente esterçam na curva") {
+    const CityLayout city = generateCity(dadosPilotar().cidade.mundo.seed, dadosPilotar().cidade);
+    World w;
+    TrafficSystem t;
+    t.build(city, dadosPilotar().cidade, dadosPilotar().veiculos, 3);
+    REQUIRE_FALSE(t.vehicles().empty());
+    const uint32_t id = t.vehicles().front().id;
+    t.vehicles().erase(t.vehicles().begin() + 1, t.vehicles().end());  // sem ninguém no caminho
+    REQUIRE(t.takeControl(id));
+    Vehicle& v = *t.find(id);
+    v.vel = 0.0f;
+    v.giroRodas = 0.0f;
+    constexpr float dt = 1.0f / 60.0f;
+
+    // Parado: o volante vira as rodas (direita = yaw menor), sem rolar.
+    RideControl c;
+    c.virar = 1.0f;
+    for (int i = 0; i < 60; ++i) t.drive(id, c, dt, w);
+    CHECK(v.giroRodas == doctest::Approx(0.0f));
+    CHECK(v.esterco < -0.4f);
+
+    // Para a frente, na curva: rola no sentido positivo e continua esterçando à direita.
+    c.acelerar = 1.0f;
+    for (int i = 0; i < 6; ++i) t.drive(id, c, dt, w);
+    CHECK(v.giroRodas > 0.0f);
+    CHECK(v.esterco < 0.0f);
+
+    // Volante solto: as rodas endireitam; de ré rolam ao contrário.
+    c.virar = 0.0f;
+    for (int i = 0; i < 60; ++i) t.drive(id, c, dt, w);
+    CHECK(v.esterco == doctest::Approx(0.0f).epsilon(0.01));
+    v.vel = -3.0f;
+    v.giroRodas = 0.0f;
+    c.acelerar = -1.0f;
+    t.drive(id, c, dt, w);
+    CHECK(v.giroRodas < 0.0f);
+}
+
+TEST_CASE("[#167] carros e moto têm rodas separadas no modelo") {
+    for (const VehicleType& t : dadosPilotar().veiculos.tipos()) {
+        if (t.levitacao > 0.0f) continue;
+        CAPTURE(t.id);
+        const ModelDef* m = dadosPilotar().cidade.findModel(t.modelo);
+        REQUIRE(m != nullptr);
+        CHECK(m->rodas.size() == (t.carro() ? 4u : 2u));
+    }
+}
+
+TEST_CASE("[#167] o trânsito também rola as rodas e esterça nos cruzamentos") {
+    const CityLayout city = generateCity(dadosPilotar().cidade.mundo.seed, dadosPilotar().cidade);
+    TrafficSystem t;
+    t.build(city, dadosPilotar().cidade, dadosPilotar().veiculos, 3);
+    int rolaram = 0;
+    float esquerda = 0.0f, direita = 0.0f;
+    for (int i = 0; i < 40 * 30; ++i) {
+        t.update(1.0f / 30.0f);
+        for (const Vehicle& v : t.vehicles()) {
+            if (v.giroRodas != 0.0f) ++rolaram;
+            esquerda = std::max(esquerda, v.esterco);
+            direita = std::min(direita, v.esterco);
+        }
+    }
+    CHECK(rolaram > 0);
+    CHECK(esquerda > 0.2f);
+    CHECK(direita < -0.2f);
+}

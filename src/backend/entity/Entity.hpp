@@ -23,7 +23,7 @@ struct MoveInput {
     bool correr = false;
     bool pular = false;  // consumido no próximo passo de simulação
     bool subir = false;  // [montarias] Espaço segurado: voadora sobe
-    bool descer = false; // [montarias] Ctrl segurado: voadora desce
+    bool descer = false; // Ctrl segurado: a pé agacha; [montarias] voadora desce
 };
 
 // [montarias] Montaria em uso (id em montarias.json; vazio = a pé).
@@ -200,6 +200,7 @@ struct Entity {
 
     // Estado para o frontend animar
     bool correndo = false;
+    bool agachado = false;  // [#168] agachado a pé (Ctrl no chão)
     float velocidadeAtual = 0.0f;  // m/s no plano XZ
     float tempoNoAr = 0.0f;
 

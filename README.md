@@ -37,6 +37,7 @@ O detalhe de cada versão está no [Changelog](CHANGELOG.md).
 
 | Versão | O que entrou |
 |--------|--------------|
+| **0.2.6** | Mapa do mundo (M); agachar (Ctrl); um save por personagem; personagem vestido e armado na criação; faróis corrigidos e rodas girando |
 | **0.2.5** | Classes por raça, escolhidas na criação do personagem, cada uma com kit inicial, quatro habilidades ativas e árvore de passivas; balanceamento das 22 combinações de raça e classe |
 | **0.2.4** | Campanha em três atos com finais, chefe em fases e reputação; criação e desmonte de itens; baú e vendedor; pular e ficar em cima de objetos; tiro com arco; marchas das montarias; motoristas nos veículos; luvas, botas e capas com prévia 3D no inventário |
 | **0.2.3** | Eldoria, com portais, viagem rápida e fendas; missões e diário; mobs, NPCs e fauna do mundo arcano; 26 armas; conjuntos de armadura; saque por raridade e inventário novo |
@@ -252,6 +253,7 @@ NPCs com rotinas (parados, vagando ou patrulhando), diálogos ramificados com es
 |------|-----------------|---------|
 | Mover | W A S D ou setas | analógico esquerdo |
 | Correr (gasta energia) | Shift | clicar o analógico esquerdo ou LB |
+| Agachar (segurar) | Ctrl | B / círculo |
 | Pular | Espaço | A |
 | Murro / chute | botão esquerdo / botão direito | X / Y |
 | Voadora | pular + botão direito | |
@@ -263,6 +265,7 @@ NPCs com rotinas (parados, vagando ou patrulhando), diálogos ramificados com es
 | Falar com NPC / atravessar portal / abrir o baú | E | |
 | Escolher opção do diálogo | 1-9, setas + Enter ou mouse | |
 | Inventário | I | |
+| Mapa (M ou Esc fecha) | M | |
 | No inventário: receitas do item / desmontar / favoritar | C / Z / F | |
 | No baú e na loja: passar o item / a pilha | clique ou Enter / com Shift (Tab troca de lado) | |
 | Glossário (dentro do inventário) | G | |
@@ -290,7 +293,7 @@ As teclas ficam centralizadas em `KeyBindings` (`src/frontend/input/PlayerInput.
    - No macOS o app não é assinado nem notarizado, então o Gatekeeper bloqueia a primeira abertura. Clique com o botão direito em `WarlockIron.app`, escolha **Abrir** e confirme. Ou remova a quarentena no Terminal: `xattr -d com.apple.quarantine WarlockIron.app`. Requer Mac com Apple Silicon (M1 ou mais novo) e macOS 12+.
    - No Linux o jogo usa X11, OpenGL e ALSA do sistema. Se faltar alguma, instale (Debian/Ubuntu): `sudo apt install libx11-6 libxrandr2 libxinerama1 libxcursor1 libxi6 libgl1 libasound2`.
 
-O jogo abre no menu principal: **Novo jogo** leva à criação de personagem (nome e raça, depois classe, com prévia 3D girável). Saves antigos continuam abrindo. O progresso fica em `%APPDATA%\WarlockIron\save.json` no Windows e em `~/.local/share/warlockiron` no Linux e `~/Library/Application Support/WarlockIron` no macOS.
+O jogo abre no menu principal: **Novo jogo** leva à criação de personagem (nome e raça, depois classe, com prévia 3D girável). Saves antigos continuam abrindo. O progresso fica em `%APPDATA%\WarlockIron` (um arquivo por personagem: `save.json`, `save-2.json`...) no Windows e em `~/.local/share/warlockiron` no Linux e `~/Library/Application Support/WarlockIron` no macOS.
 
 ![Menu principal com a cidade ao fundo e a versão no canto](docs/images/menu.jpg)
 

@@ -20,6 +20,7 @@ struct PhysicsConfig {
     float custoEnergiaCorrida = 12.0f;  // por segundo
     float regenEnergia = 8.0f;          // por segundo
     float energiaMinimaCorrida = 5.0f;
+    float fatorAgachado = 0.5f;         // [#168] fração da velocidade de caminhada
 };
 
 // [#128] Topo de um obstáculo móvel (veículo): caixa orientada onde dá para ficar em pé.

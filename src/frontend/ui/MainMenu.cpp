@@ -44,26 +44,46 @@ void drawGameTitle(const Fonts& fonts, Vector2 pos, float tam, float tempo, floa
     text(f, t2, p2, tam, withAlpha(Color{255, 214, 246, 255}, alpha));
 }
 
-MainMenu::MainMenu() {
-    lista_.setItems({
-        {"Novo jogo", true, "Crie seu personagem"},
-        {"Continuar", false, ""},
-        {"Opções", true, "Volume, mouse e tela"},
-        {"Sair", true, ""},
-    });
-}
+MainMenu::MainMenu() { mostrarPrincipal(); }
 
-void MainMenu::enter(bool temSave, const std::string& infoSave,
+void MainMenu::enter(std::vector<PersonagemSalvo> saves, bool corrompido,
                      std::vector<std::pair<std::string, bool>> finais, const EndingTexts& textos) {
+    saves_ = std::move(saves);
+    corrompido_ = corrompido;
+    escolhido_ = 0;
     finais_ = std::move(finais);
     rotuloFinais_ = textos.vistos;
     naoVisto_ = textos.naoVisto;
     tempo_ = 0.0f;
-    auto& it = lista_.items();
-    it[1].enabled = temSave;
-    it[1].detalhe = temSave ? infoSave : "Nenhum jogo salvo";
-    lista_.restart();
+    mostrarPrincipal();
+}
+
+void MainMenu::mostrarPrincipal() {
+    escolhendo_ = false;
+    const bool temSave = !saves_.empty();
+    std::string continuar = corrompido_ ? "Save corrompido" : "Nenhum jogo salvo";
+    if (saves_.size() == 1) continuar = saves_[0].titulo + "  ·  " + saves_[0].detalhe;
+    if (saves_.size() > 1) continuar = "Escolher entre " + std::to_string(saves_.size()) + " personagens";
+    lista_.setItems({
+        {"Novo jogo", true, temSave ? "Os personagens salvos continuam guardados" : "Crie seu personagem"},
+        {"Continuar", temSave, continuar},
+        {"Opções", true, "Volume, mouse e tela"},
+        {"Sair", true, ""},
+    });
     if (temSave) lista_.select(1);
+}
+
+// Até quatro personagens por página; com mais, três e um item para ver os outros.
+void MainMenu::mostrarPersonagens(size_t primeiro) {
+    escolhendo_ = true;
+    primeiro_ = primeiro < saves_.size() ? primeiro : 0;
+    const size_t porPagina = saves_.size() > 4 ? 3 : 4;
+    naPagina_ = std::min(porPagina, saves_.size() - primeiro_);
+    std::vector<MenuList::Item> itens;
+    for (size_t i = primeiro_; i < primeiro_ + naPagina_; ++i) itens.push_back({saves_[i].titulo, true, saves_[i].detalhe});
+    if (saves_.size() > 4) itens.push_back({"Outros personagens", true, ""});
+    itens.push_back({"Voltar", true, ""});
+    lista_.setItems(std::move(itens));
 }
 
 std::vector<Rectangle> MainMenu::layout() const {
@@ -75,10 +95,32 @@ std::vector<Rectangle> MainMenu::layout() const {
 
 MainMenu::Action MainMenu::update(float dt, const UiSounds* sons) {
     tempo_ += dt;
+    if (escolhendo_ && IsKeyPressed(KEY_ESCAPE)) {
+        if (sons) sons->back();
+        mostrarPrincipal();
+        return Action::Nenhuma;
+    }
     const int i = lista_.update(dt, layout(), sons);
+    if (escolhendo_) {
+        if (i < 0) return Action::Nenhuma;
+        const size_t item = static_cast<size_t>(i);
+        if (item < naPagina_) {
+            escolhido_ = primeiro_ + item;
+            return Action::Continuar;
+        }
+        if (saves_.size() > 4 && item == naPagina_) mostrarPersonagens(primeiro_ + naPagina_);
+        else mostrarPrincipal();
+        return Action::Nenhuma;
+    }
     switch (i) {
     case 0: return Action::NovoJogo;
-    case 1: return Action::Continuar;
+    case 1:
+        if (saves_.size() > 1) {
+            mostrarPersonagens(0);
+            return Action::Nenhuma;
+        }
+        escolhido_ = 0;
+        return Action::Continuar;
     case 2: return Action::Opcoes;
     case 3: return Action::Sair;
     default: return Action::Nenhuma;

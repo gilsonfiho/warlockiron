@@ -175,9 +175,9 @@ void Hud::draw(const Fonts& fonts, const Info& in) const {
         const float t = 18 * s;
         DrawRectangleGradientH(0, static_cast<int>(y - 12 * s), static_cast<int>(W * 0.7f), static_cast<int>(44 * s),
                                withAlpha(cor::Fundo, 0.6f * ajudaA), withAlpha(cor::Fundo, 0.0f));
-        const char* pares[][2] = {{"WASD", "mover"}, {"Shift", "correr"}, {"Espaço", "pular"},
+        const char* pares[][2] = {{"WASD", "mover"}, {"Shift", "correr"}, {"Espaço", "pular"}, {"Ctrl", "agachar"},
                                   {"Clique", in.golpeLeve.c_str()}, {"Direito", in.golpeForte.c_str()}, {"1-4 / K", "habilidades"},
-                                  {"E", "interagir"}, {"H", "montaria"}, {"I", "inventário"}, {"J", "missões"}, {"C", "personagem"}, {"Alt", "cursor"},
+                                  {"E", "interagir"}, {"H", "montaria"}, {"I", "inventário"}, {"M", "mapa"}, {"J", "missões"}, {"C", "personagem"}, {"Alt", "cursor"},
                                   {"Esc", "pausa"}, {"F3", "FPS"}};
         // Em janelas pequenas o texto não encolhe abaixo do mínimo legível:
         // aperta o espaço entre as dicas para a barra caber.

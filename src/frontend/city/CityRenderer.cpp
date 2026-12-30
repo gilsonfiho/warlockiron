@@ -145,6 +145,7 @@ void CityRenderer::unload() {
     textures_.clear();
     for (auto& [k, s] : signTextures_) UnloadRenderTexture(s.rt);
     signTextures_.clear();
+    lamps_.clear();
     for (GroundLayer& g : ground_) {
         if (!g.ok) continue;
         UnloadMesh(g.mesh);
@@ -527,7 +528,7 @@ bool ehVidro(const ModelDef& def, int malha) {
 } // namespace
 
 void CityRenderer::drawModel(const std::string& id, Vector3 pos, float yaw, Environment& env, float emissivo,
-                             bool semVidro) {
+                             bool semVidro, float giroRodas, float esterco) {
     if (!loaded_ || !defs_) return;
     const ModelDef* def = defs_->findModel(id);
     Model* m = def ? getModel(id, *defs_, env) : nullptr;
@@ -536,7 +537,17 @@ void CityRenderer::drawModel(const std::string& id, Vector3 pos, float yaw, Envi
     const Matrix final = transformacaoModelo(*m, *def, pos, yaw);
     for (int i = 0; i < m->meshCount; ++i) {
         if (semVidro && ehVidro(*def, i)) continue;
-        DrawMesh(m->meshes[i], m->materials[m->meshMaterial[i]], final);
+        Matrix t = final;
+        for (const WheelDef& r : def->rodas) {
+            if (std::find(r.malhas.begin(), r.malhas.end(), i) == r.malhas.end()) continue;
+            // Em volta do centro da roda: primeiro rola no eixo, depois esterça.
+            const Matrix giro = MatrixMultiply(MatrixRotateX(giroRodas), MatrixRotateY(r.esterca ? esterco : 0.0f));
+            t = MatrixMultiply(MatrixMultiply(MatrixMultiply(MatrixTranslate(-r.centro.x, -r.centro.y, -r.centro.z), giro),
+                                              MatrixTranslate(r.centro.x, r.centro.y, r.centro.z)),
+                               final);
+            break;
+        }
+        DrawMesh(m->meshes[i], m->materials[m->meshMaterial[i]], t);
     }
     env.setEmissive(0.0f);
 }
@@ -560,6 +571,60 @@ bool CityRenderer::glassBounds(const std::string& id, Environment& env, Bounding
         }
     }
     return achou;
+}
+
+namespace {
+CityRenderer::Lamps lerLampadas(const Model& m, const Matrix& t, const std::vector<int>& malhas,
+                                const std::vector<Vec3>& pontos, bool frente) {
+    CityRenderer::Lamps saida;
+    for (const Vec3& p : pontos) saida.centros.push_back(Vector3Transform(Vector3{p.x, p.y, p.z}, t));
+    std::vector<Vector3> todos;
+    for (const int i : malhas) {
+        if (i < 0 || i >= m.meshCount || !m.meshes[i].vertices) continue;
+        const Mesh& malha = m.meshes[i];
+        for (int k = 0; k < malha.triangleCount * 3; ++k) {
+            const int v = (malha.indices ? malha.indices[k] : k) * 3;
+            todos.push_back(Vector3Transform(
+                Vector3{malha.vertices[v], malha.vertices[v + 1], malha.vertices[v + 2]}, t));
+        }
+    }
+    if (todos.empty()) return saida;
+    const float sinal = frente ? 1.0f : -1.0f;
+    float ponta = -1e9f;
+    for (const Vector3& p : todos) ponta = std::max(ponta, p.z * sinal);
+    // Centro de cada lado, pesado pela área. A faixa do meio (terceira luz de freio)
+    // acende, mas não puxa o centro.
+    Vector3 soma[2]{};
+    float area[2]{};
+    for (size_t k = 0; k + 2 < todos.size(); k += 3) {
+        const Vector3 a = todos[k], b = todos[k + 1], c = todos[k + 2];
+        // O vermelho do giroflex da viatura usa o mesmo material: só vale a ponta do carro.
+        if (std::max({a.z * sinal, b.z * sinal, c.z * sinal}) < ponta - 0.5f) continue;
+        saida.triangulos.insert(saida.triangulos.end(), {a, b, c});
+        if (std::min({std::fabs(a.x), std::fabs(b.x), std::fabs(c.x)}) < 0.2f) continue;
+        const float s = Vector3Length(Vector3CrossProduct(Vector3Subtract(b, a), Vector3Subtract(c, a)));
+        const int lado = a.x < 0.0f ? 0 : 1;
+        soma[lado] = Vector3Add(soma[lado], Vector3Scale(Vector3Add(Vector3Add(a, b), c), s / 3.0f));
+        area[lado] += s;
+    }
+    for (int lado = 0; lado < 2; ++lado) {
+        if (area[lado] > 1e-6f) saida.centros.push_back(Vector3Scale(soma[lado], 1.0f / area[lado]));
+    }
+    return saida;
+}
+} // namespace
+
+const CityRenderer::VehicleLamps& CityRenderer::vehicleLamps(const std::string& id, Environment& env) {
+    const auto it = lamps_.find(id);
+    if (it != lamps_.end()) return it->second;
+    VehicleLamps l;
+    const ModelDef* def = loaded_ && defs_ ? defs_->findModel(id) : nullptr;
+    if (const Model* m = def ? getModel(id, *defs_, env) : nullptr) {
+        const Matrix t = transformacaoModelo(*m, *def, Vector3{0, 0, 0}, 0.0f);
+        l.farois = lerLampadas(*m, t, def->farois, def->farolPonto, true);
+        l.lanternas = lerLampadas(*m, t, def->lanternas, def->lanternaPonto, false);
+    }
+    return lamps_.emplace(id, std::move(l)).first->second;
 }
 
 void CityRenderer::drawBox(const Matrix& transform, Color cor, Environment& env) {

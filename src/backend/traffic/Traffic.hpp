@@ -106,6 +106,8 @@ struct Vehicle {
     float meioComprimento = 2.3f;
     float altura = 1.4f;   // [#128] topo da lataria, onde se sobe
     bool freando = false;  // luz de freio
+    float giroRodas = 0.0f;  // [#167] rad em volta do eixo (cresce andando para a frente)
+    float esterco = 0.0f;    // [#167] rad das rodas da frente (mesmo sinal do yaw)
     VehicleControl controle = VehicleControl::Ia;  // [pilotar]
     // Trajeto: nó de destino (i, j), direção (0 +X, 1 +Z, 2 -X, 3 -Z)
     int ni = 0, nj = 0, dir = 0;
@@ -160,6 +162,9 @@ private:
     void startStraight(Vehicle& v, int i, int j, int dir);  // reta de (i, j) até o próximo nó
     void startTurn(Vehicle& v);                              // escolhe a saída no nó (ni, nj)
     void place(Vehicle& v) const;
+    // [#167] Gira as rodas pelo que andou e esterça pela curva que fez desde yawAntes;
+    // parado, segue o volante (virar -1..1, + = direita).
+    static void rolarRodas(Vehicle& v, float yawAntes, float virar, float dt);
     float desiredSpeed(const Vehicle& v, const World* world) const;
 
     const CityLayout* city_ = nullptr;

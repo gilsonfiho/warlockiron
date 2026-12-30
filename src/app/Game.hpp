@@ -26,6 +26,7 @@
 #include "ui/AbilityScreen.hpp"
 #include "ui/CharacterCreation.hpp"
 #include "ui/Hud.hpp"
+#include "ui/MapScreen.hpp"
 #include "ui/MainMenu.hpp"
 #include "ui/OptionsMenu.hpp"
 #include "ui/PauseMenu.hpp"
@@ -161,8 +162,10 @@ private:
     void updateMenuCamera(float dt);
     void updateDistrict();
     void rebuildMinimap();
+    void openMap();  // [mapa] tecla M
+    fe::ui::MapScreen::Info mapaInfo() const;
     fe::ui::Hud::Info hudInfo() const;
-    std::string saveSummary(bool* existe) const;
+    std::set<std::string> finaisVistos() const;  // [finais] de todos os personagens salvos
     void debugScreenshot();
     // [npcs]
     void initNpcs();
@@ -498,7 +501,8 @@ private:
     ScreenFlow flow_;
     GameSettings settings_;
     std::string dataDir_;       // %APPDATA%/WarlockIron (ou saves/ ao lado do exe)
-    std::string savePath_;
+    std::string savePath_;      // save do personagem em jogo
+    std::vector<std::string> saves_;  // saves legíveis, na ordem do menu
     std::string configPath_;
     fe::ui::Fonts fonts_;
     fe::ui::UiSounds sons_;
@@ -507,6 +511,7 @@ private:
     fe::ui::CharacterCreation creation_;
     fe::ui::PauseMenu pause_;
     fe::ui::Hud hud_;
+    fe::ui::MapScreen mapaUi_;  // [mapa]
     fe::ui::ScreenBlur blur_;
     Camera3D menuCam_{};
     float menuOrbit_ = 0.0f;

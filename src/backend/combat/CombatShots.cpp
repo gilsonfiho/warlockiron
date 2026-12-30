@@ -92,7 +92,7 @@ void CombatSystem::release(World& world, Entity& a, const PendingShot& t) {
     p.arma = w->id;
     p.golpe = t.golpe;
     p.dano = rawDamage(world, a, *w, d.findStrike(t.golpe));
-    p.origem = p.pos = a.pos + Vec3{0.0f, a.altura * kAlturaDisparo, 0.0f};
+    p.origem = p.pos = a.pos + Vec3{0.0f, a.altura * kAlturaDisparo * (a.agachado ? 0.7f : 1.0f), 0.0f};
     p.alcance = t.alcance + a.raio + kFolgaAlcance;
     const Vec3 frente = directionFromYaw(a.yaw);
     p.vel = (alvo ? towards(p.pos, chest(*alvo), frente) : frente) * w->projetil.velocidade;
