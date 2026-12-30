@@ -246,7 +246,9 @@ TEST_CASE("Spawn de todos os NPCs do jogo") {
         rng, nullptr, "eldoria");
     // [chefe] quem vive na câmara ("limiar") só nasce quando o jogador desce
     const auto naCamara = std::count_if(db.all().begin(), db.all().end(), [](const NpcDef& n) { return n.mundo == "limiar"; });
-    CHECK(ids.size() + idsEldoria.size() + static_cast<size_t>(naCamara) == db.size());
+    // [interiores] quem mora num prédio só nasce com a sala (coberto em test_interiores.cpp)
+    const auto emPredio = std::count_if(db.all().begin(), db.all().end(), [](const NpcDef& n) { return !n.interior.empty(); });
+    CHECK(ids.size() + idsEldoria.size() + static_cast<size_t>(naCamara + emPredio) == db.size());
     CHECK(idsEldoria.size() >= 3);
     step(w, npcs, 5.0f);  // sem jogador: IA roda sem travar
     for (EntityId id : ids) CHECK(w.get(id)->pos.y == doctest::Approx(0.0f));

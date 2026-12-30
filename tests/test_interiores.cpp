@@ -255,6 +255,30 @@ TEST_CASE("interiores: NPC com \"interior\" nasce atrás do balcão e fica lá")
     CHECK(w.get(ids[0])->yaw == doctest::Approx(yaw));
 }
 
+TEST_CASE("interiores: os NPCs do jogo que moram em prédios nascem todos dentro da sala certa") {
+    const Cena c = montar(dados().cidade.mundo.seed);
+    World w(1);
+    w.setData(&dados());
+    popular(w, c);
+    NpcDatabase db;
+    REQUIRE(db.loadFromFile(std::string(WARLOCK_TEST_ASSETS) + "/data/npcs.json"));
+    NpcSystem npcs;
+    Random rng(1);
+    NpcSpawner::spawnAll(db, w, npcs, [](const std::string&, Random&) { return Vec3{}; }, rng, nullptr, "nexo", {},
+                         [&](NpcDef& def, Vec3& out) {
+        const int i = interiorIndex(c.predios, def.interior);
+        return i >= 0 && interiorSpot(c.predios[static_cast<size_t>(i)], def.ponto, out, def.yaw);
+    });
+    size_t moradores = 0;
+    for (const NpcState& s : npcs.npcs()) {
+        if (s.def.interior.empty()) continue;
+        CAPTURE(s.def.id);
+        ++moradores;
+        CHECK(interiorAt(c.predios, w.get(s.entity)->pos) == interiorIndex(c.predios, s.def.interior));
+    }
+    CHECK(moradores == 5);  // shopping (#181)
+}
+
 TEST_CASE("interiores: salvar lá dentro volta para o mesmo lugar, e save ruim cai num lugar seguro") {
     const Cena c = montar(dados().cidade.mundo.seed);
     for (size_t i = 0; i < c.predios.size(); ++i) {

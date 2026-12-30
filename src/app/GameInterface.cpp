@@ -555,14 +555,17 @@ void Game::updateInterface(float dt) {
         }
         openInventory();
     }
-    // [comercio] WARLOCK_DEBUG_SCREEN=bau|loja abre a tela com itens de amostra (prints).
+    // [comercio] WARLOCK_DEBUG_SCREEN=bau|loja abre a tela com itens de amostra (prints);
+    // WARLOCK_DEBUG_LOJA=<npc> escolhe a loja.
     if (!debugScreenDone_ && (debugScreen_ == "bau" || debugScreen_ == "loja") && elapsed_ > debugShotTime_ * 0.4f &&
         flow_.current() == Screen::Jogo) {
         debugScreenDone_ = true;
         for (const char* id : {"sucata_cromo", "fio_cobre", "nanomedkit", "lamina_eclipse", "visor_hud"}) inventario_.add(id, 3);
         for (const char* id : {"cristal_arcano", "circuito_queimado", "sabre_runico", "celula_energia"}) bau_.add(id, 4);
         inventario_.earn(900);
-        openTrade(debugScreen_ == "loja" ? ui::TradeScreen::Modo::Loja : ui::TradeScreen::Modo::Bau);
+        const char* npc = std::getenv("WARLOCK_DEBUG_LOJA");
+        if (debugScreen_ == "loja") openShop(npc ? npc : "");
+        else openTrade(ui::TradeScreen::Modo::Bau);
     }
     // [glossario] WARLOCK_DEBUG_SCREEN=glossario abre o glossário; WARLOCK_DEBUG_GLOSSARIO=id,id
     // marca mobs/itens como descobertos antes (para prints).

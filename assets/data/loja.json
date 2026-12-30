@@ -1,12 +1,53 @@
 {
-  "// nota": "Loja e baú (#126). vendedor: NPC de npcs.json. margem: preço de compra = valor * margem (mantenha >= 1.5 para comprar e criar não dar lucro). capacidade_bau: espaços do baú (sem limite de peso). estoque: itens à venda.",
-  "vendedor": "nadir_troca",
-  "margem": 1.5,
+  "// nota": "Lojas (#126, #181) e baú. capacidade_bau: espaços do baú (sem limite de peso). lojas: uma por NPC. vendedor: id em npcs.json; o diálogo dele abre a loja com definir_flag abrir_loja. titulo: nome na tela. margem: preço de compra = valor * margem (mantenha >= 1.5 nas lojas de venda para comprar e criar não dar lucro). estoque: itens à venda. troca: true vira balcão de trocas: o jogador entrega uma arma, que abate valor * fracao_troca, e paga a diferença; a troca nunca devolve créditos.",
   "capacidade_bau": 48,
-  "estoque": [
-    "bandagem_sintetica", "nanomedkit", "celula_energia", "estimulante_neural", "kit_reparo", "antidoto_universal", "elixir_arcano",
-    "sucata_cromo", "fio_cobre", "circuito_queimado", "tralha_goblin", "gosma_runica",
-    "lamina_plasma", "espada_neon", "soqueira_hidraulica", "visor_hud", "mascara_gas", "jaqueta_kevlar", "calca_tatica", "coturno_rua",
-    "luvas_taticas", "solvente_tinta"
+  "lojas": [
+    {
+      "vendedor": "nadir_troca",
+      "titulo": "NADIR TROCA-TUDO",
+      "margem": 1.5,
+      "estoque": [
+        "bandagem_sintetica", "nanomedkit", "celula_energia", "estimulante_neural", "kit_reparo", "antidoto_universal", "elixir_arcano",
+        "sucata_cromo", "fio_cobre", "circuito_queimado", "tralha_goblin", "gosma_runica",
+        "lamina_plasma", "espada_neon", "soqueira_hidraulica", "visor_hud", "mascara_gas", "jaqueta_kevlar", "calca_tatica", "coturno_rua",
+        "luvas_taticas", "solvente_tinta"
+      ]
+    },
+    {
+      "vendedor": "drusa_calibre",
+      "titulo": "ARMAS DA DRUSA",
+      "margem": 1.5,
+      "estoque": [
+        "espada_sucata", "lamina_plasma", "soqueira_hidraulica", "espada_neon", "pistola_neon", "adagas_cineticas",
+        "luva_voltaica", "lanca_salgueiro", "besta_cristal", "machado_ferrugem", "arco_fibra_optica", "martelo_runico",
+        "lanca_termica", "cajado_sete_luas", "sabre_runico", "manopla_runo_reativa", "adagas_umbra", "katana_monofilamento",
+        "machado_garra_rubra", "escopeta_demolidora", "fuzil_nexo"
+      ]
+    },
+    {
+      "vendedor": "teo_balanca",
+      "titulo": "BALCÃO DO TÉO",
+      "margem": 1.5,
+      "estoque": [
+        "bandagem_sintetica", "nanomedkit", "celula_energia", "estimulante_neural", "kit_reparo", "nanogel_regenerador", "tonico_de_foco",
+        "granada_pulso_emp", "po_de_runa_explosivo",
+        "capacete_neural", "colete_sucata", "chassi_reforcado", "calca_sucata", "botas_sucata", "botas_magneticas", "mochila_tatica",
+        "implante_optico", "anel_estatico",
+        "tintura_carmesim", "tintura_ciano", "tintura_dourada", "tintura_obsidiana", "tintura_floresta", "solvente_tinta"
+      ]
+    },
+    {
+      "vendedor": "vex_9",
+      "titulo": "TROCAS DO VEX-9",
+      "margem": 1.25,
+      "troca": true,
+      "fracao_troca": 0.75,
+      "estoque": [
+        "pistola_neon", "adagas_cineticas", "luva_voltaica", "lanca_salgueiro", "besta_cristal", "machado_ferrugem",
+        "arco_fibra_optica", "martelo_runico", "lanca_termica", "cajado_sete_luas", "sabre_runico", "manopla_runo_reativa",
+        "adagas_umbra", "katana_monofilamento", "machado_garra_rubra", "escopeta_demolidora", "fuzil_nexo",
+        "clava_quebra_montes", "cajado_nucleo_instavel", "fuzil_cristal_arcano"
+      ]
+    }
   ]
 }

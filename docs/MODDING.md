@@ -174,7 +174,16 @@ Para prints: `WARLOCK_DEBUG_SCREEN=inventario`, `WARLOCK_DEBUG_ITENS=id:qtd,...`
 
 ## Baú e loja (#126)
 
-`assets/data/loja.json`: `vendedor` (NPC de `npcs.json`), `margem` (preço de compra = `valor` x margem; abaixo de 1.5, comprar ingredientes e criar passa a dar lucro), `capacidade_bau` e `estoque` (ids de itens). A venda paga `valor` x `fracao_venda` (`itens.json`). Qualquer diálogo abre a loja com a ação `definir_flag: abrir_loja`. O NPC com `"perto_de": "ponto_de_partida"` nasce ao lado do baú. O baú vai no save em `extra["bau"]`. Prints: `WARLOCK_DEBUG_SCREEN=bau` ou `loja`.
+`assets/data/loja.json`: `capacidade_bau` e `lojas`, uma por NPC. A venda paga `valor` x `fracao_venda` (`itens.json`) em qualquer loja.
+
+| Campo | Significado |
+|-------|-------------|
+| `vendedor`, `titulo` | NPC de `npcs.json` e nome na tela |
+| `margem` | preço de compra = `valor` x margem (padrão 1.5; abaixo disso, comprar ingredientes e criar passa a dar lucro) |
+| `estoque` | ids de itens, sem limite de quantidade |
+| `troca`, `fracao_troca` | balcão de trocas (#181), só de armas: a arma entregue abate `valor` x `fracao_troca` (padrão 0.75) e o jogador paga a diferença. A troca nunca devolve créditos |
+
+O diálogo do NPC abre a loja dele com a ação `definir_flag: abrir_loja`; quem não tem loja própria abre a primeira da lista. O NPC com `"perto_de": "ponto_de_partida"` nasce ao lado do baú. O baú vai no save em `extra["bau"]`. Prints: `WARLOCK_DEBUG_SCREEN=bau` ou `loja` (com `WARLOCK_DEBUG_LOJA=<npc>`).
 
 ## Prédios em que dá para entrar (#180)
 
