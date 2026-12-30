@@ -4,6 +4,7 @@
 
 ### Adicionado
 
+- Ferreiro na Ferraria Brasa Funda (#182): Haldor, na bigorna, e Murga, no balcão, forjam armas, armaduras e itens com os materiais do jogador. São 37 receitas só deles, com mão de obra em créditos: as armaduras próprias de cada raça, o conjunto da Convergência, a Espada de Sucata, a Clava Quebra-Montes e lotes de explosivos. As 93 receitas de sempre também funcionam lá, sem custo. A lista abre pelas peças que a sua raça veste, e o inventário e o glossário mostram quais só o ferreiro faz.
 - Shopping Vértice com gente (#181): Drusa Calibre compra e vende armas, Téo Balança compra de tudo e vende consumíveis, roupas e tinturas, e Vex-9 troca armas: a sua abate três quartos do valor e você paga a diferença. Três armas épicas só saem na troca. Dois clientes também conversam, e a loja passou a mostrar dano, DPS e requisitos que faltam. Cada NPC tem o seu estoque em `assets/data/loja.json`.
 - Sopro de fogo do Dragão Rubro (#178): a partir do nível 7, montado nele, o clique esquerdo solta um jato de fogo que fere e queima os inimigos na frente, no chão ou voando. O dragão recua o pescoço, abre as asas e a boca, e o chão atingido fica em chamas. Cada sopro gasta 50 de energia e recarrega em 30 s. O HUD mostra a tecla e a recarga, e um aviso aparece ao liberar. Números no bloco `sopro` de `assets/data/montarias.json`.
 - Agachar segurando Ctrl (#168), para todas as raças: anda à metade da velocidade, não corre e a câmera baixa junto. Pular levanta. Nas montarias voadoras o Ctrl continua descendo.

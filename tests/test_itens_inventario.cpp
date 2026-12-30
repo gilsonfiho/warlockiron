@@ -317,7 +317,8 @@ TEST_CASE("receitas reais: ao menos 5, entradas existem e cada uma é criável")
             const ItemDef* d = reg.find(q.id);
             if (d->tipo == ItemType::Material) materiaisUsados.insert(d->id);
         }
-        CHECK_MESSAGE(inv.craft(r) == CraftResult::Ok, r.id);
+        inv.earn(r.creditos);
+        CHECK_MESSAGE(inv.craft(r, Inventory::kQualquerNivel, r.ferreiro) == CraftResult::Ok, r.id);
         CHECK_MESSAGE(inv.count(r.saida.id) >= r.saida.qtd, r.id);
     }
     CHECK(materiaisUsados.size() >= 8);

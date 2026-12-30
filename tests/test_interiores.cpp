@@ -276,7 +276,7 @@ TEST_CASE("interiores: os NPCs do jogo que moram em prédios nascem todos dentro
         ++moradores;
         CHECK(interiorAt(c.predios, w.get(s.entity)->pos) == interiorIndex(c.predios, s.def.interior));
     }
-    CHECK(moradores == 5);  // shopping (#181)
+    CHECK(moradores == 7);  // shopping (#181) e ferraria (#182)
 }
 
 TEST_CASE("interiores: salvar lá dentro volta para o mesmo lugar, e save ruim cai num lugar seguro") {
