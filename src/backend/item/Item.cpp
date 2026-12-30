@@ -189,6 +189,7 @@ ItemDef parseItem(const Json& j) {
             d.requisitos.minimo.magia = a.value("magia", 0);
         }
     }
+    d.espacos = std::max(0, j.value("espacos", 0));  // [#189]
     if (j.contains("bonus")) {
         const Json& b = j["bonus"];
         d.bonus.vida = b.value("vida", 0.0f);

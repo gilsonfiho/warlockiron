@@ -104,6 +104,7 @@ struct ItemDef {
     ItemWorld mundo = ItemWorld::Nenhum;
     ItemRequirements requisitos;
     ItemBonus bonus;
+    int espacos = 0;  // [#189] mochilas: espaços a mais no inventário enquanto vestidas
     ItemEffect efeito;
     std::array<uint8_t, 3> cor{180, 200, 255};  // cor do ícone
     std::string modelo;       // [roupas] pasta em models/outfits com o modelo 3D (vazio = o próprio id)

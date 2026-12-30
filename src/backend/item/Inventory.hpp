@@ -122,7 +122,8 @@ public:
 
     // Equipa o item do espaço `slot`; o que estava equipado volta para a mochila.
     EquipResult equip(int slot, const EquipContext& ctx);
-    // Devolve o item equipado para a mochila (para o espaço `destino`, se vazio). false se não havia item ou não coube.
+    // Devolve o item equipado para a mochila (para o espaço `destino`, se vazio). false se não havia item ou não coube
+    // (tirar uma mochila também exige que o conteúdo caiba sem os espaços dela).
     bool unequip(EquipSlot s, int destino = -1);
     const ItemStack& equipped(EquipSlot s) const { return equipado_[static_cast<size_t>(s)]; }
     ItemBonus bonus() const;  // soma dos bônus de tudo que está equipado + bônus de conjunto
@@ -156,12 +157,16 @@ public:
     bool fromJson(const Json& j, std::string* err = nullptr);
 
 private:
+    // [#189] Capacidade = base + espaços das mochilas vestidas. Ao diminuir, leva o que sobraria fora para
+    // espaços vazios; false (e nada muda) se não couber.
+    bool ajustarCapacidade();
     const ItemDef* def(const std::string& id) const;
     float unitWeight(const std::string& id) const;
     int stackLimit(const std::string& id) const;
 
     const ItemRegistry* itens_ = nullptr;
     std::vector<ItemStack> espacos_;
+    int capacidadeBase_ = 0;  // [#189] sem mochila
     std::array<ItemStack, kEquipSlots> equipado_{};
     std::array<std::pair<bool, std::array<uint8_t, 3>>, kEquipSlots> tinta_{};  // [roupas]
     std::set<std::string> favoritos_;

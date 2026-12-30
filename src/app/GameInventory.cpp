@@ -201,7 +201,11 @@ void Game::updateInventory(float dt) {
     case Tipo::Desequipar: {
         const std::string id = inventario_.equipped(acao.slot).id;
         const bool ok = inventario_.unequip(acao.slot, acao.destino);
-        inventarioUi_.notify(ok ? nome(id) + " guardado na mochila" : describe(EquipResult::SemEspaco), ok);
+        const ItemDef* peca = data_.itens.find(id);  // [#189]
+        const bool presa = !ok && peca && peca->espacos > 0;
+        inventarioUi_.notify(ok ? nome(id) + " guardado na mochila"
+                             : presa ? "Libere espaços no inventário antes de tirar " + nome(id)
+                                     : describe(EquipResult::SemEspaco), ok);
         if (ok) applyEquipment();
         ok ? sons_.confirm() : sons_.back();
         break;

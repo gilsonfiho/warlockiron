@@ -135,6 +135,19 @@ def bvh_de(objs):
     return BVHTree.FromPolygons(verts, polys), verts
 
 
+def bvh_tronco(objs):
+    """BVH só das faces do tronco (sem cabeça, cabelo, pescoço e braços), para assentar alças."""
+    ok = {'pelvis', 'spine_01', 'spine_02', 'spine_03', 'clavicle_l', 'clavicle_r'}
+    verts, polys = [], []
+    for o in objs:
+        base = len(verts)
+        verts += mundo(o)
+        nomes = {g.index: g.name for g in o.vertex_groups}
+        dono = [nomes[max(v.groups, key=lambda g: g.weight).group] if v.groups else None for v in o.data.vertices]
+        polys += [[base + i for i in p.vertices] for p in o.data.polygons if all(dono[i] in ok for i in p.vertices)]
+    return BVHTree.FromPolygons(verts, polys)
+
+
 def material(nome, cor, metal=0.0, rug=0.6):
     m = bpy.data.materials.new(nome)
     m.use_nodes = True
@@ -1077,21 +1090,22 @@ def cilindro(nome, centro, raio, comp, eixo, mat, seg=18):
     return o
 
 
-def gerar_mochila(ra, bvh, item, neon, k):
+def gerar_mochila(ra, molde, item, neon, k):
     """Mochila de campo: bolsa, tampa, rolo, duas células de energia e alças."""
+    bvh, (kd, ws) = molde  # só o tronco: cabelo e braços não empurram a bolsa nem seguram as alças
     p3 = osso_mundo(ra, 'spine_03')
-    lona = material('M_%s_lona' % item, (70, 76, 70), rug=0.9)
-    couro = material('M_%s_couro' % item, (44, 42, 46), rug=0.8)
+    lona = material('M_%s_lona' % item, (100, 110, 90), rug=0.9)
+    couro = material('M_%s_couro' % item, (72, 62, 54), rug=0.8)
     metal = material('M_%s_metal' % item, (140, 146, 160), metal=0.8, rug=0.3)
     luz = material('Neon_%s' % item, neon, rug=0.2)
-    zc = p3.z + 0.005 * k
+    zc = p3.z - 0.035 * k
     ys = []
     for z in np.linspace(zc - 0.14 * k, zc + 0.14 * k, 7):
         for x in (-0.07 * k, 0, 0.07 * k):
             hit, _, _, _ = bvh.ray_cast(Vector((x, 0.8, z)), Vector((0, -1, 0)), 1.6)
             if hit is not None:
                 ys.append(hit.y)
-    y0 = (max(ys) if ys else p3.y + 0.1 * k) + 0.012 * k
+    y0 = (max(ys) if ys else p3.y + 0.1 * k) + 0.004 * k
     corpo = caixa('mochila_corpo', (0, y0 + 0.055 * k, zc - 0.02 * k), (0.25 * k, 0.12 * k, 0.29 * k), lona, 0.028 * k)
     tampa = caixa('mochila_tampa', (0, y0 + 0.060 * k, zc + 0.115 * k), (0.265 * k, 0.140 * k, 0.07 * k), couro, 0.024 * k)
     bolso = caixa('mochila_bolso', (0, y0 + 0.125 * k, zc - 0.075 * k), (0.17 * k, 0.05 * k, 0.12 * k), couro, 0.018 * k)
@@ -1104,24 +1118,36 @@ def gerar_mochila(ra, bvh, item, neon, k):
         for dz in (-0.035, 0.035):
             out.append(cilindro('mochila_luz', c + Vector((0, 0, dz * k)), 0.0255 * k, 0.014 * k, (0, 0, 1), luz, 16))
     out.append(caixa('mochila_visor', (0, y0 + 0.151 * k, zc - 0.055 * k), (0.07 * k, 0.006 * k, 0.016 * k), luz, 0.002 * k))
-    # alças: do topo da mochila, por cima do ombro, até a lateral do corpo
+    # alças: saem do alto da mochila, passam por cima do ombro, descem pelo peito e voltam por baixo do braço
+    ombro = abs(osso_mundo(ra, 'upperarm_l').x)
+    folga = 0.012 * k
     alcas = []
     for sx in (-1, 1):
+        x = sx * min(0.60 * ombro, 0.125 * k)
+        cz, zb = p3.z, zc - 0.11 * k
         pts = [Vector((sx * 0.085 * k, y0 + 0.01 * k, zc + 0.12 * k))]
-        x = sx * 0.095 * k
-        for y in np.linspace(p3.y + 0.07 * k, p3.y - 0.05 * k, 5):
-            hit, _, _, _ = bvh.ray_cast(Vector((x, y, zc + 0.6 * k)), Vector((0, 0, -1)), 1.0 * k)
-            if hit is not None and hit.z > zc:
-                pts.append(hit + Vector((0, 0, 0.010 * k)))
-        for z in np.linspace(zc + 0.10 * k, zc - 0.13 * k, 7):
-            f = (zc + 0.10 * k - z) / (0.23 * k)
-            hit, _, _, _ = bvh.ray_cast(Vector((x * (1 + 0.45 * f), -0.8, z)), Vector((0, 1, 0)), 1.6)
+        for graus in range(35, 181, 12):  # costas -> alto do ombro -> frente, no plano vertical
+            d = Vector((0, math.cos(math.radians(graus)), math.sin(math.radians(graus))))
+            hit, _, _, _ = bvh.ray_cast(Vector((x, p3.y, cz)) + d * 0.9, -d, 1.2)
             if hit is not None:
-                pts.append(hit + Vector((0, -0.010 * k, 0)))
+                pts.append(hit + d * folga)
+        for z in np.linspace(cz - 0.03 * k, zb, 5):  # peito
+            hit, _, _, _ = bvh.ray_cast(Vector((x, -0.9, z)), Vector((0, 1, 0)), 1.8)
+            if hit is not None:
+                pts.append(hit + Vector((0, -folga, 0)))
+        for graus in range(35, 156, 12):  # contorna o flanco até o fundo da mochila
+            d = Vector((sx * math.sin(math.radians(graus)), -math.cos(math.radians(graus)), 0))
+            hit, _, _, _ = bvh.ray_cast(Vector((0, p3.y, zb)) + d * 0.9, -d, 1.0)
+            if hit is not None:
+                pts.append(hit + d * folga)
+        pts.append(Vector((sx * 0.095 * k, y0 + 0.01 * k, zb)))
         alcas.append(pts)
-    al = tubo('mochila_alcas', alcas, 0.011 * k, couro, fechado=False)
+    al = tubo('mochila_alcas', alcas, 0.012 * k, couro, fechado=False)
     sombrear_suave(al)
-    return [(o, 'spine_03') for o in out + [al]]
+    pesar(al, kd, ws)  # as alças dobram junto com o tronco
+    for o in out:
+        sombrear_suave(o)  # chanfro facetado vira uma grade de riscos no jogo
+    return [(o, 'spine_03') for o in out] + [(al, None)]
 
 
 def gerar_reator(ra, bvh, item, neon, k):
@@ -1289,6 +1315,7 @@ def montar(raca, item, cfg):
             casaco += ms
         ajustar_fora(casaco, bvh_corpo, margem * 1.6, rodadas=3)
         por_cima, _ = bvh_de(corpo + casaco)
+        tronco = (bvh_tronco(corpo + casaco), pesos_de(corpo))
         for o in casaco:
             bpy.data.objects.remove(o)
     cab = Cabeca(corpo, ra, bvh_corpo) if cfg['slot'] == 'cabeca' else None
@@ -1311,6 +1338,8 @@ def montar(raca, item, cfg):
                   'mochila': gerar_mochila}[ex]
             # coxotes: só a calça serve de molde (o avental do anão fica na frente das pernas)
             molde = bvh_de(pecas)[0] if ex == 'coxotes' and pecas else por_cima
+            if ex == 'mochila':
+                molde = tronco
             for o, osso in fn(ra, molde, item, neon, k):
                 if osso:
                     pesar(o, osso=osso)
