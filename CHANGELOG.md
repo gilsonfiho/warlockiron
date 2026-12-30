@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+## [0.2.7] - 2026-12-30
+
+Prédios em que dá para entrar, shopping, ferreiro, sopro de fogo do dragão, itens escondidos, rota no mapa e correção da mochila tática.
+
 ### Adicionado
 - Destino no mapa (#190): no mapa (M), um clique marca o ponto e o jogo traça a rota até ele pelo meio das ruas, com curvas em ângulo reto, desviando de prédios e objetos, no mapa e no minimapa, com a distância em metros. Clicar num lugar com sigla leva à porta dele, o botão direito apaga e a marca some ao chegar. Cada mundo guarda o seu destino no save.
 - A Mochila Tática vestida dá +8 espaços no inventário (#189). Para tirá-la, o conteúdo precisa caber sem ela. O campo `espacos` do item vale para qualquer mochila nova nos dados.

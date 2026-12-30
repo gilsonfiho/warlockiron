@@ -37,6 +37,7 @@ O detalhe de cada versão está no [Changelog](CHANGELOG.md).
 
 | Versão | O que entrou |
 |--------|--------------|
+| **0.2.7** | Entrar em prédios, shopping de armas e ferreiro; fogo do dragão (nível 7); itens escondidos; destino e rota no mapa; mochila tática com mais espaço |
 | **0.2.6** | Mapa do mundo (M); agachar (Ctrl); um save por personagem; personagem vestido e armado na criação; faróis corrigidos e rodas girando |
 | **0.2.5** | Classes por raça, escolhidas na criação do personagem, cada uma com kit inicial, quatro habilidades ativas e árvore de passivas; balanceamento das 22 combinações de raça e classe |
 | **0.2.4** | Campanha em três atos com finais, chefe em fases e reputação; criação e desmonte de itens; baú e vendedor; pular e ficar em cima de objetos; tiro com arco; marchas das montarias; motoristas nos veículos; luvas, botas e capas com prévia 3D no inventário |
