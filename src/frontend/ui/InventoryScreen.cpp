@@ -1526,6 +1526,7 @@ void InventoryScreen::drawTooltip(const Fonts& fonts, const Context& c, const It
         }
     }
     if (!d.bonus.empty() || compara) linhas.back().depois = 10 * s;
+    if (d.espacos > 0) linhas.push_back({&fonts.negrito, "+" + std::to_string(d.espacos) + " espaços no inventário enquanto vestida", 16 * s, cor::Ok, 10 * s});
 
     // Consumível: efeito imediato, habilidade de item, recarga.
     if (d.consumivel()) {

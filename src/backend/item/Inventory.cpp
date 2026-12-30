@@ -65,7 +65,29 @@ EquipResult checkRequirements(const ItemDef& d, const EquipContext& ctx) {
 }
 
 Inventory::Inventory(const ItemRegistry* itens, int capacidade, float pesoMax)
-    : itens_(itens), espacos_(static_cast<size_t>(std::max(1, capacidade))), pesoMax_(pesoMax) {}
+    : itens_(itens), espacos_(static_cast<size_t>(std::max(1, capacidade))), capacidadeBase_(std::max(1, capacidade)),
+      pesoMax_(pesoMax) {}
+
+bool Inventory::ajustarCapacidade() {
+    int alvo = capacidadeBase_;
+    for (const ItemStack& s : equipado_) {
+        if (const ItemDef* d = s.empty() ? nullptr : def(s.id)) alvo += d->espacos;
+    }
+    if (alvo >= capacidade()) {
+        espacos_.resize(static_cast<size_t>(alvo));
+        return true;
+    }
+    std::vector<ItemStack> novos(espacos_.begin(), espacos_.begin() + alvo);
+    auto vago = novos.begin();
+    for (size_t i = static_cast<size_t>(alvo); i < espacos_.size(); ++i) {
+        if (espacos_[i].empty()) continue;
+        vago = std::find_if(vago, novos.end(), [](const ItemStack& s) { return s.empty(); });
+        if (vago == novos.end()) return false;
+        *vago = espacos_[i];
+    }
+    espacos_ = std::move(novos);
+    return true;
+}
 
 Inventory::Inventory(const ItemRegistry* itens)
     : Inventory(itens, itens ? itens->config().capacidade : 24, itens ? itens->config().pesoMax : 45.0f) {}
@@ -111,6 +133,7 @@ void Inventory::clear() {
     recargas_.clear();
     contador_ = 0;
     moeda_ = 0;
+    ajustarCapacidade();  // [#189] sem nada vestido: volta à capacidade base
 }
 
 int Inventory::roomFor(const std::string& id) const {
@@ -183,6 +206,7 @@ EquipResult Inventory::equip(int slot, const EquipContext& ctx) {
     if (slot < 0 || slot >= capacidade() || espacos_[static_cast<size_t>(slot)].empty()) {
         return EquipResult::EspacoVazio;
     }
+    const Inventory antes = *this;  // [#189] para desfazer se a troca de mochila não couber
     ItemStack& origem = espacos_[static_cast<size_t>(slot)];
     const ItemDef* d = def(origem.id);
     if (!d) return EquipResult::NaoEquipavel;
@@ -211,27 +235,35 @@ EquipResult Inventory::equip(int slot, const EquipContext& ctx) {
             }
         }
     }
+    if (!ajustarCapacidade()) {
+        *this = antes;
+        return EquipResult::SemEspaco;
+    }
     return EquipResult::Ok;
 }
 
 bool Inventory::unequip(EquipSlot es, int destino) {
     if (es == EquipSlot::Nenhum) return false;
+    const Inventory antes = *this;  // [#189]
     ItemStack& e = equipado_[static_cast<size_t>(es)];
     if (e.empty()) return false;
+    ItemStack* alvo = nullptr;
     if (destino >= 0 && destino < capacidade() && espacos_[static_cast<size_t>(destino)].empty()) {
-        espacos_[static_cast<size_t>(destino)] = e;
-        e = {};
-        tinta_[static_cast<size_t>(es)] = {};  // [roupas]
-        return true;
-    }
-    for (ItemStack& s : espacos_) {
-        if (s.empty()) {
-            s = e;
-            e = {};
-            tinta_[static_cast<size_t>(es)] = {};  // [roupas]
-            return true;
+        alvo = &espacos_[static_cast<size_t>(destino)];
+    } else {
+        for (ItemStack& s : espacos_) {
+            if (s.empty()) {
+                alvo = &s;
+                break;
+            }
         }
     }
+    if (!alvo) return false;
+    *alvo = e;
+    e = {};
+    tinta_[static_cast<size_t>(es)] = {};  // [roupas]
+    if (ajustarCapacidade()) return true;
+    *this = antes;  // o conteúdo não cabe sem a mochila
     return false;
 }
 
@@ -587,6 +619,7 @@ bool Inventory::fromJson(const Json& j, std::string* err) {
                 if (f.is_string() && def(f.get<std::string>())) favoritos_.insert(f.get<std::string>());
             }
         }
+        ajustarCapacidade();  // [#189] os espaços da mochila vestida existem antes de ler o conteúdo
         std::vector<ItemStack> sobras;
         for (const Json& e : j.value("mochila", Json::array())) {
             const std::string id = e.value("id", "");

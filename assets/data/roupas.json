@@ -1250,6 +1250,7 @@
       "slot": "costas",
       "raridade": "incomum",
       "descricao": "Lona resistente, colchonete enrolado e duas células de reserva. A casa de quem vive entre portais.",
+      "espacos": 8,
       "peso": 1.0,
       "valor": 250,
       "bonus": {
