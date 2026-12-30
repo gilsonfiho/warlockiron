@@ -81,6 +81,8 @@ struct ItemRecipe {
     std::vector<ItemQuantity> entradas;
     ItemQuantity saida;
     int nivel = 1;  // [criacao] nível mínimo de quem cria
+    bool ferreiro = false;  // [forja] só se faz com o ferreiro, na Ferraria (#182)
+    int creditos = 0;       // [forja] mão de obra cobrada a cada vez
 };
 
 struct ItemRequirements {

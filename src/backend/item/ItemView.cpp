@@ -212,7 +212,16 @@ std::vector<int> filterRecipes(const Inventory& inv, const RecipeQuery& q, int n
             const ItemDef* d = acha ? nullptr : reg->find(e.id);
             acha = acha || (d && matches(*d, q.busca));
         }
-        if (acha && (!q.soPossiveis || inv.canCraft(rs[i], nivel))) out.push_back(static_cast<int>(i));
+        if (acha && (!q.soPossiveis || inv.canCraft(rs[i], nivel, q.forja))) out.push_back(static_cast<int>(i));
+    }
+    if (q.forja) {  // [forja]
+        auto grupo = [&](int i) {
+            const ItemRecipe& r = rs[static_cast<size_t>(i)];
+            const auto& racas = reg->find(r.saida.id)->requisitos.racas;
+            if (!racas.empty() && std::find(racas.begin(), racas.end(), q.raca) == racas.end()) return 2;
+            return r.ferreiro ? 0 : 1;
+        };
+        std::stable_sort(out.begin(), out.end(), [&](int a, int b) { return grupo(a) < grupo(b); });
     }
     return out;
 }

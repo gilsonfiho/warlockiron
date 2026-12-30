@@ -1,0 +1,21 @@
+{
+  "id": "murga_fole_quente",
+  "inicio": "abertura",
+  "nos": {
+    "abertura": {
+      "texto": "Encomenda é aqui no balcão. O mestre bate, eu anoto, você paga. Material seu, brasa nossa.",
+      "opcoes": [
+        {"texto": "Quero encomendar uma peça.", "acoes": [{"definir_flag": "abrir_forja"}], "proximo": "fim"},
+        {"texto": "Quanto custa?", "proximo": "preco"},
+        {"texto": "Só olhando.", "proximo": "fim"}
+      ]
+    },
+    "preco": {
+      "texto": "Depende do suor. Peça simples, quase nada. Peça da Convergência, o mestre passa três dias sem dormir, e isso entra na conta. O que você já sabe fazer sozinho, faz aqui de graça.",
+      "opcoes": [
+        {"texto": "Justo. Mostra a lista.", "acoes": [{"definir_flag": "abrir_forja"}], "proximo": "fim"},
+        {"texto": "Vou juntar créditos.", "proximo": "fim"}
+      ]
+    }
+  }
+}

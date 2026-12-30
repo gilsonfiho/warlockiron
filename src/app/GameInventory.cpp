@@ -124,6 +124,7 @@ void Game::applyEquipment(bool encher) {
 void Game::openInventory() {
     if (flow_.handle(FlowEvent::Inventario)) {
         glossarioAberto_ = false;  // [glossario]
+        forjando_ = false;
         syncGlossaryInventory();
         inventarioUi_.enter();
         missoes_.onOpen("inventario");  // [missoes]
@@ -155,7 +156,7 @@ void Game::updateInventory(float dt) {
         const auto g = glossarioUi_.update(dt, {&glossario_, &data_}, &sons_);
         if (g.tipo == TipoG::Inventario) {
             glossarioAberto_ = false;
-            inventarioUi_.enter();
+            forjando_ ? inventarioUi_.enterForge(equipContext().racaId) : inventarioUi_.enter();
             sons_.confirm();
         } else if (g.tipo == TipoG::Fechar) {
             glossarioAberto_ = false;
@@ -276,12 +277,12 @@ void Game::updateInventory(float dt) {
         if (!r) break;
         const int nivel = equipContext().nivel;
         const int pedidas = acao.qtd > 0 ? acao.qtd : inventario_.craftableTimes(*r);
-        CraftResult res = inventario_.craft(*r, nivel);  // a primeira diz por que não deu
+        CraftResult res = inventario_.craft(*r, nivel, forjando_);  // a primeira diz por que não deu
         const bool ok = res == CraftResult::Ok;
         int feitas = ok ? 1 : 0;
-        while (feitas > 0 && feitas < pedidas && inventario_.craft(*r, nivel) == CraftResult::Ok) ++feitas;
+        while (feitas > 0 && feitas < pedidas && inventario_.craft(*r, nivel, forjando_) == CraftResult::Ok) ++feitas;
         const int total = feitas * r->saida.qtd;
-        inventarioUi_.notify(ok ? "Criado: " + (total > 1 ? std::to_string(total) + "x " : std::string()) + nome(r->saida.id) : describe(res), ok);
+        inventarioUi_.notify(ok ? (forjando_ ? "Forjado: " : "Criado: ") + (total > 1 ? std::to_string(total) + "x " : std::string()) + nome(r->saida.id) : describe(res), ok);
         if (ok) {
             glossario_.discoverItem(r->saida.id);  // [glossario]
             audio_.play("saque");

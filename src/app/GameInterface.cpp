@@ -86,7 +86,7 @@ void Game::initInterface() {
             creation_.avancar(data_);
         }
     } else if (debugScreen_ == "jogo" || debugScreen_ == "pausa" || debugScreen_ == "inventario" ||
-               debugScreen_ == "glossario" || debugScreen_ == "diario" || debugScreen_ == "bau" || debugScreen_ == "loja" ||
+               debugScreen_ == "glossario" || debugScreen_ == "diario" || debugScreen_ == "bau" || debugScreen_ == "loja" || debugScreen_ == "forja" ||
                debugScreen_ == "mapa") {
         startNewGame(kNomePadrao, debugRace_.empty() ? "humano" : debugRace_, debugClasse_);
     } else if (debugScreen_ == "continuar") {  // abre o save existente (testa o Continuar)
@@ -523,7 +523,8 @@ void Game::updateInterface(float dt) {
     }
 
     // [inventario] WARLOCK_DEBUG_SCREEN=inventario abre o inventário depois de um tempo.
-    if (!debugScreenDone_ && debugScreen_ == "inventario" && elapsed_ > debugShotTime_ * 0.4f &&
+    // =forja abre a tela do ferreiro (#182), com os mesmos itens de amostra.
+    if (!debugScreenDone_ && (debugScreen_ == "inventario" || debugScreen_ == "forja") && elapsed_ > debugShotTime_ * 0.4f &&
         flow_.current() == Screen::Jogo) {
         debugScreenDone_ = true;
         // [inventario] prints: WARLOCK_DEBUG_ITENS=amostra (ou id,id,...) enche a mochila; WARLOCK_DEBUG_INVENTARIO=aba[,busca]
@@ -556,7 +557,12 @@ void Game::updateInterface(float dt) {
             inventarioUi_.setTab(std::atoi(spec.substr(0, vg).c_str()));
             if (vg != std::string::npos) inventarioUi_.setSearch(spec.substr(vg + 1));
         }
-        openInventory();
+        if (debugScreen_ == "forja") {
+            inventario_.earn(2000);
+            openForge();
+        } else {
+            openInventory();
+        }
     }
     // [comercio] WARLOCK_DEBUG_SCREEN=bau|loja abre a tela com itens de amostra (prints);
     // WARLOCK_DEBUG_LOJA=<npc> escolhe a loja.

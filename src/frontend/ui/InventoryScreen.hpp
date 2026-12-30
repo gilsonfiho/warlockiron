@@ -50,6 +50,8 @@ public:
     };
 
     void enter();
+    // [forja] Abre na aba Receitas pelas mãos do ferreiro (#182): libera as receitas só dele e as põe na frente.
+    void enterForge(const std::string& raca);
     Action update(float dt, const Context& c, const UiSounds* sons);
     void draw(const Fonts& fonts, const Context& c) const;
     // Mensagem curta no rodapé (ok = verde; senão vermelho).

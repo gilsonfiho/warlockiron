@@ -237,7 +237,7 @@ std::vector<GlossaryEntry> Glossary::entries(const GameData& data, GlossaryCateg
                 const std::string cria = usedInText(data.itens, it, 6);
                 if (!cria.empty()) e.detalhes.emplace_back("Ajuda a criar", cria);
                 const auto receitas = data.itens.recipesMaking(it.id);
-                if (!receitas.empty()) e.detalhes.emplace_back("Como criar", quantitiesText(data.itens, receitas.front()->entradas));
+                if (!receitas.empty()) e.detalhes.emplace_back("Como criar", quantitiesText(data.itens, receitas.front()->entradas) + (receitas.front()->ferreiro ? " (só com o ferreiro)" : ""));
                 const std::string rende = quantitiesText(data.itens, data.itens.salvage(it));
                 if (!rende.empty()) e.detalhes.emplace_back("Desmontado rende", rende);
             }

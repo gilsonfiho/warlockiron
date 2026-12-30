@@ -165,12 +165,16 @@ Um arquivo por NPC ou por tema. O arquivo pode ter um diálogo só (como abaixo)
 
 `assets/data/receitas.json` é lido depois de todos os arquivos de itens:
 
-- `receitas`: `id`, `entrada` (lista de `item` e `qtd`, gasta), `saida` (`item` e `qtd`; equipamento sai um por vez) e, opcionais, `nivel` (mínimo do personagem) e `nome`. A ordem é a da tela. Equipamento na entrada é uma melhoria: a peça é gasta, a menos que seja favorita.
+- `receitas`: `id`, `entrada` (lista de `item` e `qtd`, gasta), `saida` (`item` e `qtd`; equipamento sai um por vez) e, opcionais, `nivel` (mínimo do personagem), `nome`, `ferreiro` e `creditos` (veja a forja, abaixo). A ordem é a da tela. Equipamento na entrada é uma melhoria: a peça é gasta, a menos que seja favorita.
 - `desmontar`: o que uma peça rende, por mundo (`nenhum`, `vertice`, `eldoria`, `hibrido`) e raridade.
 
 Os testes exigem que todo material entre em alguma receita, que a saída valha no máximo três vezes os ingredientes e que desmontar renda menos do que criar. Material novo precisa de receita.
 
 Para prints: `WARLOCK_DEBUG_SCREEN=inventario`, `WARLOCK_DEBUG_ITENS=id:qtd,...`, `WARLOCK_DEBUG_INVENTARIO=7[,busca]` (7 é a aba Receitas) e `WARLOCK_DEBUG_INV_SEL=<n>` (espaço da mochila ou número da receita).
+
+### Forja do ferreiro (#182)
+
+Receita com `"ferreiro": true` só se faz na Ferraria Brasa Funda; `creditos` é a mão de obra cobrada a cada vez, junto com os materiais. Na aba Receitas do inventário ela aparece como aviso de onde ir. O diálogo de qualquer NPC abre a forja com a ação `definir_flag: abrir_forja`. Print: `WARLOCK_DEBUG_SCREEN=forja`, com as mesmas variáveis do inventário.
 
 ## Baú e loja (#126)
 
