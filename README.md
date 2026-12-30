@@ -191,6 +191,10 @@ Dá para pular e ficar em cima de caixas, caçambas, barreiras, pedras e carros.
 
 Cavalo Baio Biônico, Raptor de Sela, Corcel Cibernético, Hipogrifo Dourado e Dragão Rubro, este de uma linhagem menor nascida de ovos achados nos escombros. As voadoras sobem com Espaço e descem com Ctrl, e o dragão pousa em cima dos prédios. O Unicórnio Lunar só se ganha domando um na fauna de Eldoria. H monta e desmonta, N troca de montaria. O robô não monta nas montarias equinas.
 
+No nível 7 o Dragão Rubro aprende a cuspir fogo: montado nele, no chão ou no ar, o clique esquerdo solta um jato na direção da câmera que fere e queima os inimigos na frente. A recarga aparece no HUD, e os números ficam no bloco `sopro` de `assets/data/montarias.json`.
+
+![Dragão Rubro cuspindo fogo do alto em mutantes no Centro Neon](docs/images/dragao_fogo.jpg)
+
 No chão, cada marcha tem movimento próprio: passo, trote, meio galope e galope.
 
 ![Cavalo, raptor, hipogrifo e corcel em galope pelo Centro Neon](docs/images/galope_montarias.jpg)
@@ -276,6 +280,7 @@ NPCs com rotinas (parados, vagando ou patrulhando), diálogos ramificados com es
 | Montar / desmontar | H | |
 | Trocar de montaria | N | |
 | Voar: subir / descer | Espaço / Ctrl | |
+| Dragão Rubro: cuspir fogo (nível 7) | clique esquerdo | ataque |
 | Pausa e menus | Esc | |
 | Mostrar FPS | F3 | |
 

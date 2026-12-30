@@ -1,5 +1,5 @@
 {
-  "// nota": "Montarias do jogador (issue #39). H monta/desmonta a escolhida; N troca entre as liberadas pelo nível. modelo: .glb relativo a assets/, escalado para 'comprimento' (m, eixo Z). velocidades em m/s; mult_corrida = Shift. voa: Espaço sobe, Ctrl desce, solto paira; velocidade_voo no ar; subida em m/s; altitude_max em m; pairar = altura mínima (voadora que não pousa). sela: [x, y, z] em m, onde fica o quadril do cavaleiro (relativo aos pés da montaria, +z = frente; com osso_sela, relativo a esse osso do .glb ou ao 'centro' da montaria). rotacao: graus que corrigem a orientação do .glb. anim: clipes do .glb (parado vazio = primeiro quadro de andar). marchas: da mais lenta à mais rápida, {clipe, natural (m/s em que as patas acompanham o chão no ritmo normal), ate (m/s em que passa à marcha seguinte), inclinacao (graus do cavaleiro para a frente)}; sem marchas valem andar e correr. osso_corpo: osso do tronco que a sela acompanha nas marchas. asas: asas de penas procedurais. tinta: RGB que multiplica a cor; brilho: RGB do anel neon/rúnico no chão (0,0,0 = sem). racas_proibidas: ids de raças (racas.json) que não podem montar (ex.: o robô industrial é pesado demais para montarias equinas). pecas: lista de {malha, cor, emissivo} que recolore peças do .glb (trecho do nome do nó, malha ou material; a primeira que casar vale) e as faz brilhar (emissivo 0..1): implantes, óptica, filetes neon.",
+  "// nota": "Montarias do jogador (issue #39). H monta/desmonta a escolhida; N troca entre as liberadas pelo nível. modelo: .glb relativo a assets/, escalado para 'comprimento' (m, eixo Z). velocidades em m/s; mult_corrida = Shift. voa: Espaço sobe, Ctrl desce, solto paira; velocidade_voo no ar; subida em m/s; altitude_max em m; pairar = altura mínima (voadora que não pousa). sela: [x, y, z] em m, onde fica o quadril do cavaleiro (relativo aos pés da montaria, +z = frente; com osso_sela, relativo a esse osso do .glb ou ao 'centro' da montaria). rotacao: graus que corrigem a orientação do .glb. anim: clipes do .glb (parado vazio = primeiro quadro de andar). marchas: da mais lenta à mais rápida, {clipe, natural (m/s em que as patas acompanham o chão no ritmo normal), ate (m/s em que passa à marcha seguinte), inclinacao (graus do cavaleiro para a frente)}; sem marchas valem andar e correr. osso_corpo: osso do tronco que a sela acompanha nas marchas. sopro: sopro de fogo no clique esquerdo ({nome, nivel que libera, dano por acerto, tipo_dano, intervalo entre acertos, preparo, duracao, recarga em s, alcance em m, angulo do cone em graus, velocidade da chama em m/s, raio_impacto em m, efeito de combate.json e a potencia dele, boca [x, y, z], cor}); sem o bloco a montaria não cospe fogo. asas: asas de penas procedurais. tinta: RGB que multiplica a cor; brilho: RGB do anel neon/rúnico no chão (0,0,0 = sem). racas_proibidas: ids de raças (racas.json) que não podem montar (ex.: o robô industrial é pesado demais para montarias equinas). pecas: lista de {malha, cor, emissivo} que recolore peças do .glb (trecho do nome do nó, malha ou material; a primeira que casar vale) e as faz brilhar (emissivo 0..1): implantes, óptica, filetes neon.",
   "montarias": [
     {
       "id": "cavalo_baio",
@@ -204,6 +204,14 @@
         "correr": "Run",
         "voar": "Fly",
         "voar_rapido": "Fly_Fast"
+      },
+      "sopro": {
+        "nome": "Sopro de Fogo", "nivel": 7,
+        "dano": 6, "tipo_dano": "arcano", "intervalo": 0.25,
+        "preparo": 0.55, "duracao": 2.0, "recarga": 10.0,
+        "alcance": 16.0, "angulo": 22, "velocidade": 24.0, "raio_impacto": 2.6,
+        "efeito": "queimadura", "potencia": 4.0,
+        "boca": [0.0, 2.3, 2.4], "cor": [255, 120, 30]
       },
       "brilho": [255, 90, 40],
       "pecas": [
