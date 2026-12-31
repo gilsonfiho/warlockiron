@@ -22,11 +22,21 @@ uint32_t GroundLoot::drop(const std::string& item, int qtd, const Vec3& centro, 
     return g.id;
 }
 
+uint32_t GroundLoot::place(const std::string& item, const Vec3& pos, const std::string& ponto) {
+    GroundItem g;
+    g.id = proximo_++;
+    g.item = item;
+    g.pos = pos;
+    g.ponto = ponto;
+    itens_.push_back(g);
+    return g.id;
+}
+
 void GroundLoot::update(float dt, float duracao) {
     for (GroundItem& g : itens_) g.idade += dt;
     if (duracao <= 0.0f) return;
     itens_.erase(std::remove_if(itens_.begin(), itens_.end(),
-                                [&](const GroundItem& g) { return g.idade >= duracao * g.duracaoMult; }),
+                                [&](const GroundItem& g) { return g.ponto.empty() && g.idade >= duracao * g.duracaoMult; }),
                  itens_.end());
 }
 

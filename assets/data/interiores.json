@@ -1,0 +1,188 @@
+{
+  "_comentario": "Prédios em que dá para entrar (#180). fachada: o prédio de um dos modelos, no distrito, mais perto do ponto de partida ganha a porta e o letreiro. sala: tamanho [x, z] em metros; as posições são locais, com a origem no meio do piso, +Z para o fundo e a porta no meio da parede de -Z. direcao_graus: 0 olha para +Z, 180 para a porta. balcoes: a direção é o lado do cliente e o NPC fica atrás; pontos: lugar de NPC sem balcão. Um NPC mora aqui com \"interior\": {\"id\": \"shopping\", \"ponto\": \"armas\"} em npcs.json. Formato em docs/MODDING.md.",
+  "porta": {"alcance": 1.9, "prompt_sair": "Sair para a rua"},
+  "interiores": [
+    {
+      "id": "shopping",
+      "nome": "Shopping Vértice",
+      "prompt": "Entrar no Shopping Vértice",
+      "fachada": {
+        "mundo": "nexo",
+        "distrito": "centro_neon",
+        "modelos": ["bld_downtown_large", "bld_downtown_medium", "bld_downtown_small"],
+        "letreiro": "Shopping Vértice",
+        "cor": "#00e5ff"
+      },
+      "sala": {
+        "tamanho": [24, 18],
+        "altura": 5.5,
+        "piso": "square_concrete_pavers",
+        "parede": "concrete_panels",
+        "teto": "painted_metal_shutter",
+        "cor_piso": "#a3a9bd",
+        "cor_parede": "#9aa5d0",
+        "cor_teto": "#9096b4"
+      },
+      "ambiente": {"luz_ambiente": "#aab4e0", "intensidade_ambiente": 1.05},
+      "luzes": [
+        {"pos": [-7, 4.6, -4], "cor": "#fff0dc", "raio": 14, "intensidade": 1.45},
+        {"pos": [-7, 4.6, 3.5], "cor": "#fff0dc", "raio": 14, "intensidade": 1.45},
+        {"pos": [0, 4.6, -4], "cor": "#fff0dc", "raio": 14, "intensidade": 1.45},
+        {"pos": [0, 4.6, 3.5], "cor": "#fff0dc", "raio": 14, "intensidade": 1.45},
+        {"pos": [7, 4.6, -4], "cor": "#fff0dc", "raio": 14, "intensidade": 1.45},
+        {"pos": [7, 4.6, 3.5], "cor": "#fff0dc", "raio": 14, "intensidade": 1.45},
+        {"pos": [-7.5, 3, 6.4], "cor": "#ff2bd6", "raio": 7, "intensidade": 1.1},
+        {"pos": [0, 3, 6.4], "cor": "#ffd23f", "raio": 7, "intensidade": 0.9},
+        {"pos": [7.5, 3, 6.4], "cor": "#3dff8b", "raio": 7, "intensidade": 0.9}
+      ],
+      "blocos": [
+        {"pos": [-7, 5.38, -4], "tamanho": [3.2, 0.08, 0.5], "cor": "#fff4e2", "brilho": 1.3, "colide": false},
+        {"pos": [-7, 5.38, 3.5], "tamanho": [3.2, 0.08, 0.5], "cor": "#fff4e2", "brilho": 1.3, "colide": false},
+        {"pos": [0, 5.38, -4], "tamanho": [3.2, 0.08, 0.5], "cor": "#fff4e2", "brilho": 1.3, "colide": false},
+        {"pos": [0, 5.38, 3.5], "tamanho": [3.2, 0.08, 0.5], "cor": "#fff4e2", "brilho": 1.3, "colide": false},
+        {"pos": [7, 5.38, -4], "tamanho": [3.2, 0.08, 0.5], "cor": "#fff4e2", "brilho": 1.3, "colide": false},
+        {"pos": [7, 5.38, 3.5], "tamanho": [3.2, 0.08, 0.5], "cor": "#fff4e2", "brilho": 1.3, "colide": false},
+        {"pos": [-6, 0, -2.2], "tamanho": [0.8, 5.5, 0.8], "cor": "#59618a"},
+        {"pos": [6, 0, -2.2], "tamanho": [0.8, 5.5, 0.8], "cor": "#59618a"},
+        {"pos": [-6, 3.2, -2.2], "tamanho": [0.84, 0.06, 0.84], "cor": "#00e5ff", "brilho": 1.4, "colide": false},
+        {"pos": [6, 3.2, -2.2], "tamanho": [0.84, 0.06, 0.84], "cor": "#00e5ff", "brilho": 1.4, "colide": false},
+        {"pos": [-7.5, 0.9, 8.93], "tamanho": [5.6, 3.0, 0.1], "cor": "#262b42", "colide": false},
+        {"pos": [0, 0.9, 8.93], "tamanho": [5.6, 3.0, 0.1], "cor": "#262b42", "colide": false},
+        {"pos": [7.5, 0.9, 8.93], "tamanho": [5.6, 3.0, 0.1], "cor": "#262b42", "colide": false},
+        {"pos": [-3.4, 0, 0.6], "tamanho": [2.2, 0.9, 1.0], "cor": "#2c3148"},
+        {"pos": [3.4, 0, 0.6], "tamanho": [2.2, 0.9, 1.0], "cor": "#2c3148"},
+        {"pos": [-3.4, 0.9, 0.6], "tamanho": [2.1, 0.05, 0.9], "cor": "#cfe9ff", "brilho": 0.7, "colide": false},
+        {"pos": [3.4, 0.9, 0.6], "tamanho": [2.1, 0.05, 0.9], "cor": "#cfe9ff", "brilho": 0.7, "colide": false}
+      ],
+      "moveis": [
+        {"modelo": "int_arma_espada_neon", "pos": [-9.6, 1.7, 8.8], "direcao_graus": 90},
+        {"modelo": "int_arma_katana_mono", "pos": [-8.9, 1.7, 8.8], "direcao_graus": 90},
+        {"modelo": "int_arma_sabre_runico", "pos": [-8.2, 1.7, 8.8], "direcao_graus": 90},
+        {"modelo": "int_arma_lamina_eclipse", "pos": [-7.5, 1.7, 8.8], "direcao_graus": 90},
+        {"modelo": "int_arma_fuzil_nexo", "pos": [-6.6, 2.6, 8.75], "direcao_graus": 90},
+        {"modelo": "int_arma_escopeta_demolidora", "pos": [-6.6, 2.1, 8.75], "direcao_graus": 90},
+        {"modelo": "int_arma_fuzil_cristal_arcano", "pos": [-6.6, 1.5, 8.75], "direcao_graus": 90},
+        {"modelo": "int_estante", "pos": [-1.4, 1.3, 8.9], "direcao_graus": 180},
+        {"modelo": "int_estante", "pos": [1.4, 1.3, 8.9], "direcao_graus": 180},
+        {"modelo": "int_estante", "pos": [-1.4, 2.5, 8.9], "direcao_graus": 180},
+        {"modelo": "int_estante", "pos": [1.4, 2.5, 8.9], "direcao_graus": 180},
+        {"modelo": "int_arma_machado_garra_rubra", "pos": [6.4, 1.9, 8.8], "direcao_graus": 90},
+        {"modelo": "int_arma_clava_quebra_montes", "pos": [7.5, 1.8, 8.8], "direcao_graus": 90},
+        {"modelo": "int_arma_martelo_runico", "pos": [8.6, 1.9, 8.8], "direcao_graus": 90},
+        {"modelo": "int_arma_fuzil_nexo", "pos": [-3.6, 1.05, 0.6], "direcao_graus": 90},
+        {"modelo": "int_arma_fuzil_cristal_arcano", "pos": [3.4, 1.05, 0.6], "direcao_graus": 90},
+        {"modelo": "int_tapete", "pos": [-8.4, 0, -5.4], "direcao_graus": 90},
+        {"modelo": "int_sofa", "pos": [-10.9, 0, -5.4], "direcao_graus": 90},
+        {"modelo": "int_mesa_baixa", "pos": [-8.4, 0, -5.4], "direcao_graus": 90},
+        {"modelo": "int_cacto", "pos": [-11.2, 0, -7.8]},
+        {"modelo": "int_luminaria", "pos": [-11.2, 0, -3]},
+        {"modelo": "int_tapete", "pos": [8.4, 0, -5.4], "direcao_graus": 90},
+        {"modelo": "int_sofa", "pos": [10.9, 0, -5.4], "direcao_graus": -90},
+        {"modelo": "int_mesa_baixa", "pos": [8.4, 0, -5.4], "direcao_graus": 90},
+        {"modelo": "int_cacto", "pos": [11.2, 0, -7.8]},
+        {"modelo": "int_luminaria", "pos": [11.2, 0, -3]},
+        {"modelo": "prop_terminal", "pos": [11.5, 0, 1.5], "direcao_graus": -90},
+        {"modelo": "prop_terminal", "pos": [-11.5, 0, 1.5], "direcao_graus": 90},
+        {"modelo": "int_cacto", "pos": [2.6, 0, -8.3]},
+        {"modelo": "int_cacto", "pos": [-2.6, 0, -8.3]}
+      ],
+      "letreiros": [
+        {"texto": "Armas", "pos": [-7.5, 4.45, 8.8], "direcao_graus": 180, "largura": 4, "altura": 0.95, "cor": "#ff2bd6"},
+        {"texto": "Compra e venda", "pos": [0, 4.45, 8.8], "direcao_graus": 180, "largura": 5, "altura": 0.95, "cor": "#ffd23f"},
+        {"texto": "Trocas", "pos": [7.5, 4.45, 8.8], "direcao_graus": 180, "largura": 4, "altura": 0.95, "cor": "#3dff8b"}
+      ],
+      "balcoes": [
+        {"id": "armas", "nome": "Armas", "pos": [-7.5, 0, 6.2], "direcao_graus": 180, "largura": 5, "cor": "#ff2bd6"},
+        {"id": "compra_venda", "nome": "Compra e venda", "pos": [0, 0, 6.2], "direcao_graus": 180, "largura": 5, "cor": "#ffd23f"},
+        {"id": "trocas", "nome": "Trocas", "pos": [7.5, 0, 6.2], "direcao_graus": 180, "largura": 5, "cor": "#3dff8b"}
+      ],
+      "pontos": [
+        {"id": "descanso", "pos": [-6.4, 0, -6.8], "direcao_graus": 60},
+        {"id": "vitrine", "pos": [4.9, 0, -0.6], "direcao_graus": -60}
+      ]
+    },
+    {
+      "id": "ferraria",
+      "nome": "Ferraria Brasa Funda",
+      "prompt": "Entrar na Ferraria Brasa Funda",
+      "fachada": {
+        "mundo": "nexo",
+        "distrito": "zona_industrial",
+        "modelos": ["bld_industrial_a", "bld_industrial_f"],
+        "letreiro": "Ferraria Brasa Funda",
+        "cor": "#ff8c1a"
+      },
+      "sala": {
+        "tamanho": [18, 14],
+        "altura": 5.5,
+        "piso": "metal_plate",
+        "parede": "corrugated_iron_02",
+        "teto": "corrugated_iron_02",
+        "cor_piso": "#d8ccc2",
+        "cor_parede": "#e0c8b4",
+        "cor_teto": "#b0a094"
+      },
+      "ambiente": {"luz_ambiente": "#c0a090", "intensidade_ambiente": 1.15},
+      "luzes": [
+        {"pos": [-5, 1.6, 4.3], "cor": "#ff6a1a", "raio": 12, "intensidade": 2.2, "tremor": 0.12},
+        {"pos": [-5, 4.2, 2], "cor": "#ffb070", "raio": 9, "intensidade": 0.9},
+        {"pos": [4.5, 4.4, 2.5], "cor": "#ffd9a8", "raio": 13, "intensidade": 2.2},
+        {"pos": [0, 4.4, -3.5], "cor": "#ffd0a0", "raio": 13, "intensidade": 2.0},
+        {"pos": [-8.2, 2.8, -2], "cor": "#ff9a3c", "raio": 6, "intensidade": 1.0, "tremor": 0.2},
+        {"pos": [8.2, 2.8, -2], "cor": "#ff9a3c", "raio": 6, "intensidade": 1.0, "tremor": 0.2}
+      ],
+      "blocos": [
+        {"pos": [-5, 0, 5.9], "tamanho": [4.2, 0.8, 2.2], "cor": "#4a4240"},
+        {"pos": [-6.8, 0, 5.9], "tamanho": [0.6, 2.6, 2.2], "cor": "#574c48"},
+        {"pos": [-3.2, 0, 5.9], "tamanho": [0.6, 2.6, 2.2], "cor": "#574c48"},
+        {"pos": [-5, 0, 6.7], "tamanho": [3, 2.6, 0.5], "cor": "#2a1a14"},
+        {"pos": [-5, 2.4, 5.9], "tamanho": [4.4, 0.6, 2.3], "cor": "#3f3836"},
+        {"pos": [-5, 3.0, 6.1], "tamanho": [2.2, 2.5, 1.6], "cor": "#4a4240"},
+        {"pos": [-5, 0.8, 5.8], "tamanho": [2.9, 0.12, 1.5], "cor": "#ff5a10", "brilho": 2.2, "colide": false},
+        {"pos": [-5.5, 0.85, 6.0], "tamanho": [0.7, 0.3, 0.6], "cor": "#ffb030", "brilho": 2.0, "colide": false},
+        {"pos": [-4.5, 0.85, 5.8], "tamanho": [0.6, 0.24, 0.5], "cor": "#ff8020", "brilho": 2.0, "colide": false},
+        {"pos": [-4.2, 0, 1.6], "tamanho": [0.9, 0.45, 0.7], "cor": "#6b4a30"},
+        {"pos": [-4.2, 0.45, 1.6], "tamanho": [0.6, 0.14, 0.42], "cor": "#3a3e48", "colide": false},
+        {"pos": [-4.2, 0.59, 1.6], "tamanho": [0.34, 0.2, 0.28], "cor": "#3a3e48", "colide": false},
+        {"pos": [-4.2, 0.79, 1.6], "tamanho": [1.0, 0.2, 0.4], "cor": "#59606e"},
+        {"pos": [-4.85, 0.84, 1.6], "tamanho": [0.34, 0.12, 0.24], "cor": "#59606e", "colide": false},
+        {"pos": [-4.1, 0.99, 1.6], "tamanho": [0.62, 0.03, 0.09], "cor": "#ff7a20", "brilho": 2.0, "colide": false},
+        {"pos": [-1.4, 0, 5.9], "tamanho": [1.6, 0.75, 1.0], "cor": "#3b4450"},
+        {"pos": [-1.4, 0.74, 5.9], "tamanho": [1.4, 0.03, 0.8], "cor": "#3aa0c8", "brilho": 0.35, "colide": false},
+        {"pos": [4.5, 5.38, 2.5], "tamanho": [2.6, 0.08, 0.4], "cor": "#ffe6c0", "brilho": 1.2, "colide": false},
+        {"pos": [0, 5.38, -3.5], "tamanho": [2.6, 0.08, 0.4], "cor": "#ffe6c0", "brilho": 1.2, "colide": false}
+      ],
+      "moveis": [
+        {"modelo": "int_cavalete_armas", "pos": [8.3, 0, 3.8], "direcao_graus": -90},
+        {"modelo": "int_cavalete_armas", "pos": [8.3, 0, 1.9], "direcao_graus": -90},
+        {"modelo": "int_brasao", "pos": [4.8, 3.0, 6.95], "direcao_graus": 180},
+        {"modelo": "int_arma_machado_garra_rubra", "pos": [2.5, 1.9, 6.8], "direcao_graus": 90},
+        {"modelo": "int_arma_martelo_runico", "pos": [7.1, 2.0, 6.8], "direcao_graus": 90},
+        {"modelo": "int_arma_clava_quebra_montes", "pos": [1.6, 1.9, 6.8], "direcao_graus": 90},
+        {"modelo": "int_mesa_longa", "pos": [-7.9, 0, -0.2]},
+        {"modelo": "int_minerio", "pos": [-7.9, 0, 2.9]},
+        {"modelo": "int_minerio", "pos": [-7.0, 0, 3.6], "direcao_graus": 70},
+        {"modelo": "int_barris", "pos": [-7.8, 0, -5.9]},
+        {"modelo": "int_caixotes", "pos": [7.7, 0, -5.8]},
+        {"modelo": "int_tonel", "pos": [7.8, 0, -3.6], "direcao_graus": -90},
+        {"modelo": "int_bau_fechado", "pos": [5.9, 0, -6.3]},
+        {"modelo": "int_balde", "pos": [-2.7, 0, 3.9]},
+        {"modelo": "int_banco", "pos": [-2.9, 0, 0.4]},
+        {"modelo": "int_tocha", "pos": [-9, 2.1, -2], "direcao_graus": 90},
+        {"modelo": "int_tocha", "pos": [9, 2.1, -2], "direcao_graus": -90},
+        {"modelo": "int_tocha", "pos": [-3.2, 2.1, -7]},
+        {"modelo": "int_tocha", "pos": [3.2, 2.1, -7]},
+        {"modelo": "prop_pipes_column", "pos": [-8.5, 0, 6.4]}
+      ],
+      "letreiros": [
+        {"texto": "Forja", "pos": [4.8, 4.6, 6.85], "direcao_graus": 180, "largura": 4, "altura": 0.95, "cor": "#ff8c1a"}
+      ],
+      "balcoes": [
+        {"id": "forja", "nome": "Forja", "pos": [4.8, 0, 4.0], "direcao_graus": 180, "largura": 4.6, "cor": "#ff8c1a"}
+      ],
+      "pontos": [
+        {"id": "bigorna", "pos": [-4.2, 0, 2.8], "direcao_graus": 180}
+      ]
+    }
+  ]
+}

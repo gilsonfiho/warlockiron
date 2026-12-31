@@ -222,7 +222,8 @@ void Hud::drawAbilities(const Fonts& fonts, const Info& in) const {
         const Rectangle r{x0 + i * (lado + gap), y, lado, lado};
         const bool tem = i < static_cast<int>(in.habilidades.size()) && !in.habilidades[static_cast<size_t>(i)].vazia;
         fillChamfer(r, 8 * s, withAlpha(cor::Painel, tem ? 0.88f : 0.45f));
-        const char tecla[2] = {static_cast<char>('1' + i), 0};
+        const std::string propria = i < static_cast<int>(in.habilidades.size()) ? in.habilidades[static_cast<size_t>(i)].tecla : std::string();
+        const std::string tecla = propria.empty() ? std::to_string(i + 1) : propria;
         if (!tem) {
             strokeChamfer(r, 8 * s, 1.0f * s, withAlpha(cor::TextoFraco, 0.35f));
             text(fonts.negrito, tecla, Vector2{r.x + 6 * s, r.y + 3 * s}, 15 * s, withAlpha(cor::TextoFraco, 0.5f));

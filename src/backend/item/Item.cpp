@@ -189,6 +189,7 @@ ItemDef parseItem(const Json& j) {
             d.requisitos.minimo.magia = a.value("magia", 0);
         }
     }
+    d.espacos = std::max(0, j.value("espacos", 0));  // [#189]
     if (j.contains("bonus")) {
         const Json& b = j["bonus"];
         d.bonus.vida = b.value("vida", 0.0f);
@@ -261,6 +262,8 @@ ItemRecipe parseRecipe(const Json& j) {
     r.id = j.at("id").get<std::string>();
     r.nome = j.value("nome", std::string());  // vazio: finish() usa o nome do item criado
     r.nivel = std::max(1, j.value("nivel", 1));
+    r.ferreiro = j.value("ferreiro", false);
+    r.creditos = std::max(0, j.value("creditos", 0));
     for (const Json& e : j.at("entrada")) r.entradas.push_back({e.at("item").get<std::string>(), std::max(1, e.value("qtd", 1))});
     r.saida = {j.at("saida").at("item").get<std::string>(), std::max(1, j.at("saida").value("qtd", 1))};
     for (size_t a = 0; a < r.entradas.size(); ++a) {

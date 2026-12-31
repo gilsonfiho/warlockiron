@@ -79,6 +79,9 @@ public:
     // esteja acima de 'pe' (altura dos pés antes do passo).
     float supportHeight(const Vec3& p, float raio, float pe) const;
     const AABB& bounds() const { return bounds_; }
+    // [interiores] Salas fora dos limites do mapa: quem está numa delas fica preso a ela, não ao mapa.
+    void addRoom(const AABB& sala) { salas_.push_back(sala); }
+    const std::vector<AABB>& rooms() const { return salas_; }
 
     // Primeiro contato do segmento com algum collider (t em [0,1]) ou > 1.
     float raycast(const Vec3& from, const Vec3& to) const;
@@ -114,6 +117,7 @@ private:
     std::vector<AABB> colliders_;
     std::vector<AABB> pisos_;
     std::vector<Apoio> apoios_;
+    std::vector<AABB> salas_;
     AABB bounds_{};
     bool hasBounds_ = false;
     PhysicsConfig physics_;

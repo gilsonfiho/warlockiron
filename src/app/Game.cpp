@@ -55,9 +55,11 @@ Game::~Game() {
     epilogo_.close();        // [finais] imagem na GPU
     shutdownInterface();     // [interface]
     characters_.unload();    // [jogabilidade]
+    soproFx_.unload();       // [sopro]
     montariasFx_.unload();   // [montarias]
     bauFx_.unload();         // [comercio]
     arcano_.unload();        // [arcano]
+    interioresFx_.unload();  // [interiores]
     cityRenderer_.unload();  // [cidade]
     eldoriaRenderer_.unload();  // [eldoria] senão descarrega depois do CloseWindow e quebra ao sair
     env_.unload();           // [cidade]
@@ -68,7 +70,7 @@ Game::~Game() {
 
 int Game::run() {
     while (!WindowShouldClose() && !quit_ && !flow_.quitRequested()) {
-        const float dt = GetFrameTime();
+        const float dt = quadros_ <= 0 ? GetFrameTime() : elapsed_ < debugShotTime_ - 1.0f ? 0.1f : 1.0f / 30.0f;
         update(dt);
 
         accumulator_ += dt;
@@ -79,6 +81,7 @@ int Game::run() {
         }
 
         draw();
+        debugFrames();
     }
     // [interface] autosave ao fechar a janela no meio do jogo
     if (flow_.inGame() && world_.player() && debugShot_.empty()) saveGame(nullptr);
@@ -115,6 +118,7 @@ void Game::update(float dt) {
         debugLoot();    // [#95]
         updateNpcs(dt);  // diálogo e tecla E (antes do input: pode travar o jogador)
         updateComercio();  // [comercio]
+        updateInteriores();  // [interiores]
 
         // [cidade] depuração: F2 mostra colisões, F4 alterna a câmera de inspeção
         if (IsKeyPressed(KEY_F2)) showColliders_ = !showColliders_;
@@ -161,7 +165,8 @@ void Game::update(float dt) {
                 if (IsKeyPressed(KEY_ONE + k)) habilidadePedida_ = k;
             }
         }
-        if (!arena_) updateMontarias(dt, controla, &in);  // [montarias] H monta/desmonta, N troca; sem golpes montado
+        if (!arena_ && interior_ < 0) updateMontarias(dt, controla, &in);  // [montarias] H monta/desmonta, N troca; sem golpes montado
+        if (interior_ < 0) updateSopro(controla);  // [sopro]
         if (debugWalk_ && jogando) {
             in.direcao = directionFromYaw(camera_.yaw());
             in.correr = std::fmod(elapsed_, 4.0f) > 1.5f;
@@ -180,6 +185,7 @@ void Game::update(float dt) {
                 montariasFx_.update(e, dt);  // [montarias]
             }
         }
+        updateSoproFx(dt);  // [sopro]
         projeteisFx_.update(dt, combat_.projectiles(), world_);  // [#124] flechas
         combatFx_.update(dt);             // [combate] números de dano e flashes
         habilidadeFx_.update(dt, world_, data_.habilidades);  // [habilidades]
@@ -229,6 +235,7 @@ void Game::fixedUpdate(float dt) {
         habilidadesItem_.clear();
     }
     habilidades_.update(world_, dt);
+    fixedSopro(dt);     // [sopro]
     combat_.update(world_, dt);
     fixedDriving(dt);   // [pilotar] antes da física: o jogador vai junto com o veículo
     world_.update(dt);  // [jogabilidade]
@@ -241,6 +248,7 @@ void Game::fixedUpdate(float dt) {
     alvoInteracao_ = conversa_.active() ? kInvalidEntity : interacao_.findTarget(world_, npcs_);  // [npcs]
     // [chao] itens caídos envelhecem e o mais perto do jogador vira alvo do E
     const InventoryConfig& inv = data_.itens.config();
+    placeColetaveis();  // [coletaveis]
     chao_.update(dt, inv.duracaoChao);
     const Entity* jogador = world_.player();
     const GroundItem* g = jogador && jogador->combate.vivo && !conversa_.active()
@@ -273,6 +281,7 @@ void Game::readDebugEnv() {
     }
     if (const char* m = std::getenv("WARLOCK_DEBUG_MONTARIA")) debugMontaria_ = m;  // [montarias]
     if (const char* a = std::getenv("WARLOCK_DEBUG_VOO")) debugVoo_ = static_cast<float>(std::atof(a));
+    if (const char* q = std::getenv("WARLOCK_DEBUG_QUADROS")) quadros_ = std::max(0, std::atoi(q));
     debugLineup_ = std::getenv("WARLOCK_DEBUG_MONTARIAS") != nullptr;
 }
 
@@ -292,6 +301,7 @@ void Game::loadContent() {
     env_.load(data_.cidade.mundo.ambiente);
     characters_.setShader(env_.litShader());
     montariasFx_.load(assetsDir_, data_.montarias);  // [montarias]
+    soproFx_.load();  // [sopro]
     bauFx_.load(assetsDir_, env_.litShader());  // [comercio]
     montariasFx_.setShader(env_.litShader());
     rlSetClipPlanes(0.1, 2000.0);
@@ -373,6 +383,7 @@ void Game::buildWorld(uint64_t seed) {
     const Vec3 c = layout().spawnPoint();
     inspectCam_.reset({c.x, 0.0f, c.z}, 95.0f);
     mobs_.setRealm(mundoId);  // [eldoria] só nascem os mobs deste mundo
+    placeBuildings();  // [interiores] antes dos NPCs, que podem morar lá dentro
     initNpcs();  // [npcs]
     placeChest();  // [comercio]
     areaSites_.clear();  // [areas] recolocadas quando os portais do mundo estiverem prontos
@@ -388,11 +399,15 @@ void Game::buildWorld(uint64_t seed) {
     combat_.setRespawnPoint(c, 0.0f);
     combatFx_.reset();
     habilidadeFx_.reset();  // [habilidades]
+    soproFx_.reset();       // [sopro]
+    soproPedido_ = false;
     habilidadePedida_ = -1;
     golpePedido_ = false;
     chao_.clear();  // [chao]
     chao_.reseed(world_.seed() ^ 0x43484Fu);
     alvoChao_ = 0;
+    coletaveisProntos_ = false;  // [coletaveis] recolocados quando o jogador estiver no mundo
+    resetRota();  // [rota] mapa novo, grade nova
 }
 
 const Camera3D& Game::activeCamera() const {
@@ -402,13 +417,26 @@ const Camera3D& Game::activeCamera() const {
 
 void Game::drawCityScene() {
     const Camera3D& cam = activeCamera();
-    env_.drawSky(cam);
+    // [interiores] dentro de um prédio a cidade inteira fica de fora do desenho
+    const bool dentro = flow_.inGame() && interiorAtual() != nullptr;
+    if (dentro) ClearBackground(BLACK);
+    else env_.drawSky(cam);
     BeginMode3D(cam);
-    arcano_.pushLights(env_, cam, elapsed_);  // [arcano] luzes de cristais e portais
-    trafficFx_.pushLights(env_, cam, traffic_);  // [farol]
+    if (!dentro) {
+        arcano_.pushLights(env_, cam, elapsed_);  // [arcano] luzes de cristais e portais
+        trafficFx_.pushLights(env_, cam, traffic_);  // [farol]
+        if (flow_.inGame()) soproFx_.pushLights(env_, elapsed_);  // [sopro]
+    }
+    interioresFx_.pushLights(env_, cam, elapsed_, dentro ? interior_ : -1);
     env_.beginFrame(cam, elapsed_);
-    renderer().draw(cam, env_, elapsed_);
-    arcano_.drawSolid(cam, env_, elapsed_);   // [arcano]
+    if (dentro) {
+        interioresFx_.drawRoom(interior_, renderer(), env_, alvoPorta_, elapsed_);
+        renderer().drawSignsOnly(cam, env_, elapsed_);
+    } else {
+        renderer().draw(cam, env_, elapsed_);
+        interioresFx_.drawDoors(cam, renderer(), env_, alvoPorta_ ? portaAlvo_ : -1, elapsed_);
+        arcano_.drawSolid(cam, env_, elapsed_);   // [arcano]
+    }
     env_.setEmissive(0.0f);
     if (arena_) fe::drawArenaRoom(*arena_, static_cast<float>(elapsed_));  // [chefe] antes dos hologramas (translúcidos)
     for (const Entity& e : world_.entities()) {
@@ -418,17 +446,18 @@ void Game::drawCityScene() {
     }
     if (temComercio_) bauFx_.draw(comercio_.bau, static_cast<float>(elapsed_), bauAoAlcance_);  // [comercio]
     drawMountLineup();  // [montarias] WARLOCK_DEBUG_MONTARIAS (prints)
-    trafficFx_.draw(cam, traffic_, cityRenderer_, env_, elapsed_);  // [veiculos]
+    if (!dentro) trafficFx_.draw(cam, traffic_, cityRenderer_, env_, elapsed_);  // [veiculos]
     drawRiders();  // [pilotar] quem está nos veículos
-    trafficFx_.drawGlass(cam, traffic_, cityRenderer_, env_, elapsed_);  // [motorista] por cima de quem dirige
+    if (!dentro) trafficFx_.drawGlass(cam, traffic_, cityRenderer_, env_, elapsed_);  // [motorista] por cima de quem dirige
     drawGroundLoot();  // [chao]
     projeteisFx_.draw(cam, combat_.projectiles());  // [#124] flechas e virotes em voo
     if (flow_.inGame()) habilidadeFx_.draw(world_, data_.habilidades, elapsed_);  // [habilidades]
-    arcano_.drawGlow(cam, env_, elapsed_);    // [arcano] runas, glifos, portais, partículas
-    if (flow_.inGame()) drawAreas();          // [areas]
+    if (flow_.inGame() && !dentro) soproFx_.draw(cam);   // [sopro]
+    if (!dentro) arcano_.drawGlow(cam, env_, elapsed_);    // [arcano] runas, glifos, portais, partículas
+    if (flow_.inGame() && !dentro) drawAreas();          // [areas]
     if (flow_.inGame()) drawArena();          // [chefe]
     if (showColliders_) renderer().drawColliders(cam);
-    if (!arena_) env_.drawRain(cam);  // [chefe] não chove lá embaixo
+    if (!arena_ && !dentro) env_.drawRain(cam);  // [chefe] não chove lá embaixo
     EndMode3D();
 }
 
@@ -451,6 +480,10 @@ void Game::initNpcs() {
                              }
                              return layout().pointNearModel(def.distrito, def.pertoDe, def.pertoIndice,
                                                             def.pertoMin, def.pertoMax, r, out);
+                         },
+                         [this](NpcDef& def, Vec3& out) {  // [interiores] atrás do balcão ou num ponto da sala
+                             const int i = interiorIndex(predios_, def.interior);
+                             return i >= 0 && interiorSpot(predios_[static_cast<size_t>(i)], def.ponto, out, def.yaw);
                          });
     for (const auto& e : erros) TraceLog(LOG_WARNING, "[npcs] %s", e.c_str());
 }
@@ -527,7 +560,8 @@ void Game::debugNpcs() {
         Entity* n = world_.get(s.entity);
         Entity* p = world_.player();
         if (!n || !p) return;
-        p->pos = n->pos + Vec3{1.3f, 0.0f, -1.6f};
+        setInterior(interiorAt(predios_, n->pos));  // [interiores] atrás do balcão: fala do lado do cliente
+        p->pos = n->pos + (interiorAtual() ? directionFromYaw(n->yaw) * 1.9f : Vec3{1.3f, 0.0f, -1.6f});
         p->yaw = yawFromDirection(n->pos - p->pos);
         camera_.reset(*p);
         camera_.setYawPitch(p->yaw + 0.45f, 0.3f);  // de lado: os dois aparecem
@@ -545,7 +579,19 @@ void Game::debugNpcs() {
 // ---------------------------------------------------------------------------
 void Game::handleCombatEvents() {
     for (const CombatEvent& ev : combat_.takeEvents()) {
-        combatFx_.push(ev, world_);
+        if (const Entity* p = world_.player(); p && ev.tipo == CombatEventType::Acerto && ev.atacante == p->id) {
+            const BreathDef* b = MountBreath::defFor(world_, *p);
+            if (b && ev.golpe == b->nome) {  // [sopro] alvo em chamas; o nome não se repete a cada acerto
+                soproFx_.ignite(ev.alvo);
+                CombatEvent semNome = ev;
+                semNome.golpe.clear();
+                combatFx_.push(semNome, world_);
+            } else {
+                combatFx_.push(ev, world_);
+            }
+        } else {
+            combatFx_.push(ev, world_);
+        }
         audioCombatEvent(ev);       // [audio]
         mobs_.onDeath(world_, ev);  // [mobs] XP e saque
         if (ev.tipo == CombatEventType::Renascer && ev.alvo == world_.playerId()) {

@@ -16,6 +16,7 @@ namespace {
 constexpr float kFrameTime = 1.0f / 60.0f;  // a raylib amostra os clipes a 60 quadros/s
 constexpr float kFade = 0.25f;
 constexpr float kFadeMarcha = 0.18f;
+} // namespace
 
 Transform lerpT(const Transform& a, const Transform& b, float t) {
     return Transform{Vector3Lerp(a.translation, b.translation, t), QuaternionSlerp(a.rotation, b.rotation, t),
@@ -35,6 +36,7 @@ void sample(const ModelAnimation& anim, float time, std::vector<Transform>& out)
     }
 }
 
+namespace {
 Transform sampleBone(const ModelAnimation& anim, float time, int osso) {
     const int n = anim.frameCount;
     float f = std::fmod(time / kFrameTime, static_cast<float>(n));
@@ -151,6 +153,7 @@ void MountRenderer::load(const std::string& assetsDir, const MountDatabase& db) 
             if (v.voar < 0) v.voar = v.correr;
             if (v.voarRapido < 0) v.voarRapido = v.voar;
             measure(v);
+            findBreathBones(v);  // [sopro]
             for (const MountGait& g : m.marchas) {
                 const int c = findClip(a, g.clipe);
                 if (c < 0) TraceLog(LOG_WARNING, "MONTARIA: %s sem o clipe '%s'", m.id.c_str(), g.clipe.c_str());
@@ -211,7 +214,8 @@ void MountRenderer::setShader(Shader s) {
     temShader_ = s.id > 0;
 }
 
-void MountRenderer::pose(const Asset& a, int clip, float t, int clipB, float tB, float peso) const {
+void MountRenderer::pose(const Asset& a, int clip, float t, int clipB, float tB, float peso,
+                         const Visual* v, const Anim* s) const {
     const Model& m = a.model;
     if (m.boneCount <= 0 || clip < 0) {
         ossos_.clear();
@@ -222,6 +226,7 @@ void MountRenderer::pose(const Asset& a, int clip, float t, int clipB, float tB,
         sample(a.anims[clipB], tB, poseB_);
         for (size_t b = 0; b < poseA_.size(); ++b) poseA_[b] = lerpT(poseB_[b], poseA_[b], peso);
     }
+    if (v && s) applyBreath(*v, *s);  // [sopro]
     ossos_.resize(static_cast<size_t>(m.boneCount));
     for (int b = 0; b < m.boneCount; ++b) {
         const Transform& bind = m.bindPose[b];
@@ -416,13 +421,14 @@ void MountRenderer::update(const Entity& e, float dt) {
     s.mistura = std::min(1.0f, s.mistura + dt / (v.marchas.empty() ? kFade : kFadeMarcha));
     const float bater = e.montaria.voando ? (vel > d.velocidadeVoo * 1.05f ? 7.5f : 5.0f) : 0.0f;
     s.bater += dt * bater;
+    updateBreath(e, v, s, dt);  // [sopro]
 }
 
 void MountRenderer::drawVisual(const Visual& v, const Anim& s, Vector3 pos, float yaw, bool noAr, float velocidade,
                                Environment* env) const {
     (void)velocidade;
     const Asset& a = assets_[static_cast<size_t>(v.asset)];
-    pose(a, s.clip, s.t, s.anterior, s.tAnterior, s.mistura);
+    pose(a, s.clip, s.t, s.anterior, s.tAnterior, s.mistura, &v, &s);
     skin(a);
     const Matrix T = transform(v, pos, yaw, s);
     const Color tinta = rgbColor(v.def->tinta);

@@ -68,7 +68,15 @@ void Game::updateMontarias(float dt, bool controla, MoveInput* in) {
             } else if (const MountDef* m = data_.montarias.find(montariaEscolhida_)) {
                 switch (mountUp(world_, *p, *m)) {
                 case MountResult::Ok:
-                    combatFx_.pushNotice(p->pos, m->nome, {m->voa ? "Espaço sobe, Ctrl desce" : "Shift galopa"});
+                {
+                    std::vector<std::string> dicas{m->voa ? "Espaço sobe, Ctrl desce" : "Shift galopa"};
+                    if (m->sopro.ativo()) {  // [sopro]
+                        dicas.push_back(MountBreath::unlocked(*p, m->sopro)
+                                            ? "Clique esquerdo: " + m->sopro.nome + " (" + std::to_string(static_cast<int>(m->sopro.energia)) + " de energia)"
+                                            : m->sopro.nome + " libera no nível " + std::to_string(m->sopro.nivel));
+                    }
+                    combatFx_.pushNotice(p->pos, m->nome, dicas);
+                }
                     break;
                 case MountResult::NoAr:
                     combatFx_.pushNotice(p->pos, "Toque o chão para montar", {});
@@ -83,7 +91,8 @@ void Game::updateMontarias(float dt, bool controla, MoveInput* in) {
                 combatFx_.pushNotice(p->pos, "Nenhuma montaria liberada", {});
             }
         }
-        if (p->montaria.ativa() && (playerInput_.attackPressed() || playerInput_.heavyPressed())) {
+        if (p->montaria.ativa() && (playerInput_.heavyPressed() ||
+                                    (playerInput_.attackPressed() && !MountBreath::defFor(world_, *p)))) {  // [sopro] o clique é do dragão
             combatFx_.pushNotice(p->pos, "Desmonte para lutar", {"H desmonta"});
         }
     }
@@ -96,7 +105,9 @@ void Game::updateMontarias(float dt, bool controla, MoveInput* in) {
         const MountDef* m = data_.montarias.find(p->montaria.id);
         const float alto = montariasFx_.seatPosition(*p).y - p->pos.y;
         const float longe = m ? m->comprimento * 0.9f + (p->montaria.voando ? 3.0f : 0.0f) : 2.0f;
-        camera_.setMountOffset(alto * 0.8f, longe);
+        // [sopro] soprando, a câmera sobe e recua para o jato aparecer por cima do dragão
+        const bool soprando = p->montaria.sopro.fase != BreathPhase::Nenhuma;
+        camera_.setMountOffset(alto * 0.8f + (soprando ? 1.7f : 0.0f), longe + (soprando ? 2.0f : 0.0f));
     }
     if (!p->montaria.ativa() || p->pilotando) camera_.setMountOffset(0.0f, 0.0f);
 }

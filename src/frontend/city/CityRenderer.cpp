@@ -275,7 +275,8 @@ void CityRenderer::load(const std::string& assetsDir, const CityLayout& city, co
 
     signFont_ = loadUiFont(assetsDir + "/fonts/title.ttf", 72);
     ownsFont_ = signFont_.texture.id != GetFontDefault().texture.id;
-    buildSigns(city);
+    buildSigns(city.letreiros);
+    signsCidade_ = signs_.size();
 
     stats_.instancias = static_cast<int>(instances_.size());
     stats_.letreiros = static_cast<int>(signs_.size());
@@ -459,8 +460,29 @@ CityRenderer::SignTexture& CityRenderer::signTexture(const std::string& texto, b
     return pos->second;
 }
 
-void CityRenderer::buildSigns(const CityLayout& city) {
-    for (const NeonSign& s : city.letreiros) {
+void CityRenderer::setExtraSigns(const std::vector<NeonSign>& letreiros) {
+    if (!loaded_) return;
+    signs_.resize(signsCidade_);
+    signs_.erase(std::remove_if(signs_.begin(), signs_.end(), [&](const SignInstance& a) {
+        return std::any_of(letreiros.begin(), letreiros.end(), [&](const NeonSign& n) {
+            const float dx = a.centro.x - n.pos.x;
+            const float dz = a.centro.z - n.pos.z;
+            return std::sqrt(dx * dx + dz * dz) < (a.largura + n.largura) * 0.5f + 0.4f &&
+                   std::fabs(a.centro.y - n.pos.y) < (a.altura + n.altura) * 0.5f + 0.4f;
+        });
+    }), signs_.end());
+    signsCidade_ = signs_.size();
+    buildSigns(letreiros);
+}
+
+void CityRenderer::drawSignsOnly(const Camera3D& cam, Environment& env, float tempo) {
+    if (!loaded_) return;
+    setView(cam);
+    drawSigns(cam, env, tempo);
+}
+
+void CityRenderer::buildSigns(const std::vector<NeonSign>& letreiros) {
+    for (const NeonSign& s : letreiros) {
         SignTexture& st = signTexture(s.texto, s.vertical);
         float w = s.largura;
         float h = s.altura;
@@ -653,8 +675,7 @@ void CityRenderer::drawGlass(const std::string& id, Vector3 pos, float yaw, Envi
     }
 }
 
-void CityRenderer::draw(const Camera3D& cam, Environment& env, float tempo) {
-    if (!loaded_) return;
+void CityRenderer::setView(const Camera3D& cam) {
     camPos_ = cam.position;
     camFwd_ = Vector3Normalize(Vector3Subtract(cam.target, cam.position));
     camRight_ = Vector3Normalize(Vector3CrossProduct(camFwd_, cam.up));
@@ -662,6 +683,11 @@ void CityRenderer::draw(const Camera3D& cam, Environment& env, float tempo) {
     const float aspecto = static_cast<float>(GetScreenWidth()) / static_cast<float>(std::max(1, GetScreenHeight()));
     tanV_ = std::tan(cam.fovy * DEG2RAD * 0.5f);
     tanH_ = tanV_ * aspecto;
+}
+
+void CityRenderer::draw(const Camera3D& cam, Environment& env, float tempo) {
+    if (!loaded_) return;
+    setView(cam);
 
     // Chão.
     env.setEmissive(0.0f);

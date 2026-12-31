@@ -28,7 +28,7 @@ void Game::updateAudio(float dt) {
     const bool emJogo = flow_.inGame() && world_.player();
     const AudioDefs& d = audio_.defs();
     audio_.playMusic(emJogo ? d.musicaDoDistrito(distritoAtual_) : d.musicaMenu);
-    audio_.setAmbience(emJogo ? distritoAtual_ : std::string{}, true);
+    audio_.setAmbience(emJogo && interior_ < 0 ? distritoAtual_ : std::string{}, true);
 
     // Diálogo abrindo e fechando.
     if (conversa_.active() != conversaSom_) {
@@ -80,6 +80,10 @@ void Game::audioCombatEvent(const CombatEvent& ev) {
     const Vector3 pos = fe::toRl(ev.pos);
     switch (ev.tipo) {
     case CombatEventType::Acerto: {
+        if (const Entity* a = world_.get(ev.atacante); a && a->montaria.ativa()) {
+            const BreathDef* b = MountBreath::defFor(world_, *a);
+            if (b && ev.golpe == b->nome) break;  // [sopro] o rugido do fogo já cobre os acertos
+        }
         std::string arma;
         if (const Entity* a = world_.get(ev.atacante)) arma = combat_.weaponFor(world_, *a).id;
         // Golpes contra o jogador soam um pouco mais altos (feedback de dano).

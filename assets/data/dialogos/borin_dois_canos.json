@@ -1,0 +1,19 @@
+{
+  "id": "borin_dois_canos",
+  "inicio": "abertura",
+  "nos": {
+    "abertura": {
+      "texto": "Tá vendo essa na vitrine? Fuzil de cristal. Atira luz. LUZ. Meu avô morreu sem ver uma coisa dessas.",
+      "opcoes": [
+        {"texto": "Por que não compra?", "proximo": "preco"},
+        {"texto": "Bonita mesmo.", "proximo": "fim"}
+      ]
+    },
+    "preco": {
+      "texto": "Porque não se compra. É do androide, só sai na troca. Tô juntando arma boa pra levar pra ele. Quanto melhor a sua, menos crédito ele pede.",
+      "opcoes": [
+        {"texto": "Boa sorte com isso.", "proximo": "fim"}
+      ]
+    }
+  }
+}

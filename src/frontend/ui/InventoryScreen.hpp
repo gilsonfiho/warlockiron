@@ -50,6 +50,8 @@ public:
     };
 
     void enter();
+    // [forja] Abre na aba Receitas pelas mãos do ferreiro (#182): libera as receitas só dele e as põe na frente.
+    void enterForge(const std::string& raca);
     Action update(float dt, const Context& c, const UiSounds* sons);
     void draw(const Fonts& fonts, const Context& c) const;
     // Mensagem curta no rodapé (ok = verde; senão vermelho).
@@ -143,6 +145,8 @@ private:
 // Ícone vetorial do item (arma, armadura, consumível...) dentro de `r`. Reserva dos itens sem modelo 3D.
 void drawItemIcon(const ItemDef& d, Rectangle r, float alpha = 1.0f);
 Color rarityColor(Rarity r);
+// Dano por segundo da arma (com o bônus dela), sem combos nem efeitos.
+float weaponDps(const CombatDefs& cd, const ItemDef& d);
 // Símbolo da raridade (forma, não só cor): círculo, losango, triângulo, hexágono e estrela.
 void drawRaritySymbol(Rarity r, Vector2 centro, float raio, Color c);
 

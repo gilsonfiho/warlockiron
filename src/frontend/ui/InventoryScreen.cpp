@@ -11,6 +11,11 @@
 
 namespace warlock::fe::ui {
 
+float weaponDps(const CombatDefs& cd, const ItemDef& d) {
+    const WeaponDef* w = cd.find(d.armaCombate);
+    return w && w->recarga > 0.0f ? (w->dano + d.bonus.dano) / w->recarga : 0.0f;
+}
+
 namespace {
 Color rgb(const std::array<uint8_t, 3>& c) { return Color{c[0], c[1], c[2], 255}; }
 
@@ -80,11 +85,6 @@ struct Linha {
 std::string cap(std::string t) {
     if (!t.empty()) t[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(t[0])));
     return t;
-}
-
-float weaponDps(const CombatDefs& cd, const ItemDef& d) {
-    const WeaponDef* w = cd.find(d.armaCombate);
-    return w && w->recarga > 0.0f ? (w->dano + d.bonus.dano) / w->recarga : 0.0f;
 }
 
 void weaponLines(const Fonts& fonts, const CombatDefs& cd, const ItemDef& d, const ItemDef* equipada, float s, float largura,
@@ -301,6 +301,19 @@ void InventoryScreen::enter() {
     buscando_ = false;
     arrasta_ = arrastaEquip_ = -1;
     arrastando_ = false;
+    if (qReceita_.forja) setTab(0);  // [forja] depois do ferreiro, o inventário volta à mochila
+    qReceita_.forja = false;
+    qReceita_.raca.clear();
+}
+
+void InventoryScreen::enterForge(const std::string& raca) {
+    enter();
+    qReceita_ = RecipeQuery{};
+    qReceita_.forja = true;
+    qReceita_.raca = raca;
+    topoReceita_ = 0;
+    if (!std::getenv("WARLOCK_DEBUG_INV_SEL")) selReceita_ = -1;  // cai na primeira que dá para fazer
+    setTab(kCategorias);
 }
 
 void InventoryScreen::notify(const std::string& msg, bool ok) {
@@ -794,7 +807,8 @@ InventoryScreen::Action InventoryScreen::update(float dt, const Context& c, cons
             notify("Nenhuma receita usa " + d->nome, false);
             if (sons) sons->back();
         } else if (d) {
-            qReceita_ = RecipeQuery{};
+            qReceita_.categoria = Categoria::Tudo;
+            qReceita_.soPossiveis = false;
             qReceita_.busca = d->nome;
             topoReceita_ = 0;
             setTab(kCategorias);
@@ -978,7 +992,7 @@ void InventoryScreen::draw(const Fonts& fonts, const Context& c) const {
     drawVignette(0.6f * a);
     Rectangle p = l.painel;
     p.y += (1.0f - a) * 24.0f * s;
-    drawPanel(p, cor::Ciano, a, 20.0f * s);
+    drawPanel(p, qReceita_.forja ? cor::Ambar : cor::Ciano, a, 20.0f * s);
     const float dy = p.y - l.painel.y;
     auto desloca = [&](Rectangle r) {
         r.y += dy;
@@ -986,8 +1000,9 @@ void InventoryScreen::draw(const Fonts& fonts, const Context& c) const {
     };
 
     // Cabeçalho.
-    glowText(fonts.titulo, "INVENTÁRIO", Vector2{p.x + 30 * s, p.y + 22 * s}, 40 * s, withAlpha(cor::Ciano, a), 0.8f);
-    text(fonts.texto, c.nomeJogador, Vector2{p.x + 300 * s, p.y + 36 * s}, 18 * s, withAlpha(cor::TextoFraco, a));
+    const bool forja = qReceita_.forja;  // [forja]
+    glowText(fonts.titulo, forja ? "FERRARIA BRASA FUNDA" : "INVENTÁRIO", Vector2{p.x + 30 * s, p.y + 22 * s}, 40 * s, withAlpha(forja ? cor::Ambar : cor::Ciano, a), 0.8f);
+    if (!forja) text(fonts.texto, c.nomeJogador, Vector2{p.x + 300 * s, p.y + 36 * s}, 18 * s, withAlpha(cor::TextoFraco, a));
     const std::string creditos = std::to_string(inv.moeda()) + " créditos";
     const Vector2 mc = measure(fonts.negrito, creditos, 24 * s);
     const float xc = p.x + p.width - 30 * s - mc.x;
@@ -1072,7 +1087,7 @@ void InventoryScreen::draw(const Fonts& fonts, const Context& c) const {
             int cont = 0;
             if (i < kCategorias) cont = categoryCount(inv, static_cast<Categoria>(i), query_.busca);
             else if (reg) {
-                for (const ItemRecipe& rc : reg->receitas()) cont += inv.canCraft(rc, c.quem.nivel) ? 1 : 0;
+                for (const ItemRecipe& rc : reg->receitas()) cont += inv.canCraft(rc, c.quem.nivel, qReceita_.forja) ? 1 : 0;
             }
             const Color cc = i == kCategorias ? cor::Ambar : cor::Ciano;
             fillChamfer(r, 7 * s, withAlpha(ativa ? Color{22, 34, 62, 255} : cor::Painel, 0.92f * a));
@@ -1173,7 +1188,7 @@ void InventoryScreen::draw(const Fonts& fonts, const Context& c) const {
         float x = p.x + 30 * s;
         const float y = p.y + p.height - 40 * s;
         using Pares = std::vector<std::pair<const char*, const char*>>;
-        const Pares pares = receitas ? Pares{{"Setas", "escolher"}, {"Enter", "criar"}, {"Shift+Enter", "criar todas"}, {"T", "categoria"}, {"R", "só possíveis"}, {"I", "fechar"}}
+        const Pares pares = receitas ? Pares{{"Setas", "escolher"}, {"Enter", forja ? "forjar" : "criar"}, {"Shift+Enter", forja ? "forjar todas" : "criar todas"}, {"T", "categoria"}, {"R", "só possíveis"}, {"I", "fechar"}}
                                      : Pares{{"Clique", "equipar/usar"}, {"Arrastar", "mover"}, {"Shift+clique", "dividir"}, {"F", "favoritar"}, {"C", "receitas"},
                                              {"Z", "desmontar"}, {"X", "descartar"}, {"Tab", "equipamento"}, {"I", "fechar"}};
         for (const auto& par : pares) x += keyHint(fonts.texto, par.first, par.second, Vector2{x, y}, 14 * s, a) + 14 * s;
@@ -1229,7 +1244,7 @@ InventoryScreen::Action InventoryScreen::updateReceitas(const Context& c, const 
     int pos = static_cast<int>(it - lista.begin());
     if (it == lista.end()) {  // o filtro escondeu a escolhida: vai para a primeira que dá para criar, ou a primeira
         const auto& rs = c.inv->registry()->receitas();
-        const auto pode = std::find_if(lista.begin(), lista.end(), [&](int i) { return c.inv->canCraft(rs[static_cast<size_t>(i)], c.quem.nivel); });
+        const auto pode = std::find_if(lista.begin(), lista.end(), [&](int i) { return c.inv->canCraft(rs[static_cast<size_t>(i)], c.quem.nivel, qReceita_.forja); });
         pos = pode == lista.end() ? 0 : static_cast<int>(pode - lista.begin());
     }
     const int posAntes = pos;
@@ -1285,13 +1300,13 @@ void InventoryScreen::drawReceitas(const Fonts& fonts, const Context& c, const L
         r.y += dy;
         const bool foco = idx == selReceita_;
         const bool sobre = CheckCollisionPointRec(mouse, r);
-        const bool pode = inv.canCraft(rc, c.quem.nivel);
+        const bool pode = inv.canCraft(rc, c.quem.nivel, qReceita_.forja);
         fillChamfer(r, 7 * s, withAlpha(foco ? Color{24, 30, 60, 255} : sobre ? Color{18, 22, 46, 255} : Color{12, 14, 32, 255}, 0.92f * a));
         strokeChamfer(r, 7 * s, (foco ? 2.2f : 1.1f) * s, withAlpha(foco ? cor::Ciano : pode ? cor::Ok : cor::Desabilitado, (foco || pode ? 1.0f : 0.45f) * a));
         const Rectangle ic{r.x + 5 * s, r.y + 3 * s, r.height - 6 * s, r.height - 6 * s};
         drawIcone(c, *saida, ic, a * (pode || foco ? 1.0f : 0.6f));
         const float xt = ic.x + ic.width + 10 * s;
-        const std::string estado = pode ? "x" + std::to_string(inv.craftableTimes(rc)) : c.quem.nivel < rc.nivel ? "nível " + std::to_string(rc.nivel) : "";
+        const std::string estado = pode ? "x" + std::to_string(inv.craftableTimes(rc)) : rc.ferreiro && !qReceita_.forja ? "ferreiro" : c.quem.nivel < rc.nivel ? "nível " + std::to_string(rc.nivel) : "";
         const float we = estado.empty() ? 0.0f : measure(fonts.negrito, estado, 15 * s).x + 10 * s;
         const std::string nome = saida->nome + (rc.saida.qtd > 1 ? "  (" + std::to_string(rc.saida.qtd) + ")" : "");
         text(fonts.negrito, fitText(fonts.negrito, nome, 16 * s, r.x + r.width - 14 * s - we - xt), Vector2{xt, r.y + (r.height - 18 * s) * 0.5f}, 16 * s,
@@ -1348,9 +1363,11 @@ void InventoryScreen::drawDetalheReceita(const Fonts& fonts, const Context& c, c
     const float hIng = 34 * s;
     std::vector<std::pair<std::string, Color>> avisos;
     if (r.nivel > 1) avisos.push_back({"Exige nível " + std::to_string(r.nivel), c.quem.nivel >= r.nivel ? cor::TextoFraco : cor::Erro});
+    if (r.ferreiro && !qReceita_.forja) avisos.push_back({"Só na Ferraria Brasa Funda, na Zona Industrial", cor::Ambar});  // [forja]
+    if (r.creditos > 0) avisos.push_back({"Mão de obra: " + std::to_string(r.creditos) + " créditos", inv.moeda() >= r.creditos ? cor::Ambar : cor::Erro});
     const auto& racas = saida->requisitos.racas;
     if (!racas.empty() && std::find(racas.begin(), racas.end(), c.quem.racaId) == racas.end()) avisos.push_back({"Sua raça não pode usar este item", cor::Ambar});
-    if (inv.checkCraft(r, c.quem.nivel) == CraftResult::Favorito) avisos.push_back({"Usa um item favorito: tire a marca antes", cor::Erro});
+    if (inv.checkCraft(r, c.quem.nivel, qReceita_.forja) == CraftResult::Favorito) avisos.push_back({"Usa um item favorito: tire a marca antes", cor::Erro});
     const float yAvisos = botao.y - 8 * s - 19 * s * static_cast<float>(avisos.size());
     const float yIng = yAvisos - 4 * s - hIng * static_cast<float>(r.entradas.size());
 
@@ -1396,13 +1413,13 @@ void InventoryScreen::drawDetalheReceita(const Fonts& fonts, const Context& c, c
         text(fonts.texto, avisos[i].first, Vector2{x, yAvisos + 19 * s * static_cast<float>(i)}, 15 * s, withAlpha(avisos[i].second, a));
     }
 
-    const CraftResult res = inv.checkCraft(r, c.quem.nivel);
+    const CraftResult res = inv.checkCraft(r, c.quem.nivel, qReceita_.forja);
     const bool pode = res == CraftResult::Ok;
     const bool sobre = pode && CheckCollisionPointRec(GetMousePosition(), botao);
     const Color cb = pode ? cor::Ok : cor::Desabilitado;
     fillChamfer(botao, 9 * s, withAlpha(sobre ? Color{20, 60, 50, 255} : pode ? Color{12, 36, 34, 255} : cor::Painel, 0.95f * a));
     strokeChamfer(botao, 9 * s, (pode ? 2.0f : 1.2f) * s, withAlpha(cb, a));
-    const std::string tb = pode ? "CRIAR [Enter]" : res == CraftResult::NivelInsuficiente ? "Nível insuficiente" : res == CraftResult::Favorito ? "Item favorito" : "Faltam materiais";
+    const std::string tb = pode ? (qReceita_.forja ? "FORJAR [Enter]" : "CRIAR [Enter]") : res == CraftResult::SoNoFerreiro ? "Só com o ferreiro" : res == CraftResult::SemCreditos ? "Créditos insuficientes" : res == CraftResult::NivelInsuficiente ? "Nível insuficiente" : res == CraftResult::Favorito ? "Item favorito" : "Faltam materiais";
     const Vector2 mb = measure(fonts.negrito, tb, 18 * s);
     text(fonts.negrito, tb, Vector2{botao.x + (botao.width - mb.x) * 0.5f, botao.y + (botao.height - mb.y) * 0.5f}, 18 * s, withAlpha(cb, a));
 }
@@ -1509,6 +1526,7 @@ void InventoryScreen::drawTooltip(const Fonts& fonts, const Context& c, const It
         }
     }
     if (!d.bonus.empty() || compara) linhas.back().depois = 10 * s;
+    if (d.espacos > 0) linhas.push_back({&fonts.negrito, "+" + std::to_string(d.espacos) + " espaços no inventário enquanto vestida", 16 * s, cor::Ok, 10 * s});
 
     // Consumível: efeito imediato, habilidade de item, recarga.
     if (d.consumivel()) {

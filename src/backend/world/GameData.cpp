@@ -225,6 +225,19 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
             eldoria.cidade.mundo.ambiente = m.ambiente;  // céu, luas, nevoa e chão do mundo
         }
     }
+    // [interiores] prédios com interior: depois do catálogo de modelos e dos mundos
+    err.clear();
+    Json interioresRoot;
+    if (!loadJsonFile(dataPath("interiores.json"), interioresRoot, &err) || !interiores.loadFromJson(interioresRoot, cidade, &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
+    for (const InteriorDef& i : interiores.all()) {
+        if (!mundos.find(i.mundo)) {
+            ok = false;
+            if (errors) errors->push_back("interiores.json: '" + i.id + "' em mundo inexistente: " + i.mundo);
+        }
+    }
     // [fendas] eventos de fenda: mobs (validados na leitura), mundos e tabelas de saque existentes
     err.clear();
     if (!eventos.loadFromFile(dataPath("eventos.json"), mobs, &err)) {
@@ -311,10 +324,25 @@ bool GameData::loadAll(const std::string& assetsDirPath, std::vector<std::string
     } else if (!arvores.validate(classes, habilidades, errors)) {
         ok = false;
     }
+    // [coletaveis] itens escondidos pelo mapa: depois dos itens e dos mundos
+    err.clear();
+    Json coletaveisRoot;
+    if (!loadJsonFile(dataPath("coletaveis.json"), coletaveisRoot, &err) || !coletaveis.loadFromJson(coletaveisRoot, itens, &err)) {
+        ok = false;
+        if (errors) errors->push_back(err);
+    }
+    for (const CollectibleDef& c : coletaveis.all()) {
+        const RealmDef* m = mundos.find(c.mundo);
+        const CityDefs& catalogo = m && m->gerador == "eldoria" ? eldoria.cidade : cidade;
+        if (!m || !catalogo.findDistrict(c.distrito)) {
+            ok = false;
+            if (errors) errors->push_back("coletaveis.json: '" + c.id + "' em lugar inexistente: " + c.mundo + "/" + c.distrito);
+        }
+    }
     // [comercio] loja e baú: depois dos itens
     err.clear();
     Json lojaRoot;
-    if (!loadJsonFile(dataPath("loja.json"), lojaRoot, &err) || !loja.load(lojaRoot, itens, &err)) {
+    if (!loadJsonFile(dataPath("loja.json"), lojaRoot, &err) || !lojas.load(lojaRoot, itens, &err)) {
         ok = false;
         if (errors) errors->push_back(err);
     }

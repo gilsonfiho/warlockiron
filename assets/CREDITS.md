@@ -8,7 +8,8 @@ using Blender 5.3. Some characters were edited: extra weapons/shields removed, a
 | Pack | Author | Source | License | Files |
 |---|---|---|---|---|
 | KayKit City Builder Bits 1.0 | Kay Lousberg | https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0 | CC0 1.0 | models/city/prop_bench.glb, prop_trash_bag.glb, prop_dumpster.glb, prop_fire_hydrant.glb |
-| KayKit Dungeon Remastered 1.0 | Kay Lousberg | https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0 | CC0 1.0 | models/city/prop_chest.glb (baú, #126) |
+| KayKit Dungeon Remastered 1.0 | Kay Lousberg | https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0 | CC0 1.0 | models/city/prop_chest.glb (baú, #126); models/interior/barrel_small_stack.glb, crates_stacked.glb, keg.glb, shelves.glb, stool.glb, sword_shield.glb, table_long_decorated_A.glb, table_medium.glb, torch_mounted.glb, trunk_medium_A.glb (interiores, #180; textura reduzida) |
+| KayKit Furniture Bits 1.0 | Kay Lousberg | https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0 | CC0 1.0 | models/interior/cabinet_medium.glb, cactus_medium_A.glb, couch.glb, lamp_standing.glb, rug_rectangle_A.glb, shelf_B_large_decorated.glb, table_low.glb (interiores, #180; textura reduzida) |
 | KayKit Space Base Bits 1.0 | Kay Lousberg | https://github.com/KayKit-Game-Assets/KayKit-Space-Base-Bits-1.0 | CC0 1.0 | models/city/bld_scifi_module_a.glb, bld_scifi_structure_tall.glb, bld_scifi_cargodepot.glb, prop_scifi_containers.glb, prop_scifi_cargo_stack.glb, prop_scifi_lights.glb, prop_solar_panel.glb |
 | Universal Base Characters [Standard] | Quaternius | https://quaternius.itch.io/universal-base-characters | CC0 1.0 | models/characters/human_base_male.glb (Superhero_Male), hologram_ai_female.glb (Superhero_Female) — meshes |
 | Universal Animation Library [Standard] | Quaternius | https://quaternius.itch.io/universal-animation-library | CC0 1.0 | animations merged into human_base_male.glb and hologram_ai_female.glb |
@@ -88,4 +89,5 @@ The sound map (which file plays when) lives in `data/audio.json`.
 | RPG Audio | Kenney (kenney.nl) | https://kenney.nl/assets/rpg-audio | CC0 1.0 | audio/efeitos/lamina_corte_*.ogg, golpe_ar_*.ogg, saque_0.ogg, saque_1.ogg, equipar_0.ogg, equipar_lamina.ogg |
 | Sons de saque por raridade | Gerados por script para o projeto (síntese de sinos e pads) | — | CC0 1.0 | audio/efeitos/saque_raro.ogg, saque_epico.ogg, saque_lendario.ogg |
 | Sons de veículo (motores, porta, buzina, batida) | WarlockIron (sintetizados com ffmpeg `aevalsrc`) | este repositório | CC0 1.0 | audio/efeitos/veiculo_*.ogg, porta_veiculo.ogg, buzina.ogg, batida_veiculo.ogg |
+| Sopro de fogo do dragão | WarlockIron (ruído filtrado, gerado por script) | este repositório | CC0 1.0 | audio/efeitos/sopro_fogo.ogg |
 | Interface Sounds | Kenney (kenney.nl) | https://kenney.nl/assets/interface-sounds | CC0 1.0 | audio/efeitos/dialogo_*.ogg, nivel.ogg, renascer.ogg |

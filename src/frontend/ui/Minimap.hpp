@@ -11,6 +11,10 @@ namespace warlock::fe::ui {
 // onde a câmera olha), quarteirões/ruas coloridos por distrito, prédios,
 // seta do jogador e pontos dos NPCs. Os dados vêm de quem conhece o mundo
 // (o Game monta as formas a partir do CityLayout).
+// [rota] Traço e alfinete do destino, iguais no minimapa e no mapa grande (coordenadas de tela).
+void drawRoute(const std::vector<Vector2>& pontos, float espessura);
+void drawPin(Vector2 p, float r, Color c);
+
 class Minimap {
 public:
     struct Shape {
@@ -22,10 +26,13 @@ public:
         Color cor;
         float raio = 1.0f;  // multiplicador
         bool portal = false;  // [portais] anel em vez de ponto
+        bool porta = false;   // [interiores] quadrado: prédio em que dá para entrar
         bool objetivo = false;  // [missoes] losango que fica na borda quando o alvo está longe
+        bool destino = false;   // [rota] alfinete do ponto marcado no mapa; também fica na borda
     };
 
     float alcance = 90.0f;  // metros do centro à borda
+    std::vector<Vector2> rota;  // [rota] (x, z) do jogador ao destino; o mapa grande (M) usa a mesma
 
     void clear() { formas_.clear(); }
     void addShape(const Shape& s) { formas_.push_back(s); }

@@ -36,6 +36,7 @@ void World::reset(uint64_t seed) {
     colliders_.clear();
     pisos_.clear();
     apoios_.clear();
+    salas_.clear();
     hasBounds_ = false;
 }
 
@@ -423,8 +424,14 @@ void World::resolveCollisions(Entity& e) {
         }
     }
     if (hasBounds_) {
-        e.pos.x = clampf(e.pos.x, bounds_.min.x + e.raio, bounds_.max.x - e.raio);
-        e.pos.z = clampf(e.pos.z, bounds_.min.z + e.raio, bounds_.max.z - e.raio);
+        const AABB* area = &bounds_;
+        if (!bounds_.containsXZ(e.pos)) {
+            for (const AABB& s : salas_) {  // [interiores]
+                if (s.containsXZ(e.pos)) area = &s;
+            }
+        }
+        e.pos.x = clampf(e.pos.x, area->min.x + e.raio, area->max.x - e.raio);
+        e.pos.z = clampf(e.pos.z, area->min.z + e.raio, area->max.z - e.raio);
     }
 }
 

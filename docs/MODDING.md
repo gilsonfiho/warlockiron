@@ -12,7 +12,7 @@ As teclas ficam centralizadas em `KeyBindings` (`src/frontend/input/PlayerInput.
 
 ## Variáveis de depuração
 
-Úteis para gerar prints sem interação: `WARLOCK_DEBUG_SHOT=arquivo.png` salva um print e fecha (`WARLOCK_DEBUG_SHOT_TIME` em segundos, padrão 4), `WARLOCK_DEBUG_RACE=<id>` escolhe a raça inicial e `WARLOCK_DEBUG_CLASSE=<id>` a classe, `WARLOCK_DEBUG_WALK=1` anda e corre sozinho (`2` também pula), `WARLOCK_DEBUG_AGACHAR=1` mantém o jogador agachado, `WARLOCK_DEBUG_YAW` e `WARLOCK_DEBUG_DIST` posicionam a câmera, `WARLOCK_DEBUG_NPC=<id>` põe o jogador diante de um NPC e `WARLOCK_DEBUG_DIALOGO=1` já abre a conversa com ele, `WARLOCK_DEBUG_COMBATE=1` leva o jogador ao NPC hostil mais próximo e golpeia sozinho, `WARLOCK_DEBUG_MOB=<id>` faz o mesmo com um mob (`1` = qualquer mob) e `WARLOCK_DEBUG_HABILIDADE=N` usa a habilidade da tecla N a cada 2 s. `WARLOCK_DEBUG_EQUIPAR=<id>,<id>` equipa habilidades a partir da tecla 1, `WARLOCK_DEBUG_ARVORE=<id>,<id>` gasta um ponto em cada passiva da árvore, na ordem, `WARLOCK_DEBUG_TELA_HAB=N` abre a árvore de habilidades com a N-ésima escolhida e `WARLOCK_DEBUG_SHOT_HAB=1` faz o print esperar a próxima habilidade usada. `WARLOCK_CAM=px,py,pz,tx,ty,tz` fixa uma câmera de inspeção (posição e alvo) para prints da cidade. `WARLOCK_DEBUG_SCREEN=menu|criacao|jogo|pausa|opcoes` abre direto numa tela (o padrão é o menu; as variáveis de jogador acima levam ao jogo) e `WARLOCK_SAVE_DIR=<pasta>` troca a pasta de save e configurações.
+Úteis para gerar prints sem interação: `WARLOCK_DEBUG_SHOT=arquivo.png` salva um print e fecha (`WARLOCK_DEBUG_SHOT_TIME` em segundos, padrão 4), `WARLOCK_DEBUG_RACE=<id>` escolhe a raça inicial e `WARLOCK_DEBUG_CLASSE=<id>` a classe, `WARLOCK_DEBUG_WALK=1` anda e corre sozinho (`2` também pula), `WARLOCK_DEBUG_AGACHAR=1` mantém o jogador agachado, `WARLOCK_DEBUG_YAW` e `WARLOCK_DEBUG_DIST` posicionam a câmera, `WARLOCK_DEBUG_NPC=<id>` põe o jogador diante de um NPC e `WARLOCK_DEBUG_DIALOGO=1` já abre a conversa com ele, `WARLOCK_DEBUG_COMBATE=1` leva o jogador ao NPC hostil mais próximo e golpeia sozinho, `WARLOCK_DEBUG_MOB=<id>` faz o mesmo com um mob (`1` = qualquer mob) e `WARLOCK_DEBUG_HABILIDADE=N` usa a habilidade da tecla N a cada 2 s. `WARLOCK_DEBUG_EQUIPAR=<id>,<id>` equipa habilidades a partir da tecla 1, `WARLOCK_DEBUG_ARVORE=<id>,<id>` gasta um ponto em cada passiva da árvore, na ordem, `WARLOCK_DEBUG_TELA_HAB=N` abre a árvore de habilidades com a N-ésima escolhida e `WARLOCK_DEBUG_SHOT_HAB=1` faz o print esperar a próxima habilidade usada. `WARLOCK_CAM=px,py,pz,tx,ty,tz` fixa uma câmera de inspeção (posição e alvo) para prints da cidade. `WARLOCK_DEBUG_INTERIOR=<id>` entra num prédio, `<id>:porta` para em frente à porta e `WARLOCK_DEBUG_INTERIOR_POS=x,z,graus` escolhe o ponto da sala. `WARLOCK_DEBUG_COLETAVEL=<id>` leva o jogador para junto de um item escondido. `WARLOCK_DEBUG_SCREEN=menu|criacao|jogo|pausa|opcoes` abre direto numa tela (o padrão é o menu; as variáveis de jogador acima levam ao jogo) e `WARLOCK_SAVE_DIR=<pasta>` troca a pasta de save e configurações.
 
 ## Editar a cidade
 
@@ -92,6 +92,7 @@ Campo opcional `"modelo": "models/characters/<arquivo>.glb"` troca o modelo da r
 | `posicao` | não | `[x, y, z]` fixo em metros; se existir, ignora o sorteio no distrito |
 | `mundo` | não | `nexo` (padrão) ou `eldoria`: o NPC só nasce no mundo dele; em Eldoria, `distrito` é uma das 5 regiões de `eldoria.json` |
 | `perto_de` | não | Eldoria: nasce em volta de uma estrutura da região, por id do modelo (`"vd_tavern_blue"`) ou `{"modelo": "vd_tent", "indice": 2, "distancia": [1.5, 3.5]}` (qual das estruturas do modelo e a distância da borda, em metros). Se a estrutura não existir naquele mapa, cai num ponto livre da região |
+| `interior` | não | mora dentro de um prédio: `{"id": "shopping", "ponto": "armas"}` (balcão ou ponto de `interiores.json`). Fica atrás do balcão, olhando para o cliente; ignora `posicao` e `distrito`. Use `comportamento: parado` |
 | `direcao_graus` | não | para onde o NPC olha parado (0 = +Z) |
 | `comportamento` | não | `parado` (padrão), `vagando` ou `patrulha` |
 | `parametros.raio` | vagando | distância máxima da origem, em metros (padrão 6) |
@@ -164,16 +165,68 @@ Um arquivo por NPC ou por tema. O arquivo pode ter um diálogo só (como abaixo)
 
 `assets/data/receitas.json` é lido depois de todos os arquivos de itens:
 
-- `receitas`: `id`, `entrada` (lista de `item` e `qtd`, gasta), `saida` (`item` e `qtd`; equipamento sai um por vez) e, opcionais, `nivel` (mínimo do personagem) e `nome`. A ordem é a da tela. Equipamento na entrada é uma melhoria: a peça é gasta, a menos que seja favorita.
+- `receitas`: `id`, `entrada` (lista de `item` e `qtd`, gasta), `saida` (`item` e `qtd`; equipamento sai um por vez) e, opcionais, `nivel` (mínimo do personagem), `nome`, `ferreiro` e `creditos` (veja a forja, abaixo). A ordem é a da tela. Equipamento na entrada é uma melhoria: a peça é gasta, a menos que seja favorita.
 - `desmontar`: o que uma peça rende, por mundo (`nenhum`, `vertice`, `eldoria`, `hibrido`) e raridade.
 
 Os testes exigem que todo material entre em alguma receita, que a saída valha no máximo três vezes os ingredientes e que desmontar renda menos do que criar. Material novo precisa de receita.
 
 Para prints: `WARLOCK_DEBUG_SCREEN=inventario`, `WARLOCK_DEBUG_ITENS=id:qtd,...`, `WARLOCK_DEBUG_INVENTARIO=7[,busca]` (7 é a aba Receitas) e `WARLOCK_DEBUG_INV_SEL=<n>` (espaço da mochila ou número da receita).
 
+### Forja do ferreiro (#182)
+
+Receita com `"ferreiro": true` só se faz na Ferraria Brasa Funda; `creditos` é a mão de obra cobrada a cada vez, junto com os materiais. Na aba Receitas do inventário ela aparece como aviso de onde ir. O diálogo de qualquer NPC abre a forja com a ação `definir_flag: abrir_forja`. Print: `WARLOCK_DEBUG_SCREEN=forja`, com as mesmas variáveis do inventário.
+
 ## Baú e loja (#126)
 
-`assets/data/loja.json`: `vendedor` (NPC de `npcs.json`), `margem` (preço de compra = `valor` x margem; abaixo de 1.5, comprar ingredientes e criar passa a dar lucro), `capacidade_bau` e `estoque` (ids de itens). A venda paga `valor` x `fracao_venda` (`itens.json`). Qualquer diálogo abre a loja com a ação `definir_flag: abrir_loja`. O NPC com `"perto_de": "ponto_de_partida"` nasce ao lado do baú. O baú vai no save em `extra["bau"]`. Prints: `WARLOCK_DEBUG_SCREEN=bau` ou `loja`.
+`assets/data/loja.json`: `capacidade_bau` e `lojas`, uma por NPC. A venda paga `valor` x `fracao_venda` (`itens.json`) em qualquer loja.
+
+| Campo | Significado |
+|-------|-------------|
+| `vendedor`, `titulo` | NPC de `npcs.json` e nome na tela |
+| `margem` | preço de compra = `valor` x margem (padrão 1.5; abaixo disso, comprar ingredientes e criar passa a dar lucro) |
+| `estoque` | ids de itens, sem limite de quantidade |
+| `troca`, `fracao_troca` | balcão de trocas (#181), só de armas: a arma entregue abate `valor` x `fracao_troca` (padrão 0.75) e o jogador paga a diferença. A troca nunca devolve créditos |
+
+O diálogo do NPC abre a loja dele com a ação `definir_flag: abrir_loja`; quem não tem loja própria abre a primeira da lista. O NPC com `"perto_de": "ponto_de_partida"` nasce ao lado do baú. O baú vai no save em `extra["bau"]`. Prints: `WARLOCK_DEBUG_SCREEN=bau` ou `loja` (com `WARLOCK_DEBUG_LOJA=<npc>`).
+
+## Prédios em que dá para entrar (#180)
+
+`assets/data/interiores.json` lista os prédios. A sala fica no mesmo mundo, longe da cidade, e as duas portas (a da fachada e a de dentro) levam de uma à outra. Hoje há dois: `shopping` (Centro Neon) e `ferraria` (Zona Industrial).
+
+| Campo | Significado |
+|-------|-------------|
+| `id`, `nome`, `prompt` | identificador (vai no save), nome no HUD e no mapa, texto da tecla E |
+| `fachada` | `mundo`, `distrito`, `modelos` (prédios da cidade que servem), `letreiro` e `cor`. Ganha a porta o prédio mais perto do ponto de partida com a calçada livre |
+| `sala` | `tamanho` `[x, z]`, `altura`, texturas `piso`, `parede` e `teto` com suas cores |
+| `ambiente`, `luzes` | luz ambiente e luzes da sala (`tremor` faz a luz oscilar) |
+| `blocos` | caixas com cor e `brilho` (`colide: false` não segura ninguém) |
+| `moveis` | modelos de `modelos_cidade.json` (os `int_*` são só de interior) |
+| `letreiros` | textos em neon |
+| `balcoes` | `id`, `nome`, `pos`, `direcao_graus` (lado do cliente), `largura`, `cor`. O NPC fica atrás |
+| `pontos` | lugares de NPC sem balcão |
+
+As posições são locais: origem no meio do piso, +Z para o fundo e a porta no meio da parede de -Z. Os testes (`tests/test_interiores.cpp`) conferem que dá para andar da porta até cada balcão e que nenhum lugar de NPC está dentro de um móvel.
+
+Para pôr alguém atendendo, crie o NPC com `"interior": {"id": "ferraria", "ponto": "forja"}` e um diálogo que abra a tela por `definir_flag`, como faz o vendedor da #126.
+
+O save guarda a calçada em frente à porta como posição e a posição da sala em `extra["interior"]`. Se o prédio sumir dos dados, o jogo continua na calçada.
+
+## Itens escondidos pelo mapa (#179)
+
+`assets/data/coletaveis.json` lista os pontos. Cada um dá um item uma única vez por personagem. O lugar sai de uma regra, não de uma coordenada: o jogo procura no distrito um topo plano e livre, o mais longe possível do ponto de partida e dos outros pontos.
+
+| Campo | Significado |
+|-------|-------------|
+| `feixe`, `revelar` | altura da coluna de luz e distância (m) em que o item aparece no minimapa e no mapa |
+| `id` | vai no save: não mudar depois de publicado |
+| `mundo`, `distrito` | `nexo` (padrão) ou `eldoria`, e o distrito |
+| `onde` | `telhado` (prédio, com montaria voadora) ou `objeto` (até 1,3 m do chão, pulando) |
+| `modelos` | opcional: só em cima destes modelos do catálogo |
+| `altura` | opcional: `[mínima, máxima]` do topo, em metros |
+| `distancia_max` | opcional: metros até o ponto de partida |
+| `itens` | ganha o primeiro que a raça do jogador pode usar |
+
+Os testes (`tests/test_coletaveis.cpp`) voam ou pulam até cada ponto em várias cidades. Os pontos já pegos vão no save em `extra["coletaveis"]`.
 
 ## Roupas, conjuntos e tinturas (#96)
 

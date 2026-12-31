@@ -1,9 +1,11 @@
 #pragma once
 
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
 
+#include "route/Route.hpp"
 #include "raylib.h"
 
 // [jogabilidade]
@@ -17,6 +19,8 @@
 #include "city/CityLayout.hpp"
 #include "city/CityRenderer.hpp"
 #include "city/InspectCamera.hpp"
+#include "interior/Interior.hpp"
+#include "interior/InteriorRenderer.hpp"
 #include "realm/EldoriaGenerator.hpp"
 #include "realm/Realm.hpp"
 #include "render/Environment.hpp"
@@ -51,6 +55,8 @@
 #include "ability/AbilityFx.hpp"
 #include "traffic/Traffic.hpp"
 #include "traffic/TrafficRenderer.hpp"
+#include "mount/BreathFx.hpp"
+#include "mount/MountBreath.hpp"
 #include "mount/MountRenderer.hpp"
 #include "ability/AbilitySystem.hpp"
 #include "combat/CombatSystem.hpp"
@@ -164,9 +170,18 @@ private:
     void rebuildMinimap();
     void openMap();  // [mapa] tecla M
     fe::ui::MapScreen::Info mapaInfo() const;
+    // [rota] destino marcado no mapa (um por mundo) e o caminho até ele
+    void resetRota();
+    void setDestino(const Vec3& pos);
+    void clearDestino();
+    const Vec3* destino() const;
+    void updateRota();
+    void updateMapaClique();
+    void debugRota();
     fe::ui::Hud::Info hudInfo() const;
     std::set<std::string> finaisVistos() const;  // [finais] de todos os personagens salvos
     void debugScreenshot();
+    void debugFrames();  // WARLOCK_DEBUG_QUADROS=N: grava N quadros a 30 por segundo de jogo (GIFs)
     // [npcs]
     void initNpcs();
     void updateNpcs(float dt);
@@ -214,6 +229,8 @@ private:
     SaqueSolto soltarSaque(const std::vector<DropRoll>& itens, const Vec3& pos, EntityId dono);
     int coletarDoChao(uint32_t id, std::vector<fe::LinhaSaque>& linhas);  // quanto coube; 0 = mochila cheia
     void drawGroundLoot();     // [chao] itens no chão (modelo ou cristal, brilho da raridade)
+    void placeColetaveis();  // [coletaveis] GameColetaveis.cpp
+    void drawFeixeColetavel(const GroundItem& g, Color cor) const;
     // [mobs] fim
     // [arcano]
     void initArcano();
@@ -224,6 +241,13 @@ private:
     void updateMontarias(float dt, bool controla, MoveInput* in);
     void drawMounted(const Entity& e);
     void drawMountLineup();
+    // [sopro] (GameSopro.cpp) fogo do dragão no clique esquerdo
+    void updateSopro(bool controla);
+    void fixedSopro(float dt);
+    void updateSoproFx(float dt);
+    Vec3 miraSopro() const;         // da boca para onde a câmera aponta
+    void debugSopro();              // WARLOCK_DEBUG_SOPRO=1: cospe sozinho (prints)
+    // [sopro] fim
     // [montarias] fim
     // [inventario] (GameInventory.cpp)
     void newInventory(const std::string& raca);   // kit inicial, já equipado
@@ -244,8 +268,21 @@ private:
     void updateComercio();              // alvo do baú, E e pedido vindo do diálogo
     void openTrade(fe::ui::TradeScreen::Modo modo);
     void updateTrade(float dt);
+    void openShop(const std::string& vendedor);
+    void openForge();  // [forja] o ferreiro (#182): inventário na aba Receitas, com as receitas dele
     fe::ui::TradeScreen::Context tradeContext() const;
     void resetChest(const Json& salvo);  // novo jogo (nulo) ou save carregado
+    // [interiores] prédios com porta (GameInteriores.cpp, #180)
+    void placeBuildings();
+    const CityDefs& catalogoAtual() const;             // catálogo de modelos do mundo atual
+    const InteriorSite* interiorAtual() const;         // nullptr = na rua
+    void setInterior(int i);
+    void enterInterior(int i, const Vec3& pos, float yaw);
+    void leaveInterior();
+    void movePlayerThroughDoor(const Vec3& pos, float yaw);
+    void updateInteriores();                           // alvo da porta e tecla E
+    Vec3 posNoMapa(const Vec3& pos) const;
+    void debugInteriores();
     // [missoes] diário, marcador e gatilhos (GameMissoes.cpp)
     void initMissoes();                    // liga o QuestLog ao inventário, às flags e ao nível
     void resetMissoes(const Json& salvo);  // novo jogo (nulo) ou save carregado
@@ -321,6 +358,8 @@ private:
     std::string debugRace_;    // WARLOCK_DEBUG_RACE
     std::string debugClasse_;  // WARLOCK_DEBUG_CLASSE
     std::string debugShot_;    // WARLOCK_DEBUG_SHOT: salva um print e fecha
+    int quadros_ = 0;               // WARLOCK_DEBUG_QUADROS (com WARLOCK_DEBUG_SHOT=prefixo)
+    int quadro_ = 0;
     float debugShotTime_ = 4.0f;  // WARLOCK_DEBUG_SHOT_TIME (s)
     bool debugWalk_ = false;   // WARLOCK_DEBUG_WALK: anda sozinho (para prints)
     bool debugJump_ = false;
@@ -370,6 +409,8 @@ private:
     EntityId alvoInteracao_ = kInvalidEntity;
     GroundLoot chao_;          // [chao] saque caído esperando o E
     DropPity dropPity_;        // [#95] abates sem raro (vai no save em extra["drops"])
+    std::set<std::string> coletados_;  // [coletaveis] pontos já pegos (vai no save em extra["coletaveis"])
+    bool coletaveisProntos_ = false;   // os do mundo atual já estão no chão
     uint32_t alvoChao_ = 0;    // [chao] item ao alcance do jogador (0 = nenhum)
     float distanciaDesenho_ = 45.0f;  // m: personagens além disso não animam nem desenham
     // [npcs] fim
@@ -402,6 +443,8 @@ private:
     float debugVoo_ = 0.0f;          // WARLOCK_DEBUG_VOO: altura inicial (m) da voadora
     bool debugMontariaFeita_ = false;
     bool debugLineup_ = false;       // WARLOCK_DEBUG_MONTARIAS: todas lado a lado (prints)
+    fe::BreathFx soproFx_;           // [sopro]
+    bool soproPedido_ = false;       // clique lido no frame, aplicado no passo fixo
     bool dicaMontaria_ = false;      // já mostrou a dica de teclas
     // [montarias] fim
     // [mobs]
@@ -451,8 +494,17 @@ private:
     bool temComercio_ = false;   // o mundo atual tem baú e vendedor
     bool bauAoAlcance_ = false;
     bool negociando_ = false;    // tela do baú ou da loja aberta
+    bool forjando_ = false;      // [forja] o inventário aberto é o do ferreiro
+    const ShopDef* loja_ = nullptr;  // a loja aberta (aponta para data_.lojas)
+    std::string vendedor_;           // com quem foi a última conversa
     fe::ui::TradeScreen tradeUi_;
     fe::ChestRenderer bauFx_;
+    // [interiores]
+    std::vector<InteriorSite> predios_;  // do mundo atual
+    fe::InteriorRenderer interioresFx_;
+    int interior_ = -1;          // sala onde o jogador está (-1 = na rua)
+    int portaAlvo_ = -1;
+    bool alvoPorta_ = false;     // porta ao alcance do E (de portaAlvo_ ou a de saída)
     // [missoes]
     QuestLog missoes_;
     fe::ui::QuestHud missoesHud_;
@@ -512,6 +564,11 @@ private:
     fe::ui::PauseMenu pause_;
     fe::ui::Hud hud_;
     fe::ui::MapScreen mapaUi_;  // [mapa]
+    std::map<std::string, Vec3> destinos_;  // [rota] por mundo (vai no save em extra["destinos"])
+    RouteGrid grade_;                       // [rota] montada no primeiro uso em cada mundo
+    std::vector<Vec3> rota_;
+    Vec3 rotaDe_;
+    double rotaEm_ = 0.0;
     fe::ui::ScreenBlur blur_;
     Camera3D menuCam_{};
     float menuOrbit_ = 0.0f;
